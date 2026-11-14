@@ -73,6 +73,16 @@
 | UK gambling reforms | stake caps, bonus caps done; levy/duty changes | RMG UK |
 | PEGI criteria (June 2026) | in force for new submissions | ratings of new titles |
 
+## Review anti-patterns
+- Giving a legal conclusion → liability and false comfort; frame as risk + question for counsel.
+- Stale facts (laws changed) → always date sources; re-verify before release.
+- One-market thinking (US-only or EU-only) → enumerate every storefront the build ships to.
+- Treating social casino/loot boxes as "not gambling everywhere" → check BE, NL, BR, AU, US states.
+- Ignoring SDKs (ads, analytics, attribution) → they are the main privacy exposure; inventory them.
+- Age gate as the only child safeguard → regulators expect design for likely-child audiences.
+- Late review (after build) → review at spec stage; gate release on open H items.
+- Over-blocking with vague risks → specify the rule, the market and the cheapest compliant variant.
+
 ## Sources
 - EDPB guidelines index https://www.edpb.europa.eu/our-work-tools/general-guidance/guidelines-recommendations-best-practices_en
 - ICO Age appropriate design code https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/

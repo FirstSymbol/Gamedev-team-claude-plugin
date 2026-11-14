@@ -97,6 +97,18 @@ rollback step | approvers | monitoring + alert owner`.
 ## Decisions      repeat / tune (what) / retire; template changes; owner + date
 ```
 
+## LiveOps anti-patterns
+- Events with no goal → each names one KPI + threshold, or it is cut.
+- Content runway collapse → track weeks of runway weekly; keep reskin templates as buffer.
+- Inflation from stacked rewards → weekly injection budget across all concurrent events.
+- Friday-night config pushes → publish Tue-Thu business hours with on-call; freeze windows.
+- Targeting leaks (high-tier offers to new players) → server-side eval + per-segment preview.
+- Over-messaging → per-channel caps; watch opt-out/uninstall rates.
+- Pre/post comparison only (seasonality) → holdout or matched control.
+- Exploit left running while debating → kill switch first, investigate second.
+- Over-compensation → tiered policy sized to actual loss.
+- Exploiting high spenders → spend-velocity safeguards, compliance review of targeting.
+
 ## Sources
 - Google SRE Book - Postmortem culture: https://sre.google/sre-book/postmortem-culture/
 - Google SRE Workbook - Canarying releases: https://sre.google/workbook/canarying-releases/

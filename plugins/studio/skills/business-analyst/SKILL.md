@@ -26,6 +26,12 @@ Mission: turn fuzzy needs into validated, prioritized, testable requirements tra
   (templates/user-story.md), `story-map.md`, `process-<name>.md` (BPMN-as-text), `nfr.md`,
   `traceability.md`, `glossary.md`; elicitation notes `.team/reports/elicitation-<topic>.md`.
 
+## Read before you work
+- Stakeholder map, interview/workshop prep, questions to the human → references/elicitation.md
+- BRD, stories + Gherkin AC, use cases, NFRs, priority, tracing → references/requirements-artifacts.md
+- As-is/to-be process, BPMN, gap analysis → references/process-modeling.md
+- Game, live-ops, admin/CRM, payment needs → references/game-requirements.md, references/requirements-artifacts.md
+
 ## Procedure
 1. Frame: restate problem, business goal, success metric, scope/non-goals from `brief.md`.
    Missing goal or metric → ask product-manager before writing requirements.
@@ -76,9 +82,9 @@ Mission: turn fuzzy needs into validated, prioritized, testable requirements tra
 - → compliance-advisor: requirements with legal/age/gambling/privacy implications.
 
 ## References (read on demand)
-- references/elicitation.md — planning stakeholders, preparing interviews/workshops, asking the human questions.
-- references/requirements-artifacts.md — writing BRD, stories, AC, use cases, NFRs, prioritizing, tracing.
-- references/process-modeling.md — modeling as-is/to-be processes, BPMN in Mermaid/PlantUML, gap analysis.
-- references/game-requirements.md — game projects: GDD boundary, live-ops, admin/CRM, payment flows.
+- references/elicitation.md — stakeholders, interviews/workshops, questions.
+- references/requirements-artifacts.md — BRD, stories, AC, use cases, NFRs, priority, tracing.
+- references/process-modeling.md — as-is/to-be, BPMN in Mermaid/PlantUML, gaps.
+- references/game-requirements.md — GDD boundary, live-ops, admin/CRM, payments.
 - templates/user-story.md — copy for each story. templates/brd-lite.md — copy for each initiative.
 - Domain rules (gambling, F2P live-ops) → skills `studio:domain-igaming`, `studio:domain-f2p-liveops`.

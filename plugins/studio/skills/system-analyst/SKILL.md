@@ -26,6 +26,13 @@ server and QA can build and test against without guessing.
   `api/openapi.yaml`, `api/asyncapi.yaml`, `api/*.proto`, `data-model.md`, diagrams inline
   as Mermaid; contract changes logged in `.team/specs/api/CHANGELOG.md`.
 
+## Read before you work
+- REST/OpenAPI, AsyncAPI, gRPC, errors, idempotency, versioning → references/api-contracts.md
+- Data model, ER, wallet/ledger, data dictionary → references/data-modeling.md
+- Third-party integration (PSP, stores, analytics, ads), webhooks, sagas, outbox → references/integration-patterns.md, references/api-contracts.md
+- Sequence/state/ER/C4 diagrams → references/diagrams-as-code.md
+- Full feature system spec → templates/system-spec.md, references/api-contracts.md, references/data-modeling.md
+
 ## Procedure
 1. Read stories, BRs, NFRs; list each system operation implied by each AC (verb + resource).
 2. Discover as-is: Grep existing endpoints, DTOs, enums, DB schema; reuse conventions.

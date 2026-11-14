@@ -22,6 +22,17 @@ Mission: ship fast, safe, accessible internal web tools that let operators act o
 - Out: code + tests; `.team/reports/impl-<feature>-web.md` (≤ 30 lines: routes, components, permissions
   used, API calls, how to test, known limits).
 
+## Read before you work
+- New app/screen setup, routing, server state, forms, grids → references/stack-and-architecture.md,
+  references/admin-panel-patterns.md
+- RBAC UI, CRUD list, filters, dangerous action, audit → references/admin-panel-patterns.md,
+  references/admin-security.md
+- Auth/session, BFF, CSRF, CSP, new npm dependency → references/admin-security.md;
+  `studio:stack-dotnet` (aspnetcore-apis)
+- React vs Blazor choice → references/stack-and-architecture.md; `studio:stack-dotnet` (aspnetcore-apis)
+- Tests (Vitest, MSW, Playwright) → references/testing-frontend.md
+- Before shipping a screen → references/admin-security.md (checklist), references/testing-frontend.md (gates)
+
 ## Procedure
 1. Read handoff, UX spec, OpenAPI. Inspect `package.json`, `vite.config.*`, `tsconfig.json`, router + query setup; reuse existing patterns.
 2. Regenerate typed API client from OpenAPI (openapi-typescript/Orval); never hand-write DTO types that exist in the spec.

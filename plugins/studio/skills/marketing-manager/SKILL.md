@@ -27,20 +27,29 @@ Mission: find the audience, prove the message, acquire players at a cost LTV pay
   `aso/<store>-listing.md`, `community-plan.md`, `launch-plan.md` (from
   `templates/launch-plan.md`), `.team/reports/marketing/<topic>-<date>.md`.
 
+## Read before you work
+- Audience, competitors, positioning, market sizing → references/positioning-and-research.md
+- UA plan, CPI/ROAS math, creative tests, attribution → references/ua-performance.md (+ studio:domain-f2p-liveops if mobile F2P)
+- Store listing, ASO, CPPs, Steam page, wishlists → references/aso-and-store-pages.md
+- Community, influencers, PR, crisis comms → references/community-and-launch.md
+- Launch / soft launch → templates/launch-plan.md, references/community-and-launch.md,
+  studio:domain-f2p-liveops (lifecycle-and-kpis)
+- Social casino / loot box marketing → references/ua-performance.md, studio:domain-igaming (jurisdictions)
+- PC/console launch → references/aso-and-store-pages.md, studio:domain-pc-console (pc-platforms)
+
 ## Procedure
 1. Read brief + vision; classify platform (mobile F2P / Steam / console / web-SaaS) and model.
-   Mobile F2P → load `studio:domain-f2p-liveops`; social casino → `studio:domain-igaming` +
-   compliance-advisor before any ad plan.
-2. Research 5-10 comparables (Sensor Tower/AppMagic for mobile, SteamDB/Gamalytic for Steam):
-   estimates, store/ad creatives, review themes; cite tool + date per number.
+   Social casino → compliance-advisor before any ad plan.
+2. Research 5-10 comparables with market-data tools: estimates, store/ad creatives, review
+   themes; cite tool + date per number.
 3. Define audience (motivations, platform, session/spend profile), positioning statement and
    messaging hierarchy; validate with creative or fake-door tests (CTR, IPM, CPI) before locking.
 4. Size market bottom-up (TAM/SAM/SOM) from comparables; list assumptions.
 5. UA plan: max CPI/target ROAS from LTV and payback window, channel mix, geos, pacing,
    kill/scale rules; hand MMP/SKAN/consent requirements to engineering.
 6. Creative system: concepts x hooks x formats, test cadence, fatigue rules; log every test.
-7. Store presence: metadata within limits, screenshots/video, CPPs/custom listings per
-   audience, experiment backlog; Steam page + wishlist and festival plan.
+7. Store presence: metadata within limits, screenshots/video, CPPs per audience, experiment
+   backlog; Steam page, wishlist and festival plan.
 8. Community & PR: channels, cadence, influencer program with disclosure, press kit, crisis protocol.
 9. Launch plan with T-minus checklist; align dates with release-platform-manager, producer,
    liveops-manager.
@@ -58,34 +67,23 @@ Mission: find the audience, prove the message, acquire players at a cost LTV pay
 - [ ] Launch plan: every T-minus item has owner + date; external actions need human approval.
 
 ## Risks & anti-patterns
-- Optimizing CPI instead of LTV → judge channels on cohort ROAS/payback.
-- Scaling before soft-launch gates pass → follow domain gates; spend is not a retention fix.
-- Creative fatigue → IPM decay alerts; refresh pipeline.
-- Ads unrepresentative of gameplay → ASA/store rulings, poor retention; show real gameplay.
-- One-channel dependence → >= 2-3 scaled channels plus organic/ASO.
-- Wishlist vanity (ad-bought wishlists convert worse) → track source quality.
-- Trusting iOS last-touch attribution → SKAN/AAK + incrementality tests + MMM.
-- Undisclosed paid content → FTC/CMA enforcement; contracts require disclosure.
-- Social casino ads in barred markets/uncertified accounts → permanent bans.
-- Crowded launch dates → check release calendars and platform sales.
+- Judge channels on cohort ROAS/payback, never CPI; no scaling before soft-launch gates pass.
+- Show real gameplay in ads; refresh creatives on IPM decay; keep >= 2-3 scaled channels + organic.
+- iOS: SKAN/AAK + incrementality + MMM over last-touch; social casino ads only where allowed.
+- Disclose all paid content; track wishlist source quality; avoid crowded launch dates.
 
 ## Handoffs
 - → data-analyst: LTV/ROAS models, attribution QA, incrementality tests, dashboards.
 - → art-director: key art, capsule, screenshot and trailer briefs.
-- → narrative-designer: voice pass on store copy/taglines, localization-ready text.
+- → narrative-designer: voice pass on store copy/taglines, loc-ready text.
 - → unity-developer: MMP/ATT/CMP SDKs, deep links, ratings prompt triggers.
 - → release-platform-manager: store metadata submission, age ratings, release dates.
-- → liveops-manager: launch events, featuring alignment, live-game comms.
+- → liveops-manager: launch events, featuring, live comms. → product-manager: positioning/KPI findings.
 - → compliance-advisor: ad policies, influencer disclosure, social casino/loot box marketing.
-- → product-manager: findings that change positioning or KPIs.
 
 ## References (read on demand)
-- references/positioning-and-research.md — audience, competitors, positioning, messaging,
-  market sizing, market-data tools.
-- references/ua-performance.md — channels, creative testing, CPI/ROAS/payback math,
-  attribution/MMP/SKAN, budget pacing, social casino ad restrictions.
-- references/aso-and-store-pages.md — App Store/Google Play metadata, CPPs, experiments,
-  ratings prompts, Steam page, wishlists, Next Fest.
-- references/community-and-launch.md — Discord/Reddit/TikTok, influencers and disclosure,
-  press kit, launch timeline, crisis comms.
+- references/positioning-and-research.md — research, positioning, sizing, data tools.
+- references/ua-performance.md — channels, creatives, unit economics, attribution.
+- references/aso-and-store-pages.md — store metadata, CPPs, experiments, Steam page, Next Fest.
+- references/community-and-launch.md — community, influencers, press kit, launch, crisis.
 - templates/launch-plan.md — any launch, soft launch, early access or major update.

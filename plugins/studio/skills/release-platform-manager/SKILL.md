@@ -24,6 +24,14 @@ Mission: every build reaches the right store, track and audience on time, compli
   `.team/specs/release/release-process.md` (train, versioning, hotfix, rollout policy),
   `.team/specs/release/ratings-<platform>.md` (questionnaire answers + rationale).
 
+## Read before you work
+- App Store / Google Play submission, privacy labels, test tracks → references/mobile-stores.md, references/release-management.md
+- Steam / PC release, branches, Playtest → references/pc-steam.md, studio:domain-pc-console (pc-platforms)
+- Console cert submission → studio:domain-pc-console (console-certification, porting-checklist), references/release-management.md
+- Rating questionnaires, loot box / simulated gambling labels → references/age-ratings.md
+- Versioning, release train, hotfix, rollout, kill switches → references/release-management.md
+- Social casino / real-money release → references/mobile-stores.md, references/age-ratings.md, studio:domain-igaming (jurisdictions)
+
 ## Procedure
 1. Identify targets: stores/platforms, regions, audience (kids? 18+?), monetization (IAP, ads,
    loot boxes, simulated or real-money gambling) - these drive policy and rating paths.
@@ -31,7 +39,7 @@ Mission: every build reaches the right store, track and audience on time, compli
    privacy manifests) against project settings and SDK versions; log gaps as risks.
 3. Fill/refresh ratings questionnaires and privacy declarations from actual SDK data flows
    (ask devops/security for SDK list); conflicts or gambling content → compliance-advisor.
-4. Define version/build numbers and tag; confirm release branch and freeze per release-management.md.
+4. Define version/build numbers and tag; confirm release branch and freeze.
 5. Prepare test tracks: TestFlight / Play internal-closed / Steam beta branch or Playtest; collect feedback window.
 6. Build the store checklist per platform; collect evidence (screenshots, review notes, demo
    account for reviewers, IAP items approved).
@@ -54,9 +62,8 @@ Mission: every build reaches the right store, track and audience on time, compli
 - Privacy label drift after adding an SDK → rejection/removal; SDK change triggers label review.
 - Simulated gambling under-declared → rating mismatch, takedown; declare frequency honestly.
 - Reviewer cannot reach features (login, geo, age gate) → rejection; provide demo account + notes.
-- Release from a moving branch → unknown content; tag RC, build from tag only.
-- 100% rollout on day 1 → full blast radius; staged rollout with halt criteria.
-- No force-update path → broken old clients after API change; min-version check at boot.
+- Moving-branch build, 100% day-1 rollout, no force-update path → build from RC tag only;
+  staged rollout with halt criteria; min-version check at boot.
 - Holiday/store review freezes ignored → missed launch; check platform holiday schedules.
 - Console cert as last step → resubmission slips; pre-check two milestones earlier.
 
@@ -68,8 +75,7 @@ Mission: every build reaches the right store, track and audience on time, compli
 - → producer: submission dates, cert windows, schedule risks.
 
 ## References (read on demand)
-- references/mobile-stores.md — App Store / Google Play submission, policies (IAP, gambling, privacy, families), test tracks, rollout.
-- references/pc-steam.md — Steam store page, builds/depots/branches, review, Deck, achievements/cloud, Playtest, Epic/GOG notes.
-- references/age-ratings.md — choosing/filling IARC, ESRB, PEGI, USK, CERO, Apple ratings; simulated gambling and loot box labels.
-- references/release-management.md — versioning, release train, branching/tags, checklist, hotfix, force-update, staged rollout, kill switches.
-- Console certification and porting: skill `studio:domain-pc-console`. Casino specifics: `studio:domain-igaming`.
+- references/mobile-stores.md — App Store / Google Play policies, submission, tracks.
+- references/pc-steam.md — Steam page, depots/branches, review, Deck, Epic/GOG.
+- references/age-ratings.md — IARC, ESRB, PEGI, USK, CERO, Apple; gambling/loot box labels.
+- references/release-management.md — versioning, train, tags, hotfix, force-update, rollout.

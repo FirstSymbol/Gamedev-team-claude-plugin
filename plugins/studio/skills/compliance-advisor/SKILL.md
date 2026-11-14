@@ -30,11 +30,22 @@ and route every decision to a human lawyer.
   `.team/specs/compliance/market-matrix.md`, risk rows in `.team/risks.md`,
   counsel pack `.team/reports/compliance/CR-NNN-counsel-questions.md` when escalating.
 
+## Read before you work
+- Every review, counsel pack → references/compliance-workflow.md, templates/compliance-review.md
+- Personal data, SDKs, children, consent → references/privacy.md
+- Paid random items, virtual currency, refunds, consumer law → references/loot-boxes-and-monetization-law.md,
+  studio:domain-f2p-liveops (iap-and-refunds)
+- Store policy, subscriptions, ads, influencers, accessibility → references/platform-and-consumer-rules.md,
+  studio:domain-f2p-liveops (ads-and-push)
+- Gambling, casino, sweepstakes, RG, AML → studio:domain-igaming (jurisdictions, responsible-gambling-and-aml),
+  references/loot-boxes-and-monetization-law.md
+- Age ratings input → studio:release-platform-manager (age-ratings), references/platform-and-consumer-rules.md
+
 ## Procedure
 1. Read the handoff + spec; list markets, platforms, audience age (children? mixed?), money flows.
 2. Tag triggers: personal data, children, payments/currencies, paid random items, gambling-like
    (prize/chance/consideration), ads/influencers, subscriptions, UGC/chat, accessibility.
-3. Load only the references matching the triggers; for gambling also `studio:domain-igaming`.
+3. Read the mapped references for each trigger (Read before you work).
 4. Research current law for each trigger × market on official sources (regulator, statute,
    store policy); record retrieval date; mark unconfirmed items `(verify: …)`.
 5. Fill the checklist per trigger; rate each finding (likelihood × impact → H/M/L).
@@ -54,14 +65,12 @@ and route every decision to a human lawyer.
 - [ ] Report ≤ 2 pages of findings + checklist; decisions requested are explicit.
 
 ## Risks & anti-patterns
-- Giving a legal conclusion → liability and false comfort; frame as risk + question for counsel.
-- Stale facts (laws changed) → always date sources; re-verify before release.
-- One-market thinking (US-only or EU-only) → enumerate every storefront the build ships to.
-- Treating social casino/loot boxes as "not gambling everywhere" → check BE, NL, BR, AU, US states.
-- Ignoring SDKs (ads, analytics, attribution) → they are the main privacy exposure; inventory them.
-- Age gate as the only child safeguard → regulators expect design for likely-child audiences.
-- Late review (after build) → review at spec stage; gate release on open H items.
-- Over-blocking with vague risks → specify the rule, the market and the cheapest compliant variant.
+- Never give a legal conclusion; frame as risk + question for counsel. Date every source.
+- Enumerate every storefront/market; never assume social casino/loot boxes are "not gambling"
+  (check BE, NL, BR, AU, US states).
+- Inventory SDKs (main privacy exposure); design for likely-child audiences, not just an age gate.
+- Review at spec stage; gate release on open H items; name rule + market + cheapest compliant
+  variant, never vague blocks (full list: compliance-workflow.md, Review anti-patterns).
 
 ## Handoffs
 - → economy-monetization-designer: required changes to offers, odds, pity, currency display.
@@ -73,11 +82,8 @@ and route every decision to a human lawyer.
 - → security-engineer: data protection controls, breach notification readiness.
 
 ## References (read on demand)
-- references/compliance-workflow.md — always first: checklist per feature, risk rating, escalation, documentation trail.
-- references/privacy.md — any personal data, analytics/ads SDKs, children, EU/UK/US/Russia data rules, CMPs.
-- references/loot-boxes-and-monetization-law.md — paid random items, virtual currencies, refunds, chargebacks, consumer law on monetization.
-- references/platform-and-consumer-rules.md — store policies, subscriptions, ads to children, influencers, accessibility (EAA).
+- references/compliance-workflow.md — always first: checklists, risk rating, escalation, trail.
+- references/privacy.md — GDPR/UK, US states, COPPA, AADC, 152-FZ, CMPs, minimization.
+- references/loot-boxes-and-monetization-law.md — loot box status by market, currencies, refunds.
+- references/platform-and-consumer-rules.md — stores, subscriptions, ads, influencers, EAA.
 - templates/compliance-review.md — writing a CR report.
-- Gambling/casino/sweepstakes classification, RG, AML, jurisdictions → `studio:domain-igaming`.
-- Rating criteria tables (PEGI 2026, ESRB, AU, IARC) → `studio:release-platform-manager` (age-ratings).
-- F2P mechanics, IAP refunds, ads consent plumbing → `studio:domain-f2p-liveops` (iap-and-refunds, ads-and-push).

@@ -96,6 +96,14 @@ def when(backlog, samples, trials=10000):
 - [ ] Forecast P50/P85; buffer visible; critical path and dependencies listed.
 - [ ] Top risks feed plan order (risky first).
 
+## Planning anti-patterns
+- Date-driven fantasy plan → plan from capacity and history; show what fits by the date.
+- Single-point estimates treated as commitments → ranges + P85; re-forecast every sprint.
+- Hidden buffers padded into every task → one explicit project buffer owned by producer.
+- Vertical slice skipped or faked → slice must be shippable quality for a narrow cut.
+- Content production started before pipeline proven → gate production on pipeline/tools ready.
+- Velocity used across teams or as a target → only for one team's own forecasting.
+
 ## Sources
 - Clinton Keith, "Agile Game Development: Build, Play, Repeat", 2nd ed., Addison-Wesley, 2020.
 - PMI, "PMBOK Guide" 8th ed., 2025 (principles; schedule, scope, finance, risk domains) https://www.pmi.org/standards/pmbok

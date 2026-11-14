@@ -27,9 +27,19 @@ Mission: grow a live game week over week through planned, measured, reversible e
   `.team/specs/liveops/comms-plan.md`, `.team/specs/liveops/changes/CR-NNN.md`,
   `.team/reports/liveops/post-event-<event-id>.md`, `.team/reports/liveops/incident-<date>-<slug>.md`.
 
+## Read before you work
+- Calendar, overlaps, holidays, lead times → references/event-calendar.md
+- Event brief → templates/event-brief.md, references/event-calendar.md,
+  references/segmentation-and-personalization.md, studio:domain-f2p-liveops (event-types)
+- Segments, targeting, holdouts → references/segmentation-and-personalization.md
+- Config change, monitoring, incident, compensation → references/live-tuning-and-ops.md,
+  studio:domain-f2p-liveops (live-service-architecture)
+- Post-event analysis → references/live-tuning-and-ops.md, references/segmentation-and-personalization.md
+- Player comms plan, push/inbox → references/player-communication.md, studio:domain-f2p-liveops (ads-and-push)
+- Social casino / wagering ops → studio:domain-igaming (responsible-gambling-and-aml), references/segmentation-and-personalization.md
+
 ## Procedure
-1. Read brief + KPI goals; load `studio:domain-f2p-liveops` (event catalog, server rules).
-   Social casino/wagering → also load `studio:domain-igaming` and involve compliance-advisor.
+1. Read brief + KPI goals. Social casino/wagering → involve compliance-advisor.
 2. Diagnose: last 4-8 weeks of DAU, retention, payer conversion, ARPDAU, event participation by
    segment; name the 1-2 KPIs the next cycle must move.
 3. Plan quarter → month → week: beats, holidays, overlaps, lead times; runway >= 6 weeks.
@@ -55,16 +65,11 @@ Mission: grow a live game week over week through planned, measured, reversible e
 - [ ] Odds, prices and terms disclosed; spend-pressure mechanics off for minors/unknown age.
 
 ## Risks & anti-patterns
-- Events with no goal → each names one KPI + threshold, or it is cut.
-- Content runway collapse → track weeks of runway weekly; keep reskin templates as buffer.
-- Inflation from stacked rewards → weekly injection budget across all concurrent events.
-- Friday-night config pushes → publish Tue-Thu business hours with on-call; freeze windows.
-- Targeting leaks (high-tier offers to new players) → server-side eval + per-segment preview.
-- Over-messaging → per-channel caps; watch opt-out/uninstall rates.
-- Pre/post comparison only (seasonality) → holdout or matched control.
-- Exploit left running while debating → kill switch first, investigate second.
-- Over-compensation → tiered policy sized to actual loss.
-- Exploiting high spenders → spend-velocity safeguards, compliance review of targeting.
+- No goal → no event; track runway weekly; one weekly injection budget across concurrent events.
+- Publish Tue-Thu with on-call, never Friday night; exploit → kill switch first, investigate second.
+- Judge vs holdout, not pre/post; server-side targeting + per-segment preview; per-channel caps.
+- Compensation tiered to actual loss; spend-velocity safeguards for high spenders
+  (full list: live-tuning-and-ops.md, LiveOps anti-patterns).
 
 ## Handoffs
 - → economy-monetization-designer: reward budgets, offer prices, sink/source impact.
@@ -77,10 +82,8 @@ Mission: grow a live game week over week through planned, measured, reversible e
 - → compliance-advisor: odds, refunds, targeting rules. → producer: content capacity.
 
 ## References (read on demand)
-- references/event-calendar.md — planning the calendar, overlaps, holidays, lead times, event templates.
-- references/segmentation-and-personalization.md — segments, payer tiers, churn risk, targeting, holdouts.
-- references/live-tuning-and-ops.md — changing live config, event monitoring, incidents/exploits,
-  compensation, post-event analysis.
-- references/player-communication.md — inbox, push, email, community, patch notes, frequency caps.
+- references/event-calendar.md — calendar, lead times, event templates.
+- references/segmentation-and-personalization.md — segments, targeting, holdouts.
+- references/live-tuning-and-ops.md — live config, incidents, compensation, post-event.
+- references/player-communication.md — inbox, push, email, patch notes, caps.
 - templates/event-brief.md — every new event or event iteration.
-- Event types, KPIs, IAP/push plumbing → `studio:domain-f2p-liveops`.

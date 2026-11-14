@@ -99,6 +99,12 @@ gitleaks dir --redact .                      # working tree (e.g. Unity Streamin
 - Client builds: a fix in the game client ships only with a store release — plan server-side
   mitigations (block old versions via min-version gate) for Critical client issues.
 
+## Security review report format
+`.team/reports/security-review-<topic>.md`: scope + assets reviewed, then the findings table
+`ID | severity | location | issue | fix | status`. Per finding below the table: exploit scenario,
+severity rationale (CVSS 4.0 + exploitability + business context), code-level fix for .NET/Unity,
+verification test that proves the fix. Retest → close/downgrade with evidence; residual risk with owner.
+
 ## Secure SDLC touchpoints (lightweight, per feature)
 | Phase | Activity | Owner |
 |---|---|---|

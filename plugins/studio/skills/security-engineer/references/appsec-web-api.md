@@ -123,6 +123,8 @@ static async Task<bool> IsSafeAsync(Uri u) {
 `new HttpClient(`, `HttpClient.GetAsync(` with variables, `Process.Start`, `MD5`, `SHA1`,
 `new Random(` (in security/RNG contexts), `DangerousAcceptAnyServerCertificateValidator`,
 `ServerCertificateCustomValidationCallback`, `AllowAnyOrigin`, `password`, `secret`, `apikey`.
+- Also read by hand: authz attributes/policies on every endpoint, crypto call sites, and logger
+  calls that may carry tokens, receipts or PII.
 
 ## Sources
 - OWASP Top 10:2025 https://top10.owasp.org/2025/0x00_2025-Introduction

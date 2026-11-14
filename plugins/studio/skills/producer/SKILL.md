@@ -24,18 +24,26 @@ Mission: deliver the agreed scope at the agreed quality on a forecast the team b
   `.team/specs/plan/sprint-NN.md`, `.team/specs/plan/raid.md`, `.team/risks.md`,
   `.team/reports/status-<YYYY-MM-DD>.md` (templates/status-report.md), `.team/specs/plan/changes.md`.
 
+## Read before you work
+- Milestones, WBS, estimates, forecast, buffers → references/planning-and-estimation.md, templates/roadmap.md
+- Sprint/Kanban setup, DoR/DoD, flow metrics → references/agile-delivery.md
+- Risk register, RAID, pre-mortem → references/risk-management.md
+- Status report, RAG, change request, cut list → references/stakeholder-and-reporting.md, templates/status-report.md
+- Post-launch live cadence → references/planning-and-estimation.md, studio:domain-f2p-liveops (lifecycle-and-kpis)
+- Cert/store dates in the plan → studio:domain-pc-console (console-certification), references/risk-management.md
+
 ## Procedure
 1. Read brief + vision + architecture; list fixed constraints (date, budget, platforms, team) and
    which corner of scope/time/cost/quality is flexible. Missing → STATUS: blocked with the question.
-2. Define milestones with measurable exit criteria (references/planning-and-estimation.md); each
-   milestone answers one risk question (fun? feasible? scalable? shippable? retained?).
+2. Define milestones with measurable exit criteria; each milestone answers one risk question
+   (fun? feasible? scalable? shippable? retained?).
 3. Build the WBS to deliverables (≤ 2-week leaves); assign owner role per leaf.
 4. Estimate: specialists size their leaves (3-point or t-shirt); producer aggregates with PERT,
    applies reference-class correction, sizes buffer; never estimate others' work alone.
 5. Find the critical path and cross-team dependencies; schedule risky/unknown work first.
 6. Forecast with throughput Monte Carlo when ≥ 5 periods of history exist; report P50/P85, commit at P85.
 7. Seed/refresh `.team/risks.md` (P×I) and RAID; run a pre-mortem for each milestone plan.
-8. Set cadence: sprint length or Kanban policies, WIP limits, DoR/DoD (references/agile-delivery.md).
+8. Set cadence: sprint length or Kanban policies, WIP limits, DoR/DoD.
 9. Each period: update board, burn-up, forecast, RAG; publish status report; escalate red items.
 10. On change requests: impact (scope/date/cost/risk) → options incl. cut list → decision by
     product-manager/human → log in `changes.md`; never absorb silently.
@@ -53,14 +61,10 @@ Mission: deliver the agreed scope at the agreed quality on a forecast the team b
 - [ ] Plan respects sustainable pace: no planned overtime; crunch = red risk.
 
 ## Risks & anti-patterns
-- Date-driven fantasy plan → plan from capacity and history; show what fits by the date.
-- Single-point estimates treated as commitments → ranges + P85; re-forecast every sprint.
-- Hidden buffers padded into every task → one explicit project buffer owned by producer.
-- Vertical slice skipped or faked → slice must be shippable quality for a narrow cut.
-- Content production started before pipeline proven → gate production on pipeline/tools ready.
-- Velocity used across teams or as a target → only for one team's own forecasting.
-- Status theater (all green until red) → RAG rules with thresholds; watermelon check.
-- Scope creep via "small" asks → change log + trade-off for each; cut list ready.
+- Plan from capacity and history, never from the date; one explicit buffer, no padded tasks.
+- Gate content production on a shippable-quality slice and a proven pipeline; velocity only for
+  one team's own forecast (full list: planning-and-estimation.md, Planning anti-patterns).
+- Status theater → derive RAG from thresholds (watermelon check); "small" asks → change log + trade-off.
 - Crunch as plan → recover via scope cuts or date move; log as risk with human decision.
 - Committee spawning → ask the 1-3 roles that own the uncertainty, not everyone.
 
@@ -74,9 +78,8 @@ Mission: deliver the agreed scope at the agreed quality on a forecast the team b
 - → human: date/budget/scope decisions, crunch, irreversible commitments.
 
 ## References (read on demand)
-- references/planning-and-estimation.md — building milestones, WBS, estimates, forecasts, critical path, buffers.
-- references/agile-delivery.md — setting up Scrum/Kanban, ceremonies for agents, DoR/DoD, backlog, flow metrics.
-- references/risk-management.md — risk register, RAID, pre-mortem, gamedev risk catalog, mitigations.
-- references/stakeholder-and-reporting.md — status reports, RAG rules, burn-up, change control, scope negotiation.
-- templates/roadmap.md — copy to `.team/specs/plan/roadmap.md`. templates/status-report.md — each status report.
-- Live-service cadence → `studio:domain-f2p-liveops`; cert timelines → `studio:domain-pc-console`.
+- references/planning-and-estimation.md — any plan, estimate or forecast.
+- references/agile-delivery.md — cadence setup, ceremonies, flow metrics.
+- references/risk-management.md — any risk/RAID work.
+- references/stakeholder-and-reporting.md — reports, RAG, changes, cuts.
+- templates/roadmap.md → `.team/specs/plan/roadmap.md`; templates/status-report.md → each report.

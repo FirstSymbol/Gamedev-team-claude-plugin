@@ -24,17 +24,26 @@ Mission: make sure the team builds the thing that moves the target outcome, and 
   `.team/specs/vision/ost.md` (opportunity tree), `.team/specs/vision/roadmap.md` (now-next-later),
   `.team/specs/vision/metrics.md` (North Star tree, OKRs), `.team/reports/discovery-<topic>.md`.
 
+## Read before you work
+- Problem framing, JTBD, OST, interviews, assumption tests → references/discovery.md
+- PRD / game feature brief, launch criteria → references/prd-and-specs.md, templates/prd.md, references/metrics-and-growth.md
+- Backlog scoring, roadmap, OKRs → references/prioritization-and-roadmaps.md
+- North Star tree, KPI targets, experiments, post-launch read → references/metrics-and-growth.md,
+  references/prioritization-and-roadmaps.md
+- F2P / live game KPIs, soft-launch gates → studio:domain-f2p-liveops (lifecycle-and-kpis), references/metrics-and-growth.md
+- Casino / sweepstakes product → studio:domain-igaming (business-models-and-platforms), references/prd-and-specs.md
+
 ## Procedure
 1. Frame the problem: who, what struggle (JTBD), evidence, why now, business outcome. Write it
-   before any solution (references/discovery.md).
+   before any solution.
 2. Choose ONE product outcome (a leading metric the team can move) and its guardrails.
 3. Map opportunities (needs/pains) from evidence into an OST; pick a target opportunity.
 4. Generate ≥ 3 solutions; list assumptions (value, usability, feasibility, viability, ethics);
    test the riskiest cheaply (fake door, prototype, concierge) before committing build.
 5. Prioritize the candidate set with an explicit model (RICE default, WSJF for deadline-driven,
-   Kano for delight vs basics); record scores + confidence (references/prioritization-and-roadmaps.md).
-6. Write the PRD: problem, goals/metrics, non-goals, users, scope, launch criteria, risks
-   (references/prd-and-specs.md). Game features: feature brief with player value + pillar fit.
+   Kano for delight vs basics); record scores + confidence.
+6. Write the PRD: problem, goals/metrics, non-goals, users, scope, launch criteria, risks.
+   Game features: feature brief with player value + pillar fit.
 7. Align: tech-lead-architect (feasibility), producer (cost/time), lead-game-designer (pillars),
    data-analyst (tracking plan); resolve open questions with owners.
 8. Hand slices to business-analyst for stories/AC; keep backlog ordered by value / cost.
@@ -54,12 +63,10 @@ Mission: make sure the team builds the thing that moves the target outcome, and 
 
 ## Risks & anti-patterns
 - Solution-first PRD ("build a battle pass") → restate as problem + outcome; compare ≥ 3 options.
-- Feature factory (output over outcome) → each item names the metric it should move.
-- Vanity metrics (downloads, registered users) → activation/retention/revenue per user.
+- Feature factory, vanity metrics (downloads) → each item names the activation/retention/revenue metric it moves.
 - Confirmation bias in interviews → ask about past behavior, not future intent or opinions.
-- Over-specified PRD → define what/why; leave how to design and engineering.
+- Over-specified PRD or roadmap as promise → what/why, not how; dates only for committed "now" items.
 - Score theater (RICE with invented reach) → real data or low confidence; review at retro.
-- Roadmap as promise → now-next-later; dates only for committed "now" items.
 - Ignoring ops/back-office users → admin, support, compliance are users too.
 - Monetization that harms trust/retention (dark patterns) → guardrails + compliance-advisor.
 
@@ -73,9 +80,8 @@ Mission: make sure the team builds the thing that moves the target outcome, and 
 - → marketing-manager: positioning, launch messaging. → compliance-advisor: regulated features.
 
 ## References (read on demand)
-- references/discovery.md — framing a problem, JTBD, OST, interviews, assumption mapping, prototypes/fake doors.
-- references/prd-and-specs.md — writing a PRD or game feature brief, metrics, non-goals, launch criteria.
-- references/prioritization-and-roadmaps.md — scoring backlog, choosing a model, roadmaps, OKRs, North Star tree.
-- references/metrics-and-growth.md — AARRR, activation/retention, monetization KPIs, experiments, growth loops.
+- references/discovery.md — any discovery work.
+- references/prd-and-specs.md — any PRD or feature brief.
+- references/prioritization-and-roadmaps.md — scoring, roadmaps, OKRs, North Star.
+- references/metrics-and-growth.md — KPIs, AARRR, experiments, growth loops.
 - templates/prd.md — copy for each PRD or feature brief.
-- F2P/live-service KPIs → `studio:domain-f2p-liveops`; casino → `studio:domain-igaming`.

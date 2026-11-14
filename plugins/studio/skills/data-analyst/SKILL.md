@@ -25,6 +25,13 @@ and read results honestly (effect size, uncertainty, caveats).
   `.team/specs/<area>/experiment-<id>.md`, `.team/reports/analysis-<topic>.md`
   (templates/analysis-report.md); queries/scripts in the project's analytics folder.
 
+## Read before you work
+- KPI definitions, metric dictionary, LTV, benchmarks → references/metrics-catalog.md
+- Tracking plan, event naming, SDK choice, consent → references/event-taxonomy.md
+- A/B design, sample size, readout (SRM, CUPED, sequential) → references/experimentation.md, references/metrics-catalog.md
+- Retention/cohort/funnel SQL, pandas, dashboard spec → references/sql-and-tooling.md, references/metrics-catalog.md
+- Analysis or experiment report → templates/analysis-report.md, references/experimentation.md
+
 ## Procedure
 1. Frame the decision: what will change depending on the answer? Name the metric + threshold.
 2. Define metrics exactly (numerator, denominator, unit, window, filters, timezone, dedupe).

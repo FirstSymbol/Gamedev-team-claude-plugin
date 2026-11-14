@@ -64,6 +64,15 @@ Run before handing off any endpoint/worker. Each item is checkable in code or co
 - Memory growth: `dotnet-gcdump` diff; usual suspects: static caches without bounds, event handler leaks, large `MemoryCache` without `SizeLimit`.
 - Measure before optimizing; record numbers (before/after) in the impl report.
 
+## Pre-handoff verification
+Test matrix (per feature):
+- Unit: domain rules and invariants.
+- Integration (WebApplicationFactory + Testcontainers): happy path, validation errors, authz
+  (403 on a foreign resource), concurrency + duplicate requests for every state change.
+Commands (all green before the impl report):
+- `dotnet build -warnaserror`; `dotnet test`; `dotnet ef migrations has-pending-model-changes`.
+- Contract changed → OpenAPI diff against the previous spec; list breaking changes in the report.
+
 ## Sources
 - OWASP API Security Top 10 2023 https://owasp.org/API-Security/editions/2023/en/0x11-t10/
 - OWASP ASVS 5.0 https://owasp.org/www-project-application-security-verification-standard/

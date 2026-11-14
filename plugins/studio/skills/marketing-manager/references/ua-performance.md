@@ -108,6 +108,15 @@
   18+ / no-real-money disclaimers; age-gate landing pages.
 - Store side (age ratings for simulated gambling, regional bans) → release-platform-manager.
 
+## UA anti-patterns
+- Optimizing CPI instead of LTV → judge channels on cohort ROAS/payback.
+- Scaling before soft-launch gates pass → follow domain gates; spend is not a retention fix.
+- Creative fatigue → IPM decay alerts; refresh pipeline.
+- Ads unrepresentative of gameplay → ASA/store rulings, poor retention; show real gameplay.
+- One-channel dependence → >= 2-3 scaled channels plus organic/ASO.
+- Trusting iOS last-touch attribution → SKAN/AAK + incrementality tests + MMM.
+- Social casino ads in barred markets/uncertified accounts → permanent bans.
+
 ## Sources
 - Adjust Gaming App Insights 2026 (summary): https://gamedevreports.substack.com/p/adjust-gaming-app-insights-report
 - Liftoff - What is a good ROAS? 2026 benchmarks: https://liftoff.ai/?p=35616

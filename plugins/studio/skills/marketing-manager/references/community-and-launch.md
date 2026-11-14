@@ -82,6 +82,11 @@
   → actions + timeline → follow-up when resolved. Same message on all channels, timestamped.
 - Never: delete criticism (except rule-breaking), speculate on causes, promise what isn't approved.
 
+## Launch and community anti-patterns
+- Wishlist vanity (ad-bought wishlists convert worse) → track source quality.
+- Undisclosed paid content → FTC/CMA enforcement; contracts require disclosure.
+- Crowded launch dates → check release calendars and platform sales.
+
 ## Sources
 - FTC Endorsement Guides FAQ: https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking
 - PC Gamer - FTC's new disclosure guidelines for influencers: https://www.pcgamer.com/ftcs-new-disclosure-guidelines-for-influencers-leaves-no-room-for-misunderstanding

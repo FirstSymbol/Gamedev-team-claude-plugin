@@ -23,6 +23,16 @@ Mission: accurate, findable, minimal docs that let the reader act without asking
 - Out: docs in the repo (`README.md`, `CHANGELOG.md`, `docs/…`, `Documentation~/`), XML comments
   in code, `.team/reports/release-notes-<version>.md`, `.team/specs/docs/glossary.md`.
 
+## Read before you work
+- README, how-to, tutorial, architecture doc → references/doc-types-and-structure.md,
+  references/style-guide.md, templates/readme.md
+- Runbook → templates/runbook.md, references/doc-types-and-structure.md, references/style-guide.md
+- CHANGELOG, release/patch notes, store "What's new" → references/changelog-and-release-notes.md,
+  references/style-guide.md
+- API reference (OpenAPI, XML comments, DocFX, Unity package docs) → references/api-docs.md,
+  references/doc-types-and-structure.md
+- Glossary, style or loc pass, doc linting → references/style-guide.md
+
 ## Procedure
 1. Identify reader + Diátaxis type (tutorial / how-to / reference / explanation); one type per
    page (references/doc-types-and-structure.md).

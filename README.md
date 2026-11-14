@@ -313,6 +313,12 @@ claude plugin validate "plugins/studio"             # официальный в�
 python tests/run_triggers.py --jobs 4               # маршрутизация (тратит токены)
 ```
 
+Результаты на 2026-11-15 (v1.9.1):
+- Карты `## Read before you work` теперь у всех ролей со справочниками: добавлены 15 ролей
+  (dotnet-backend, frontend, security, tech-lead, system-, business-, data-analyst, producer,
+  product-manager, qa-lead, release-platform, marketing, liveops, compliance, technical-writer).
+  Детали из `SKILL.md` перенесены в справочники; валидатор `--strict` — 0 ошибок, 0 предупреждений.
+
 Результаты на 2026-11-15 (v1.9.0):
 - Карта обязательного чтения: в `SKILL.md` раздел `## Read before you work` (тип задачи →
   справочники), агент перечисляет прочитанное в `REFS READ`, оркестратор возвращает ответ без
