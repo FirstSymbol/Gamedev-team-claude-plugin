@@ -23,7 +23,8 @@ Pillars served: <P#>  Mechanics: <introduced / developed / tested>  Difficulty t
 | 1 | <...> | <...> | <...> | <...> | <...> | <...> |
 
 ## Encounters / puzzle parameters
-- <encounter id: goal, arena, enemy roles × counts, waves/triggers, resources>
+- <encounter id: goal, arena, foothold (player ambush | enemy ambush | vista), enemy types (≤ 3) × counts,
+  waves/triggers, cover mix (high/low), personas supported, resources>
 - Puzzle/match-3: <colours, moves, objectives, blockers, spawn weights, seed> → data: <path>
 
 ## Checkpoints & failure
@@ -40,9 +41,9 @@ Pillars served: <P#>  Mechanics: <introduced / developed / tested>  Difficulty t
 - Events: level_start, checkpoint_reached{id}, death{pos,cause}, level_complete{time,moves_left}, level_quit{pos}
 
 ## Playtest log
-| Date | Build | n | Findings | Changes |
-|---|---|---|---|---|
-| <...> | <...> | <...> | <...> | <...> |
+| Date | Build | n (fresh) | Focus question → expectation | Findings (patterns) | Changes → expected effect |
+|---|---|---|---|---|---|
+| <...> | <...> | <...> | <...> | <...> | <...> |
 
 ## Open questions
 - <question> → <owner>, due <YYYY-MM-DD>

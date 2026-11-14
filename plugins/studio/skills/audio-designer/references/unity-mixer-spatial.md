@@ -14,13 +14,15 @@ the mixer asset and code are built by unity-developer (check `git ls-files "*.mi
   via code), Device/Menu. `AudioMixerSnapshot.TransitionTo(seconds)`; settings sliders = exposed
   parameters (Master, Music, SFX, Voice, UI).
 - Master limiter -1 dBTP; set short-term/momentary loudness ceilings for combat with a full squad and a
-  quiet → loud contrast (e.g. ≥ 8 LU). Console reference for integrated loudness: Sony ASWG-R001
-  -24 LUFS ±2 (verify current revision); PC has no standard.
+  quiet → loud contrast (e.g. ≥ 8 LU). Console reference for integrated loudness: Sony guidance -23
+  LUFS ±2 home / -18 handheld (2012), ASWG-R001 reportedly -24 LUFS ±2 later (verify current revision);
+  PC has no standard. Session method → references/mix-loudness-accessibility.md.
 - Convolution reverb: Unity's built-in mixer has no convolution effect (verify for the installed
   version) → offline IR tails baked into assets, SFX Reverb approximation per zone, or a plugin (Steam
   Audio). Choice → tech-lead-architect ADR; spec zone reverb targets (RT60, pre-delay).
-- Middleware (FMOD Studio, Wwise): the same tables map to buses, snapshots/states, events and
-  parameters/RTPCs; middleware choice is an ADR, the project and integration belong to unity-developer.
+- Middleware (FMOD Studio, Wwise): same tables, mapped per references/middleware.md.
+- Built-in Unity mixer facts (6000.3 manual): one Attenuation unit per group (-80 to +20 dB); Duck
+  Volume units need ≥ 1 Send feeding them; new Sends start at -80 dB; Receive has no parameters.
 
 ## 3D settings table (one row per category; unity-developer applies)
 | Field | Guidance |
@@ -33,20 +35,42 @@ the mixer asset and code are built by unity-developer (check `git ls-files "*.mi
 | Occlusion | raycast → low-pass 22 kHz → ~1.2 kHz and -6…-12 dB for threat/world groups |
 - Conflicting rules (e.g. "motif heard through walls without occlusion" vs "motif designed to survive
   occlusion") → game-designer + art-director decide; spec both variants until then.
-- Spatializer/HRTF plugins (Steam Audio) need an ADR; check `ProjectSettings/AudioManager.asset` first.
-- Runtime variation: Audio Random Container (Unity 2023.2+): shuffle/avoid-repeat, pitch randomisation;
-  bake small gain jitter into variants if volume randomisation is missing (verify).
+- Runtime variation and voice limits → references/runtime-variation-voices.md.
+
+## Spatializer and acoustics options (Unity ships none built in; choice = ADR)
+| Plugin | Vendor | Platforms (Unity list) | Use |
+|---|---|---|---|
+| Steam Audio | Valve | Windows, macOS, Linux, Android | HRTF (custom SOFA), raycast occlusion, frequency-dependent transmission, realtime/baked reflections, baked pathing, physics-based reverb |
+| Resonance Audio | Google (open source) | Android, iOS, Web | lightweight HRTF, mobile/Web |
+| Meta XR Audio SDK | Meta | Windows, Android | Quest/VR |
+| Microsoft Spatializer | Microsoft | Windows, Android | Windows Mixed Reality heritage |
+| PHASE | Apple | iOS, macOS | Apple platforms |
+| Qualcomm 3D Audio, Vive 3DSP | Qualcomm, HTC | Windows, Android | device-specific XR |
+- Steam Audio cost: reflections/reverb are CPU-heavy → bake for mostly static scenes; GPU options
+  (Radeon Rays, TrueAudio Next) are Windows 64-bit only. Occlusion is a point-source raycast.
+- Check `ProjectSettings/AudioManager.asset` (Spatializer Plugin, Ambisonic Decoder) before proposing.
+- Spec per category: HRTF yes/no, occlusion mode, transmission, reflections (baked/realtime/off).
 
 ## Voice and radio
 - Radio DSP is code (e.g. `OnAudioFilterRead`): band ~300-3400 Hz, drive, compressor, squelch tail
   ~120 ms, stress-state static/dropouts; proximity voice 3D with a max range from game-designer.
 - Audio-designer owns parameter targets, click/carrier assets and bus routing; code → unity-developer.
 
-## Import settings (Unity manual)
-- SFX Vorbis quality ~0.5; Decompress On Load for short clips (< 1 s; decompressed Vorbis ≈ 10× memory);
-  Compressed In Memory for medium; Streaming for music, beds, long loops (≈ 200 KB overhead per stream);
-  mono for 3D; one sample rate project-wide (e.g. 48 kHz); Preload Audio Data off for rare large clips.
-  Presets per folder, validated.
+## Import settings (Unity 6 manual; presets per folder, validated by unity-developer)
+| Class | Format | Load type | Notes |
+|---|---|---|---|
+| Frequent short SFX (steps, impacts, weapons) | ADPCM (≈ 3.5× smaller than PCM, low CPU) | Decompress On Load | ADPCM decompressed ≈ 3.5× memory |
+| Medium SFX, vocals | Vorbis, quality from high down until audible, then up | Compressed In Memory | decoded on the mixer thread → DSP CPU |
+| Music, beds, long loops, VO | Vorbis | Streaming | ≈ 200 KB overhead per stream; Streaming CPU |
+| Rare large clips | Vorbis | Compressed In Memory, Preload off | load on demand → may delay first play |
+- Decompress On Load with Vorbis ≈ 10× memory - never for long clips. Chromium browsers default to
+  Decompress On Load (Web builds: budget memory for it).
+- Mono for 3D (Force To Mono is peak-normalised after downmix); one project sample rate (e.g. 48
+  kHz); Sample Rate override applies to PCM/ADPCM only; Load In Background for large boot sets.
+- Available formats depend on the build target (console codecs differ) - read the Inspector per platform.
+- Never accept a project-wide compression or sample-rate change: a bulk 8-bit/24 kHz conversion on a
+  Switch port shipped audible quality loss (Callighan, 2023). Per-platform overrides per category folder,
+  A/B against the source, art-director sign-off.
 
 ## Budgets
 - Take DSP ms, main-thread ms and voice counts from the NFR; Unity defaults: 32 real voices, 512 virtual
@@ -54,7 +78,9 @@ the mixer asset and code are built by unity-developer (check `git ls-files "*.mi
   stems exceed the real-voice count, request a raise and measure CPU first (`studio:unity-performance`).
 - Per-category voice split proposal (e.g. weapons 10, world 10, threats 4, ambient 3, music 4, UI 1);
   per-event instance caps (footsteps 8, creature vocals 6).
-- Memory proposal for sign-off: resident SFX cap (e.g. ≤ 64 MB), concurrent streams cap (e.g. ≤ 12).
+- Memory proposal for sign-off: resident SFX cap (e.g. ≤ 64 MB mobile), concurrent streams cap (e.g.
+  ≤ 12). Reference point: Scars Above capped audio memory at 250 MB on Gen 8 and low-spec PC (Audiokinetic
+  blog; verify). Census method → references/runtime-variation-voices.md.
 
 ## Sources
 - https://docs.unity.com/en-us/engine/6000.3/manual/audio/mixer/overview (snapshots, ducking, sends)
@@ -62,3 +88,6 @@ the mixer asset and code are built by unity-developer (check `git ls-files "*.mi
 - https://docs.unity.com/en-us/engine/current/manual/audio/random-container (Audio Random Container)
 - https://valvesoftware.github.io/steam-audio/doc/unity/guide.html (occlusion, transmission, reflections)
 - https://audiokinetic.com/en/blog/mastering-a-game-with-wwise-part1 (Sony ASWG-R001 -24 LUFS; verify current R001)
+- https://docs.unity.com/en-us/engine/6000.6/manual/xr/audio/spatializer-reference (spatializer plugin list)
+- https://docs.unity.com/en-us/engine/6000.3/manual/audio/mixer/inspectors (Attenuation, Send, Receive, Duck Volume)
+- https://www.gamedeveloper.com/blogs/audio-implementation-practices-to-ease-development-stress (bulk conversion pitfall, 2023)

@@ -1,6 +1,10 @@
 # Casino math (practitioner reference)
 Regulated real-money math must be certified by an accredited lab — see studio:domain-igaming
 (references/rng-and-game-certification.md). This file is the designer's math toolkit.
+GLI editions (checked 2026-11, gaminglabs.com/gli-standards, free download): GLI-11 v3.0 Gaming
+Devices (2016, land-based EGMs), GLI-19 v4.0 Interactive Gaming Systems (posted 2026-11; replaces
+v3.0 of 2020). Section numbers below are v3.0 - recheck in v4.0 and confirm which edition the
+lab and regulator apply (verify: GLI-19 v4.0 revision history).
 
 ## Definitions
 | Term | Definition |
@@ -63,6 +67,23 @@ Regulated real-money math must be certified by an accredited lab — see studio:
   insufficient as RTP evidence for high-volatility titles; use 10^8-10^10 (numpy/C#/parallel).
 - Pass rule for regression tests: |RTP_mc - RTP_exact| ≤ z_0.995·σ/√N (99%); fail = bug in
   reels, paytable, evaluator or RNG mapping.
+
+## RTP composition and near-miss weighting (lessons from real PAR sheets)
+- Small frequent pays carry most of the RTP. Worked 3-reel example (easy.vegas, 2025): total
+  98.99%, single cherry (pays 3) ≈ 32.5% of payback, any-bar (pays 35) ≈ 32.3%, top award
+  (pays 2,000) ≈ 0.76%. Tune low pays to move RTP and hit frequency; tune top pays and their
+  weights to move volatility and max-win odds. Report each pay's share of RTP in the PAR sheet.
+- Virtual-reel weighting lets a symbol's chance differ from how often it is seen. Heavier
+  weight on blanks next to the top symbol (11 stops vs 2 in the same example) makes "just
+  missed" stops far more frequent than chance would suggest; Harrigan & Dixon (2009) found such
+  mappings in real Ontario PAR sheets. Video-slot equivalent: fewer top symbols on reels 4-5
+  than on 1-3.
+- Design rule: never weight stops to manufacture near-misses; the reveal must reflect the
+  actual draw. Many regulators restrict it (verify: Nevada Gaming Regulation 14 and target
+  jurisdiction via compliance-advisor); in social casino it is still a dark pattern
+  (ethical-monetization.md).
+- Audit check: for each reel, compare P(top symbol on payline) with P(top symbol visible
+  just above/below the payline); a large ratio is a near-miss flag to explain or remove.
 
 ## Runnable example (stdlib Python): exact RTP + Monte Carlo with CI
 ```python
@@ -143,7 +164,9 @@ if __name__ == "__main__":
 - Robert C. Hannum, Anthony N. Cabot, "Practical Casino Math", 2nd ed. (UNR Institute for the Study of Gambling, 2005).
 - Edward O. Thorp, "The Mathematics of Gambling" (Lyle Stuart, 1984).
 - Wizard of Odds — house edge tables and slot math articles https://wizardofodds.com/gambling/house-edge/
-- GLI-19 Standards for Interactive Gaming Systems v3.0 (2020), §3 RNG, §4.7 payout https://gaminglabs.com/wp-content/uploads/2024/06/GLI-19-Interactive-Gaming-Systems-v3.0.pdf
+- GLI-19 Standards for Interactive Gaming Systems v3.0 (2020), §3 RNG, §4.7 payout https://gaminglabs.com/wp-content/uploads/2024/06/GLI-19-Interactive-Gaming-Systems-v3.0.pdf ; current editions (GLI-11 v3.0, GLI-19 v4.0) https://www.gaminglabs.com/gli-standards
+- Kevin A. Harrigan, Mike Dixon, "PAR Sheets, probabilities, and slot machine play", Journal of Gambling Issues 23 (2009) https://cdspress.ca/wp-content/uploads/2022/08/Kevin-A.-Harrigan-Mike-Dixon-.pdf
+- Michael Bluejay, "How slot machines work" (easy.vegas, upd. 2025-03) https://easy.vegas/games/slots/how-they-work
 - UKGC RTS changes effective 2025-01-17 (14E/14F/14G/8A), summary https://www.harrishagan.com/reminder-changes-to-remote-games-design-requirements-come-into-force-on-17-january-2025/
 - Kater v. Churchill Downs Inc., No. 16-35010 (9th Cir. 2018) https://law.justia.com/cases/federal/appellate-courts/ca9/16-35010/16-35010-2018-03-28.html
 - Osborne Clarke on PEGI 2026 criteria https://www.osborneclarke.com/insights/games-loot-boxes-get-16-plus-age-rating-europe-under-pegi-overhaul

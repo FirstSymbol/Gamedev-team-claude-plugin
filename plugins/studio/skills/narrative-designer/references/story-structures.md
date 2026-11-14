@@ -32,6 +32,30 @@
 - State: name every variable/flag (`met_ramona`, `trust_kai: int -3..3`), owner, where set,
   where read. Keep a variables table in `40-narrative/state.md`.
 
+## Standard pattern names (Ashwell 2015) - use them in docs and reviews
+| Pattern | Shape | Watch out |
+|---|---|---|
+| Time cave | heavy branching, little re-merging, many endings | cost explodes; only for short works |
+| Gauntlet | linear spine, side branches end fast (death, rejoin) | branches feel like punishments |
+| Branch and bottleneck | branches rejoin at shared beats; state carries choices | needs state tracking to matter |
+| Quest | node clusters by geography, few endings | dependencies between clusters |
+| Open map | quest with reversible travel, static roamable world | world feels static without state |
+| Sorting hat | early branching assigns one of a few linear routes | each route is a full story cost |
+| Floating modules | no spine; encounters fire by state or chance | coherence; needs storylet rules |
+| Loop and grow | central loop repeats; state unlocks/closes options | repetition fatigue |
+
+## Storylets (Short 2019; Kennedy 2017)
+- Storylet = content (a line up to a scene) + prerequisites (when it may play) + effects
+  (state it changes). Atomic and recombinable; content can be added later (live games, DLC).
+- Can rebuild classic shapes (gauntlet, bottleneck, loop-and-grow) with progress and
+  "menace" stats; prototype on index cards before tooling.
+- Pitfalls: storylets that depend on the exact route (time cave in disguise), heavy internal
+  branching inside one storylet, undefined selection rules. Define size, structure and
+  selection (player menu vs system pick) explicitly in `state.md`.
+- Resource narrative (Kennedy): drive events from resources (health, ties, progress) that are
+  scarce enough to force choices yet reproducible enough not to dead-end play; don't flatten
+  traits, currencies and story flags into one undifferentiated "quality" list.
+
 ## Choice design
 - Types: expressive (tone/personality), tactical (approach), moral (values), plot (branch).
 - A choice is meaningful if the player understands the options, outcomes differ in ways
@@ -95,6 +119,9 @@
 - Nieman Storyboard, "Harvey Smith on environmental storytelling" (2011) https://niemanstoryboard.org/2011/01/14/harvey-smith-on-environmental-storytelling-and-embedding-narrative/
 - Short, "Beyond Branching: Quality-Based, Salience-Based, and Waypoint Narrative Structures" (2016) https://emshort.blog/2016/04/12/beyond-branching-quality-based-and-salience-based-narrative-structures/
 - Yarn Spinner docs, "Storylets and saliency: a primer" https://docs.yarnspinner.dev/write-yarn-scripts/advanced-scripting/storylets-and-saliency-a-primer
-- Ruskin, "AI-driven Dynamic Dialog through Fuzzy Pattern Matching", GDC 2012 (Valve) (verify: GDC Vault)
+- Ruskin, "AI-driven Dynamic Dialog through Fuzzy Pattern Matching", GDC 2012 (Valve), slides https://cdn.fastly.steamstatic.com/apps/valve/2012/GDC2012_Ruskin_Elan_DynamicDialog.pdf
 - Hocking, "Ludonarrative Dissonance in Bioshock" (Click Nothing blog, 2007)
 - Yarn Spinner, "Yarn Spinner 3.0: What To Expect" https://www.yarnspinner.dev/blog/yarn-spinner-30-what-to-expect/
+- Ashwell, "Standard Patterns in Choice-Based Games" (2015) https://heterogenoustasks.wordpress.com/2015/01/26/standard-patterns-in-choice-based-games/
+- Short, "Storylets: You Want Them" (2019) https://emshort.blog/2019/11/29/storylets-you-want-them/
+- Kennedy, "I've stopped talking about quality-based narrative" (2017) https://weatherfactory.biz/qbn-to-resource-narratives/

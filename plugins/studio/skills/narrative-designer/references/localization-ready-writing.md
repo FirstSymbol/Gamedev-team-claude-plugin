@@ -93,11 +93,29 @@ screenshot, status(draft|final|locked), notes_for_translators`
 - Process: string freeze per milestone → export → translation → import → LQA in build
   (qa-engineer) → fixes. Late changes after freeze go through a change list with IDs.
 
-## Pseudo-localization checklist (request before first loc pass)
-- [ ] Expansion (+30–50%) and accented characters render in every screen.
+## Pseudo-localization (request before first loc pass; Microsoft globalization guidance)
+- Transform: accented/other-script characters (`a` → `å`), expand +40% as the English-source
+  heuristic (real 1-2 word strings can reach +200-400%), wrap each string in delimiters
+  (`[!! … !!]`) and optionally append a short ID hash to find the source entry.
+- Missing delimiter on screen = truncation; delimiters in the middle of a sentence =
+  concatenation; untransformed text = hard-coded string.
+- Pseudo locales: never use a real locale code; Windows `qps-ploc` (base), `qps-plocm`
+  (mirrored/RTL), `qps-ploca` (East Asian); ICU `en-XA` (accents), `en-XB` (bidi).
+  Unity Localization has its own Pseudo-Locale asset (verify options per package version).
+- [ ] Expansion and accented characters render in every screen.
 - [ ] No hard-coded strings (untranslated text = bug).
 - [ ] No truncation/overlap at longest strings; wrap/auto-size works.
 - [ ] Placeholders and plural forms resolve correctly; RTL mirror check if RTL planned.
+
+## Culturalization (IGDA LocSIG v22, Kate Edwards section)
+- Decide the depth per market: viable (nothing blocks release), legible (understood),
+  meaningful (resonates locally).
+- Screen content against four cultural variables: history, religion, ethnicity,
+  geopolitics (maps, flags, borders, place names). Flag findings in the string table
+  `notes` and route market-blocking items to compliance-advisor and producer early.
+- Text baked into textures/art can't be translated or resized → keep text as text.
+- VO localization: tag every line wild / time-synced / lip-synced before translation
+  (see dialogue-craft-and-vo.md); synced lines multiply recording time.
 
 ## Sources
 - W3C Internationalization, "Text size in translation" (IBM expansion table) https://www.w3.org/International/articles/article-text-size/index.en
@@ -106,3 +124,5 @@ screenshot, status(draft|final|locked), notes_for_translators`
 - Unity Localization 1.4 manual, Plural Formatter https://docs.unity3d.com/Packages/com.unity.localization@1.4/manual/Smart/Plural-Formatter.html
 - Unicode ICU User Guide, Formatting Messages https://unicode-org.github.io/icu/userguide/format_parse/messages/
 - Yarn Spinner docs, Line Provider https://docs.yarnspinner.dev/components/line-provider
+- Microsoft Learn, Pseudolocalization (2022) https://learn.microsoft.com/en-us/globalization/methodology/pseudolocalization
+- IGDA LocSIG, Best Practices for Game Localization v22 (2021) https://igda.org/resources-archive/best-practices-for-game-localization/

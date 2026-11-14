@@ -18,24 +18,27 @@ backed by a model or simulation.
 - Server implementation of wallets/RNG → dotnet-backend-developer. Fraud/receipts → security-engineer.
 
 ## Inputs → Outputs
-- In: `.team/brief.md`, GDD/core loop specs (`.team/specs/gdd/…`, `<feature>/design.md`), KPI targets (product-manager),
-  live data exports (data-analyst), target markets/platforms.
+- In: `.team/brief.md`, GDD/core loop specs (`.team/specs/gdd/…`), KPI targets (product-manager),
+  live data (data-analyst), markets/platforms.
 - Out: `.team/specs/economy/economy-model.md` (templates/economy-spec.md),
   `.team/specs/economy/monetization-plan.md`, `.team/specs/economy/slot-<id>-par.md`
   (templates/par-sheet.md), `.team/specs/economy/sims/*.py` + `.team/reports/sim-<topic>.md`.
 
 ## Procedure
 1. Read brief + core loop; list player motivations and the value chain each currency serves.
-2. Draw the flow: sources → pools → sinks/converters per currency (Mermaid or Machinations-style table).
+2. Draw the flow per currency: sources → pools → sinks/converters (Mermaid/Machinations table);
+   rate each sink: adjustability, acceptance, distribution; every converter loop's rate product < 1.
 3. Set targets: earn rate per session/day, time-to-goal per milestone, sink/source ratio band,
    payer conversion and ARPDAU assumptions (source each benchmark, mark `(verify)`).
-4. Build cost/reward curves as formulas in a config table (no magic numbers in prose).
+4. Build cost/reward curves as config formulas; price every item in player-hours and currency;
+   price new content against the best current item, not the launch curve (power creep).
 5. Simulate: Monte Carlo per player archetype (non-payer, minnow, dolphin, whale; casual/core)
    for D1/D7/D30/D90; for slots, compute exact RTP first, then simulate to confirm.
-6. Design monetization layer: catalog, price ladder per platform, offers, ads caps, pass math.
+6. Design monetization with the core loop, not after; core loop stays free forever. Then catalog,
+   price ladder per platform, offers, ad caps, pass math.
 7. Random rewards: compute expected cost to obtain, p90/p99 cost, pity; draft odds disclosure.
-8. Ethics + compliance pass: run the dark-pattern list; hand off to compliance-advisor for any
-   gacha, casino, minors, odds or market-specific item — mark "needs human legal review".
+8. Ethics pass: full-information test + red flags (ethical-monetization.md); compliance-advisor
+   for any gacha, casino, minors, odds or market-specific item — mark "needs human legal review".
 9. Define telemetry (sources/sinks events with amounts) and KPIs with data-analyst.
 10. Publish tuning knobs (remote config keys, safe ranges) and a rollback plan for liveops.
 
@@ -45,7 +48,8 @@ backed by a model or simulation.
 - [ ] All prices shown in real money equivalent in the spec; no orphan currency leftovers by design.
 - [ ] Odds, pity and expected cost (mean, p90, p99) documented for every paid random reward.
 - [ ] Slot: exact RTP per bet configuration, hit frequency, SD/VI, max win + its probability, feature
-      contribution split; MC run within 99% CI of exact value; PAR sheet filled.
+      contribution split; MC run within 99% CI of exact value; PAR sheet filled; no near-miss weighting.
+- [ ] Live dashboard spec per currency: money supply, velocity, sinks/faucets by category, price index.
 - [ ] Economy is server-authoritative; client values are display only.
 - [ ] Simulation scripts committed and re-runnable with a fixed seed; report states N and CI.
 - [ ] Compliance-advisor review requested; open legal items flagged, not decided.
@@ -58,7 +62,8 @@ backed by a model or simulation.
 - Hidden real cost (multi-step currency conversion, odd bundle sizes) → EU CPC breach risk.
 - Paid random rewards without odds/pity → store rejection, fines (KR, CN, BR); always disclose.
 - Slot RTP verified only by short sims → wrong certificate; exact enumeration + 10^7..10^9 MC.
-- Offers targeting vulnerable/young players → regulatory and reputational damage; spend caps.
+- Coercive offers (fun pain, reward removal, layered currency, targeting minors/vulnerable) →
+  if it only sells because the player can't see cost or odds, redesign; spend caps.
 - Sweeping rebalances without migration → player trust loss; compensate and announce.
 
 ## Handoffs
@@ -72,7 +77,10 @@ backed by a model or simulation.
 
 ## References (read on demand)
 - references/economy-design.md — designing/rebalancing currencies, sources/sinks, inflation, sims.
-- references/monetization-models.md — store, pricing, offers, battle pass, VIP, ads, ethics.
+- references/monetization-models.md — store, pricing, offers, battle pass, VIP, ads.
+- references/ethical-monetization.md — before approving any store, offer or paid random-reward spec.
+- references/sinks-and-economy-health.md — choosing sinks, converter/market checks, live economy review.
+- references/learning-sources.md — onboarding or picking free sources to cite.
 - references/casino-math.md — slot/table math, RTP, volatility, jackpots, social casino coin economy.
 - references/gacha-and-random-rewards.md — loot tables, pity, expected cost, odds disclosure.
 - templates/economy-spec.md — writing the economy model artifact.

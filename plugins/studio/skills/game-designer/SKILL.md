@@ -29,22 +29,29 @@ the spec alone.
 2. State the experience goal per mechanic as MDA aesthetics + observable behaviour.
 3. Define the loop: verbs, inputs, outputs, loop duration, win/fail, rewards, what feeds
    the meta loop. Draw it (Mermaid) in `02-core-loop.md`.
-4. Specify rules + states + parameters (spec-writing.md); every number goes to a data table.
-5. Model curves (progression/difficulty) with formulas, not hand-typed rows; record the
+4. Prototype the toy first: core verb on paper/greybox, timebox ≤ 1 week, pass bar written
+   before the test; not fun at the timebox → pivot or cut, keep the lesson (design-process.md).
+5. Specify rules + states + parameters (spec-writing.md); every number goes to a data table.
+6. Map the skill chain of each new mechanic (action → simulation → feedback → model); every
+   mastered skill needs a later use, else players stop using it (burnout).
+7. Model curves (progression/difficulty) with formulas, not hand-typed rows; record the
    formula and target time-to-X in the sheet.
-6. Balance: cost curve or DPS/TTK model → simulate (Python/C#) → flag outliers > ±10%
-   from curve (heuristic) → adjust.
-7. Flag every new source/sink/random reward to economy-monetization-designer before approval.
-8. Paper/greybox prototype the riskiest rule; feed findings back into the spec.
-9. Define telemetry + success metrics with data-analyst; post-launch tune from data.
-10. Request design review from lead-game-designer; hand approved spec to unity-developer + qa-engineer.
+8. Balance: cost curve or DPS/TTK model → simulate (Python/C#) → flag outliers > ±10%
+   from curve (heuristic) → tier list (god/garbage tiers empty) → raise the bottom first.
+9. Flag every new source/sink/random reward to economy-monetization-designer before approval.
+10. Playtest: observe silently, log problems not testers' fixes; define telemetry with
+    data-analyst, each question with the decision per answer written before collecting.
+11. Request design review from lead-game-designer; hand approved spec to unity-developer + qa-engineer.
 
 ## Quality bar
 - [ ] Each mechanic names its aesthetic goal and the pillar it serves.
 - [ ] Rules cover trigger/effect/duration/stacking/interrupts; states have no dead ends.
 - [ ] Every tunable: name, type, default, range, unit, live-tunable flag; none hard-coded in prose.
 - [ ] Curves are formula-driven with documented targets (minutes/sessions to milestone).
+- [ ] Core verb proven fun in a timeboxed prototype before numbers were tuned.
 - [ ] Balance claims backed by sim output or telemetry, not intuition alone.
+- [ ] No dominant option: an expert can't win with one choice; each strong option has a counter.
+- [ ] Random outcomes: odds stated, single-roll impact capped, perceived fairness playtested.
 - [ ] Edge cases listed (0/max, interrupt, disconnect, background, save mid-action).
 - [ ] Acceptance criteria are Given/When/Then and testable by qa-engineer.
 - [ ] Economy-touching changes acknowledged by economy-monetization-designer.
@@ -56,6 +63,7 @@ the spec alone.
 - Compulsion loop without intrinsic fun (grind, appointment, FOMO) → ethics check (frameworks.md).
 - Spec says "feels snappy" → specify ms, frames, curves, feedback events.
 - Tuning by anecdote from one playtest → require n and telemetry before big changes.
+- Helping/defending during tests or adopting testers' fixes → stay silent, log behaviour.
 - Hidden dependencies (crafting ↔ economy) → system interaction matrix in the systems doc.
 - DDA that players detect or that punishes skill → transparent assists, bounded adjustments.
 
@@ -69,6 +77,8 @@ the spec alone.
 ## References (read on demand)
 - references/frameworks.md — framing a mechanic: MDA, loops, Schell lenses, flow, agency, game feel/juice, ethics.
 - references/systems-and-progression.md — XP tables, level/unlock pacing, difficulty curves, DDA.
-- references/balancing.md — stat/cost-curve balancing, DPS/TTK, intransitive balance, simulations, telemetry tuning.
+- references/balancing.md — stat/cost-curve balancing, DPS/TTK, intransitive balance, sims, tiers/viable options, trusted randomness, metrics pitfalls.
 - references/spec-writing.md — writing a mechanic spec a Unity dev can implement without questions.
+- references/design-process.md — prototyping, skill chains, formal-element teardown, running a playtest, beginner mistakes.
+- references/learning-sources.md — choosing free courses/essays/talks to study or cite.
 - F2P meta/liveops patterns → `studio:domain-f2p-liveops`; netcode-affected mechanics → `studio:domain-multiplayer`.

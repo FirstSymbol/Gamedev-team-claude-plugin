@@ -1,0 +1,101 @@
+# Sound systems: footsteps, weapons, impacts, ambience, UI sets
+Read when: specifying a whole sound system (data contract + asset sets), not a single sound. Audible
+ranges and cue meaning → game-designer; detection/raycast code and runtime tables → unity-developer.
+Variation and voice limits → references/runtime-variation-voices.md.
+
+## Coverage audit (before estimating)
+- Asset lists written by non-audio devs typically miss 100-400 % of the events needed for reasonable
+  polish (A Sound Effect tips, 2018) - derive the list yourself from these baselines, then reconcile.
+| Source of events | Baseline |
+|---|---|
+| Animations | one sound (or explicit "silent") per animation with contact, effort or movement |
+| Environments | one bed + several spot ambiences/emitters per zone |
+| Surfaces | footsteps per gait + bodyfall/landing per surface and actor class |
+| Physics props | impact by size class + scrape/roll loop |
+| UI screens | every interactive element state (UI sound sets below) |
+| VFX / abilities | start, loop, end/impact per effect; ask artists to flag new visual assets |
+- First three rows from the source; the last three are proposals. Mark each row with its origin (anim
+  name, zone, physics material) so new content shows up as a gap.
+
+## Footsteps / surface system
+- Data contract for unity-developer: trigger = foot-plant animation events (named in the creature or
+  Asset spec), never timers; parameters `surface`, `gait` (walk, run, sprint, crouch, jump, land),
+  `actor class` (boots, bare, heavy creature), optional `wetness`, `speed`.
+- Surface source: physics material / terrain layer → surface ID table owned by audio-designer; a
+  `default` surface always exists; an unmapped surface logs a warning (silent step = bug).
+- Layers per step: impact (heel/toe) + surface texture (gravel crunch, water splash) + foley (cloth,
+  gear rattle) as a separate event per actor class, so gear changes do not multiply step sets.
+- Sets: ≥ 6 variants per surface × gait for the player; landing = its own heavier set; NPCs may share.
+- Starter surfaces (pick per game): concrete, tile, metal solid, metal grate/hollow, wood, dirt/gravel,
+  grass, mud, shallow water, snow/sand, carpet.
+- Multiplayer legibility: enemy steps read position before realism; separate assets for an enemy one
+  floor above/below or on a roof (Apex Legends interview); own steps quieter than others (proposal; levels
+  are art-director's targets); a distinct step set per character/class lets players hear who is coming
+  (Overwatch, GDC 2016).
+- Common bug: steps keep the old surface after a material change - test transitions, not only surfaces.
+
+## Weapon audio
+| Layer | Content | Plays for | Notes |
+|---|---|---|---|
+| Mechanics | trigger, hammer, bolt, magazine | close only | events from the Asset spec (OnMagOut...) |
+| Transient / crack | 1-3 ms attack, mid-high "crack" | close, mid | trim so the transient starts at sample 0 |
+| Body | 60-250 Hz punch | close, mid | ≥ 6 variants |
+| Low end | sub thump | own weapon only, 2D | do not stack on many shooters |
+| Distance sets | close / mid / far / very far (≥ 4) | by distance parameter | far = own design (less transient, more boom, slap), not close turned down |
+| Tail | interior small/large, exterior open/urban/forest/canyon | shooter environment | keep core dry; tail by environment or reverb send |
+| Shells / casings | brass on surface | close | surface-dependent set |
+| Handling | reload, switch, dry fire, low ammo, overheat | owner (+ close others) | separate events |
+- Distance bands (proposal, genre-dependent): close 0-15 m, mid 15-60 m, far 60-200 m, very far
+  200 m+; crossfade by a distance parameter, then rolloff.
+- Reference scale: Apex Legends used ≥ 4 distance layers per weapon, 16+ modelled environments (6
+  interior, 10+ exterior) and aim-dependent EQ (a gun aimed at you sounds more threatening).
+- Automatic fire: per-shot one-shots with round-robin (Unity Audio Random Container Automatic → Pulse
+  keeps a steady interval) or loop + release tail for very high rates; choose with unity-developer and
+  measure voices.
+- Own weapon: spatial blend 0.8-1 near-field layers; others fully 3D (references/unity-mixer-spatial.md).
+
+## Impacts: material matrix
+| Projectile / object ↓ × surface → | concrete | metal | wood | dirt | water | glass | flesh |
+|---|---|---|---|---|---|---|---|
+| bullet | set | set | set | set | set | set | set |
+| melee (blunt / sharp) | set | set | set | set | - | set | set |
+| physics prop (wood / metal / plastic) by size S/M/L | set | set | set | set | set | - | - |
+- Layers: transient + debris/scatter + resonance/ring (metal, glass); size class picks the set,
+  impulse picks level and whether debris plays.
+- Physics props: minimum-impulse threshold and per-object cooldown (start 50-100 ms, proposal) against
+  contact jitter spam; rolling/scrape = loop driven by speed.
+- Near-miss flyby / crack near the listener is its own event with a radius from game-designer.
+- Empty cell = explicit fallback set; list fallbacks in the spec.
+
+## Ambience
+- Bed: stereo (or ambisonic) 2D loop per zone; Dead Space used 2-3 min loops plus a randomised
+  "ambi-patch" of small panning sounds so long explorations do not repeat (2009).
+- Scattered one-shots: random position within a radius around the listener, interval 20-60 s with
+  randomisation (FMOD Scatterer; Unity Audio Random Container Automatic → Offset + Time randomisation).
+- Point emitters: mono 3D loops (machines, water, wind gaps) from environment-designer emitter intents.
+- Zone transitions: crossfade 1-3 s at portals; reverb zone change in sync; weather/time-of-day as
+  parameters on the bed, not new beds.
+- No melodies or standout events in beds; low level so cues win the mix.
+
+## UI sound sets
+| Event | Length | Rule |
+|---|---|---|
+| Navigate / hover | < 80 ms | quietest UI sound; rate-limit when scrolling lists |
+| Confirm / select | < 250 ms | one family; rising contour = gain (art-director feedback language) |
+| Back / cancel | < 200 ms | falling contour |
+| Error / denied | < 300 ms | rhythm differs (double pulse), never punishing |
+| Panel open / close, tab | < 300 ms | pair open/close as a set |
+| Reward / purchase / level-up | 0.5-2 s | tiered; skippable with visuals |
+| Notification | < 500 ms | distinct from gameplay warnings |
+| Slider tick, text typewriter | < 50 ms | rate-limit, alternate 3+ variants |
+- UI is 2D on the UI bus, plays while the game is paused (pause exemption = unity-developer), and is
+  excluded from gameplay snapshots (Downed, Stress).
+
+## Sources
+- https://www.asoundeffect.com/apex-legends-sound/ (distance layers, 16+ environments, floor-aware footsteps)
+- https://www.gamedeveloper.com/audio/weapon-sound-design-for-sci-fi-shooters (weapon events, near/far sets, 2014)
+- https://violetrecording.com/how-to-design-sound-effects-for-games/ (layers, trimming, mono positional)
+- https://gameinformer.com/b/features/archive/2009/12/11/feature-noises-in-the-dark-exploring-the-sounds-of-dead-space.aspx (ambience loops + ambi-patch)
+- https://docs.unity.com/en-us/engine/6000.6/manual/audio/random-container/ui (Pulse/Offset triggers)
+- https://asoundeffect.com/game-audio-tips (asset lists miss 100-400 %, coverage baselines, 2018)
+- https://pcgamesn.com/overwatch/overwatch-devs-on-creating-a-game-you-can-play-by-sound-and-announcing-dolby-atmos-support (unique footsteps per hero)

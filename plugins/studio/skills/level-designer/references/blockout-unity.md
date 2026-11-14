@@ -3,6 +3,25 @@
 Greyboxing = blocking out a level with simple shapes to test whether the layout supports the
 gameplay before final art. Goal: cheapest geometry that answers the playtest questions.
 
+## Blockout process (LDB "Blockout"; Yang 2017)
+1. Direction first: what the player does here, combat/non-combat, easy/hard, scary/safe.
+2. Rough sketch (any style; you will diverge from it).
+3. Gridded floor + player-scale figure (Unity capsule 2 × 1 m); coarse grid from player width
+   (1 m player → 1 or 2 m grid); walls 150-200% of figure height; passages ≥ 2× figure width.
+4. Block one room, then walk it at once with the real controller (gravity, collision, normal
+   speed - never judge by flying the Scene camera).
+5. Check: massing reads, metrics fit (doors, ramps, required jumps), flow, encounters, wayfinding;
+   MP example target 8-12 s spawn → objective (LDB).
+6. Expand, add scale figures in each new area, check sightlines from several angles, playtest
+   others (references/playtesting-iteration.md); delete and rebuild sections freely.
+7. Document: fixed dimensions vs cosmetic surfaces, what each block stands for, paint-overs.
+- Expect most first blockouts to fail their first test; that is the point of blockout (LDB).
+- Build in the engine, not in a DCC tool: collision, scripting and tests stay in-engine (LDB, Yang).
+- Kit-based projects: kit Concept ~1 wk → Proof 1-3 wk → Graybox 1-4 wk → Build-out → Polish;
+  level designers and kit artists work together from the start (Burgess, Skyrim GDC 2013).
+- Common mistakes: scale errors (most common), building the whole level before the first test,
+  no scale figures, fixating on one area, polishing blocks, blank-canvas paralysis (block one room).
+
 ## Packages (Unity 6.3 LTS; verify versions in Package Manager)
 | Package | Id | Use |
 |---|---|---|
@@ -88,3 +107,5 @@ gameplay before final art. Goal: cheapest geometry that answers the playtest que
 - Unity AI Navigation package https://docs.unity3d.com/Packages/com.unity.ai.navigation@2.0/manual/index.html (verify: latest 2.x)
 - The Level Design Book, "Blockout" https://book.leveldesignbook.com/process/blockout
 - Unity Manual, Smart Merge https://docs.unity3d.com/Manual/SmartMerge.html
+- Yang, "How to graybox / blockout a 3D video game level" (2017) https://www.blog.radiator.debacle.us/2017/09/how-to-graybox-blockout-3d-video-game.html
+- Burgess & Purkeypile, Skyrim modular level design (GDC 2013) https://www.slideshare.net/JoelBurgess/gdc2013-kit-buildingfinal

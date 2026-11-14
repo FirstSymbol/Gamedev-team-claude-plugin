@@ -21,6 +21,8 @@ Read when: sizing collisions/navigation, defining attacks and weak points, budge
 - Telegraph visible at the attack's range: big shape change + glow/sound cue, distinct per attack.
 - Per attack: range (m), telegraph / active / recovery frames at the project frame rate (e.g. 30 fps),
   cue (pose/glow/VFX/audio), root-motion distance, interrupted by (light, damage, stagger).
+- Timing ranges by role, hit reactions, hitbox/hurtbox layout, boss phases:
+  `references/combat-readability.md`.
 - Tie every attack and state to a behaviour ID in the game-designer spec; define each state's
   movement, attacks and exit before freezing.
 
@@ -30,10 +32,19 @@ Read when: sizing collisions/navigation, defining attacks and weak points, budge
   ≤ 4 influences per vertex; Generic rig unless it truly fits the Humanoid avatar.
 - Count on screen: many minions (20+) → no skeleton or ≤ 20 bones, 1 material, LODs.
 - Materials ≤ 3 per creature; textures sized by screen coverage (e.g. 1024² hero body, 512² minions).
+- Mobile tiers, root motion, ragdoll, face and LOD bone subsets: `references/unity-rig-plan.md`.
 
 ## LOD and distance
 - Switch distances from screen-height percentage; silhouette and glow must survive the last LOD;
   tiny parts (beads, threads) may vanish only if readability tests still pass.
+
+## In-engine proxy before freeze (DREDGE, 80.lv 2023; Level Design Book)
+- Ask unity-developer or level-designer for a proxy: merged spheres/capsules at real size with the
+  planned capsule and agent, in a test arena with the smallest door class and tightest corridor.
+- Check: size feel next to the player, turning in the tightest corridor without clipping walls
+  (defect G-TURN), fit in the planned conditions (shallow water, darkness, fog), read distance.
+- Expect change: DREDGE reports very few monsters survived their first iteration once played; budget
+  one proxy round before freezing the spec, not after modeling.
 
 ## Multiplayer (host- or server-authoritative AI)
 - Prefer in-place clips + server-driven movement; root motion only for short committed moves (lunges).
@@ -46,3 +57,5 @@ Read when: sizing collisions/navigation, defining attacks and weak points, budge
 - https://docs.unity3d.com/Manual/FBXImporter-Rig.html (Generic/Humanoid, skin weights)
 - https://www.gamedeveloper.com/design/enemy-attacks-and-telegraphing
 - https://www.gamedeveloper.com/game-platforms/designing-for-difficulty-readability-in-arpgs
+- https://80.lv/articles/tidal-terrors-designing-the-monsters-of-dredge/ (in-game blockouts, 2023)
+- https://book.leveldesignbook.com/process/combat/enemy (test arena, prototype, playtest)

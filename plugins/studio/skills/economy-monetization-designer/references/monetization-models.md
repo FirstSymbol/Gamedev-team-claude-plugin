@@ -9,6 +9,10 @@
 | LTV(d) | Σ_{t=0..d} ARPDAU(t) × retention(t) | cohort-based; cap horizon (D180/D365) |
 | Net revenue | gross × (1 - store fee) - VAT/GST | store fees differ by program/region (below) |
 - Genre benchmarks (conversion, ARPDAU, D1/D7/D30) → studio:domain-f2p-liveops; cite source + year.
+- Revenue mix by genre, IAP / ads (Unity guide, 2026-08; approximate, vendor data): hypercasual
+  5-15 / 85-95%, casual 40-60 / 40-60%, hybrid-casual ~45 / 55%, midcore 55-65 / 35-45%,
+  RPG/strategy 60-80 / 20-40%. Same guide: ~5% of players drive > 50% of IAP revenue - so
+  design IAP and ad levers together and model payer tiers, not an average player.
 - Store commission (checked 2026-11): Apple 30% standard, 15% Small Business Program (< USD 1M
   proceeds) and subscriptions after year 1. Google Play: new structure in EEA/UK/US from
   2026-06-30 and AU/JP from 2026-09-30 - IAP 20% (new installs) / 25% (existing installs) + 5%
@@ -111,20 +115,9 @@ too tight; add 300 XP weekly-challenge average/day -> 38 days (69%) OK; casual 4
   rational choice; keep every pack honest in gems-per-USD.
 - Charm pricing (.99) and bundle framing are fine; misleading quantity/price claims are not.
 
-## Ethical lines and dark patterns to avoid
-| Pattern | Why it is a problem | Instead |
-|---|---|---|
-| Fake/resetting countdowns, fake scarcity | deceptive (EU UCPD, FTC Act §5) | real end dates |
-| Obscured prices (multi-step currency conversion) | CPC 2025 principles 1-2 | show real-money equivalent |
-| Confirmshaming, nagging pop-ups after "no" | manipulative design | one decline = cooldown |
-| Accidental purchases (one-tap, button placement swaps) | Epic/FTC 2022: USD 245M refunds | confirm step, undo window |
-| Hidden or hard cancellation | auto-renew laws, FTC enforcement | in-app cancel path |
-| Pay-to-skip frustration you engineered | trust loss, regulator focus on "pay to progress" | tune friction for non-payers first |
-| Paid random items for minors | FTC/HoYoverse 2025 (under-16 consent), Brazil 2026 ban | gate by age, direct purchase alternative |
-| Escalating offers to high spenders with no limits | harm to vulnerable consumers (CPC principle 7) | spend limits, cool-offs, cap offers |
-| Near-miss visuals in random rewards | gambling-like cue | neutral reveal |
-| Disguised ads, fake close buttons | Google Play ads policy | standard close, labelled ads |
-- Rule: if a mechanic only works because the player misunderstands cost or odds, redesign it.
+## Ethics
+- Dark-pattern red flags, full-information test and review procedure: ethical-monetization.md
+  (run it on every store, offer and random-reward spec).
 - Every monetization spec gets a compliance-advisor review before build ("needs human legal review"
   for market-specific go/no-go).
 
@@ -136,7 +129,6 @@ too tight; add 300 XP weekly-challenge average/day -> 38 days (69%) OK; casual 4
 - Steamworks, Pricing https://partner.steamgames.com/doc/store/pricing
 - Commission guidance on art. 6a Directive 98/6/EC (2021) https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52021XC1229(06)
 - Google Play policy: Ads (interstitials, 15-second rule) https://support.google.com/googleplay/android-developer/answer/9857753
-- FTC, Epic Games settlements (2022) https://www.ftc.gov/news-events/news/press-releases/2022/12/fortnite-video-game-maker-epic-games-pay-more-half-billion-dollars-over-ftc-allegations
-- FTC business blog on HoYoverse/Genshin settlement (2025-01) https://ftc.gov/business-guidance/blog/2025/01/level-tips-businesses-ftcs-settlement-genshin-impact-developer-hoyoverse
+- Unity, "How to design a game economy that supports IAP, hybrid, and D2C transactions" (2026-08) https://unity.com/resources/game-economy-design-guide
 - CPC Network key principles on in-game virtual currencies (2025), summary https://www.zwillgen.com/gaming/cpcn-announces-virtual-currency-consumer-protection-guidelines/
 - Deconstructor of Fun https://www.deconstructoroffun.com/ ; GameRefinery (feature/monetization trends) https://www.gamerefinery.com/

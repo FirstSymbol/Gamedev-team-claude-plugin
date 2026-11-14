@@ -63,6 +63,7 @@
   shape/label. Support dynamic text size where UI allows.
 - Subtitles: speaker names, ≤ 2 lines on screen, adjustable size/background, include
   important sound cues (Game Accessibility Guidelines; Xbox Accessibility Guidelines).
+  Line length and reading-speed numbers → dialogue-craft-and-vo.md.
 
 ## Microcopy spec format (per screen, CSV or table)
 | String ID | Screen/element | Text (EN) | Max chars | Context for translators | Variants/states |

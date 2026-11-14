@@ -22,6 +22,8 @@ Model: <real-money | social | sweepstakes>. Jurisdictions: <list>. Evaluator bui
 | SD, VI (90%) | | |
 | Feature trigger (1 in N) / avg feature win | | |
 | Max win, P(max win) | | |
+| RTP share: top 5 pays / top award | | |
+| Near-miss ratio per reel (top symbol adjacent vs on line) | | explain any > 1 |
 | Min RTP across configurations | | must be ≥ regulatory floor |
 
 ## Verification

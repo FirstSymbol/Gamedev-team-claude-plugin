@@ -65,11 +65,16 @@ flowchart LR
 | Curve | Formula | Feel | Use |
 |---|---|---|---|
 | Linear | c0 + k·n | flat, predictable | consumables, early levels |
+| Triangular | nth unit costs c0·n; total c0·n(n+1)/2 | gently rising | first guess for upgrades, extra slots (Schreiber L2) |
 | Polynomial | c0·n^p (p 1.5-2.5) | steadily harder | XP per level |
 | Geometric | c0·g^n (g 1.05-1.2) | explosive late | idle games, upgrade levels (needs prestige reset) |
 | Piecewise | table per band | designer control | real games: polynomial early, geometric late |
 - Pair curves: if income grows geometrically (idle), costs must grow faster (g_cost > g_income)
   or progress becomes trivial.
+- Chained conversions combine (Schreiber 2010, L2): linear × linear = linear (rates multiply);
+  two equal triangular curves cancel to linear (triangular XP per level + triangular points per
+  upgrade = flat XP per point); exponential beats triangular. Compute the end-to-end rate
+  (e.g. coins per hour → upgrades per hour) before tuning any single curve.
 - Keep curves in config (ScriptableObject/remote config), not code; version each change.
 
 ## Inflation control toolbox
@@ -80,6 +85,8 @@ flowchart LR
 - Prestige/rebirth: resets progress for permanent multipliers (idle genre standard).
 - Trading friction: marketplace fee (5-15% typical, verify per title), listing caps, trade locks.
 - Never retroactively devalue purchased currency; inflate sink prices only for new content.
+- Full sink catalogue with adjustability/acceptance/distribution ratings, feedback patterns,
+  converter-loop check and live dashboard: sinks-and-economy-health.md.
 
 ## Archetype simulation (Monte Carlo)
 - Model per day: sessions ~ distribution from data (or assumption), earnings per session,
@@ -140,6 +147,7 @@ if __name__ == "__main__":
 ## Sources
 - Joris Dormans, Ernest Adams, "Game Mechanics: Advanced Game Design" (New Riders, 2012) — Machinations framework.
 - Machinations documentation https://machinations.io/docs/
+- Ian Schreiber, "Game Balance Concepts" Level 2: Numeric Relationships (2010) https://gamebalanceconcepts.wordpress.com/2010/07/14/level-2-numeric-relationships/
 - Daniel Cook, "Value chains" (Lost Garden, 2021) https://lostgarden.com/2021/12/12/value-chains/
 - CPC Network key principles on in-game virtual currencies (2025-03-21), summary https://www.zwillgen.com/gaming/cpcn-announces-virtual-currency-consumer-protection-guidelines/
 - Apple App Review Guidelines 3.1.1 (currencies may not expire) https://developer.apple.com/app-store/review/guidelines/

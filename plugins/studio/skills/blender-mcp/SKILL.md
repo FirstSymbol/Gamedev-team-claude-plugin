@@ -63,3 +63,5 @@ with numbers and `look` before anyone reports it. Preloaded by `blender-mcp-arti
   after an MCP/add-on change; before opening or closing Blender.
 - references/tools.md — before the first `execute_blender_code`/`look`/asset call in a task.
 - references/export-verify.md — before a live push, an FBX export, or reporting any visual result.
+- references/bpy-performance.md — script loops over >10k verts/loops/keys, nears the time limit,
+  builds meshes/F-curves in bulk, or reads modifier/Geometry Nodes results.

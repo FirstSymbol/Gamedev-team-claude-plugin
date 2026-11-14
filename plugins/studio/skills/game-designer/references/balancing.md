@@ -97,8 +97,57 @@ print(sum(duel(dict(hp=100,dmg=25,rate=2,acc=.8), dict(hp=80,dmg=15,rate=3,acc=.
 - Prefer buffing underused options over nerfing popular ones when both fix the gap (players
   react worse to nerfs; practitioner consensus).
 
+## Viable options and fairness (Sirlin, "Balancing Multiplayer Games", 2014)
+- Balanced = many options viable at expert level. Fair = equally skilled players have ~equal
+  odds with any *starting* choice (character, faction, deck). Mid-game pickups need not be fair.
+- Dominant-option test: can an expert win consistently with one move/unit/build? Then the
+  option space is fake, whatever its size.
+- Yomi layer 3: each strong option has a counter, and that counter has a counter; layer 4
+  loops back to the original. Missing layer 3 hints at a hidden dominant option.
+- Tier method: sort options into god / top / middle / bottom / garbage. Goal: god and
+  garbage tiers empty, remaining tiers compressed. Fix god-tier first, then raise garbage.
+- Treat the top tier as the intended power level; raise the bottom toward it rather than
+  nerfing everything down (complements the buff-over-nerf rule above).
+- New or uncertain mechanic: ship to testers slightly overtuned, then tune down; the ceiling
+  shows faster and weak new options go unnoticed. Discount testers' first reactions to nerfs.
+- Remove chaff: options never viable in any context confuse players; cut or redesign.
+- Make options differ on many axes (damage, speed, range, cost, timing) so they are hard
+  to compare and each wins somewhere. Fix bad matchups locally, not with hidden stat patches.
+- Fewer starting options = balanceable; large rosters/customisation multiply pairs (n² matchups).
+- Expert intuition beats formal analysis for unsolvable games: hire or consult experts,
+  keep balancing until ship (Sirlin part 4).
+
+## Randomness players trust (Schreiber, Game Balance Concepts L5, 2010)
+- Players misread odds: they expect alternation, see streaks as rigged, overweight rare
+  memorable events, credit wins to skill and losses to luck, anchor on the biggest number.
+  A 3-in-a-row repeat in 6 coin flips is common; a new player calls it a bug.
+- Mitigate: cap the impact of any single roll; explain why a bad outcome happened and what
+  the player could do; show actual results next to stated odds (Tetris-style piece counts);
+  make streaks positive (streak bonuses) rather than punishing their end.
+- Any skewing of displayed vs real odds (e.g. treating 75% as higher) is a deliberate
+  ethics decision: document it; never for paid randomness (economy-monetization-designer +
+  compliance-advisor own disclosed odds).
+- Tech pitfalls for the spec: seed space too small (predictable runs), save/reload
+  re-rolling, naive shuffles that bias positions, client-side RNG desync in multiplayer
+  (server or single authority). Plan seed/save policy with unity-developer.
+
+## Metrics pitfalls (Schreiber, Game Balance Concepts L8, 2010)
+- Write the questions and what each possible answer would make you do *before* collecting.
+- Report median and spread, not only mean: mean 5 min / median 6 min tutorial time means a
+  fast minority (possible exploit) pulls the mean down.
+- Popularity and win rate diverge; read both per option.
+- Correlation ≠ causation (reverse cause, shared cause, small-sample coincidence).
+- Metrics say what, not why: pair with observation (design-process.md).
+- Metrics climb to a local peak; big design leaps come from intuition and prototypes.
+- Sample must match the target audience; staff/enthusiast data skews.
+- Balance-affecting A/B tests in competitive modes are unfair to players; test cosmetics or
+  use separate queues (data-analyst owns test design).
+
 ## Sources
 - Schreiber, "Game Balance Concepts" (2010), Level 3: Transitive Mechanics and Cost Curves https://gamebalanceconcepts.wordpress.com/2010/07/21/level-3-transitive-mechanics-and-cost-curves/
 - Schreiber & Romero, "Game Balance" (CRC Press, 2021) — transitive/intransitive chapters, payoff matrices
 - League of Legends Wiki, "Armor" (damage reduction formula) https://leagueoflegends.fandom.com/wiki/Armor
 - Schreiber, "Math for Game Programmers: Balancing TCGs With Algebra, Not Magic", GDC https://gdcvault.com/play/1023564
+- Sirlin, "Balancing Multiplayer Games" parts 1-4 (2014) https://www.sirlin.net/articles/balancing-multiplayer-games-part-2-viable-options , https://www.sirlin.net/articles/balancing-multiplayer-games-part-3-fairness
+- Schreiber, Game Balance Concepts L5 "Probability and Randomness Gone Horribly Wrong" https://gamebalanceconcepts.wordpress.com/2010/08/04/level-5-probability-and-randomness-gone-horribly-wrong/
+- Schreiber, Game Balance Concepts L8 "Metrics and Statistics" https://gamebalanceconcepts.wordpress.com/2010/08/25/level-8-metrics-and-statistics/

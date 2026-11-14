@@ -28,6 +28,30 @@ Read when: writing the dressing and story sections of a room/zone spec, or prop 
 - Every vignette lists its props, positions (grid cell), read distance and the narrative fact it supports.
 - Hero objects of a room (interactables, threats) stay the focus: benches low and dark along walls,
   no glints next to them; light leads to them.
+- Place by use, not by grid: pulled-out chair = someone sat; scuffs trace foot traffic; objects with
+  no use read as a museum display (Kislitsin, 80.lv 2025). Wear causes: worldbuilding-wear-scale.
+- Separate setting from inhabitants: the kit is the setting; who lives there now is dressing, so one
+  kit carries several stories (Burgess, GDC 2013).
+
+## Story facts: what to say and where (LDB "Storytelling"; Jenkins; Carson)
+1. List the vital facts only (what the player must know); cut secondary lore to notes or nothing.
+2. Order them by dependency: a fact that needs another comes later; a fact placed after a related
+   event hits harder. Map each fact to a beat on the level-designer's critical path.
+3. Give each vital fact ≥ 2 carriers (vignette + light, prop + note, sign + sound): players miss
+   things, so embedded story is redundant (Jenkins, "embedded narrative").
+4. Prefer facts the player acts on (a jammed door explains the detour) over facts only seen (LDB).
+5. Optional facts go on side routes and in dead-end rewards, never as the only path signal.
+- Environmental storytelling shows past, static events; present action needs scripting
+  (→ narrative-designer, unity-developer).
+- "Where am I?" answered within ~15 s of entering a new zone by its identity props and light;
+  then the player's role (Carson 2000).
+- Restraint: keep unimportant corridors plain; save one ornate or lit detail to lure players on;
+  nudge one element out of line - perfect grids and symmetry read artificial (Carson 2000).
+- Revisits: change the space (damage, light, occupants) so time is felt; persist player damage.
+- Clustering method (LDB): duplicate one element, then scale, rotate and offset copies into an
+  asymmetric group; repeat at smaller scale around it (fractal), instead of scattering singles.
+- Mistakes: "cool" props with no story job, unanchored alien spaces with no familiar reference,
+  every surface ornamented, rust or grime with no cause (Kislitsin 2025).
 
 ## Example prop lists per room type (industrial/research setting; adapt to the game)
 | Room | Fixtures | Clutter | Story hooks |
@@ -41,7 +65,12 @@ Read when: writing the dressing and story sections of a room/zone spec, or prop 
 | Locker room | lockers, benches, hooks | coats, helmets, towels | lockers emptied in a hurry |
 
 ## Sources
-- Smith, Worch "What Happened Here? Environmental Storytelling", GDC 2010 - https://www.gdcvault.com/play/1012647 (verify session id)
+- Smith, Worch "What Happened Here? Environmental Storytelling", GDC 2010 - https://www.gdcvault.com/play/1012647
 - https://niemanstoryboard.org/2011/01/14/harvey-smith-on-environmental-storytelling-and-embedding-narrative/
 - https://80.lv/articles/defining-environment-language-for-video-games/ (environment language, affordance)
 - https://book.leveldesignbook.com/process/env-art (env art keeps gameplay functional; clustering)
+- https://80.lv/articles/3d-environment-artist-on-what-makes-environments-believable/ (Kislitsin, 2025)
+- https://www.slideshare.net/JoelBurgess/gdc2013-kit-buildingfinal (setting vs inhabitants, GDC 2013)
+- https://book.leveldesignbook.com/process/env-art/storytelling (vital facts, dependency, act on facts)
+- https://web.mit.edu/~21fms/People/henry3/games&narrative.html (Jenkins, embedded narrative)
+- https://www.gamedeveloper.com/design/environmental-storytelling-creating-immersive-3d-worlds-using-lessons-learned-from-the-theme-park-industry (Carson 2000)

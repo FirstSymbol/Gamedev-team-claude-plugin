@@ -74,6 +74,20 @@ Pillars served: <P1, P3>   Depends on: <paths>   Related ADRs: <paths>
 - Prefer tables, state diagrams (Mermaid allowed), annotated mockups over prose.
 - Include telemetry: which events prove the feature works (hand to data-analyst).
 
+## Classic doc guidance still valid (Ryan, "The Anatomy of a Design Document", 1999)
+- Concept doc (greenlight audience): 1-2 pages; one-sentence pitch (title, genre, setting,
+  platform, edge); player experience in 2nd person ("you sneak…"); key features; no generic
+  claims ("great graphics") unless they are the edge. Our `01-vision.md` covers this.
+- Functional spec: describe from the player's view in verbs (shoot, select), not UI
+  gestures (click, drag); intent, not implementation; one summary paragraph at the top of
+  each section; no target page count; it is a spec, not a sales pitch.
+- Changes during build are expected: record them in the doc (changelog), tell every reader;
+  a changed functional spec can invalidate the tech spec and schedule → producer re-estimate.
+  A changed core vision → new concept doc, not patches.
+- Shared ownership of the doc makes critique target the design, not its author.
+- Valve's Half-Life doc reached 200+ pages kept by one dedicated writer (Birdwell, 1999);
+  big docs need an owner whose job is to keep them true, or they rot.
+
 ## Feature spec vs GDD section
 - GDD section = *what the system is* (stable reference). Feature spec = *what we build this
   milestone* (slice, acceptance criteria, out of scope). Feature specs link to GDD sections;
@@ -94,3 +108,5 @@ Pillars served: <P1, P3>   Depends on: <paths>   Related ADRs: <paths>
 - Schell, "The Art of Game Design: A Book of Lenses", 3rd ed. (CRC Press, 2019) — chapter on design documents
 - Rogers, "Level Up! The Guide to Great Video Game Design", 2nd ed. (Wiley, 2014) — GDD and one-sheet/ten-pager formats
 - Fullerton, "Game Design Workshop", 4th ed. (CRC Press, 2018) — design documentation chapter
+- Ryan, "The Anatomy of a Design Document" Part 1 (1999) https://www.gamedeveloper.com/design/the-anatomy-of-a-design-document-part-1-documentation-guidelines-for-the-game-concept-and-proposal ; Part 2 https://www.gamedeveloper.com/design/the-anatomy-of-a-design-document-part-2-documentation-guidelines-for-the-functional-and-technical-specifications
+- Birdwell, "The Cabal" (1999) https://www.gamedeveloper.com/design/the-cabal-valve-s-design-process-for-creating-i-half-life-i-

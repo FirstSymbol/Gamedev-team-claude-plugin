@@ -1,5 +1,6 @@
 # Humanoid characters: player characters, gear, first-person arms
-Read when: speccing a player character body, class gear, FP arms, or a humanoid enemy sharing the rig.
+Read when: speccing a player character body, proportion system, gear/cosmetic slots, FP arms, or a
+humanoid enemy sharing the rig. General rig decisions: `references/unity-rig-plan.md`.
 
 ## Take from art direction and game code first
 - Player height, gear set (helmet, mask, vest, backpack), class differentiation rules, accent colours,
@@ -21,6 +22,37 @@ Read when: speccing a player character body, class gear, FP arms, or a humanoid 
 | Foot length | 0.152 | 0.27 |
 - Gear adds volume: vest +0.05-0.08 m per side of torso depth, backpack 0.15-0.25 m behind, helmet
   +0.03-0.05 m. Keep the capsule honest: gear inside it in top view, backpack ≤ 0.1 m over.
+
+## Proportion systems (heads tall; head = chin to crown; pick one per project)
+| System | Heads | Fits | Consequences |
+|---|---|---|---|
+| Realistic | ~7.5 | realistic shooters, sims | table above applies |
+| Idealized | 8 | heroic realism | longer legs, same rig |
+| Heroic | 8.5 | action heroes, bosses | bigger chest, longer legs |
+| Stylized | ~4-6 (verify: style guide) | cartoon, mobile | head/hands carry the read at small size |
+| Chibi / super-deformed | ~2-3 (verify: style guide) | mobile, icons | short limbs: library clips clip into the head/body |
+- Realistic rules of thumb: legs 3.5-4 heads, arms ~3 heads, hand length = face length.
+- Below ~6 heads, realistic mocap retargeted to Humanoid makes hands hit the head and body: budget
+  custom clips or adjusted muscle limits (verify: on a test retarget).
+- Eye height, capsule and FP camera follow the chosen system; never mix systems between the player
+  body and its FP arms.
+
+## Customization and gear slots
+| Slot | Typical items | Attach | Envelope (max offset from body) |
+|---|---|---|---|
+| Head / Face | helmet, hat, hair, mask | rigid on Head | +0.05 m; never above the class crest |
+| Torso outer | vest, coat, armour | skinned to body skeleton | +0.08 m per side |
+| Shoulders | pauldrons | rigid on UpperArm/Shoulder | +0.06 m |
+| Back | backpack, cape, quiver | rigid on UpperChest (cape: cloth/Phys_) | 0.25 m behind |
+| Hands / Legs / Feet | gloves, trousers, boots | skinned | +0.02-0.03 m |
+| Hip | holsters, pouches | rigid on Hips | +0.08 m |
+- Envelopes are starting values; the worst-case combination (largest item in every slot) must pass
+  the capsule, black-fill class test and FP sleeve check.
+- Gameplay identity (class, team) lives in ≥ 2 slots cosmetics cannot override; cosmetics stay inside
+  the class envelope.
+- Skinned gear shares the body skeleton and is merged into one SkinnedMeshRenderer at runtime
+  (unity-developer); body regions under gear are hidden by a region mask to stop poke-through.
+- Per slot list: attach bone, hide-mask regions, tri and texture budget, which slots conflict.
 
 ## Rig decision (third person)
 - Humanoid avatar when retargeting a locomotion library: 15 required bones (Hips, Spine, Head, L/R
@@ -56,6 +88,8 @@ Read when: speccing a player character body, class gear, FP arms, or a humanoid 
 
 ## Sources
 - Winter D.A., Biomechanics and Motor Control of Human Movement, segment lengths after Drillis & Contini (1966) (verify edition)
+- https://en.wikipedia.org/wiki/Body_proportions (7.5 / 8 / 8.5 heads; legs, arms, hands in heads)
+- https://docs.unity.com/en-us/engine/current/manual/assets-and-media/asset-types/models/creating-dccassets/modeling-optimized-characters (one SkinnedMeshRenderer per character)
 - https://docs.unity3d.com/Manual/AvatarCreationandSetup.html (Humanoid avatar)
 - https://docs.unity3d.com/Manual/ConfiguringtheAvatar.html (required bones, T-pose)
 - https://forums.unrealengine.com/t/arms-vs-bodies-which-is-better-for-multiplayer-shooters/72956 (practitioner trade-offs)

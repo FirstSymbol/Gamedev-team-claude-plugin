@@ -6,7 +6,29 @@
 - Interaction matrix across systems (rows affect columns): mark `+` amplifies, `-` dampens,
   `$` touches economy (→ economy-monetization-designer). Review any cell with feedback loops.
 - Feedback loops: positive (rich get richer → snowball; add catch-up, caps, decay) vs
-  negative (stabilising → rubber-banding; keep skill expression).
+  negative (stabilising → rubber-banding; keep skill expression). Loops the player can see
+  and steer (trading, targeting the leader) feel fairer than hidden ones (Schreiber GBC L7).
+- Sum type per mode: positive-sum (power grows: builders), zero-sum (power moves: poker),
+  negative-sum (power shrinks: attrition). It sets game length and comeback odds.
+
+## Diagram the system before tuning it (Machinations vocabulary; Dormans 2012)
+| Node | Role | Example |
+|---|---|---|
+| Source | creates resource | XP per kill, ore per tick |
+| Pool | stores | inventory, HP, mana |
+| Drain (sink) | destroys | repair cost, ammo use, decay |
+| Converter / Trader | changes A→B / swaps between players | crafting, market |
+| Gate | routes by weight or chance | loot table, branch |
+| Register | computes a value from state | power score, difficulty level |
+- Resource connections move stuff; state connections change rates or trigger nodes when a
+  pool crosses a threshold. Every feedback loop is a state connection back into a flow.
+- Pattern names to look for (Adams & Dormans pattern library; verify list in thesis/book):
+  engine (resource growth), friction (drain that scales with progress), escalating
+  challenge, attrition, stopping mechanism (diminishing returns on repeated action).
+- Workflow: sketch nodes on paper or in Machinations → run many random playthroughs →
+  read pool curves over time → only then write the parameter table. Anything that is a
+  currency, price or paid sink → economy-monetization-designer owns the model; you supply the
+  gameplay sources/sinks and their rates.
 
 ## Progression curve formulas
 Design **time first, XP second**: target play time per level `T(L)`, expected XP rate
@@ -60,6 +82,13 @@ with open("xp_table.csv", "w", newline="") as f:
   a spike right after a new mechanic is introduced.
 - Measure: attempts per success, fail reasons, quit-after-fail rate, time-to-complete
   distribution (not just mean). For puzzle levels see level-designer's casual reference.
+- Perceived difficulty ≈ (content skill + power demand) − (player skill + power); skill and
+  power substitute, so a stuck player can be helped by gear or by practice (Schreiber GBC L7).
+- Per-area pattern: entry jump → gradual player power gain → boss spike → reward. Space areas
+  on a slightly increasing time curve; front-load new toys, spread power gains.
+- Reward deliberate actions; arbitrary rewards (login trophies) cheapen earned ones.
+- Before retuning a whole curve, check whether one power-up or checkpoint fixes the spot.
+- Set difficulty options with fresh testers ("easy" judged by experts is never easy).
 
 ## Dynamic difficulty adjustment (DDA)
 | Approach | Example | Pros | Cons / rules |
@@ -89,3 +118,6 @@ with open("xp_table.csv", "w", newline="") as f:
 - Hunicke & Chapman, "AI for Dynamic Difficulty Adjustment in Games" (Hamlet) https://users.cs.northwestern.edu/~hunicke/pubs/Hamlet.pdf
 - Booth, "The AI Systems of Left 4 Dead", AIIDE 2009 keynote (Valve) (verify: slides on valvesoftware.com publications)
 - Chen, "Flow in Games (and Everything Else)", CACM 2007
+- Schreiber, Game Balance Concepts L7 "Advancement, Progression and Pacing" (2010) https://gamebalanceconcepts.wordpress.com/2010/08/18/level-7-advancement-progression-and-pacing/
+- Machinations docs, Framework basics https://machinations.io/docs/framework-basics
+- Dormans, "Engineering Emergence" (PhD thesis, UvA, 2012) https://eprints.illc.uva.nl/id/eprint/2118/

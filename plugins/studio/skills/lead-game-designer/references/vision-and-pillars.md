@@ -29,6 +29,9 @@
 - Pillar audit per feature: score 0–2 per pillar; total 0 → cut candidate; any feature scoring
   only on a lower-ranked pillar is first to cut in scope talks.
 - Keep pillars stable after pre-production; changing one is an ADR + full GDD review.
+- Emotion-first variant: list target-feeling adjectives, cluster, keep 3 (Unpacking:
+  contemplation, discovery, expression); phrase each as what the player does/feels and keep
+  the yes/no test. Procedure: scope-and-direction.md.
 
 ## Target audience
 Describe: platform + device tier, session pattern (e.g. 3–5 × 4 min/day mobile vs 2 h PC

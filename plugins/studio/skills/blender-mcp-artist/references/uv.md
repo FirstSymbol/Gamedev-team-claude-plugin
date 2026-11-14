@@ -39,6 +39,30 @@ print(len(ob.data.uv_layers), "uv layers")
 - Overlaps: rasterize UV triangles at 256² and count pixels with > 1 owner (except intended mirrors).
 - Out-of-bounds: any UV outside 0-1 is an error for unique (baked) textures.
 
+## Texel density math
+- Density: `px/m = tex_px * sqrt(A_uv / A_3d)` (A_uv in 0-1 units², A_3d in m², per island or
+  whole mesh). Example: a 4 m × 4 m wall filling 0-1 on 2048² → 2048 / 4 = 512 px/m.
+- Tiling repeats: `repeats = metres * px/m / tex_px` (2 m wall, 1024 px/m, 512² tile → 4 repeats).
+- Density the camera needs: on-screen px per metre = `H / (2 * d * tan(vFOV / 2))` (H = screen height px,
+  d = distance m). 1080p, 60° vertical FOV: d = 2 m → ~468 px/m; d = 0.5 m → ~1,870 px/m. Matches
+  the ~512 px/m environment and ~2,000 px/m viewmodel defaults (modeling.md); more texels than the
+  closest common view needs only costs memory (mips hide them).
+- Keep density within ±15 % across an asset set that sits side by side; deviations (hero face, gun
+  sight) are listed in the handoff.
+
+## Straight islands (hard surface, trims, kits)
+- Quad strips: unwrap one quad, then Follow Active Quads (`bpy.ops.uv.follow_active_quads`, verify
+  props) for straight, pixel-aligned islands; align islands to U or V so tiling detail and mip
+  filtering stay clean.
+- Trim strips: fit V to the strip exactly, U by world length × density (hard-surface.md).
+
+## Beginner mistakes
+- Hard edge without a UV seam → bake smear across the edge; every hard edge is a seam.
+- Extra seams on smooth areas → more GPU vertices (each seam splits vertices) and visible bake seams.
+- Islands scaled by eye → mixed blurry/sharp neighbours; measure px/m per island.
+- Padding below 8 px at 1024² → mip bleeding at distance.
+- UV0 overlaps kept from a mirror on a baked-AO asset → wrong AO on one side.
+
 ## UV2 / lightmaps
 - Only static, lightmapped environment needs UV2. Creatures and dynamic props use light probes: no UV2.
   Default for environment: Unity "Generate Lightmap UVs" on import (technical-artist decides).
@@ -50,3 +74,5 @@ print(len(ob.data.uv_layers), "uv layers")
 - https://docs.blender.org/api/current/bpy.ops.uv.html (operator signatures; verify per version)
 - https://docs.unity3d.com/Manual/LightingGiUvs-GeneratingLightmappingUVs.html (Generate Lightmap UVs)
 - https://docs.unity3d.com/ScriptReference/Mesh-uv2.html (UV channels)
+- https://marmoset.co/posts/toolbag-baking-tutorial/ (hard edges on UV seams)
+- https://docs.unity3d.com/Manual/ModelingOptimizedCharacters.html (vertex splits at UV/normal seams)

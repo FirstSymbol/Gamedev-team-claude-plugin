@@ -34,9 +34,7 @@ Severity (Nielsen scale): 0 not a problem, 1 cosmetic, 2 minor, 3 major (fix bef
 
 ## Game-specific lenses (Hodent, The Gamer's Brain, 2017)
 - Two pillars: **usability** (can players use it) and **engage-ability** (do they want to).
-- Brain limits to design for: perception is subjective (test icons), attention is scarce
-  (one new thing at a time), working memory is small (don't require recall across screens),
-  memory decays (re-teach after breaks).
+- Brain limits, memory fixes, affordances, onboarding rules, UX laws → cognition-and-onboarding.md.
 - Usability checks: clear signs and feedback, consistency, low workload, error prevention,
   form follows function, flexibility. Engage-ability: motivation (competence, autonomy,
   relatedness), emotion (game feel), game flow (difficulty and learning curve).

@@ -1,5 +1,7 @@
 # Readability of gameplay objects vs dressing; zone mood and lighting intent
 Read when: placing dressing near interactables/cover/spawns, writing the mood/light section, or checking captures.
+Deeper: colour script, key/fill ratios, landmarks → lighting-composition; Unity light modes and
+probes → urp-implementation-intent; full capture set and defect list → review-method.
 
 ## Attention hierarchy (map it to the project's style guide)
 1. Danger: enemies, threats, hazard objects - the only saturated colour in frame (reserved hues).

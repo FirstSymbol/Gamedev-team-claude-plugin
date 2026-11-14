@@ -35,10 +35,11 @@ maps, built by a deterministic script and proven by numbers and renders. Base ru
    (references/hard-surface.md); organic → SDF + surface nets; thin cloth → thick sheets; cables → tubes.
    Block out at final scale with a 1.8 m human reference.
 4. Silhouette pass before detail: black fill at gameplay distance, 4 sides; fix reading problems now.
-5. Game topology: manifold, tris/quads only, deformation loops where the spec bends; decimate to
-   budget; LOD1 <= 45 %, LOD2 <= 20 % unless the brief says otherwise.
-6. UV (references/uv.md): seams, texel density, padding, island count.
-7. Bake (references/texturing-baking.md): normal/AO/curvature/emission; MikkTSpace; pack per contract.
+5. Topology (references/retopology-lod.md): manifold, tris/quads; rigged → retopo with joint loops,
+   never raw auto-remesh; static → decimate; LODs from the UV'd LOD0 (LOD1 <= 45 %, LOD2 <= 20 %).
+6. UV (references/uv.md): every hard edge on a seam; px/m measured vs budget; padding; islands.
+7. Bake (references/texturing-baking.md): triangulate the low first; cage/ray distance from the
+   measured low→high gap (p99 × 1.1), never guessed; MikkTSpace; pack per contract.
 8. Preview materials (references/materials.md): Principled fed by the baked maps; FBX carries almost
    none of it - technical-artist rebuilds Unity materials from the maps.
 9. Validator + QA scripts headless; live push (archive first); `look` at gameplay distances +
@@ -53,6 +54,9 @@ maps, built by a deterministic script and proven by numbers and renders. Base ru
 - Open edges 0 (or within the validator limit), no edge on > 2 faces, normals outward.
 - UV: no overlaps except intended mirrors, padding >= 8 px at 1024 (16 at 2048), island count reported.
 - Maps: BaseColor sRGB; Normal/MaskMap/AO/Emissive mask linear; MikkTSpace normals.
+- PBR range unless the style guide overrides: dielectric albedo 30-240 sRGB, metal 180-255, metallic
+  binary, no baked light in albedo.
+- Per LOD: tris and Unity GPU vertices (seam/hard-edge splits) next to the budget.
 - Handoff table: every texture, size, colour space, channel layout, material slot, known flaws.
 
 ## Risks & anti-patterns
@@ -62,7 +66,8 @@ maps, built by a deterministic script and proven by numbers and renders. Base ru
 - Skin-like albedo (pink/beige + wet specular) on organic horror → reads as flesh; keep brief hues.
 - Paired symmetric glow spots → read as a face; low-poly emissive gems → facets; smooth or bake glow.
 - Maker metrics as acceptance → the checker's scripts and Unity renders decide (G-126).
-- Raw AI/image-to-3D meshes treated as clean → see references/iteration-pitfalls.md.
+- Raw scan/AI meshes treated as clean → intake gate (references/scan-ai-cleanup.md).
+- GN scatter realized into one FBX, default seeds → heavy, unstable; fixed seeds, export points.
 - Relative paths, unpacked in-memory images (G-127); Cycles missing in headless runs.
 - Live Blender as the source of truth → the git script is; live is preview only.
 
@@ -80,3 +85,7 @@ maps, built by a deterministic script and proven by numbers and renders. Base ru
 - references/materials.md — before building Blender materials or promising what reaches Unity.
 - references/iteration-pitfalls.md — before iterating a creature/organic asset, using AI-generated
   meshes, or after two review rounds without progress.
+- references/retopology-lod.md — dense source to game mesh, rigged-mesh retopo, LOD chain, vertex counts.
+- references/geometry-nodes.md — parametric kit variants, scatter, GN trees by script, GN export.
+- references/scan-ai-cleanup.md — photogrammetry, image/text-to-3D or imported mesh intake and cleanup.
+- references/learning-sources.md — new technique, thin reference, or a study request.

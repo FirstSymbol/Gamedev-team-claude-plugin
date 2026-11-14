@@ -31,7 +31,7 @@ Rule: never claim "compliant/certified"; write "designed against <guideline> <le
 | 101 | Text display | min body height (descender→ascender): console 26 px @1080p (52 @4K); PC/VR 18 px @1080p (36 @4K); mobile 18 px @100 DPI, 72 px @400 DPI |
 | 101 | Text scaling | up to 200% of minimum without loss; scroll in one direction only; glyph text also ≥ min |
 | 101 | Spacing | ≤ 80 chars/line (40 CJK); line spacing ≥ 1.5; paragraph ≥ 2x line; letter ≥ 0.12x; word ≥ 0.16x font size; sentence case option; ≥ 1 sans-serif font |
-| 102 | Contrast | text/UI vs background contrast; offer high-contrast option (verify ratios on page) |
+| 102 | Contrast | standard text/elements ≥ 4.5:1; large ≥ 3:1 (large = console 52 px @1080p, PC/VR 36 px @1080p, mobile 36 px @100 DPI); inactive-element text ≥ 3:1; input/placeholder 4.5:1; high-contrast mode ≥ 7:1 for all UI; measure against the lowest-contrast area of a non-solid background; no text inside images (logos exempt); read platform high-contrast setting at launch (page dated 2026-11) |
 | 104 | Subtitles/captions | speaker name on change; on by default or set before first audio; ≤ 40 chars/line, ≤ 2 lines; mixed case; background 0-100% opacity configurable; size ≥ XAG 101 min, scalable 200%; preview in settings |
 | 112 | UI navigation | a11y settings reachable at first launch; full digital (d-pad/keyboard) navigation; consistent prompts (A select, B back); linear menus wrap; focus order follows visual layout; always a way back |
 Other XAG topics (numbering: verify): additional visual/audio cue channels, audio
@@ -42,6 +42,8 @@ photosensitivity, communication (chat), a11y settings menu.
 - Contrast: text ≥ 4.5:1, large text (≥ 18 pt or 14 pt bold) ≥ 3:1, UI components and
   meaningful graphics ≥ 3:1 (WCAG 1.4.3/1.4.11). Game text over 3D scenes: outline/shadow or
   plate behind text; test on brightest and darkest scene.
+- Text size floor: GAG cites 28 px at 1080p (Amazon 10-foot UI) as a minimum, not a target;
+  prefer player-adjustable size; XAG 101 numbers above are the stricter design target.
 - Color vision deficiency: ~8% of men, ~0.5% of women (Northern European ancestry). Deuter-
   anomaly most common. Always pair color with shape/icon/pattern/text.
 - Colorblind-safe categorical palette (Okabe-Ito): `#E69F00 #56B4E9 #009E73 #F0E442 #0072B2
@@ -54,6 +56,11 @@ photosensitivity, communication (chat), a11y settings menu.
 
 ## Hearing
 - Subtitles for all speech, captions for gameplay-relevant sounds with direction (`< footsteps`).
+- Subtitle spec numbers (Hamilton 2015; Netflix TTSG): ≤ ~38-42 chars/line, 2 lines (3
+  exceptional), reading speed ≤ 20 chars/s adults / 17 children, ~0.25 s gap between
+  subtitles; HD broadcast size reference 46 px @1080p (Channel 4) vs XAG 104 minimum; black
+  stroke at minimum (shadow alone fails), default box ~50% opacity; bottom centre, new lines
+  at the bottom; speaker colour/name (avoid mid-red); presets for size/box/edge.
 - Separate volume sliders: master, music, SFX, voice, UI (+ mono audio toggle).
 - Slots/casino: win tiers must be visible without sound (big-win banner, not only fanfare).
 
@@ -110,6 +117,15 @@ photosensitivity, communication (chat), a11y settings menu.
 - Practical target for web/admin/store checkout: EN 301 549 (≈ WCAG 2.1 AA; WCAG 2.2 alignment
   in progress, verify) - designing to WCAG 2.2 AA covers it.
 
+## Barrier brainstorm: AbleGamers APX lenses
+- Use the 22 Accessible Player Experiences pattern names as review prompts per screen/mechanic.
+- Access (input and information): Second Channel, Flexible Text Entry, Clear Text, Leave It
+  There, Same Controls But Different, Improved Precision, Do More With Less, Flexible
+  Displays, Personal Interface, Flexible Controllers, Distinguish This From That, Clear Channels.
+- Challenge (keep challenge, add flexibility): Moderation In All Things, House Rules, Bypass,
+  Undo Redo, Helping Hand, Training Ground, Play Alongside, Slow It Down, Total Recall,
+  Save Early Save Often. Difficulty/assist rules → game-designer.
+
 ## Accessibility settings menu (spec checklist)
 - First-launch prompt (or defaults meeting guidelines); reachable from title and pause.
 - Sections: Text (size, background, font), Subtitles/captions, Color (cue colors, contrast),
@@ -121,6 +137,9 @@ photosensitivity, communication (chat), a11y settings menu.
 - Game Accessibility Guidelines https://gameaccessibilityguidelines.com/
 - Xbox Accessibility Guidelines (v3.2) https://learn.microsoft.com/en-us/gaming/accessibility/guidelines
 - XAG 101 Text display https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101
+- XAG 102 Contrast https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102
+- AbleGamers, Accessible Player Experiences https://accessible.games/accessible-player-experiences/
+- Hamilton, "How to do subtitles well" (2015) https://www.gamedeveloper.com/audio/how-to-do-subtitles-well-basics-and-good-practices
 - XAG 104 Subtitles and captions https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/104
 - XAG 112 UI navigation https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/112
 - WCAG 2.2 (W3C Recommendation) https://www.w3.org/TR/WCAG22/

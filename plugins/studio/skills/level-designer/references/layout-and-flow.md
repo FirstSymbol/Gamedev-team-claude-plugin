@@ -46,6 +46,13 @@
 | Soft gate | strong enemies, environmental hazard | allowed sequence breaks; balance rewards |
 | Valve (one-way) | drop-down, closing door | prevents backtracking soft-locks; signal it's one-way |
 - Soft-lock check: from every reachable state, the critical path must remain completable.
+- Lock & key (LDB "Gates"): show the lock before the key, so the key solves a known problem; at
+  the key, re-show the lock (key overlooks it, button faces it, short camera cut); a multi-key
+  lock shows its count (3 keyholes = 3 keys).
+- Strictness: hard gate (timer, kill all, boss key), soft gate (exit possible but risky), hidden exit
+  (found by exploring). Direction: forward gate vs backward gate (one-way entrance).
+- Streaming hard-gates (lift, rappel, locked room) double as load points: once passed, no return
+  (Ellis, WoLD 2015) - plan them with unity-developer and mark them in the level doc.
 
 ## Metrics (parameters, not eyeballing)
 - Define them with game-designer from actual character controller values; store in a
@@ -59,6 +66,8 @@
 | Door | 1.25 × 2.5 m | narrower than hall to read as a door |
 | Interior wall height | 3.0 m | |
 | Stair step | 0.1–0.15 m rise; 30–35° slope; landing every 12–16 steps | match controller step offset |
+| Cover (Uncharted 4, via LDB) | high ≥ 1.75 m, low 1.0–1.25 m, not-cover ≤ 0.5 m | no props between 0.5 and 1.0 m that look like cover |
+| Blockout walls (LDB) | 150–200% of player height; passages ≥ 2× player width | first-pass defaults before metrics gym |
 - Derive per game: max jump height `h = v₀²/(2g)`, max gap `d = vₓ · 2v₀/g` (flat ground);
   comfortable gap ≈ 70–80% of max (heuristic); safe drop height (no damage); cover heights
   (low cover ≈ crouch eye height − 0.1 m, high cover > standing eye height); climb/mantle heights.
@@ -75,6 +84,20 @@
 - Rotations: 2–3 routes between objectives; flank routes longer than direct route.
 - Molecule/node-graph design (Totten): nodes = key spaces, edges = routes; balance node degree.
 
+## Common layout problems (Lee, 80.lv 2023) → fix
+| Problem | Symptom | Fix |
+|---|---|---|
+| Too big | players sprint through, NPCs look tiny, art cost up | start smaller; enlarge only after a test says cramped |
+| Too symmetrical | orientation lost, choices feel same | break with enemy/landmark/entry asymmetry |
+| Too flat | no drama | height changes: look-down vistas, look-up threats |
+| Too open | long sightlines, no reveals, perf cost | corners, walls, occluders that reveal on the move |
+| Too empty | nothing to engage | denser interactive content per m² (usually follows too big/open) |
+| Too linear | assumes one perfect player | treat as possibility space: mistakes, misses, skill spread |
+| Too similar | areas blur together | contrast in size, shape, light; clear beginning/middle/end |
+| Too generic | fits any game in the genre | build around what is unique to this game's mechanics |
+- Mike Stout's paper review (Zelda 2012): trace the critical path on the top-down map, mark optional
+  rooms, shortcuts and enemy placements, then read encounters in critical-path order to check ramping.
+
 ## Layout review checklist
 - [ ] Purpose + experience goals stated; parti identifiable in the layout.
 - [ ] Critical path marked and timed; optional content cost/benefit acceptable.
@@ -89,3 +112,6 @@
 - Totten, "An Architectural Approach to Level Design", 2nd ed. (CRC Press, 2019)
 - Lynch, "The Image of the City" (MIT Press, 1960)
 - Smith & Worch, "What Happened Here? Environmental Storytelling", GDC 2010 https://gdcvault.com/play/1012647/What-Happened-Here-Environmental
+- The Level Design Book, "Gates" https://book.leveldesignbook.com/process/layout/typology/gates
+- Lee, "8 Common Problems With Level Layouts" (80.lv, 2023) https://80.lv/articles/8-common-problems-with-level-layouts-explained-by-dishinored-2-level-designer
+- Ellis, "Level Design Pacing and Gameplay Beats" (WoLD, 2015) https://www.worldofleveldesign.com/categories/wold-members-tutorials/peteellis/level-design-pacing-gameplay-beats-part1.php

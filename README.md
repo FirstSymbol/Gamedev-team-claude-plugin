@@ -313,6 +313,16 @@ claude plugin validate "plugins/studio"             # официальный в�
 python tests/run_triggers.py --jobs 4               # маршрутизация (тратит токены)
 ```
 
+Результаты на 2026-11-15 (v1.8.0):
+- Обучение 12 дизайнерских и арт-ролей по бесплатным курсам, книгам, статьям и докладам:
+  creature-, hardsurface-, environment-, audio-, level-, game-, lead-game-, narrative-,
+  ux-ui-, economy-monetization-designer, blender-mcp-artist, blender-mcp-animator. У каждой
+  `references/learning-sources.md` (20-44 проверенных бесплатных источника с лицензией и тем,
+  что брать), выжимка в тематических справочниках и 5-6 ключевых правил в `SKILL.md`.
+- Новые роли выросли с 250-450 до 780-1150 строк знаний; общий справочник
+  `blender-mcp/references/bpy-performance.md`.
+- Проверка на пробных задачах (environment, level, audio): правила из `SKILL.md` применяются.
+
 Результаты на 2026-11-14 (v1.7.0):
 - Общий скилл `mcp-live-apps`; technical-artist, ux-ui-designer, art-director, unity-developer,
   level-designer, qa-engineer наследуют MCP-инструменты (`disallowedTools` вместо `tools:`).

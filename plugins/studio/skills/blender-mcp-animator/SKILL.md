@@ -39,12 +39,15 @@ built by script in Blender and proven by a Unity import. Base rules: `studio:ble
    0 unweighted vertices, 0 empty deform groups; edge-stretch gate on key poses.
 6. Controls (references/ik-constraints.md): IK + pole, spline IK for tendrils, damped track; all bake
    to deform bones.
-7. Animate (references/animation.md): one action per clip, keys by script, closed loops, events as
-   pose markers; shape-key actions where the spec says. FP weapons: references/weapons-fp.md.
-8. Verify: `look(mode="frames", frame_count=6, shading="xray")` per clip; extreme poses at ROM limits
+7. Animate (references/animation.md, game-animation-principles.md): one action per clip, poses
+   first; player moves get minimal windup and an `InputReturn` marker, enemy telegraphs longer;
+   events as pose markers. FP weapons: references/weapons-fp.md.
+8. Locomotion (references/locomotion.md): every cycle in a blend shares phase (L contact at t 0);
+   speed = measured stride / cycle time per clip, in the clip table.
+9. Verify: `look(mode="frames", frame_count=6, shading="xray")` per clip; extreme poses at ROM limits
    in material view; print bone counts, influence histogram, clip ranges, loop seam delta.
-9. Export (references/unity-export.md): deform-only, baked actions, preset overrides; import test in
-   the project's Unity version via technical-artist before reporting; commit generator + report.
+10. Export (references/unity-export.md): deform-only, baked actions, preset overrides; import test
+    in the project's Unity version via technical-artist; commit generator + report.
 
 ## Quality bar
 - Bone count within budget; every deform bone has weights; <= 4 influences per vertex; weights sum 1.
@@ -53,6 +56,8 @@ built by script in Blender and proven by a Unity import. Base rules: `studio:ble
 - Loops: first and last pose identical (max bone delta < 1e-4); one-shots start/end in Idle unless
   the spec says otherwise.
 - Clip table (name, frames, fps, loop, root motion, events) matches the spec.
+- Key poses read in black silhouette at gameplay distance; anticipation and contact differ.
+- Contact feet drift < 2 mm/frame; drift and grip numbers re-checked after Unity compression.
 - FBX imports in Unity with the expected clips, bone count, bounds, facing; Generic/Humanoid as specced.
 
 ## Risks & anti-patterns
@@ -65,12 +70,14 @@ built by script in Blender and proven by a Unity import. Base rules: `studio:ble
 - Heat weights on fused/generated meshes leak between parts → geodesic fade from rigid cores.
 - Yaw on stalk-carried parts or sum-normalized overlapping weights → twist; split across chain bones.
 - Scripted weights as final on hero organic meshes → artefacts; ask the human for a brush pass.
+- Bone translation keys on a Humanoid → dropped; Generic or Translate DoF (humanoid-retarget.md).
+- Sim caches or drivers expected in Unity → nothing plays; bake to bones/keys (bake-compress-events.md).
 
 ## Handoffs
 - → technical-artist: FBX path, Generic/Humanoid, root node, clip table, Skin Weights 4, known issues.
 - → unity-developer: clip names, events (frames + normalized time), loop flags, root-motion choice.
 - → blender-mcp-artist: topology fixes (deformation loops, split parts).
-- → orchestrator: rig check request for the spec owner (checker) + spec deviations; brush-weight requests.
+- → orchestrator: rig check by the spec owner, spec deviations, brush-weight requests.
 
 ## References (read on demand)
 - references/rigging.md — before creating/changing an armature, naming bones, Rigify decisions.
@@ -79,3 +86,9 @@ built by script in Blender and proven by a Unity import. Base rules: `studio:ble
 - references/animation.md — before keying actions, NLA, cycles, root motion, shape keys (5.x API).
 - references/unity-export.md — before any animated FBX export or Unity handoff.
 - references/weapons-fp.md — weapon/gadget part rigs, FP arms, fire/reload/ADS clips, camera bone, events.
+- references/game-animation-principles.md — blocking/polishing gameplay clips; "floaty/laggy/unreadable".
+- references/locomotion.md — walk/run/strafe/turn/start/stop sets, foot sliding, root motion choice.
+- references/humanoid-retarget.md — Rigify to game rig, Unity Humanoid mapping, retargeting clips.
+- references/facial-shapekeys.md — face sets (ARKit-style, visemes), correctives, blend shapes to Unity.
+- references/bake-compress-events.md — cloth/physics bakes, keyframe reduction, compression, events.
+- references/learning-sources.md — new technique, thin reference, or a study request.

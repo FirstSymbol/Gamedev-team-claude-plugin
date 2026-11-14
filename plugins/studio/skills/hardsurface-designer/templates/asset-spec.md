@@ -12,9 +12,11 @@ Forbidden readings: real brand/model, toy, off-style sci-fi, gameplay-reserved h
 Overall L×H×W; bore axis height; sight line above bore; grip angle; centre of mass; part table; sum check.
 ## 4. Viewmodel (held items)
 World FOV range | viewmodel FOV | hip offset (camera space x,y,z m) | coverage % | ADS: aiming point,
-eye relief m, ADS FOV | near clip | seen / never-seen map | world model notes.
+eye relief m, ADS FOV | ADS degrees (receiver top below aim point, rear parts half-width) |
+aspect checks 4:3 / 21:9 (NDC, per-aspect offset) | near clip | seen / never-seen map | world model notes.
 ## 5. Sockets (+Z forward/out, +Y up, asset space, origin = <GripR | base centre>)
 | Name | Parent (object/bone) | Pos mm | Forward | Use |
+Attachments: | Slot | Allowed attachments | Override sockets | Conflicts | ADS offset per optic |
 ## 6. Moving parts and clips
 | Part | Object | Bone | Pivot mm | Axis | Range | Rigid/skinned |
 | Clip | Loop | s / frames @<fps> | Events (frame: name, normalised t) | Source stat |
@@ -42,3 +44,4 @@ Artist A1..An (numeric, how measured). Animator N1..Nn. Look (art-director) L1..
 2. Hip and ADS captures at the spec FOVs at 1920×1080 with a crosshair overlay; aiming offset in px.
 3. Clip table vs spec: frames, loop flags, events; extreme frames checked for near clip and hand contact.
 4. Budgets vs the table; every deviation has a signer. Verdict PASS/FAIL with numbered defects.
+5. Held items: idle pose frozen first; FP clip set baseline present; moving parts baked apart.

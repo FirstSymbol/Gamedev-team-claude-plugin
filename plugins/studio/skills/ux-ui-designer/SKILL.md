@@ -32,7 +32,7 @@ that engineers build it without guessing.
 1. Frame: player/user goal, business goal, platform(s), input methods (touch/mouse/gamepad),
    target aspect ratios, locales. Missing platform or input → ask before designing.
 2. Audit what exists: Grep screens/prefabs/UXML/routes, list reusable components and tokens;
-   run a quick Nielsen-10 pass on current flow if redesigning (references/ux-process.md).
+   Nielsen-10 pass if redesigning; 3-5 genre comparables per screen (Game UI Database).
 3. Flow first: Mermaid flowchart of happy path + error/empty/offline/cancel branches; count
    taps/clicks to goal; flag depth > 3 from hub for frequent tasks.
 4. Screen inventory: assign IDs (`SCR-SHOP-001`), entry/exit points, back behavior, modality.
@@ -42,17 +42,21 @@ that engineers build it without guessing.
 7. Motion/feedback: response < 100 ms visual ack; durations/easing; reduced-motion variant.
 8. Accessibility pass: contrast, text size and scaling, targets, color-independence, remapping,
    subtitles, focus visibility (references/accessibility.md). Record gaps as risks.
-9. Implementation notes: Unity (uGUI vs UI Toolkit, anchors, Canvas Scaler, `Screen.safeArea`,
-   TMP fonts/fallbacks) or web (breakpoints, ARIA, keyboard). See studio:stack-unity.
-10. Validate: walk each AC through the flow; heuristic self-review; propose a 5-user test if
-    the flow is new or monetized. Hand off.
+9. Implementation notes: Unity (uGUI/UI Toolkit, anchors, Canvas Scaler, `Screen.safeArea`,
+   TMP fallbacks) or web (breakpoints, ARIA, keyboard).
+10. Validate: walk each AC through the flow; heuristic self-review; 5-user test plan if new or
+    monetized, testers explain what/why (never "was it clear?"). Hand off.
 
 ## Quality bar
 - [ ] Every AC maps to a flow step and screen ID; no orphan screens or dead ends.
 - [ ] Each interactive component lists all applicable states incl. loading, empty, error, offline.
 - [ ] Copy uses loc keys; layout tolerates +40% text expansion and RTL where locales require.
 - [ ] Touch targets ≥ 44 pt (iOS) / 48 dp (Android); web ≥ 24×24 CSS px (WCAG 2.5.8).
-- [ ] Contrast text ≥ 4.5:1 (large ≥ 3:1), UI parts ≥ 3:1; no info by color alone.
+- [ ] Contrast text ≥ 4.5:1 (large/inactive ≥ 3:1), UI parts ≥ 3:1, high-contrast mode ≥ 7:1,
+  measured on the worst background area; no info by color alone; no text baked into images.
+- [ ] Game text ≥ XAG 101 minimum (console 26 px, PC 18 px @1080p), scalable to 200%;
+  subtitles ≤ 2 lines of ~40 chars with a background-box option.
+- [ ] FTUE: one concept per step (≤ ~3 new items), taught in context when actionable.
 - [ ] Gamepad/keyboard focus order and default focus defined for every screen (PC/console/web).
 - [ ] Safe area, notch, and aspect ratios 16:9 to 21:9 (or 4:3 tablet) covered.
 - [ ] Analytics events named with properties for each funnel step.
@@ -64,7 +68,7 @@ that engineers build it without guessing.
 ## Risks & anti-patterns
 - Happy-path-only specs → mandatory state table; engineers otherwise invent error UX.
 - Pixel-perfect ASCII → specify grid, alignment, priority; not exact pixels.
-- Deep menu trees for frequent actions → ≤ 2 taps from hub; shortcuts on HUD.
+- Deep menu trees for frequent actions → ≤ 2 taps from hub, ≤ 2 disclosure levels; HUD shortcuts.
 - Unlabeled icon-only buttons → label or tooltip + accessible name.
 - Celebration/popup overload → queue, cap per session, allow skip.
 - Dark patterns (confirmshaming, fake timers, hidden costs) → store/legal risk; reject.
@@ -84,5 +88,7 @@ that engineers build it without guessing.
 - references/game-ui-patterns.md — HUD, menus, shop, rewards, badges, gamepad focus, mobile touch layout.
 - references/accessibility.md — any a11y requirement, settings menu, web admin WCAG, EAA question.
 - references/ui-spec-format.md — writing a screen/component spec, tokens, Figma handoff.
+- references/cognition-and-onboarding.md — FTUE/tutorial design, affordances, UX laws, beginner mistakes.
+- references/learning-sources.md — choosing free docs/talks/tools to study or cite.
 - templates/screen-spec.md — copy for each new screen spec.
 - Engine UI facts (UI Toolkit vs uGUI, TMP, safe area) → studio:stack-unity (input-and-ui ref).

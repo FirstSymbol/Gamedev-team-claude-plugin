@@ -27,6 +27,19 @@ Default for a scripted pipeline: mid-poly. Bevels are generator parameters (widt
   coplanar faces (offset cutters 0.1 mm past the surface).
 - After apply: merge by distance (0.01 mm), dissolve degenerate, limited dissolve on flats,
   triangulate n-gons > 4, then bevel. Booleans before bevel, never after.
+- Cleanup check after apply (print each): non-manifold edges 0, faces < 1e-8 m² 0, vertices with
+  > 8 edges on curved faces (fan poles that shade badly) listed, n-gons on curved faces 0 (n-gons on
+  truly flat faces are fine until the final triangulate).
+- Curved surface cut by a boolean: add a support ring on the curve around the cut (or retopologise the
+  area) so weighted normals do not smear the cut; Blender Studio's guide calls for retopology after
+  booleans when curvature breaks.
+
+## Mid-poly checklist (no bake)
+- Apply scale before bevel: width is measured in object space, unapplied scale gives uneven bevels.
+- Every edge > ~30° gets a bevel or a hard edge; no 90° corner left smooth-shaded (gradients).
+- Bevel width consistent per part class (spec table); segments 1-2 so tris go to the silhouette.
+- Weighted Normal last in the stack; check flats in `look` at a grazing light - no dark gradients.
+- Detail too small for geometry (< ~2 px at gameplay distance) → trim/decal/normal detail, not bevels.
 
 ## Trim-sheet UVs by script
 - Strip table from the environment/hard-surface spec: name, V range (px of the sheet), metres at the
@@ -49,6 +62,14 @@ Default for a scripted pipeline: mid-poly. Bevels are generator parameters (widt
   camera-facing surfaces; seams underneath. World-model LOD keeps the same sockets.
 - Report: tris per part and total, slots, px/m per part, socket positions vs spec (mm), bevel widths.
 
+## Beginner mistakes
+- Boolean on unapplied scale or with coplanar cutter faces → slivers and holes.
+- Bevel after Weighted Normal, or Harden Normals off → flats shade curved.
+- Mirror modifier without Clipping/Merge → open seam on the symmetry plane (check boundary edges).
+- Subdivision on a low with no support loops → rounded "soap" forms; mid-poly needs no Subdivision.
+- Long thin triangles across a curved panel → shading streaks; add loops or re-triangulate.
+- Shared vertices between parts that move apart (spec moving parts) → stretched faces when animated.
+
 ## Sources
 - https://docs.blender.org/manual/en/latest/modeling/modifiers/generate/bevel.html (Limit Method, Harden Normals)
 - https://docs.blender.org/manual/en/latest/modeling/modifiers/normals/weighted_normal.html (Face Influence, Keep Sharp)
@@ -56,3 +77,4 @@ Default for a scripted pipeline: mid-poly. Bevels are generator parameters (widt
 - https://gdcvault.com/play/1022323/The-Ultimate-Trim-Texturing-Techniques (trim layout, fake bevels)
 - https://80.lv/articles/001agt-weapon-production-building-texturing-lighting/ (weapon production)
 - https://polycount.com/discussion/comment/2317510 (mid-poly weighted normals practice)
+- https://studio.blender.org/tools/artist-guide/asset-creation/modeling (blocking modifiers, retopology after booleans, delivery checklist)

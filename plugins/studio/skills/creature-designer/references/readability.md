@@ -12,6 +12,16 @@ Read when: shaping the silhouette, choosing threat cues, or checking a design fo
   (breath ~0.3 Hz, sway, slide without steps) readable at that distance.
 - Size cue: height/width stated as ratios to the player.
 - Value and colour after shape: glow marks threat level and weak point; never let glow form a face.
+
+## Read hierarchy: silhouette → value → colour (test in this order)
+- TF2 (Valve, NPAR 2007): every class got a unique silhouette first; rim highlights (not dark
+  outlines) keep the outline readable; palettes are muted dominant tones with small saturated accents.
+- Test 1 black fill (shape only), test 2 greyscale capture (value groups: focal point lightest or
+  highest contrast; starting rule), test 3 colour. A design that reads only in test 3 fails (defect S-VALUE); it
+  also fails colour-blind players.
+- Detail density: one focal zone carries most detail, other zones stay calm as rest areas; detail
+  that does not support the big silhouette becomes noise (Teguh, 80.lv 2018; Puskaric, 80.lv 2019).
+  Uniform detail everywhere = defect S-NOISE.
 - Negative space (holes between parts) is the cheapest way to make a mass read as a creature, not a rock.
 - Test also at the LOD2 / fog distance (e.g. 30 m): the big shape and glow must still read.
 
@@ -21,6 +31,8 @@ Read when: shaping the silhouette, choosing threat cues, or checking a design fo
 - Readable = one dominant shape, one focal point (core/weak point), one motion signature, a clear front.
 - Keep the species cue (e.g. cap/gill/stalk for a fungus) in every iteration; reviews often catch drift
   into a generic hunched limbed torso.
+- Uncanny levers, exposure pacing, sound/light cues: `references/horror-creatures.md`.
+- Pixel math for gaps, thin features and recessed glow: `references/checker-method.md`.
 
 ## Accidental readings (check in black fill from all sides)
 - Paired symmetric bright spots + a band below = face / jack-o'-lantern.
@@ -40,6 +52,8 @@ Silhouette per view with numbers, the focal point, the motion signature, forbidd
 creature, colour/glow zones and which readability tests are mandatory.
 
 ## Sources
-- https://steamcdn-a.akamaihd.net/apps/valve/2007/NPAR07_IllustrativeRenderingInTeamFortress2.pdf (silhouette readability; verify link)
+- https://steamcdn-a.akamaihd.net/apps/valve/2007/NPAR07_IllustrativeRenderingInTeamFortress2.pdf (Mitchell, Francke, Eng 2007; link checked 2026-11)
+- https://wiki.teamfortress.com/wiki/Artstyle (silhouettes, rim highlights, muted palette + accents)
+- https://80.lv/articles/character-design-shape-language-and-readability/ (Teguh 2018, rest areas)
 - https://www.gamedeveloper.com/game-platforms/designing-for-difficulty-readability-in-arpgs (readability as fairness)
 - https://www.w3.org/WAI/WCAG21/Understanding/three-flashes-or-below-threshold.html (three-flash threshold)

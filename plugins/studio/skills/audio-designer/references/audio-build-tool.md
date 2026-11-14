@@ -24,6 +24,9 @@ you need; do not copy it into specs. No tool → the same rules apply to sourcin
 ## Loudness measurement
 - Integrated loudness per ITU-R BS.1770 / EBU R 128 (LUFS, true peak dBTP); short one-shots: use
   momentary/short-term or a per-class window, not whole-file integrated alone.
+- Windows and gates (EBU R 128 v5.0, 2023): momentary = 400 ms sliding, short-term = 3 s sliding,
+  integrated gated at -70 LUFS absolute and -10 LU relative; a clip shorter than one 400 ms block gives
+  a meter-dependent LUFS-I - report LUFS-M max plus true peak for it. R 128 sets no maximum LRA.
 - Record scalars per sound (LUFS-I, LUFS-S max, dBTP, duration, centroid in the class window) in the
   check report; never paste waveforms.
 
@@ -48,5 +51,6 @@ you need; do not copy it into specs. No tool → the same rules apply to sourcin
 ## Sources
 - https://www.itu.int/rec/R-REC-BS.1770 (loudness and true-peak algorithm)
 - https://tech.ebu.ch/loudness (EBU R 128 and Tech 3341/3342)
+- https://tech.ebu.ch/publications/r128 (R 128 v5.0, 2023) and https://en.wikipedia.org/wiki/EBU_R_128 (windows, gates summary)
 - https://sonniss.com/gdc-bundle-license/ (example library licence; verify current version)
-- https://partner.steamgames.com/doc/gettingstarted/contentsurvey (Steam AI content disclosure; verify)
+- https://partner.steamgames.com/doc/gettingstarted/contentsurvey (Steam AI disclosure: pre-generated and live-generated content, "sound" named; checked 2026-11)

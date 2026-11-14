@@ -5,21 +5,30 @@ file turns it into design steps.
 ## Purpose first
 Each sound has one main job: warn (threat, direction), confirm (hit, reload done), orient (motif through
 walls), mood (bed, events) or social (radio, proximity voice). Warning and orienting sounds win the mix.
+- Systems serve gameplay: name the core mechanic first, then the audio system it depends on (occlusion
+  for stealth, responsive impacts for physics, variation for ambience) and build that before polish
+  (Kastbauer via A Sound Effect, 2014).
+- Complexity only where it pays: a 2D platformer does not need five randomised foley layers (A Sound
+  Effect tips, 2018).
+
+## Competitive legibility ("play by sound", Overwatch GDC 2016)
+- Pillars: clean mix, pinpoint location, every sound carries gameplay information, descriptive VO.
+- Rank sources by threat to the listener, not by loudness: an enemy aiming at or engaging you outranks a
+  closer one looking away; only the top-ranked sources get full mix presence, the rest drop back.
+- Use path distance (how far the enemy must travel to reach you), not straight-line distance - an enemy
+  on the floor above with no quick route is not an immediate threat.
+- Occlusion as information: muffled = safe for now, clearing up = threat approaching.
+- Identity per actor class: each character/class gets its own footstep set so players learn who is
+  coming; friend vs foe differ in at least one cue (proposal; spec it with game-designer).
 
 ## Category recipes (structure, not taste)
-- Weapon: transient ≤ 3 ms + body 60-250 Hz + mid "crack" + mechanics as separate events (mag, bolt) +
-  room tail from a real impulse response; close/far × inside/outside = 4 sets; ≥ 6 variants. Far shot =
-  its own asset, not the close one turned down. Mechanics events come from the Asset spec clip events.
-- Footsteps/impacts: surface × gait × ≥ 6 variants; round-robin, no consecutive repeat.
+- Weapons, footsteps, impacts, ambience systems and UI sets → references/audio-systems.md.
 - Creatures/minions: classes distinct in timbre and event rate; organic source (processed recording) or
   formant model + breath; no sine glides as the main layer.
 - Threat motif: one timbre identity per threat type, 8-20 s seamless 3D loop, readable in mono and after
   occlusion low-pass 1.0-1.5 kHz; direction cue audible within the game-designer's audible range.
 - State objects (generators, devices): hum with beating + crackle; approach raises brightness/modulation,
   not only level; break = 100-200 ms hard silence + discharge + tail; restore = audible return.
-- Ambience: layer 1 room tone loop 30-60 s (no audible seam), layer 2 random events every 20-60 s,
-  layer 3 proximity sources; no melodies; families match environment-designer emitter intents.
-- UI: tactile, < 250 ms, low and dry; danger/confirm/error differ by rhythm and timbre, not only pitch.
 - Radio: push-to-talk on/off clicks (2-3 variants), squelch tail 80-150 ms, quiet carrier loop,
   dropouts for stress states; speech intelligibility first.
 
@@ -33,9 +42,19 @@ walls), mood (bed, events) or social (radio, proximity voice). Warning and orien
 - "Wrong" physics for the uncanny (tone drifting against the room, echo without a source, breath in
   metal) works only if everything else is realistic.
 - Tie tension layers to space (radius around a threat) rather than scripted timers, so split co-op
-  groups hear different tension (Dead Space "fear emitters" idea; verify primary source).
-- Multiplayer legibility: cap simultaneous instances per event, prioritise threats near the listener,
-  duck beds on speech.
+  groups hear different tension. Dead Space (2008): every enemy carries an invisible "fear emitter"
+  broadcasting how much fear the player hears, up to 4 music layers rising with proximity; Dead Space 3
+  gives every object a fear value 0-1 that drives music, breathing and discordant notes.
+- Contrast over constant intensity: put the quietest space (only breath and suit foley) next to the
+  loudest; dread lives in the gaps.
+- Subliminal layers: blend animal and human sources in creatures (e.g. an infant coo inside a monster
+  vocal) - listeners sense more than they name.
+- Tension plan table per zone: intensity state (calm, unease, threat near, chase, release) → bed
+  level, motif layers, music stems, allowed stingers, silence window length, exit condition.
+- Release matters: after a chase drop to room tone for 10-30 s (proposal) before the next build, or
+  fear flattens into noise.
+- Multiplayer legibility: cap simultaneous instances per event, rank threats per the competitive
+  legibility section above, duck beds on speech.
 - Accessibility: tinnitus effects and flicker-synced sounds toggleable; never make a threat audible-only.
 
 ## Process lessons
@@ -51,4 +70,8 @@ walls), mood (bed, events) or social (radio, proximity voice). Warning and orien
 - https://gamedeveloper.com/audio/video-building-fear-in-i-alien-isolation-i- (GDC 2015 "Building Fear in Alien: Isolation")
 - https://pcgamer.com/the-audio-of-alien-isolation (sculpted tension, AI-driven sound)
 - https://www.vice.com/en/article/kill-screen-episode-5-the-immersive-sound-design-of-idead-space-3i/ (Dead Space audio)
+- https://gameinformer.com/b/features/archive/2009/12/11/feature-noises-in-the-dark-exploring-the-sounds-of-dead-space.aspx (fear emitters, 4 layers, contrast, subliminal layers)
+- https://www.killscreen.com/dead-space-3s-fear-system-most-horrifying-audio-youll-ever-not-see/ (fear value 0-1)
 - https://mcvuk.com/development-news/how-alien-isolation-is-using-audio-to-manipulate-player-emotions
+- https://pcgamesn.com/overwatch/overwatch-devs-on-creating-a-game-you-can-play-by-sound-and-announcing-dolby-atmos-support (Overwatch importance, path distance)
+- https://www.asoundeffect.com/game-audio-4-golden-rules-for-technical-sound-design/ (systems serve gameplay, 2014)

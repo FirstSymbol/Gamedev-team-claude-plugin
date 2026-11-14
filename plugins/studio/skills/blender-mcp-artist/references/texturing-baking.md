@@ -19,6 +19,33 @@ Read when: before any bake, texture write, channel packing or texture handoff.
 - Curvature/cavity: Cycles has no curvature pass; derive from the high-poly (Geometry Pointiness in a
   material baked as EMIT) or analytically from the SDF (mean curvature of the field).
 
+## Cage, extrusion, ray distance (measure, never guess)
+- Blender casts rays inward from the low (or its cage) to the high. No cage: rays follow the low's
+  normals (edge glitches at hard edges, but best for flat planes) and start at Max Ray Distance.
+  Cage: rays start from a ballooned copy (Cage Extrusion) or a Cage Object with identical topology
+  and face order (Blender manual 5.3).
+- Set the distance from data: BVHTree of the high, nearest/ray hits from each low vertex along its
+  normal both ways; extrusion = p99 of the outward gap × 1.1, max ray distance = p99 of both gaps
+  × 1.1. Print p50/p99/max; a max far above p99 marks a part that needs its own bake group.
+- "Just far enough to cover the highest points" (Marmoset): too far → rays hit neighbouring parts
+  (projected ghosts); too short → misses (flat or red areas).
+- Exploded bake: move interpenetrating parts apart by the same offset in high and low (or bake per
+  group) so rays never hit a neighbour; put them back after.
+
+## Bake checklist (Marmoset tutorial + Blender manual)
+- Low triangulated before the bake and exported with the same triangulation (X-shaped shading errors
+  otherwise); tangent space MikkTSpace on both sides.
+- Every hard edge sits on a UV seam (split islands), or the bake smears across the edge; hard edges at
+  seams also hold up better at low mips and on LODs.
+- High and low names paired (`<part>_high` / `<part>_low`); join many high objects before baking
+  (each high object has a fixed CPU memory cost in Cycles).
+- Parallel faces record nothing: details need slopes or bevels on the high to show in a normal map.
+- Holes in the high: cap them or model matching holes in the low. Floaters are fine for normals, wrong
+  for height/AO/position.
+- Banding in 8-bit normal maps: bake 16-bit (float buffer) then dither to 8-bit, or ship 16-bit when
+  technical-artist allows.
+- Target needs a UV map and an active Image Texture node in every material slot of the low.
+
 ## Procedural → image
 - Procedural node textures do NOT survive FBX/Unity. Bake every procedural look (noise, mottling,
   wear) into BaseColor/MaskMap, or keep it in vertex colours (e.g. R wear, G dirt, B wet, A emission -
@@ -39,6 +66,10 @@ Read when: before any bake, texture write, channel packing or texture handoff.
 - URP Lit stock layout differs: Metallic map (R metallic, A smoothness) + separate Occlusion (G). Use
   it when technical-artist says the asset uses URP Lit; a MaskMap needs a custom/Shader Graph shader.
 - Smoothness = 1 - roughness. Albedo within the style guide's luma range; no pure black/white.
+- PBR value ranges (Adobe PBR Guide, 2018 ed.), unless the style guide overrides: dielectric albedo
+  >= 30 sRGB (strict 50) and <= 240; metallic mostly binary (0 or 255; raw metal 235-255); raw metal
+  base colour 180-255 sRGB (70-100 % reflectance); oxidised/painted metal = dielectric; no baked
+  light/AO in albedo; AO affects diffuse only (separate channel).
 - Sizes: powers of two; env tile 2048², creature body 1024², small parts 512², props <= 1024²
   unless the budget says otherwise. VRAM (BC7/BC5 ~1 B/px, +33 % mips): 1024² ≈ 1.33 MiB, 2048² ≈ 5.33 MiB.
 
@@ -54,3 +85,5 @@ Read when: before any bake, texture write, channel packing or texture handoff.
 - https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@17.0/manual/lit-shader.html (URP Lit maps; verify version)
 - https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.0/manual/Mask-Map-and-Detail-Map.html (MaskMap RGBA convention)
 - http://www.mikktspace.com/
+- https://marmoset.co/posts/toolbag-baking-tutorial/ (cage, triangulation, hard edges vs seams, 16-bit, floaters)
+- https://www.adobe.com/learn/substance-3d-designer/web/the-pbr-guide-part-2 (albedo/metal ranges, free)

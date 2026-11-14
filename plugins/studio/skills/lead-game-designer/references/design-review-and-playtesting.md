@@ -39,6 +39,25 @@
 - Recruit the target audience (motivation profile, platform); avoid devs and genre-experts
   unless testing expert content. Fresh testers for FTUE ("Kleenex testers").
 
+### Program cadence (Valve practice via Birdwell 1999, Ambinder 2009, GMTK 2023)
+- Treat each design as a hypothesis and each playtest as the experiment (Ambinder, GDC 2009).
+- Test from week 1 of a mechanic, then on a fixed rhythm: Portal ran roughly weekly
+  (test Friday → discuss Monday → change → retest). Half-Life ran 200+ sessions, ~100 action
+  items each; HL2 used ~100 testers per chapter (reported figures).
+- The designer who owns the feature runs and watches the test; reports from others lose the
+  "why". Lead attends key sessions so decisions happen in the room (as in RITE).
+- Read trends across testers, not outliers; target audience only; fix the game, not the
+  player (Portal: cluttered rooms → clean rooms after testers ignored a key object).
+- Reject feedback that pulls away from the audience/pillars, but offer optional content
+  for the minority if cheap (Portal's harder challenges for hardcore FPS players).
+- Ladder per feature: solo → designers → target non-designers → blind (rules/build only,
+  no designer present; late, when confidence is high) (Schreiber GDC Concepts L12-15).
+- Study ops checklist (Bromley): objectives tied to current dev decisions → recruit +
+  screen → method per question → pilot session + recording + leak control → neutral
+  moderation → prioritised analysis → debrief in a format the team acts on.
+- Running log `.team/reports/playtest-log.md`: date | build | n | RQs | top 3 issues |
+  decisions | retest due. Every issue closes with "retested on <date>: fixed/not".
+
 ### Playtest plan (write before the test)
 ```
 Build: <version>  Date: <YYYY-MM-DD>  Method: <moderated|unmoderated|telemetry>
@@ -50,6 +69,10 @@ Participants: n=<n>, profile <motivation/platform>, exclusions <devs, prior test
 ```
 - Moderator rules: don't help, don't explain; ask "what are you thinking?" and "what do
   you expect to happen?"; log timestamps of confusion, delight, quits.
+- Rules/goal question from a tester → "What would you do if I weren't here?" first; the
+  answer is the default mental model. Let wrong play run; it is how the game ships.
+- Testers find problems well and solutions badly: log the problem, treat the fix as a hint.
+- Content warning in the briefing when relevant (flashing, jump scares, gore).
 
 ### Qualitative vs quantitative
 | Telemetry (what) | Observation/interview (why) |
@@ -98,3 +121,7 @@ Participants: n=<n>, profile <motivation/platform>, exclusions <devs, prior test
 - GameAnalytics benchmarks summary (gamedevreports) https://gamedevreports.substack.com/p/gameanalytics-mobile-gaming-benchmarks
 - devtodev, "Main Metrics. FTUE" https://www.devtodev.com/resources/articles/main-metrics-ftue
 - Rigby & Ryan, "Glued to Games" (Praeger, 2011) — PENS
+- Valve playtesting: Ambinder (GDC 2009) https://cdn.akamai.steamstatic.com/apps/valve/2009/GDC2009_ValvesApproachToPlaytesting.pdf ; Brown, "Valve's Secret Weapon" (GMTK, 2023) https://gmtk.substack.com/p/valves-secret-weapon
+- Bromley, "How To Run A Games User Research Playtest" https://gamesuserresearch.com/how-to-run-a-games-user-research-playtest/
+- The Level Design Book, "Playtesting" https://book.leveldesignbook.com/process/blockout/playtesting
+- Schreiber, Game Design Concepts L15 "Blindtesting" (2009) https://gamedesignconcepts.wordpress.com/2009/08/17/level-15-blindtesting/
