@@ -9,6 +9,18 @@ Read when: writing spec §10 acceptance checks, checking a model/rig/clips again
 - Defects numbered D1..Dn with severity: blocker (breaks play/budget/content rule), major (visible at
   read distance or in a clip), minor (close-up only). Iteration N+1 re-tests every open defect first.
 
+## Spec gate (run before freeze; full form of the SKILL.md Quality bar)
+- Every number has a unit; part heights sum to the total height; metrics match the brief.
+- 3-6 real references cited with what is taken; one real analogue per invented part and behaviour.
+- Locomotion explained by support points or a stated rule (floats, rooted); ROM covers every clip pose.
+- Silhouette distinct from players at the read distance; threat and weak point read in black fill
+  and greyscale, not by hue alone. Detail in one focal zone, calm rest areas, none on an unapproved blockout.
+- Skeleton within budget; deform/control split explicit; Generic/Humanoid decided with a reason.
+- Each attack telegraph ≥ the game-designer reaction window (default ≥ 0.4 s melee, game-constraints.md).
+- Each state has move/attack/exit; every clip has a behaviour ID or "ambient".
+- Diagrams ASCII/mermaid; references with URLs or paths; no open `verify` in a frozen spec.
+- Makers return a deviation list with every delivery; a silent change is a defect (S-DRIFT or the matching code).
+
 ## Pixel math (use before writing any size, gap or glow rule)
 - Pixels per metre at distance d: ppm = H_px / (2 · d · tan(vFOV / 2)).
 - 1080p, vFOV 60°: 15 m → ~62 px/m; 30 m → ~31 px/m; 50 m → ~19 px/m. Gap ≥ 6 px at 15 m = ≥ 0.10 m;

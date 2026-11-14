@@ -28,9 +28,12 @@
 ## Why projects overrun (postmortem research)
 - Petrillo et al. (2009, 20 Gamasutra postmortems): most-cited problems were unrealistic
   scope and feature creep, then cutting features late, design-phase problems and optimistic
-  schedules; mostly management, not technical, problems (verify exact counts in paper).
-- Washburn et al. (ICSE 2016, 155 postmortems over 16 years, 22 categories) link dev
-  characteristics to good/bad outcomes (verify: their best-practice list before citing items).
+  schedules; mostly management, not technical, problems (ranking as restated by Politowski
+  et al. 2020, arXiv 2001.00491; read counts in the paper itself before quoting numbers).
+- Washburn et al. (ICSE 2016, 155 Gamasutra postmortems 1998-2015, 22 categories) link dev
+  characteristics to good/bad outcomes and distill best practices and pitfalls (abstract)
+  (verify: the item list is only in the paper's figures, which could not be read as text
+  here; check the PDF before citing items).
 - Valve's Half-Life (Birdwell): first target Nov 1997 missed; the game was found not fun in
   late Sep 1997 and every stage was rebuilt; the team had badly underestimated workload.
 - Heat Signature took ~3× Gunpoint's time from open-ended scope (Francis, GDC 2018).
@@ -38,8 +41,10 @@
 ## Scope control (design side; schedule/budget → producer)
 1. Size the project by what this team has already finished, not by ambition (Yu).
 2. Pre-production proves the core; production builds content on a proven core. Greenlight
-   production at a playable that shows final quality for a small slice (Cerny "Method" idea,
-   verify original wording); no content ramp before that.
+   production at a "publishable" first playable that shows final quality for a small slice
+   (Cerny "Method", per unofficial slide copy slideshare.net/holtt/cerny-method; no official
+   deck found); no content ramp
+   before that.
 3. Each feature carries: pillar score (0-2 per pillar), content cost (producer/art), risk.
    Rank by value per cost; the cut line is drawn at each milestone, not at the end.
 4. Revise scope early and often; teams delay cuts out of fear of a scope they treat as fixed
@@ -86,9 +91,8 @@
 - Keenan, "Finding Duskers" (GDC 2017) https://gdcvault.com/play/1024176/Finding-Duskers-Innovation-Through-Better
 - Game Developer, "Unpacking the design pillars of a chill puzzle game" https://www.gamedeveloper.com/design/unpacking-the-design-pillars-of-a-chill-puzzle-game
 - Birdwell, "The Cabal: Valve's Design Process for Creating Half-Life" (1999) https://www.gamedeveloper.com/design/the-cabal-valve-s-design-process-for-creating-i-half-life-i-
-- Petrillo et al., "What went wrong? A survey of problems in game development", ACM CIE 7(1), 2009 https://doi.org/10.1145/1486508.1486521
-- Washburn et al., "What Went Right and What Went Wrong", ICSE 2016 https://thomas-zimmermann.com/publications/files/washburn-icse-2016.pdf
-- Zywiczynski, "Fear of Scope" (GDC 2022) https://gdcvault.com/play/1027880/Fear-of-Scope-The-1
+- Petrillo et al., "What went wrong? A survey of problems in game development", ACM CIE 7(1), 2009 https://doi.org/10.1145/1486508.1486521 (ACM DL free to read since 2026-01-01); restated in Politowski et al. (2020) https://arxiv.org/abs/2001.00491
+- Washburn et al., "What Went Right and What Went Wrong", ICSE 2016 https://thomas-zimmermann.com/publications/files/washburn-icse-2016.pdf ; abstract https://www.microsoft.com/en-us/research/publication/what-went-right-and-what-went-wrong-an-analysis-of-155-postmortems-from-game-development/- Zywiczynski, "Fear of Scope" (GDC 2022) https://gdcvault.com/play/1027880/Fear-of-Scope-The-1
 - Telfer, "The Art of Killing Games" (GDC Europe 2014) https://gdcvault.com/play/1020855/The-Art-of-Killing ; summary https://mobilefreetoplay.com/gdc-europe-2014-the-art-of-killing-games/
 - Yu, "Indie Game Dev: Death Loops" https://derekyu.com/makegames/deathloops.html
 - Game Developer, Tom Francis on scope change (GDC 2018) https://www.gamedeveloper.com/production/video-how-tom-francis-dealt-with-scope-change-while-making-i-heat-signature-i-

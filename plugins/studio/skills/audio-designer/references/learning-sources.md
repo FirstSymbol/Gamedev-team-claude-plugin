@@ -14,25 +14,29 @@ Distilled rules already live in the topical references; this file says where the
 
 ## Middleware and engine courses
 1. **Wwise-101 Fundamentals** (Audiokinetic) - https://www.audiokinetic.com/en/courses/wwise101/
-   Video course, 7 lessons + 7 quizzes + exam (pass ≥ 90 %); lessons and exam free. B-I.
-   Take: Wwise object model, containers, Switch/State/RTPC, buses, SoundBanks, profiler. (verify: site 403s bots)
+   Video course, 7 lessons + 7 quizzes + exam (pass ≥ 90 %, 2 attempts, half the questions from the
+   quizzes; Wwise 2021.1); lessons free, the certification exam is paid. B-I.
+   Take: Wwise object model, containers, Switch/State/RTPC, buses, SoundBanks, profiler.
 2. **Wwise-201 Interactive Music** (Audiokinetic + CRAS) - https://www.cras.edu/wwise-201-certification-video-games/
    300+ page step-by-step guide with the sample game "Cube" and its music; material free, exam has a fee. I.
    Take: Music Switch/Playlist containers, transition rules, time signatures; prerequisite Wwise-101.
 3. **Wwise-251 Performance / Wwise-301 Unity Integration** - https://audiokinetic.com/courses/wwise251 ,
    https://www.audiokinetic.com/courses/wwise301/ - 251: 7 lessons (Wwise 2023.1); 301 uses the Wwise
-   Adventure Game sample. A. Take: voice/memory/CPU optimisation; Unity components (AkAmbient, banks). (verify: free terms)
+   Adventure Game sample; 301 exam pass ≥ 90 %. A. Take: voice/memory/CPU optimisation; Unity components
+   (AkAmbient, banks). (verify: lesson/exam fees for 251/301 not published in reachable pages)
 4. **Wwise Tour / Learn videos** - https://www.audiokinetic.com/learn/videos/eA0a_KYyJd8 - free video lessons per
-   course. Take: watch only lessons matching an open task; prefer the course text where it exists. (verify)
+   course (e.g. "Wwise 251-09 Audio Formats"). Take: watch only lessons matching an open task; prefer the
+   course text where it exists.
 5. **FMOD Studio Quick Start Tutorial** - https://www.fmod.com/docs/2.03/studio/quick-start-tutorial.html
    (JS page; readable mirror d1s9dnlmdewoh1.cloudfront.net/2.03/...). Free docs, < 30 min. B.
    Take: event → multi instrument → parameter → automation → bank build; assets from the download page.
 6. **FMOD Studio manual, Mixing chapter** - https://d1s9dnlmdewoh1.cloudfront.net/2.03/studio/mixing.html
    Free docs. I. Take: group bus vs VCA vs return bus; overriding vs blending snapshots; snapshot priority.
 7. **FMOD Skill Tree** - https://skilltree.fmod.com/ - free courses, tutorials and sample games (FMOD sign-in). B-A.
-   Take: hands-on practice projects; course list is behind sign-in (verify contents).
+   Take: hands-on practice projects; the public page lists no course titles (sign-in shown; 2026-11-15).
 8. **Unity Learn "Get started with audio"** - https://learn.unity.com/tutorial/670fae68edbc2a25a8e72fe5
-   Tutorial, 25 min, Unity 6.3/6.0/2022.3. B. (verify: free account terms)
+   Tutorial, 25 min, Unity 6.3 (also 6.0/2022.3/2021.3). Free; Unity ID only for progress tracking
+   (Learn Premium made free in 2020). B.
    Take: Listener/Source basics, one listener per scene, diegetic vs non-diegetic, ambient vs event, captions.
 9. **Unity Manual: Audio** - https://docs.unity.com/en-us/engine/6000.3/manual/audio/mixer/overview - free docs. I.
    Take: authoritative names and values (mixer, Audio Random Container, import); older Learn audio tutorials
@@ -82,6 +86,9 @@ Distilled rules already live in the topical references; this file says where the
     genre and platform issues. I. Take: how to meter, normalise and check programmes in practice.
 23. **Game Accessibility Guidelines** - https://gameaccessibilityguidelines.com/ - free. B.
     Take: hearing guidelines, mute test, subtitles; pair with Xbox XAG 104/105 (mix-loudness-accessibility.md).
+26. **IASIG Game Audio Curriculum Guideline** (IASIG Education WG, March 2011) - https://igda.org/?p=7481
+    (PDF link on the page, re-posted 2023) - free. I. Take: four-year curriculum topics (sound design,
+    dialogue, mixing, composition, game music analysis) to spot gaps in a study plan.
 
 ## Libraries and procedural audio
 24. **Andy Farnell, Designing Sound practicals** -
@@ -96,14 +103,14 @@ Distilled rules already live in the topical references; this file says where the
 - GDC YouTube - https://www.youtube.com/channel/UC0JB7TSe49lg56u6qH8y_MQ - free versions of many Vault talks.
 - Marshall McGee (Waveform) - https://www.youtube.com/@MarshallMcGee - breakdowns of shipped game sounds
   (layers, chains); take: layering structure, not plugin choices.
-- Akash Thakkar - short game SFX tutorials and career talk (listed by A Sound Effect, 2018; verify channel URL).
+- Akash Thakkar - short game SFX tutorials (A Sound Effect, 2018); channel URL not found 2026-11-15 and he
+  reports moving from YouTube to the podcast "Sound Business" - https://akashthakkar.podbean.com/ (career talk).
 - Riot Games Art Education ep. 8 - https://www.riotgames.com/en/artedu/sound-design - terminology, toolbox. B.
 
 ## Checked and rejected (2026-11-14)
 - thegameaudiotutorial.com - domain now serves unrelated content; the book itself is paid.
 - gamessound.com (Karen Collins' papers) - domain parked; Collins' "Game Sound" (MIT Press 2008) is paid.
 - learn.unity.com "Audio Setup" / "Audio Mixing" tutorials - removed (404 / "no longer available").
-- IASIG Game Audio Curriculum Guideline (2011, 43 pp.) - PDF not reachable; syllabus outline only (verify).
 
 ## Sources
 - https://gdcvault.com/play/1023010/Overwatch-The-Elusive-Goal-Play (free tag checked)
@@ -114,3 +121,6 @@ Distilled rules already live in the topical references; this file says where the
 - https://en.wikipedia.org/wiki/EBU_R_128 (R 128 figures summary; primary: tech.ebu.ch)
 - https://www.gamedeveloper.com/audio/watch-your-favorite-gdc-talks-now-on-the-new-gdc-youtube-channel (GDC channel URL)
 - https://kilohearts.com/blog/marshall_mcgee_on_game_audio_and_sound_design (channel URL, 2025)
+- https://audiokinetic.com/courses/wwise101 + https://www.audiokinetic.com/qa/13838 (101 structure; exam paid; via search 2026-11-15)
+- https://gamedeveloper.com/business/unity-s-learn-premium-suite-of-game-dev-courses-is-now-available-for-free (Unity Learn free, 2020)
+- https://igda.org/?p=7481 (IASIG curriculum guideline PDF)

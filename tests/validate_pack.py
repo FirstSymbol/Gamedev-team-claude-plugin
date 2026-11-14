@@ -116,6 +116,13 @@ def main():
             err(f"{rel(p)}: {len(text)} chars > 9000")
         elif len(text) > 7000:
             warn(f"{rel(p)}: {len(text)} chars > 7000")
+        # role skills with references need a MUST-read map (agents skip unmapped references)
+        if s in ROSTER and os.path.isdir(os.path.join(sdir, s, "references")):
+            m = re.search(r"^## Read before you work\n(.*?)(?=^## )", body, re.S | re.M)
+            if not m:
+                warn(f"{rel(p)}: no '## Read before you work' map")
+            elif not re.search(r"references/[\w.-]+\.md", m.group(1)):
+                warn(f"{rel(p)}: 'Read before you work' maps no references")
         # referenced local files exist
         for ref in set(re.findall(r"\b((?:references|templates|scripts)/[\w./-]+\.(?:md|py|json|cs|yml|yaml|txt))", body)):
             if not os.path.isfile(os.path.join(sdir, s, ref)) and                     not os.path.isfile(os.path.join(sdir, "team-protocol", ref)):

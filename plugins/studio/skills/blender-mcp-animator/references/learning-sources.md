@@ -17,7 +17,7 @@ Free = no payment needed for the parts listed. Levels: B beginner, I intermediat
 | Source | Free / licence | Level | What to take |
 |---|---|---|---|
 | Blender Studio "Character Animation", chapter Blender Animation Workflow (Nacho Conesa) - https://studio.blender.org/training/character-animation/ | partial: all 13 workflow lessons + 2 feedback videos free; rest needs membership | B | animation UI, basics, constraints for animators, Graph Editor basics/tools, import/export; Hjalti's feedback videos for polish judgement |
-| Unity Learn "Introduction to 3D Animation Systems" - https://learn.unity.com/course/introduction-to-3d-animation-systems | Unity Learn, no price shown (verify: login wall), 745 min, Unity 2019.4 | B-I | import settings, cutting clips, root motion, events, Generic vs Humanoid, blend trees, layers - how Unity consumes your clips |
+| Unity Learn "Introduction to 3D Animation Systems" - https://learn.unity.com/course/introduction-to-3d-animation-systems | free Unity Learn course (Unity ID only for progress; Learn Premium made free 2020), 745 min, Unity 2019.4 | B-I | import settings, cutting clips, root motion, events, Generic vs Humanoid, blend trees, layers - how Unity consumes your clips |
 | Jonathan Cooper, "The 12 principles of animation in video games" (Game Anim excerpt) - https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games | free article (2019) | B-I | anticipation vs responsiveness, follow-through without blocking input, timing, plusing for gameplay cameras |
 | Rune Skovbo Johansen, "Automated Semi-Procedural Animation for Character Locomotion" (thesis, 2009) - https://runevision.com/tech/locomotion/ | free PDF download | A | cycle analysis (speed, footfall timing), foot placement on terrain |
 
@@ -61,3 +61,4 @@ Free = no payment needed for the parts listed. Levels: B beginner, I intermediat
 - https://learn.unity.com/course/introduction-to-3d-animation-systems (duration, version, topics)
 - https://cgdive.itch.io/game-rig-tools (pricing model)
 - https://github.com/nixkuroi/UnityRig (MIT licence)
+- https://gamedeveloper.com/business/unity-s-learn-premium-suite-of-game-dev-courses-is-now-available-for-free (Unity Learn free, 2020)

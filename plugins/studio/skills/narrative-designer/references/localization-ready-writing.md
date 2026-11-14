@@ -43,7 +43,7 @@ screenshot, status(draft|final|locked), notes_for_translators`
 | Language | Categories used |
 |---|---|
 | English, German, Spanish, Italian | one, other |
-| French | one (0 and 1), many (large numbers, verify), other |
+| French | one (0 and 1), many (exact millions: "1 000 000 de jours"), other |
 | Russian, Ukrainian | one, few, many, other (21 → one; 5, 11–14 → many) |
 | Polish | one, few, many, other |
 | Arabic | zero, one, two, few, many, other |
@@ -62,8 +62,8 @@ screenshot, status(draft|final|locked), notes_for_translators`
 ## ICU MessageFormat vs Unity Smart Strings
 | | ICU MessageFormat | Unity Localization Smart Strings (SmartFormat-based) |
 |---|---|---|
-| Plural | `{count, plural, one {# life left} other {# lives left}}` | `{count:plural:{} life left\|{} lives left}` — forms in the locale's CLDR order (verify order per locale) |
-| Gender/select | `{gender, select, female {She} male {He} other {They}} joined.` | `{gender:choose(female\|male):She\|He\|They} joined.` (verify syntax for installed version) |
+| Plural | `{count, plural, one {# life left} other {# lives left}}` | `{count:plural:{} life left\|{} lives left}` (`p` = short name) — forms pipe-separated in CLDR category order (one, few, many, other; RU "banan / banana / bananov"); `other` is required |
+| Gender/select | `{gender, select, female {She} male {He} other {They}} joined.` | `{gender:choose(female\|male):She\|He\|They} joined.` — Choose formatter (`c`); the extra last option is the fallback; matching is case-sensitive |
 | Where | web/backend, many TMS tools, .NET/JS libs | Unity Localization package (String Tables, Smart toggle per entry) |
 - Pick one syntax per pipeline; if strings are shared with backend/web, standardise on ICU
   and convert for Unity, or keep server texts separate. Note the choice in an ADR with
@@ -72,11 +72,12 @@ screenshot, status(draft|final|locked), notes_for_translators`
 
 ## Unity Localization package notes
 - String Tables (per locale) + Asset Tables (localized sprites/audio); `LocalizedString`
-  references in UI; CSV and Google Sheets import/export extensions; XLIFF export (verify
-  per version). Pseudo-Locale for testing expansion and missing strings.
-- Fonts: TextMeshPro font asset per script with fallback chains; dynamic atlases for CJK;
-  Arabic/Hebrew need RTL + shaping support — verify TMP/UI Toolkit support on the project's
-  Unity version (technical-artist/unity-developer).
+  references in UI; CSV and Google Sheets import/export extensions; XLIFF 1.2 and 2.0
+  import/export (manual 1.5). Pseudo-Locale for testing expansion and missing strings.
+- Fonts: TextMeshPro font asset per script with fallback chains; dynamic atlases for CJK.
+  Arabic/Hebrew: TMP has no built-in bidi/shaping (plugins such as RTLTMPro); UI Toolkit's
+  Advanced Text Generator (Unity 6.0+, HarfBuzz + ICU) supports RTL. Confirm on the project's
+  Unity version with technical-artist/unity-developer.
 
 ## Formatting & culture
 - Numbers, dates, times, currencies: format via locale APIs (`CultureInfo`), never in text.
@@ -101,7 +102,8 @@ screenshot, status(draft|final|locked), notes_for_translators`
   concatenation; untransformed text = hard-coded string.
 - Pseudo locales: never use a real locale code; Windows `qps-ploc` (base), `qps-plocm`
   (mirrored/RTL), `qps-ploca` (East Asian); ICU `en-XA` (accents), `en-XB` (bidi).
-  Unity Localization has its own Pseudo-Locale asset (verify options per package version).
+  Unity Localization Pseudo-Locale asset methods (1.5): Preserve Tags, Character Substitutor,
+  Accenter, Encapsulator, Expander, Mirror.
 - [ ] Expansion and accented characters render in every screen.
 - [ ] No hard-coded strings (untranslated text = bug).
 - [ ] No truncation/overlap at longest strings; wrap/auto-size works.
@@ -121,7 +123,9 @@ screenshot, status(draft|final|locked), notes_for_translators`
 - W3C Internationalization, "Text size in translation" (IBM expansion table) https://www.w3.org/International/articles/article-text-size/index.en
 - Unicode CLDR, Plural Rules https://cldr.unicode.org/index/cldr-spec/plural-rules
 - Unity Localization 1.4 manual, Smart Strings https://docs.unity3d.com/Packages/com.unity.localization@1.4/manual/Smart/SmartStrings.html
-- Unity Localization 1.4 manual, Plural Formatter https://docs.unity3d.com/Packages/com.unity.localization@1.4/manual/Smart/Plural-Formatter.html
+- Unity Localization 1.5 manual: Plural Formatter, Choose Formatter, XLIFF, Pseudo-localization methods https://docs.unity3d.com/Packages/com.unity.localization@1.5/manual/Smart/Plural-Formatter.html ; .../Smart/Choose-Formatter.html ; .../XLIFF.html ; .../Pseudo-Localization-Methods.html
+- Unicode CLDR, Language Plural Rules chart https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html
+- Unity 6 manual, Advanced Text Generator (RTL, HarfBuzz/ICU) https://docs.unity3d.com/6/Documentation/Manual/UIE-advanced-text-generator.html
 - Unicode ICU User Guide, Formatting Messages https://unicode-org.github.io/icu/userguide/format_parse/messages/
 - Yarn Spinner docs, Line Provider https://docs.yarnspinner.dev/components/line-provider
 - Microsoft Learn, Pseudolocalization (2022) https://learn.microsoft.com/en-us/globalization/methodology/pseudolocalization

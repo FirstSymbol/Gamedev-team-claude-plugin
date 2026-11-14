@@ -99,9 +99,10 @@ concept or model for believability, or sizing grips and controls.
 | Tool weight, one hand | ≤ 1.4 kg; precision ≤ 0.4 kg; away from body ≤ 2.3 kg | CCOHS |
 | Push button | Ø ≥ 9.5 mm, travel ≥ 2 mm, force 2.8-11 N, centres ≥ 19 mm apart (16 mm vertical) | FAA 6.4 (2013) |
 | Toggle switch | lever 13-51 mm long, throw 30° (2-pos) / 17° (3-pos), centres 13-19 mm | FAA 6.4 |
-| Rotary knob | Ø ≥ 10 mm, height ≥ 13 mm, centres ≥ 25 mm (51 mm preferred), detents ≥ 15° | FAA 6.4 (verify: table 6.4.1.1 columns) |
+| Rotary knob | Ø ≥ 10 mm, height ≥ 13 mm, centres ≥ 25 mm (51 mm preferred), detents ≥ 15° | FAA 6.4, table 6.4.1.1 (single knob column) |
 - FAA figures are bare-hand flight-deck minimums; the source gives no glove values, so add margin for
-  gloved hands (verify: NASA HIDH glove data) and keep game controls larger for screen readability.
+  gloved hands (verify: glove margins - NASA HIDH ch. 4 has hand anthropometry, no glove table
+  located yet) and keep game controls larger for screen readability.
 - Hand size comes from the character spec (creature-designer); scale grips and guards to it, check
   the gloved variant if the game has gloves. Trigger guard and control openings clear the gloved finger.
 - Weight drives animation weight: heavy items move slower in raise/lower; state mass (kg) and balance

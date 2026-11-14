@@ -24,7 +24,7 @@ checking sockets/pivots in a delivered model.
 ## Rail and slot standards (real geometry gives believable spacing; skin stays fictional)
 | Interface | Key numbers | Use in spec |
 |---|---|---|
-| Picatinny (MIL-STD-1913, 1995) | slot width 5.23 mm (0.206 in), pitch 10.01 mm (0.394 in), depth 3.00 mm; profile ~21.2 mm (0.835 in, verify) | snap attachments to slot index × 10.01 mm |
+| Picatinny (MIL-STD-1913, 1995) | slot width 5.23 mm (0.206 in), pitch 10.01 mm (0.394 in), depth 3.00 mm; profile width max 21.2 mm (0.835 in) | snap attachments to slot index × 10.01 mm |
 | NATO accessory rail (STANAG 4694, 2009) | metric, backward-compatible with 1913 | same pitch in practice |
 | M-LOK (2014) | slots ~32 × 7 mm, ~8 mm apart | handguard accessories, no full-length rail |
 | Muzzle thread | device seats on the shoulder | device length moves the muzzle socket |
@@ -86,7 +86,7 @@ checking sockets/pivots in a delivered model.
 
 ## Sources
 - https://en.wikipedia.org/wiki/Picatinny_rail (slot width, pitch, depth; STANAG 4694)
-- https://www.shootingillustrated.com/content/is-your-rail-truly-mil-spec (1913 tolerances, 2012)
+- https://www.shootingillustrated.com/content/is-your-rail-truly-mil-spec (1913 tolerances, 0.835 in max width, 2012)
 - https://en.wikipedia.org/wiki/M-LOK (slot size, spacing, 2014)
 - https://docs.unity.com/en-us/engine/current/manual/assets-and-media/asset-types/models/importing/fbximporter-model (units, axis conversion)
 - https://blog.unity.com/games/advanced-animation-rigging-character-and-props-interaction (weapon bone, hand IK targets)

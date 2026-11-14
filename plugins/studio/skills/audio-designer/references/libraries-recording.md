@@ -8,8 +8,8 @@ uploads, no ML) → references/audio-build-tool.md; licence doubts → complianc
 |---|---|---|
 | Sonniss GDC Game Audio Bundle | free yearly bundle | v2.0 effective 2026-08-27: commercial use, no attribution, unlimited projects; no resale or redistribution as sound effects (also not in asset packs/SDKs); no AI training; files are governed by the version live on their download day |
 | Freesound | community uploads | per sound: CC0, CC BY 4.0, CC BY-NC 4.0, legacy Sampling+; NC and Sampling+ are unfit for commercial games; CC BY needs a credit line |
-| Commercial libraries (e.g. BOOM Library, Pro Sound Effects, A Sound Effect marketplace vendors) | one-time purchase, royalty-free EULA | seats per user/team, no redistribution as raw SFX; terms differ per vendor (verify each EULA) |
-| Subscriptions (e.g. Soundly, Splice) | monthly | check whether use survives cancellation and whether games are covered (verify each) |
+| Commercial libraries (e.g. BOOM Library, Pro Sound Effects, A Sound Effect marketplace vendors) | one-time purchase, royalty-free EULA | seats per user/team, no redistribution as raw SFX; terms differ per vendor: read each EULA before purchase and log it in the source register |
+| Subscriptions (e.g. Soundly, Splice) | monthly | per service, read whether use survives cancellation and whether games are covered; log the answer |
 | Own recordings / commissioned | work-for-hire or licence | written agreement: ownership, exclusivity, credits |
 | Music (stock or commissioned) | sync licence / buyout | streaming and Content ID claims, territory, term → compliance-advisor |
 

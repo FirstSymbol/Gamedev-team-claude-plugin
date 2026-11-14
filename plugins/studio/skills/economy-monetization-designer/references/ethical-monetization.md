@@ -36,7 +36,8 @@ Design-side review only. Whether a practice is lawful in a market → compliance
 | Ads | Disguised ads, fake close buttons | Google Play ads policy | standard close, labelled ads |
 - Zagal et al. group patterns as temporal, monetary and social-capital; use the families to
   make sure a review looked at time, money and relationships, not only prices.
-  (verify: exact pattern names in the FDG 2013 paper)
+  (verify: exact pattern names in the FDG 2013 paper; the PDF was not text-extractable with
+  the available tools, 2026-11)
 - Critique to keep in mind (Deterding et al., DiGRA 2020): "dark" depends on context and
   intent; record why a flagged pattern is acceptable instead of silently waiving it.
 

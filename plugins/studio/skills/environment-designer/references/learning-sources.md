@@ -18,7 +18,7 @@ Level: B beginner, I intermediate, A advanced.
   free; I-A. https://unity.com/resources/introduction-to-urp-advanced-creators-unity-6
   Take: URP lighting tools, Adaptive Probe Volumes, day/night scenarios, GPU Resident Drawer.
 - **Epic Developer Community, "Becoming an Environment Artist in Unreal Engine"** - video course;
-  free (verify: course page access); B. https://dev.epicgames.com/community/learning/courses/Gm/becoming-an-environment-artist-in-unreal-engine
+  free (Epic: all EDC courses free of charge; Epic account login); B. https://dev.epicgames.com/community/learning/courses/Gm/becoming-an-environment-artist-in-unreal-engine
   Take engine-neutral parts only: texel density, blockouts and stand-in meshes, production habits.
 
 ## Articles
@@ -73,5 +73,6 @@ Level: B beginner, I intermediate, A advanced.
 ## Sources
 - https://book.leveldesignbook.com/ (free forever, CC BY-NC-SA 4.0 statement)
 - https://book.leveldesignbook.com/appendix/resources/talks (talk list with Vault/YouTube links)
+- https://www.unrealengine.com/news/free-professional-unreal-engine-courses-now-available-on-the-epic-developer-community (EDC courses free)
 - GDC Vault session pages above ("free content" tag checked 2026-11-14)
 - https://forums.unrealengine.com/t/course-becoming-an-environment-artist-in-unreal-engine/587196 (course link)

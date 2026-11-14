@@ -3,7 +3,8 @@ Read when: creating/editing clips, loops, NLA layout, root-motion decisions, sha
 
 ## Blender 5.x action model
 Since 4.4 actions are "slotted": Action → layers → strips → channelbags (one per slot) → F-curves. The
-legacy `action.fcurves` shortcut is gone for new code in 5.x (verify with `hasattr`). Safest paths:
+legacy `Action.fcurves`, `Action.groups` and `Action.id_root` were removed in 5.0 (Blender 5.0 Python
+API change log). Safest paths:
 - Key through the datablock: `pb.keyframe_insert("rotation_quaternion", frame=f)` - Blender creates
   the action/slot/channelbag on the animated ID.
 - Read/edit curves: `from bpy_extras import anim_utils; cb = anim_utils.action_get_channelbag_for_slot(act,
@@ -34,6 +35,8 @@ print(act.name, tuple(act.frame_range))
   (`act.pose_markers.new("hit")`) and list frames in the clip table for unity-developer.
 - Interpolation: Bezier for organic motion; Constant for snaps (2-frame holds).
 - Key only animated channels; `bake_anim_simplify_factor` at export trims the rest.
+- Animate bones, never the mesh object's transforms: object keys are lost or misapplied in Unity;
+  keep mesh and rig objects at their applied rest transforms.
 
 ## NLA
 Use NLA to preview combinations (Idle + breath shape key) and for export layout. Exporter options:
@@ -57,6 +60,7 @@ duplicates; default: all-actions with fake-user actions named per clip.
 ## Sources
 - https://docs.blender.org/api/current/bpy.types.Action.html
 - https://developer.blender.org/docs/release_notes/4.4/animation_rigging/ (slotted actions)
+- https://docs.blender.org/api/5.0/change_log.html (Action.fcurves/groups/id_root removed 4.5 → 5.0)
 - https://docs.blender.org/manual/en/latest/animation/actions.html
 - https://docs.blender.org/manual/en/latest/editors/nla/index.html
 - https://docs.unity3d.com/Manual/RootMotion.html

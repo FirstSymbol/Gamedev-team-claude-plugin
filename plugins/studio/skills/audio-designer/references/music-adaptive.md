@@ -51,10 +51,12 @@ Read when: writing `music-plan.md`, a music recipe, or the scheduling needs for 
 ## Middleware mapping (when the ADR picks one; see references/middleware.md)
 - FMOD: one music event per mode; intensity = parameter driving stem volumes; sections on the
   timeline with destination markers and transition regions quantised to beat/bar; stingers via
-  separate events or instruments quantised to the music tempo (verify in the installed FMOD manual).
+  separate events or instruments quantised to the music tempo (verify: FMOD 2.03 glossary has no
+  stinger entry; check the manual's transition/quantization chapters).
 - Wwise: Music Switch Container per state with transition rules (sync to next bar/beat/exit cue,
   transition segment), Music Playlist Container for section order, stems as tracks with RTPC volume,
-  stingers per trigger (verify names in the installed Wwise docs).
+  stingers per trigger (Wwise-201 topics: music segment as stinger, trigger, transition segments;
+  rules evaluated bottom-up over a default rule - Audiokinetic Q&A).
 - Unity Audio: everything below is code; keep the same tables so a later switch reuses them.
 
 ## Scheduling (needs from unity-developer)
@@ -73,7 +75,8 @@ Read when: writing `music-plan.md`, a music recipe, or the scheduling needs for 
 - Music never masks threat motifs or radio: at full intensity the occluded motif stays distinct.
 
 ## Sources
-- https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/audiosource/playscheduled (verify page for your version)
+- https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/audiosource/playscheduled (6000.3 page checked 2026-11-15; change the version segment for other editors)
+- https://www.audiokinetic.com/qa/4995/avoid-music-switch-transition-passing-through-certain-screens (transition rule order)
 - https://docs.unity3d.com/ScriptReference/AudioSettings-dspTime.html
 - https://www.sbgames.org/proceedings2021/ComputacaoFull/218081.pdf (adaptive audio manager: vertical layering + horizontal resequencing)
 - https://gamedeveloper.com/audio/horizontal-resequencing-and-dynamic-transitions-for-game-music-composers (Phillips 2021: segments, markers, overt vs hidden)

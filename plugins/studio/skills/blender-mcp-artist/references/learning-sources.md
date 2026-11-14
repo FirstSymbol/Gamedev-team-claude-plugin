@@ -16,7 +16,7 @@ Free = no payment needed to read/watch the parts listed. Levels: B beginner, I i
 | Source | Free / licence | Level | What to take |
 |---|---|---|---|
 | Blender Studio "Geometry Nodes from Scratch" (Simon Thommes) - https://studio.blender.org/training/geometry-nodes-from-scratch/ | partial: 8 of 16 videos free (Basics theory + all Extras); examples need membership | I | data structure, fields, attribute propagation, instances; Extras: node tools, for-each zone (4.3) |
-| Arm & Unity "3D Art Optimization for Mobile Applications" - https://learn.unity.com/course/3d-art-optimization-for-mobile-gaming-5474 | Unity Learn, no price shown (verify: login wall), 605 min, Unity 2019.4 | I | tris/LOD, texture size/compression, atlases, channel packing, UV, lit vs unlit, light probes |
+| Arm & Unity "3D Art Optimization for Mobile Applications" - https://learn.unity.com/course/3d-art-optimization-for-mobile-gaming-5474 | free Unity Learn course (Unity ID only for progress; Learn Premium made free 2020), 605 min, Unity 2019.4 | I | tris/LOD, texture size/compression, atlases, channel packing, UV, lit vs unlit, light probes |
 | Adobe "The PBR Guide" part 1 + 2 (Wes McDermott) - https://www.adobe.com/learn/substance-3d-designer/web/the-pbr-guide-part-2 | free web + PDF of both parts | B-I | albedo 30/50-240 sRGB, metal 180-255, binary metallic, no baked light, AO only on diffuse |
 | Unity "Photogrammetry Workflow" ebook (Lachambre, Lagarde, Jover, 2017) - https://images.response.unity3d.com/Web/Unity/%7Be238a943-f1d8-4689-b4ae-ca0df03641fd%7D_Unity-Photogrammetry-Workflow_2017-07_v2.pdf | free PDF, 96 pages | I-A | capture, reconstruction, low mesh, bake, de-lighting; tools dated (2017) |
 
@@ -28,7 +28,7 @@ Free = no payment needed to read/watch the parts listed. Levels: B beginner, I i
 | GDC 2013 "LOD Techniques for Boosting Rendering Performance" (Simplygon) - https://gdcvault.com/play/1018085/LOD-Techniques-for-Boosting-Rendering | free content | I | LODs cut tris, draw calls, skinning and material cost; hide the switch |
 | Inigo Quilez, smooth minimum - https://iquilezles.org/articles/smin/ | free article | A | polynomial smin for SDF organic forms (modeling.md) |
 | Polycount forum, mid-poly / weighted normals - https://polycount.com/discussion/comment/2317510 | free forum | I | practitioner mid-poly settings (fetch tool got 403; read in a browser) |
-| Polycount wiki (Texel density, Normal map, Face weighted normals) - http://wiki.polycount.com/wiki/Texel_density | free wiki (verify: unreachable from the fetch tool 2026-11-14) | B-I | classic definitions and pitfalls; cross-check against the manual |
+| Polycount wiki (Texel density, Normal map, Face weighted normals) - http://wiki.polycount.com/wiki/Texel_density | free wiki (verify: host refused connections 2026-11-14 and 2026-11-15; archive.org blocked for the fetch tool) | B-I | classic definitions and pitfalls; cross-check against the manual |
 
 ## YouTube (no transcripts available; watch for these points)
 | Channel | Level | What to take |
@@ -48,3 +48,4 @@ Free = no payment needed to read/watch the parts listed. Levels: B beginner, I i
 - https://gdcvault.com/play/1022323/The-Ultimate-Trim-Texturing-Techniques (free content tag checked)
 - https://www.cgchannel.com/2017/08/download-unitys-free-photogrammetry-workflow-ebook/ (free, 96 pages)
 - https://www.adobe.com/learn/substance-3d-designer/web/the-pbr-guide-part-2 (PDF of both parts offered)
+- https://gamedeveloper.com/business/unity-s-learn-premium-suite-of-game-dev-courses-is-now-available-for-free (Unity Learn free, 2020)

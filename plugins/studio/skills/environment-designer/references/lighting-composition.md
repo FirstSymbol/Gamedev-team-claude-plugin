@@ -15,7 +15,8 @@ landmark placement and sightlines → `studio:level-designer` (layout-and-flow);
   zones differ in at least two of hue, value key, temperature, so players feel progress.
 - Shift shape language with the arc: organic → angular as danger rises (same source).
 - Thumbnail loop: 6-12 tiny thumbnails → 2-3 greyscale block-ins → palette tests on greybox
-  captures (verify: gamineai.com mood-palette guide; practitioner heuristic).
+  captures (6-12 thumbnails and 2-3 greyscale block-ins per the GamineAI concept-art guide; the
+  greybox-capture palette test is a practitioner heuristic).
 
 ## Value grouping (the frame reads as 3-4 shapes)
 - Group every frame into 3 values (light, mid, dark) plus one accent; squint or blur the capture:
@@ -100,6 +101,7 @@ Lighting ratio = (key + fill) : fill (ASC); 2 stops = 4:1, 3 stops = 8:1 (Wikipe
 
 ## Sources
 - https://book.leveldesignbook.com/process/lighting (lighting purposes, passes, albedo, fixtures)
+- https://gamineai.com/blog/environment-concept-art-games-mood-palette-reference (thumbnail loop counts)
 - https://www.gamedeveloper.com/art/how-color-scripting-conveyed-the-emotional-arcs-of-beast-breaker (2022)
 - https://www.adobe.com/learn/substance-3d-designer/web/the-pbr-guide-part-2 (albedo ranges)
 - https://80.lv/articles/designing-sci-fi-environments-workflow-tips (Hillman, 2020; greyscale, fake lights)

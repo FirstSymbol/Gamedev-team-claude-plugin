@@ -12,7 +12,7 @@ reload stages or the list of parts that animate.
 | Action | Player-visible cycle per shot | Parts that animate | Reload shape |
 |---|---|---|---|
 | Break | latch → barrel hinges down → extractor lifts cases → load → close | barrel (hinge-pin axis), latch lever, extractor, hammers | per-shell loop or 1-2 shells, then close |
-| Bolt (rotating) | handle up (lift 60-90°, verify per class) → back → forward → down | bolt body (rotate + slide), handle, extractor, case | stripper/clip or loop per round; cock on open or on close |
+| Bolt (rotating) | handle up (lift 90° Mauser-type 2-lug, 60° 3-lug) → back → forward → down | bolt body (rotate + slide), handle, extractor, case | stripper/clip or loop per round; cock on open or on close |
 | Straight-pull | handle back → forward, no rotation | bolt, handle, case | as bolt |
 | Lever | lever down/forward → bolt back, carrier lifts round → lever up | lever (pivot below receiver), bolt, carrier, hammer | per-round loop through a side gate into a tube |
 | Pump | fore-end back (eject) → forward (chamber) | fore-end, action bars, bolt, shell, loading gate | per-shell loop into a tube under the barrel |
@@ -112,6 +112,7 @@ reload stages or the list of parts that animate.
 - https://en.wikipedia.org/wiki/Open_bolt (open vs closed bolt, hold-open and reload)
 - https://en.wikipedia.org/wiki/Revolver (SA/DA, gate, swing-out, top-break loading)
 - https://en.wikipedia.org/wiki/Bolt_action (straight-pull, cock on open/close, clips)
+- https://browning.com/news/tech-terms/bolt-action-rifle-60-degree-bolt-lift.html (60° lift, 3 lugs vs 90°)
 - https://en.wikipedia.org/wiki/Tactical_reload (tactical vs speed reload)
 - https://en.wikipedia.org/wiki/Longsword ; https://en.wikipedia.org/wiki/Crossbow ; https://en.wikipedia.org/wiki/M67_grenade
 - https://www.bowhunter.com/editorial/how-to-measure-your-draw-length/374942 (arm span / 2.5, 2020)

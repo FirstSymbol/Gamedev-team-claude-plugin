@@ -156,5 +156,5 @@ Without a foothold players fight from the doorway and the arena goes unused. Pic
 - Costiuc, "Charting Through Pacing of Uncharted 2" (2019) https://gamedeveloper.com/design/charting-through-pacing-of-uncharted-2-part-1---pacing-principles
 - Stout, Zelda level design (2012) https://gamedeveloper.com/design/learning-from-the-masters-level-design-in-i-the-legend-of-zelda-i-
 - Birdwell, "The Cabal" (1999) and Brown, "Valve's Secret Weapon" (2023): see references/learning-sources.md
-- Game Maker's Toolkit (Mark Brown), "Super Mario 3D World's 4 Step Level Design" (YouTube, 2015) (verify title)
+- Game Maker's Toolkit (Mark Brown), "Super Mario 3D World's 4 Step Level Design" (YouTube, 2015-03-16) https://youtu.be/dBmIkEvEBtA
 - Schell, "The Art of Game Design", 3rd ed. (CRC Press, 2019) — interest curves

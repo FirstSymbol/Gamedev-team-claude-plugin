@@ -8,18 +8,18 @@ the mixer asset and code are built by unity-developer (check `git ls-files "*.mi
   voice ≥ threat > weapons > world > ambient > music.
 - Ducking (starting values): speech → Music -4, Ambient -3, SFX-World -2 dB (attack 80 ms, release
   400 ms); nearby shots → Ambient and Music -3 dB for 250 ms; weapons and threats never duck. Unity way:
-  a Send from the trigger group into a Duck Volume effect on the target group (verify names in the
-  installed Unity manual).
+  a Send from the trigger group into a Duck Volume effect on the target group; a new Send targets
+  nothing at -80 dB, so pick the Duck Volume unit and raise Send Level (Unity Manual, mixer inspectors).
 - Snapshots (proposal): Default, Combat, Downed (low-pass on world, voices clear), Stress (radio static
   via code), Device/Menu. `AudioMixerSnapshot.TransitionTo(seconds)`; settings sliders = exposed
   parameters (Master, Music, SFX, Voice, UI).
 - Master limiter -1 dBTP; set short-term/momentary loudness ceilings for combat with a full squad and a
   quiet → loud contrast (e.g. ≥ 8 LU). Console reference for integrated loudness: Sony guidance -23
-  LUFS ±2 home / -18 handheld (2012), ASWG-R001 reportedly -24 LUFS ±2 later (verify current revision);
+  LUFS ±2 home / -18 handheld (2012), ASWG-R001 -24 LUFS ±2 home later (Flux R001 docs, GANG IESD);
   PC has no standard. Session method → references/mix-loudness-accessibility.md.
-- Convolution reverb: Unity's built-in mixer has no convolution effect (verify for the installed
-  version) → offline IR tails baked into assets, SFX Reverb approximation per zone, or a plugin (Steam
-  Audio). Choice → tech-lead-architect ADR; spec zone reverb targets (RT60, pre-delay).
+- Convolution reverb: Unity's built-in mixer has none (Unity 6.5 effects list: 13 effects, only
+  algorithmic SFX Reverb) → offline IR tails baked into assets, SFX Reverb approximation per zone, or a
+  plugin (Steam Audio Reverb: convolution/parametric/hybrid). Choice → tech-lead-architect ADR; spec zone reverb targets (RT60, pre-delay).
 - Middleware (FMOD Studio, Wwise): same tables, mapped per references/middleware.md.
 - Built-in Unity mixer facts (6000.3 manual): one Attenuation unit per group (-80 to +20 dB); Duck
   Volume units need ≥ 1 Send feeding them; new Sends start at -80 dB; Receive has no parameters.
@@ -74,7 +74,7 @@ the mixer asset and code are built by unity-developer (check `git ls-files "*.mi
 
 ## Budgets
 - Take DSP ms, main-thread ms and voice counts from the NFR; Unity defaults: 32 real voices, 512 virtual
-  (verify in `AudioManager.asset`). Voice chat and music stems also use real voices - if SFX + voice +
+  (verify: the manual states no defaults; read `AudioManager.asset`). Voice chat and music stems also use real voices - if SFX + voice +
   stems exceed the real-voice count, request a raise and measure CPU first (`studio:unity-performance`).
 - Per-category voice split proposal (e.g. weapons 10, world 10, threats 4, ambient 3, music 4, UI 1);
   per-event instance caps (footsteps 8, creature vocals 6).
@@ -87,7 +87,10 @@ the mixer asset and code are built by unity-developer (check `git ls-files "*.mi
 - https://docs.unity.com/en-us/engine/6000.3/manual/audio/reference/class-audio-clip (load types, Vorbis memory)
 - https://docs.unity.com/en-us/engine/current/manual/audio/random-container (Audio Random Container)
 - https://valvesoftware.github.io/steam-audio/doc/unity/guide.html (occlusion, transmission, reflections)
-- https://audiokinetic.com/en/blog/mastering-a-game-with-wwise-part1 (Sony ASWG-R001 -24 LUFS; verify current R001)
+- https://audiokinetic.com/en/blog/mastering-a-game-with-wwise-part1 (Sony ASWG-R001 -24 LUFS)
+- https://doc.flux.audio/mira/Metering_Loudness.html (R001 HOME -24 ±2 LUFS, -1 dBTP; confirms the above)
+- https://docs.unity.com/en-us/engine/6000.5/manual/audio/reference/effects (built-in effect list, no convolution)
+- https://valvesoftware.github.io/steam-audio/doc/unity/reverb.html (Steam Audio Reverb types)
 - https://docs.unity.com/en-us/engine/6000.6/manual/xr/audio/spatializer-reference (spatializer plugin list)
 - https://docs.unity.com/en-us/engine/6000.3/manual/audio/mixer/inspectors (Attenuation, Send, Receive, Duck Volume)
 - https://www.gamedeveloper.com/blogs/audio-implementation-practices-to-ease-development-stress (bulk conversion pitfall, 2023)

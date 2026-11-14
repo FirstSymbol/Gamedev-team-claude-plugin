@@ -35,15 +35,15 @@ or a worst-moment voice census. Runtime code and profiler runs → unity-develop
 ## Voice management
 - Real vs virtual: Unity plays the loudest voices up to Max Real Voices each frame; Max Virtual Voices
   must exceed what the game requests or Unity logs warnings; Virtualize Effect turns off effects and
-  spatializers on culled sources. Defaults 32 real / 512 virtual (verify in `AudioManager.asset`).
+  spatializers on culled sources. Defaults 32 real / 512 virtual (verify: the manual states no defaults; read `AudioManager.asset`).
 - Priority: AudioSource 0 = highest, 256 lowest, default 128; scheme per category in
   references/unity-mixer-spatial.md (3D settings table).
 - FMOD: Max instances + stealing (oldest, quietest, virtualize, furthest, none); Highest priority is
   never stolen and never culled when inaudible - culled voices may restart from the beginning, so music
   stems get Highest.
 - Wwise: playback limit per object/bus; virtual voice behaviour (continue, kill, send to virtual, kill
-  if finite else virtual) and return behaviour (play from beginning / elapsed time / resume) (verify in
-  the installed Wwise docs).
+  if finite else virtual) and return behaviour (play from beginning / elapsed time / resume); "kill if finite
+  else virtual" is the recommended default (verify: return-behaviour names; Wwise docs block fetch).
 | Sound kind | When culled / virtual | On return |
 |---|---|---|
 | One-shot < 2 s | kill | - |

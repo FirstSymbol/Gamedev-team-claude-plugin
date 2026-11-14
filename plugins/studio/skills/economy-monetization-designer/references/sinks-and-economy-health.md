@@ -49,7 +49,10 @@ players hardest, neutral, progressive = scales with wealth).
   items, not the launch curve: power creeps upward (Schreiber 2010, L3). When unsure, ship
   slightly weak - an overpowered item drains every alternative of value.
 
-## Feedback patterns (Dormans 2012; Adams & Dormans 2012) (verify: thesis Appendix B names)
+## Feedback patterns (Dormans 2012; Adams & Dormans 2012, Appendix B pattern library)
+Names below match the book's library (checked 2026-11); the rest of it: Engine Building,
+Escalating Complexity, Arms Race, Playing Style Reinforcement, Multiple Feedback, Trade,
+Worker Placement, Slow Cycle.
 | Pattern | Structure | Live symptom | Remedy |
 |---|---|---|---|
 | Static engine | fixed income, independent of state | linear balance growth; flat motivation | add goals that scale |
@@ -109,7 +112,7 @@ players hardest, neutral, progressive = scales with wealth).
 ## Sources
 - Lehdonvirta, "Economic Balancing and Improved Monetization Through Clever Sink Design", GDC 2014 https://www.gdcvault.com/play/1020085/contactUs ; slides https://www.slideshare.net/vlehdonv/economic-balancing-and-improved-monetization-through-clever-sink-design-gdc-2014-f2p-summit
 - Lehdonvirta, "Designing Virtual Markets for Fun and Profit", GDC 2013 https://gdcvault.com/play/1017893/Designing-Virtual-Markets-for-Fun
-- Dormans, "Engineering Emergence" (2012) https://eprints.illc.uva.nl/id/eprint/2118/ ; Adams & Dormans, "Game Mechanics: Advanced Game Design" (New Riders, 2012).
+- Dormans, "Engineering Emergence" (2012) https://eprints.illc.uva.nl/id/eprint/2118/ ; Adams & Dormans, "Game Mechanics: Advanced Game Design" (New Riders, 2012), pattern list https://designersnotebook.com/Books/Game_Mechanics/game_mechanics.htm
 - Schreiber, "Game Balance Concepts" L3 (2010) https://gamebalanceconcepts.wordpress.com/2010/07/21/level-3-transitive-mechanics-and-cost-curves/ ; L10 https://gamebalanceconcepts.wordpress.com/2010/09/08/level-10-final-boss/
 - CCP, EVE Online Monthly Economic Report (2024-11) https://www.eveonline.com/news/view/monthly-economic-report-november-2024
 - Unity, game economy design guide (2026-08) https://unity.com/resources/game-economy-design-guide

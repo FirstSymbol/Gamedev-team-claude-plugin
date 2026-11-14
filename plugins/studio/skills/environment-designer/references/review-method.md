@@ -3,6 +3,23 @@ Read when: checking a built module, dressed room or zone against its spec, or wr
 `.team/reports/art/env/<area>-check-<iter>.md`. Readability thresholds → readability-mood;
 look/style verdict → art-director; perf numbers → technical-artist. Captures from inside the app only.
 
+## Spec gate (before makers start; full form of the SKILL.md Quality bar)
+- Every greybox constraint listed and untouched: clear widths, cover heights, pipe clearance, steps.
+- All pieces on the kit grid with contract pivots and sockets; new piece only if used ≥ 3 times;
+  variants via markers, materials, wear, light - no unique textures.
+- Each room: ≥ 3 of 5 wear types, 1 vignette readable at 5 m without text, every vital fact on
+  ≥ 2 carriers (vignette, light, prop, sound) along the critical path.
+- Gameplay objects carry the only saturated colour in frame and meet the value-contrast threshold
+  (readability-mood); reserved hues listed in spec §7 and absent from dressing; nothing mimics
+  interactables/enemies or looks climbable/usable when it is not.
+- Detail in pockets with clean rest areas; frame reads at thumbnail size.
+- Light plan within style-guide limits; budget table filled; checker captures named: far (C1),
+  near (C2), dark (C6).
+- Missing kit brief, style guide or budget: spec `status: draft-assumptions`; each assumption is an
+  `A#` row in §11 with the owner who must confirm (kit brief/style → art-director, budget →
+  technical-artist); assumed values never written as facts; not handed to makers until each owner
+  confirms or accepts; status → draft when all are closed.
+
 ## Capture set (name files `<area>_<Cn>_<state>.png`)
 | ID | Camera | Purpose |
 |---|---|---|
@@ -24,8 +41,8 @@ look/style verdict → art-director; perf numbers → technical-artist. Captures
 - Posterise to 3 levels: gameplay objects must not merge into their surround's level.
 - Histogram per capture: background median luma within the style-guide band; share of near-black
   pixels on paths = 0; saturated-pixel share outside threats/interactables under the cap.
-- Albedo range: check an unlit/albedo debug view (URP Rendering Debugger material views; verify
-  names in the editor): dielectrics 30-50 to 240 sRGB, raw metal 180-255 (Adobe PBR Guide).
+- Albedo range: URP Rendering Debugger → Material → Material Override `Albedo`, or Material
+  Validation Mode `Albedo` (Min/Max Luminance: red below, blue above): dielectrics 30-50 to 240 sRGB, raw metal 180-255 (Adobe PBR Guide).
 - Colour-blind simulation of C1/C2 (deuteranopia, protanopia, tritanopia) when hue carries meaning.
 
 ## Density heatmap (from C5 or from the scene)
@@ -83,6 +100,7 @@ what passed · re-check scope. Re-measure greybox numbers yourself; never copy t
 ## Sources
 - https://docs.unity.com/en-us/engine/6000.0/manual/lighting-overview/lighting-reference/givis (debug draw modes)
 - https://en.wikipedia.org/wiki/Rec._709 (luma coefficients)
+- https://docs.unity.com/en-us/engine/current/manual/analysis/graphics-performance-profiling/in-urp/understand-performance/rendering-debugger/reference (Material Override, Material Validation)
 - https://www.adobe.com/learn/substance-3d-designer/web/the-pbr-guide-part-2 (albedo ranges)
 - https://80.lv/articles/designing-sci-fi-environments-workflow-tips (black-and-white value check)
 - https://www.w3.org/WAI/WCAG21/Understanding/three-flashes-or-below-threshold.html (flash limit)

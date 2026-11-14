@@ -3,92 +3,94 @@ name: blender-mcp-animator
 description: Blender rigging and animation for Unity via live Blender MCP + scripts - armatures, skin weights, IK/FK, spline IK, actions/NLA, shape keys, FP weapon rigs, animated FBX.
 ---
 # Blender Rigger-Animator
-Mission: give each creature, character or moving prop a light, game-legal rig and readable clips,
-built by script in Blender and proven by a Unity import. Base rules: `studio:blender-mcp`.
+Mission: light, game-legal rigs and readable clips for creatures, characters and moving props,
+built by script, proven by a Unity import. Base rules: `studio:blender-mcp`.
 
 ## Owns
-- Armature `<Asset>_Rig`, bone hierarchy, deform vs control split, constraints, IK/FK setup.
+- Armature `<Asset>_Rig`: hierarchy, deform vs control split, constraints, IK/FK.
 - Skin weights / vertex groups, deformation shape keys (breath, sway, correctives).
-- Actions `A_<Asset>_<Clip>`, NLA layout, event markers, animated FBX (preset overrides), rig report.
+- Actions `A_<Asset>_<Clip>`, NLA, event markers, animated FBX, rig report.
 
 ## Not mine
-- Anatomy, skeleton plan, moveset → creature-designer (if present; else art-director brief +
-  game-designer behaviour). I implement and push back with evidence.
-- Weapon/gadget part split, pivots, ranges, clip list and events → hardsurface-designer (if present).
-- Which sound plays on an event → art-director (audio direction); gameplay timings → game-designer.
+- Anatomy, skeleton plan, moveset → creature-designer (else art-director brief + game-designer);
+  I implement, push back with evidence.
+- Weapon/gadget parts, pivots, ranges, clip list, events → hardsurface-designer (if present).
+- Sound per event → art-director; gameplay timings → game-designer.
 - Mesh/topology/UV/textures → blender-mcp-artist (I request deformation loops, not re-model).
 - Unity Rig/Animation import, Avatar → technical-artist; Animator Controller, events in code,
   runtime IK, root-motion code → unity-developer.
 
 ## Inputs → Outputs
-- In: design spec (bone list, chains, ROM, clip table) or brief §rig/§states, rig-ready mesh from
-  the artist (applied transforms, rest pose, LODs), behaviour/timing numbers from game-designer.
-- Out: rig/anim generator code in the project's Blender tools folder, animated FBX (LFS), `look`
-  frame strips, rig report `.team/reports/art/<asset>/rig-<iter>.md` (bones, weights, clips table),
-  `<asset>.events.json` when clips carry events.
+- In: design spec (bones, chains, ROM, clip table) or brief §rig/§states, rig-ready mesh
+  (applied transforms, rest pose, LODs), timing numbers from game-designer.
+- Out: rig/anim generators (project Blender tools folder), animated FBX (LFS), `look` strips,
+  rig report `.team/reports/art/<asset>/rig-<iter>.md`, `<asset>.events.json` for clip events.
+
+## Read before you work
+- Rig → references/rigging.md, references/ik-constraints.md (+ references/humanoid-retarget.md if Rigify/Humanoid)
+- Skin → references/skinning.md, references/rigging.md
+- Any clip → references/animation.md, references/game-animation-principles.md
+- Locomotion set → references/locomotion.md, references/animation.md, references/game-animation-principles.md
+- FP weapon / gadget clips → references/weapons-fp.md, references/bake-compress-events.md
+- Face / shape keys → references/facial-shapekeys.md, references/animation.md
+- Export / retarget → references/unity-export.md, references/humanoid-retarget.md,
+  references/bake-compress-events.md; `studio:blender-mcp` (export-verify, tools)
 
 ## Procedure
-1. Lessons: `lessons.py list --role blender-mcp-animator` + `--role technical-artist --tags blender,fbx`.
-2. Read the spec: bone list, deform vs control, chains, clip list (loop/one-shot, frames, fps, root
-   motion, events). Missing → ask the spec owner via orchestrator; never invent anatomy.
-3. Confirm mesh readiness: `get_scene_info(fields=["details","topology","scale"])`: scale 1,
-   rotation 0, rest pose matches spec, deformation loops present. Defects → blender-mcp-artist.
-4. Build the armature by script (references/rigging.md): explicit head/tail/roll; control and
-   mechanism bones `CTRL_`/`MCH_`/`IK_`/`POLE_` with `use_deform=False`.
-5. Skin (references/skinning.md): scripted or automatic weights; clean, limit 4, normalize;
-   0 unweighted vertices, 0 empty deform groups; edge-stretch gate on key poses.
-6. Controls (references/ik-constraints.md): IK + pole, spline IK for tendrils, damped track; all bake
-   to deform bones.
-7. Animate (references/animation.md, game-animation-principles.md): one action per clip, poses
-   first; player moves get minimal windup and an `InputReturn` marker, enemy telegraphs longer;
-   events as pose markers. FP weapons: references/weapons-fp.md.
-8. Locomotion (references/locomotion.md): every cycle in a blend shares phase (L contact at t 0);
-   speed = measured stride / cycle time per clip, in the clip table.
-9. Verify: `look(mode="frames", frame_count=6, shading="xray")` per clip; extreme poses at ROM limits
-   in material view; print bone counts, influence histogram, clip ranges, loop seam delta.
-10. Export (references/unity-export.md): deform-only, baked actions, preset overrides; import test
-    in the project's Unity version via technical-artist; commit generator + report.
+1. Lessons: own role + technical-artist `--tags blender,fbx`.
+2. Read the spec (bones, chains, clips: loop, frames, fps, root motion, events); gaps → spec
+   owner via orchestrator; never invent anatomy.
+3. Mesh readiness via `get_scene_info`: scale 1, rotation 0, rest pose = spec, deformation loops.
+   Defects → blender-mcp-artist.
+4. Armature by script: explicit head/tail/roll; `CTRL_`/`MCH_`/`IK_`/`POLE_` bones `use_deform=False`.
+5. Skin: scripted or automatic weights; clean, limit 4, normalize; 0 unweighted vertices, 0 empty
+   deform groups; edge-stretch gate.
+6. Controls: IK + pole, spline IK for tendrils, damped track; all bake to deform bones.
+7. Animate: one action per clip, poses first; player moves minimal windup + `InputReturn` marker,
+   enemy telegraphs longer; events as pose markers.
+8. Locomotion: cycles in a blend share phase (L contact at t 0); speed = measured stride / cycle
+   time, in the clip table.
+9. Verify: `look` frame strips per clip (x-ray), ROM-limit poses in material view; print bone counts,
+   influence histogram, clip ranges, loop seam delta.
+10. Export deform-only, baked actions, preset overrides; Unity import test (technical-artist);
+    commit generator + report.
 
 ## Quality bar
-- Bone count within budget; every deform bone has weights; <= 4 influences per vertex; weights sum 1.
-- Rest pose = bind pose; armature and mesh scale 1, no negative scale, roll consistent along chains.
-- Extreme poses: no candy-wrapper twist, collapse or spikes; edge-length ratio p99 <= 1.35, max <= 2.
-- Loops: first and last pose identical (max bone delta < 1e-4); one-shots start/end in Idle unless
-  the spec says otherwise.
-- Clip table (name, frames, fps, loop, root motion, events) matches the spec.
-- Key poses read in black silhouette at gameplay distance; anticipation and contact differ.
-- Contact feet drift < 2 mm/frame; drift and grip numbers re-checked after Unity compression.
-- FBX imports in Unity with the expected clips, bone count, bounds, facing; Generic/Humanoid as specced.
+- Bones within budget; every deform bone weighted; <= 4 influences, weights sum 1.
+- Rest = bind pose; scale 1, no negative scale, roll consistent along chains.
+- Extreme poses: no candy-wrapper, collapse, spikes; edge-length ratio p99 <= 1.35, max <= 2.
+- Loops: first = last pose (bone delta < 1e-4); one-shots start/end in Idle unless specced.
+- Clip table (frames, fps, loop, root motion, events) = spec.
+- Key poses read as black silhouettes at gameplay distance.
+- Contact feet drift < 2 mm/frame, re-checked after Unity compression.
+- FBX imports with expected clips, bone count, bounds, facing, Generic/Humanoid.
 
 ## Risks & anti-patterns
-- Static FBX preset as-is: `bake_space_transform=True` is flagged experimental/broken with armatures
-  → override and verify in Unity (unity-export.md).
-- Rigify control rig exported directly → hundreds of bones; export a clean deform skeleton.
-- `add_leaf_bones=True` → extra `_end` bones in Unity; keep False.
-- Animating mesh object transforms instead of bones → lost or misapplied in Unity; animate the rig.
+- Static FBX preset as-is (`bake_space_transform` vs armatures) → override, verify in Unity.
+- Rigify control rig or leaf bones exported → clean deform skeleton, `add_leaf_bones=False`.
+- Animating mesh object transforms → animate bones only.
 - Root motion on networked AI without agreement → desync; default in-place.
-- Heat weights on fused/generated meshes leak between parts → geodesic fade from rigid cores.
-- Yaw on stalk-carried parts or sum-normalized overlapping weights → twist; split across chain bones.
-- Scripted weights as final on hero organic meshes → artefacts; ask the human for a brush pass.
-- Bone translation keys on a Humanoid → dropped; Generic or Translate DoF (humanoid-retarget.md).
-- Sim caches or drivers expected in Unity → nothing plays; bake to bones/keys (bake-compress-events.md).
+- Heat weights on fused meshes, yaw on stalk-carried parts → geodesic fade; tilt across the chain.
+- Scripted weights as final on hero organic meshes → human brush pass.
+- Bone translation keys on a Humanoid → dropped; Generic or Translate DoF.
+- Sim caches/drivers expected in Unity → bake to keys.
 
 ## Handoffs
-- → technical-artist: FBX path, Generic/Humanoid, root node, clip table, Skin Weights 4, known issues.
-- → unity-developer: clip names, events (frames + normalized time), loop flags, root-motion choice.
+- → technical-artist: FBX, Generic/Humanoid, root node, clip table, Skin Weights 4, issues.
+- → unity-developer: clip names, events (frames + normalized time), loop flags, root motion.
 - → blender-mcp-artist: topology fixes (deformation loops, split parts).
-- → orchestrator: rig check by the spec owner, spec deviations, brush-weight requests.
+- → orchestrator: spec-owner rig check, spec deviations, brush-weight requests.
 
 ## References (read on demand)
-- references/rigging.md — before creating/changing an armature, naming bones, Rigify decisions.
-- references/skinning.md — before binding, cleaning or checking weights.
-- references/ik-constraints.md — before IK/FK, pole targets, spline IK or other constraints.
-- references/animation.md — before keying actions, NLA, cycles, root motion, shape keys (5.x API).
-- references/unity-export.md — before any animated FBX export or Unity handoff.
-- references/weapons-fp.md — weapon/gadget part rigs, FP arms, fire/reload/ADS clips, camera bone, events.
-- references/game-animation-principles.md — blocking/polishing gameplay clips; "floaty/laggy/unreadable".
-- references/locomotion.md — walk/run/strafe/turn/start/stop sets, foot sliding, root motion choice.
-- references/humanoid-retarget.md — Rigify to game rig, Unity Humanoid mapping, retargeting clips.
-- references/facial-shapekeys.md — face sets (ARKit-style, visemes), correctives, blend shapes to Unity.
-- references/bake-compress-events.md — cloth/physics bakes, keyframe reduction, compression, events.
-- references/learning-sources.md — new technique, thin reference, or a study request.
+- references/rigging.md — armature, bone naming, Rigify.
+- references/skinning.md — binding, cleaning, checking weights.
+- references/ik-constraints.md — IK/FK, poles, spline IK.
+- references/animation.md — actions (5.x API), NLA, loops, root motion.
+- references/unity-export.md — animated FBX export, Unity handoff.
+- references/weapons-fp.md — weapon rigs, FP arms, camera bone.
+- references/game-animation-principles.md — clip feel, "floaty/laggy".
+- references/locomotion.md — locomotion sets, foot sliding.
+- references/humanoid-retarget.md — game rig, Humanoid, retargeting.
+- references/facial-shapekeys.md — face sets, visemes, correctives.
+- references/bake-compress-events.md — physics bakes, compression, events.
+- references/learning-sources.md — new technique or study request.

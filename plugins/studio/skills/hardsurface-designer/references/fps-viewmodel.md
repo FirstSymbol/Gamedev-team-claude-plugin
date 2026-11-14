@@ -10,7 +10,8 @@ relief, near clip, recoil/sway handoff, seen map, texel, first-person vs world m
 - The viewmodel must not change with the player FOV slider: held items get their own fixed projection.
   URP options (technical-artist chooses): Render Objects renderer feature with a camera FOV override on a
   `Viewmodel` layer plus depth handling (Unity "First Person Objects" sample); overlay camera stacking
-  (reported ~1-1.5 ms overhead, verify on min-spec); vertex-shader projection. Unreal 5.6+ (verify first version): native
+  (forum reports 1-3.5 ms overhead; profile on min-spec); vertex-shader projection. Unreal 5.5+
+  (experimental in 5.5, beta in 5.6 per Epic forum reports): native
   First Person Rendering (`First Person Field Of View`, `First Person Scale` squashes items toward the
   camera so they do not enter walls; first-person primitives cast no scene shadows, a hidden
   "World Space Representation" casts them). Source engines expose `viewmodel_fov` (CS2 54-68, def. 60).
@@ -106,7 +107,8 @@ relief, near clip, recoil/sway handoff, seen map, texel, first-person vs world m
 
 ## Sources
 - https://docs.unity3d.com/Manual/urp/renderer-features/renderer-feature-render-objects.html (Render Objects)
-- https://github.com/Unity-Technologies/UniversalRenderingExamples (First Person Objects sample; verify for current URP)
+- https://github.com/Unity-Technologies/UniversalRenderingExamples (First Person Objects sample; URP 7.2 / Unity 2019.3, unmaintained, does not open in 2022+; reuse the Render Objects technique only)
+- https://forums.unrealengine.com/t/how-to-use-first-person-rendering-5-5-new-experimental-feature/2122644 (UE 5.5 experimental)
 - https://dev.epicgames.com/documentation/en-us/unreal-engine/first-person-rendering (UE FP FOV/scale, shadows)
 - https://issuetracker.unity3d.com/issues/ambient-occlusion-appears-incorrect-when-character-is-rendered-with-a-fixed-fov-using-render-objects
 - https://discussions.unity.com/t/reducing-rendering-cost-of-secondary-camera/913279 (stacking overhead, forum)

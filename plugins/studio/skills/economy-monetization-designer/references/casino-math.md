@@ -3,8 +3,10 @@ Regulated real-money math must be certified by an accredited lab — see studio:
 (references/rng-and-game-certification.md). This file is the designer's math toolkit.
 GLI editions (checked 2026-11, gaminglabs.com/gli-standards, free download): GLI-11 v3.0 Gaming
 Devices (2016, land-based EGMs), GLI-19 v4.0 Interactive Gaming Systems (posted 2026-11; replaces
-v3.0 of 2020). Section numbers below are v3.0 - recheck in v4.0 and confirm which edition the
-lab and regulator apply (verify: GLI-19 v4.0 revision history).
+v3.0 of 2020). Section numbers below are v3.0. v4.0 was reorganized into chapters (public
+comment draft 2026-07-07, exec summary), so v3.0 numbers will not match; confirm which edition
+the lab and regulator apply (verify: v4.0 section numbers - the v4.0 PDF and revision history
+on gaminglabs.com were not text-extractable with the available tools, 2026-11).
 
 ## Definitions
 | Term | Definition |
@@ -36,7 +38,8 @@ lab and regulator apply (verify: GLI-19 v4.0 revision history).
   certify it separately.
 
 ## Progressive jackpots
-- Contribution rate c (% of each bet to the meter, often 0.5-3%; verify per product).
+- Contribution rate c (% of each bet to the meter; take it from the product's math/rules -
+  secondary guides cite ~0.5-3% per tier) (verify: no primary per-product source found 2026-11).
   Seed S paid by operator (or from a reserve funded by part of c).
 - Hit probability per spin p (fixed odds) or must-hit-by (mystery) value uniform in [S, cap].
 - Mean jackpot when won: `E[J] ≈ S + c·b / p` (b = average bet; meter grows c·b per spin, mean 1/p spins).
@@ -50,8 +53,9 @@ lab and regulator apply (verify: GLI-19 v4.0 revision history).
 - RTP (total, base, each feature, jackpot), hit frequency, win frequency, SD/VI, max win (x bet),
   P(max win), feature trigger rates (1 in N), average feature win, RTP at min/max bet and every
   line/ways setting (each must meet regulatory minimum; GLI-19: ≥ 75% unless regulator says otherwise).
-- Jurisdiction floors/ceilings differ (verify per target: e.g. many EU regulators approve ~85-98%
-  ranges; UK has no fixed minimum, RTP must be disclosed accurately).
+- Jurisdiction floors/ceilings differ: UK has no fixed minimum, RTP must be disclosed
+  accurately; Malta lowered its minimum from 92% to 85% (2021, land-based and remote). Every
+  other target market → compliance-advisor before the math is frozen.
 
 ## Exact first, simulation second
 - Fixed reels, no player choice, no state → exact enumeration of the full cycle (combinatorial).
@@ -79,7 +83,9 @@ lab and regulator apply (verify: GLI-19 v4.0 revision history).
   mappings in real Ontario PAR sheets. Video-slot equivalent: fewer top symbols on reels 4-5
   than on 1-3.
 - Design rule: never weight stops to manufacture near-misses; the reveal must reflect the
-  actual draw. Many regulators restrict it (verify: Nevada Gaming Regulation 14 and target
+  actual draw. In 1988-89 Nevada hearings manufacturers admitted building near-misses above
+  and below the payline (Harrigan 2008). Many regulators restrict it (verify: current rule
+  text in Nevada Technical Standard 1, rewritten 2026, not text-extractable here; target
   jurisdiction via compliance-advisor); in social casino it is still a dark pattern
   (ethical-monetization.md).
 - Audit check: for each reel, compare P(top symbol on payline) with P(top symbol visible
@@ -144,7 +150,8 @@ if __name__ == "__main__":
   (9th Cir. 2018) held virtual chips a "thing of value"; settled for USD 155M (Big Fish, 2020-21).
   Sweepstakes (redeemable) models are gambling-law territory → compliance-advisor.
 - The slot house edge is the main sink: coins burned per spin = bet × (1 - RTP). RTP is a design
-  lever (no regulatory floor in social; verify app-store/rating rules): it sets "time on device".
+  lever with no gambling-law floor in social casino (no cash prizes): it sets "time on device".
+  Store and rating rules for social casino → release-platform-manager (age-ratings).
 - Drift approximation: expected spins to bust ≈ balance / (bet × HE); variance makes the real
   distribution wide — simulate busts per archetype (median and p10 session length).
 - Faucets and cadence (tune together): timed bonus (e.g. every 1-4 h), daily wheel/login streak,
@@ -164,8 +171,9 @@ if __name__ == "__main__":
 - Robert C. Hannum, Anthony N. Cabot, "Practical Casino Math", 2nd ed. (UNR Institute for the Study of Gambling, 2005).
 - Edward O. Thorp, "The Mathematics of Gambling" (Lyle Stuart, 1984).
 - Wizard of Odds — house edge tables and slot math articles https://wizardofodds.com/gambling/house-edge/
-- GLI-19 Standards for Interactive Gaming Systems v3.0 (2020), §3 RNG, §4.7 payout https://gaminglabs.com/wp-content/uploads/2024/06/GLI-19-Interactive-Gaming-Systems-v3.0.pdf ; current editions (GLI-11 v3.0, GLI-19 v4.0) https://www.gaminglabs.com/gli-standards
-- Kevin A. Harrigan, Mike Dixon, "PAR Sheets, probabilities, and slot machine play", Journal of Gambling Issues 23 (2009) https://cdspress.ca/wp-content/uploads/2022/08/Kevin-A.-Harrigan-Mike-Dixon-.pdf
+- GLI-19 Standards for Interactive Gaming Systems v3.0 (2020), §3 RNG, §4.7 payout https://gaminglabs.com/wp-content/uploads/2024/06/GLI-19-Interactive-Gaming-Systems-v3.0.pdf ; current editions (GLI-11 v3.0, GLI-19 v4.0) https://www.gaminglabs.com/gli-standards ; v4.0 exec summary (2026-07) https://gaminglabs.com/wp-content/uploads/2026/07/EN-GLI-19-v4.0-Exec-Summary-Public-Comment.pdf
+- Kevin A. Harrigan, Mike Dixon, "PAR Sheets, probabilities, and slot machine play", Journal of Gambling Issues 23 (2009) https://cdspress.ca/wp-content/uploads/2022/08/Kevin-A.-Harrigan-Mike-Dixon-.pdf ; Harrigan, near misses and Nevada hearings, Int. J. Mental Health & Addiction (2008) https://doi.org/10.1007/s11469-007-9139-8
+- RTP floors: European Gaming, MGA lowers minimum RTP to 85% (2021-05-31) https://europeangaming.eu/portal/latest-news/2021/05/31/93389/malta-gaming-authority-lowers-rtp/ ; licensing jurisdictions and slot math (2025-12) https://europeangaming.eu/portal/latest-news/2025/12/03/197692/from-malta-to-madrid-how-licensing-jurisdictions-influence-the-actual-math-models-behind-online-slots/
 - Michael Bluejay, "How slot machines work" (easy.vegas, upd. 2025-03) https://easy.vegas/games/slots/how-they-work
 - UKGC RTS changes effective 2025-01-17 (14E/14F/14G/8A), summary https://www.harrishagan.com/reminder-changes-to-remote-games-design-requirements-come-into-force-on-17-january-2025/
 - Kater v. Churchill Downs Inc., No. 16-35010 (9th Cir. 2018) https://law.justia.com/cases/federal/appellate-courts/ca9/16-35010/16-35010-2018-03-28.html

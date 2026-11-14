@@ -31,6 +31,16 @@ real product, brand or vehicle.
    FP clip set covers the baseline (mechanics-parts); controls meet the human-factors table.
 6. Budgets filled or deviation with signer; seen map decided; LOD plan for world model.
 7. Fictional-design gate passed; open questions have owners.
+8. Numeric gates (full form of the SKILL.md Quality bar):
+   - Real-world class plausible (± 10 % of the class's size); muzzle on the bore axis; grip sockets
+     match the FP arms hand poses.
+   - Controls: button Ø ≥ 9.5 mm, centres ≥ 19 mm, travel ≥ 2 mm (design-language table) or a named deviation.
+   - Hip/ADS frames state FOV and camera offset; ADS aim point within 1 px of screen centre at 1080p;
+     receiver top ≥ 8° below it, rear parts ≤ ±4°; no vertex closer than near clip + 0.01 m in any clip frame.
+   - Clip durations equal the stats (1.8 s = 54 f @30) or a named deviation; FP set covers Ready,
+     Put-away, idle + variant, overlay poses, Fire, reloads; events per clip.
+   - Budget table filled or signed deviation; style-guide material limits kept; reserved hues only
+     where the style guide names them.
 
 ## Model / part-rig check method (as checker)
 - Inputs: maker's captures at spec FOVs (1920×1080, crosshair overlay), metrics/validator output

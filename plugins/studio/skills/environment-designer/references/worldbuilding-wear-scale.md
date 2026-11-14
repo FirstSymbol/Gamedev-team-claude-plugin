@@ -50,7 +50,7 @@ checking a room for scale and weathering errors. Lore facts → narrative-design
   narrow; doors narrower than their hallway (room for a frame); big spaces much smaller than real.
 - Stairs: landing every 12-16 steps; slope 30-35°; longer runs read industrial or monumental.
 - Consistency beats realism: lock camera height/FOV early; playtest the feel (LDB).
-- Furniture and fixtures (real-world starting values, verify: Neufert "Architects' Data"): desk
+- Furniture and fixtures (real-world starting values; verify: against Neufert "Architects' Data" - paywalled, not checked): desk
   0.72-0.76 m, seat 0.43-0.48 m, kitchen counter 0.9 m, handrail 0.9-1.0 m, light switch
   ~1.1-1.2 m, door handle ~1.0 m. Scale props by the same factor as the game's doors, or not at all
   - never mix scaled doors with real-size furniture in one room.
@@ -76,4 +76,4 @@ checking a room for scale and weathering errors. Lore facts → narrative-design
 - https://www.slideshare.net/JoelBurgess/gdc2013-kit-buildingfinal (Burgess, GDC 2013)
 - https://book.leveldesignbook.com/process/blockout/metrics (metrics tables, scale)
 - https://80.lv/articles/realistic-vs-stylized-technique-overview/ (curvature dirt, read distance)
-- Neufert, "Architects' Data" (furniture heights; verify edition and local codes)
+- Neufert, "Architects' Data", Wiley-Blackwell: 4th ed. 2012, 5th ed. 2019, 6th ed. 2023 (furniture heights; building codes vary by country)

@@ -29,8 +29,8 @@ humanoid enemy sharing the rig. General rig decisions: `references/unity-rig-pla
 | Realistic | ~7.5 | realistic shooters, sims | table above applies |
 | Idealized | 8 | heroic realism | longer legs, same rig |
 | Heroic | 8.5 | action heroes, bosses | bigger chest, longer legs |
-| Stylized | ~4-6 (verify: style guide) | cartoon, mobile | head/hands carry the read at small size |
-| Chibi / super-deformed | ~2-3 (verify: style guide) | mobile, icons | short limbs: library clips clip into the head/body |
+| Stylized | ~4-6 (no standard; the style guide sets it) | cartoon, mobile | head/hands carry the read at small size |
+| Chibi / super-deformed | 2-3 (head 1/3-1/2 of height) | mobile, icons | short limbs: library clips clip into the head/body |
 - Realistic rules of thumb: legs 3.5-4 heads, arms ~3 heads, hand length = face length.
 - Below ~6 heads, realistic mocap retargeted to Humanoid makes hands hit the head and body: budget
   custom clips or adjusted muscle limits (verify: on a test retarget).
@@ -58,8 +58,9 @@ humanoid enemy sharing the rig. General rig decisions: `references/unity-rig-pla
 - Humanoid avatar when retargeting a locomotion library: 15 required bones (Hips, Spine, Head, L/R
   UpperArm, LowerArm, Hand, UpperLeg, LowerLeg, Foot), T-pose bind; optional Chest, UpperChest, Neck,
   Shoulders, Toes, fingers (3 per finger). Licence-check every clip pack.
-- Twist via Humanoid muscle settings or extra twist bones (extra bones are not retargeted; verify
-  mask/transform curves for non-mapped bones in the installed Unity version).
+- Twist via Humanoid muscle settings or extra twist bones (extra bones are not retargeted; keep them
+  leaf bones and enable them in the clip's Transform mask; verify: in the installed Unity version -
+  the manual says Transform masks cover extra bones, forum reports disagree).
 - Gear rigid on bones (helmet → Head, plates/backpack → UpperChest); skin only straps and flaps;
   ≤ 4 influences; fingers simplified (index separate, 3 grouped) if budget is tight.
 - Budget proposal (technical-artist signs): LOD0 ≤ 20k tris, LOD1 ≤ 45 %, LOD2 ≤ 20 %, ≤ 2 materials,
@@ -87,7 +88,9 @@ humanoid enemy sharing the rig. General rig decisions: `references/unity-rig-pla
   near clip + 0.01 m.
 
 ## Sources
-- Winter D.A., Biomechanics and Motor Control of Human Movement, segment lengths after Drillis & Contini (1966) (verify edition)
+- Winter D.A., Biomechanics and Motor Control of Human Movement, 4th ed., Wiley 2009, ch. 4 Anthropometry; segment lengths after Drillis & Contini (1966)
+- https://en.wikipedia.org/wiki/Chibi_(style) (super-deformed: head 1/3 to 1/2 of height)
+- https://docs.unity3d.com/Manual/AnimationMaskOnImportedClips.html (Transform mask on individual bones)
 - https://en.wikipedia.org/wiki/Body_proportions (7.5 / 8 / 8.5 heads; legs, arms, hands in heads)
 - https://docs.unity.com/en-us/engine/current/manual/assets-and-media/asset-types/models/creating-dccassets/modeling-optimized-characters (one SkinnedMeshRenderer per character)
 - https://docs.unity3d.com/Manual/AvatarCreationandSetup.html (Humanoid avatar)

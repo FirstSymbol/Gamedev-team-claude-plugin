@@ -21,8 +21,9 @@ The spec says WHAT; armature building, weights, constraints and FBX settings are
 | Grunt / humanoid enemy | ≤ 50-70 (Humanoid + fingers) | ≤ 30 (grouped fingers, no twist) |
 | Minion / swarm unit (20+ on screen) | ≤ 20 or none | ≤ 12 or none (vertex animation) |
 | FP arms | ≤ 40 (fingers kept) | ≤ 30 |
-- Unity guidance (legacy manual): typical desktop rigs 15-60 bones; ~30 bones give very good desktop
-  and fairly good mobile quality; keep mobile below ~30 (verify: still current for your target).
+- Unity guidance (legacy 5.5 manual): typical desktop rigs 15-60 bones, not far above 30 on desktop,
+  below 30 on mobile. The current manual drops these numbers; it says 15 extra bones on a 30-bone rig
+  cost ~50 % more Generic solve work. Technical-artist confirms the numbers for the target device.
 - Influences: linear blend skinning, ≤ 4 per vertex; `QualitySettings.skinWeights` (1/2/4/Unlimited)
   can drop low tiers to 2; per renderer `SkinnedMeshRenderer.quality`.
 - One SkinnedMeshRenderer per character (two roughly double render time); 2-3 materials max.
@@ -46,7 +47,8 @@ The spec says WHAT; armature building, weights, constraints and FBX settings are
 - Humanoid: per-state Foot IK option ("respect Foot IK"); fixes retarget foot error, not speed
   mismatch: match clip stride to game speed first (`references/body-plans-gaits.md`).
 - Generic and many legs: runtime IK via the Animation Rigging package (Two Bone IK, Chain IK,
-  Multi-Aim, Damped Transform constraints; verify: installed package version); procedural foot
+  Multi-Aim, Damped Transform constraints, names per package 1.3 docs; Grep the installed version in
+  `Packages/manifest.json`); procedural foot
   placement for spiders/centipedes is unity-developer work.
 - Spec states per leg: IK yes/no, max step height (m), max slope (°), foot pivot bone, toe bone.
 
@@ -64,15 +66,16 @@ The spec says WHAT; armature building, weights, constraints and FBX settings are
 | Need | Use | Notes |
 |---|---|---|
 | Creature snarl, blink, gill flare, breathing | 2-8 blend shapes + jaw bone | shapes exported with the FBX; names = spec §5 |
-| Hero face with lipsync or face capture | blend shapes (ARKit-style 52 set if capture) | (verify: ARKit BlendShapeLocation list) memory per shape × vertices |
+| Hero face with lipsync or face capture | blend shapes (ARKit set: 52 BlendShapeLocation names, e.g. jawOpen, eyeBlinkLeft) | memory per shape × vertices |
 | Many on screen, retarget-friendly | bones (jaw, brows, lids, lips 4-8) | cheap, coarse; no corrective shapes |
 | No face (horror absence, mask) | none | shader motion for glow/pulse |
 - Shapes on a separate head mesh only if the budget allows a second renderer; otherwise on the body.
 
 ## LOD and runtime cost
 - LOD meshes stay skinned to the same skeleton; lower LODs weight only to a subset (drop fingers,
-  twist, Phys_ bones) so skinning work falls with vertex count (verify: Unity has no automatic bone LOD;
-  the Animator still evaluates all bones).
+  twist, Phys_ bones) so skinning work falls with vertex count. Unity has no built-in bone LOD, and
+  Unity 6 Mesh LOD on a Skinned Mesh Renderer still deforms LOD0 (manual), so use LODGroup meshes
+  for skinned LODs (verify: whether the Animator skips unused bones - no official statement found).
 - `Optimize Game Objects` (Rig tab) strips transform-only objects and flattens the hierarchy; list
   bones that must stay exposed (sockets, VFX, hit volumes) as "Extra Transforms to Expose".
 - `Animator.cullingMode`: CullUpdateTransforms (no retarget/IK/transform writes when invisible) for
@@ -89,7 +92,9 @@ The spec says WHAT; armature building, weights, constraints and FBX settings are
 7. Acceptance checks B1..Bn (`references/checker-method.md`).
 
 ## Sources
-- https://docs.unity3d.com/550/Documentation/Manual/ModelingOptimizedCharacters.html (15-60 bones desktop, < 30 mobile, 2-3 materials)
+- https://docs.unity3d.com/550/Documentation/Manual/ModelingOptimizedCharacters.html (legacy: 15-60 bones desktop, < 30 mobile, 2-3 materials)
+- https://developer.apple.com/documentation/arkit/arfaceanchor/blendshapelocation (52 names, counted 2026-11)
+- https://docs.unity.com/en-us/engine/current/manual/analysis/graphics-performance-profiling/lod/mesh-lod/mesh-lod-introduction (skinned Mesh LOD deforms LOD0)
 - https://docs.unity.com/en-us/engine/current/manual/assets-and-media/asset-types/models/creating-dccassets/modeling-optimized-characters (one SMR, 4 influences, +50 % solve)
 - https://docs.unity.com/en-us/engine/current/manual/animation-section/animation-mecanim/avatar-creationand-setup/root-motion (Bake Into Pose, Feet, Generic Root node)
 - https://docs.unity3d.com/2022.3/Documentation/Manual/class-State.html (Foot IK, Mirror: Humanoid only)

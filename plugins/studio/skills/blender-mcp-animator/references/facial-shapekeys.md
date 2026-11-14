@@ -46,7 +46,8 @@ d.expression = "min(max((a - 1.2) / (2.1 - 1.2), 0), 1)"        # radians: 0 at 
   (Blender 1.0 → Unity 100); tell unity-developer the scale.
 - Blend Shape Normals should match the Normals setting; importing blend-shape normals needs
   smoothing groups in the FBX (Unity Manual). With the pack's normals-only export, expect technical-artist
-  to choose Calculate or to request smoothing data (verify on the first import).
+  to choose Calculate (same logic as mesh normals) or to request smoothing-group export; Tangents
+  Calculate if blend shapes need tangents (Unity Manual, FBX Model tab). Record the choice at first import.
 - A Basis-only key turns a static mesh into a SkinnedMeshRenderer: delete empty keys.
 - Cost: every active blend shape is evaluated per frame on the skinned mesh; keep the count to the
   spec and remove keys with zero delta.

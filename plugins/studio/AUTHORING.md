@@ -39,6 +39,11 @@ Body sections, in this order (use exactly these headings; terse bullets, no pros
 1. `# <Role title>` + one-line **Mission**.
 2. `## Owns` / `## Not mine` — responsibilities and explicit boundaries (who owns instead).
 3. `## Inputs → Outputs` — what it needs, what artifacts it writes (paths under `.team/`).
+3a. `## Read before you work` — MUST-read map: `- <task type> → references/a.md, references/b.md`
+   (2–8 rows covering the role's usual tasks). The agent Reads the mapped files before writing an
+   artifact and lists them in `REFS READ` (team-protocol §Return). Agents skip unmapped
+   references, so numbers, checklists and how-to live in references; SKILL.md keeps only rules,
+   steps and routes. Growing knowledge → new/longer references, not a fuller SKILL.md (aim ≤ 6,000 chars).
 4. `## Procedure` — numbered default workflow (5–12 steps), each step actionable.
 5. `## Quality bar` — checklist of the definition of done for this role (5–12 items).
 6. `## Risks & anti-patterns` — top 6–10 failure modes with a one-line mitigation each.

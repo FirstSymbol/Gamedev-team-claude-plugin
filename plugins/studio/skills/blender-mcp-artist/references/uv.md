@@ -18,7 +18,7 @@ ob = bpy.data.objects["<ASSET>_LOD0"]
 uv = ob.data.uv_layers.get("UVMap") or ob.data.uv_layers.new(name="UVMap")
 with bpy.context.temp_override(active_object=ob, object=ob, selected_objects=[ob], selected_editable_objects=[ob]):
     bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0.004)   # radians in recent versions (verify)
+    bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0.004)   # radians: float, default 1.15192 (66°), max π/2
     bpy.ops.uv.pack_islands(margin=0.004)
     bpy.ops.object.mode_set(mode="OBJECT")
 uv = ob.data.uv_layers["UVMap"]   # re-fetch after the edit-mode round trip before foreach_get/set
@@ -28,7 +28,8 @@ print(len(ob.data.uv_layers), "uv layers")
   signatures change across 4.x/5.x (pack options, angle units).
 - A stale `uv_layers[...]` reference after an edit-mode round trip silently drops writes: re-fetch.
 - Mark seams by script (`edge.use_seam = True` by angle/material boundary), then
-  `bpy.ops.uv.unwrap(method="ANGLE_BASED"|"CONFORMAL")` (verify enum).
+  `bpy.ops.uv.unwrap(method="ANGLE_BASED"|"CONFORMAL"|"MINIMUM_STRETCH")` (default CONFORMAL; Blender
+  API bpy.ops.uv, current).
 - Organic SDF meshes: unwrap a Laplacian-smoothed copy with the same topology and copy UVs back
   (~3x fewer islands; a noisy decimated mesh gave ~1,500 islands, most of 1-2 faces). Report count.
 - LODs: unwrap LOD0, decimate copies after (shared UV/textures); re-check stretch.
@@ -51,8 +52,8 @@ print(len(ob.data.uv_layers), "uv layers")
   sight) are listed in the handoff.
 
 ## Straight islands (hard surface, trims, kits)
-- Quad strips: unwrap one quad, then Follow Active Quads (`bpy.ops.uv.follow_active_quads`, verify
-  props) for straight, pixel-aligned islands; align islands to U or V so tiling detail and mip
+- Quad strips: unwrap one quad, then Follow Active Quads (`bpy.ops.uv.follow_active_quads(mode=
+  "LENGTH_AVERAGE")`, modes EVEN/LENGTH/LENGTH_AVERAGE) for straight, pixel-aligned islands; align islands to U or V so tiling detail and mip
   filtering stay clean.
 - Trim strips: fit V to the strip exactly, U by world length × density (hard-surface.md).
 

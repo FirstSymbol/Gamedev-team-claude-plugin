@@ -3,7 +3,9 @@ Read when: binding a mesh, editing/cleaning weights, or checking a rig before ex
 
 ## Bind
 - Automatic weights (bone heat): mesh and rig selected, rig active →
-  `bpy.ops.object.parent_set(type="ARMATURE_AUTO")` under `temp_override` (verify op context).
+  `bpy.ops.object.parent_set(type="ARMATURE_AUTO")` under `temp_override(active_object=rig,
+  selected_objects=[mesh, rig], selected_editable_objects=[mesh, rig])` - some ops read the editable
+  list (Blender T93188) (verify: no official example for this op; test once per Blender version).
   Fails with "Bone Heat Weighting: failed to find solution for one or more bones" on non-manifold,
   overlapping or multi-island meshes, or tiny scale. Fix: merge by distance, bind a voxel-remeshed
   proxy, then transfer weights (Data Transfer: Vertex Data → Vertex Groups, nearest face interpolated, apply).

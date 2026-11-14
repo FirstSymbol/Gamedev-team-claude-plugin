@@ -104,7 +104,7 @@ gameplay before final art. Goal: cheapest geometry that answers the playtest que
 - Unity Manual, ProBuilder (Unity 6.3 LTS) https://docs.unity3d.com/Manual/com.unity.probuilder.html
 - Unity Learn, "Editing with ProBuilder" https://learn.unity.com/course/ai-ml-curricular-framework-resources/tutorial/editing-with-probuilder
 - Unity Splines API (2.7) https://docs.unity3d.com/Packages/com.unity.splines@2.7/api/UnityEngine.Splines.html
-- Unity AI Navigation package https://docs.unity3d.com/Packages/com.unity.ai.navigation@2.0/manual/index.html (verify: latest 2.x)
+- Unity AI Navigation package https://docs.unity3d.com/Packages/com.unity.ai.navigation@2.0/manual/index.html (latest 2.0.16, 2026-10-07: https://docs.unity3d.com/Packages/com.unity.ai.navigation@2.0/changelog/CHANGELOG.html)
 - The Level Design Book, "Blockout" https://book.leveldesignbook.com/process/blockout
 - Unity Manual, Smart Merge https://docs.unity3d.com/Manual/SmartMerge.html
 - Yang, "How to graybox / blockout a 3D video game level" (2017) https://www.blog.radiator.debacle.us/2017/09/how-to-graybox-blockout-3d-video-game.html

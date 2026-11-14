@@ -6,7 +6,7 @@ middleware project file → unity-developer. Check what is installed first (`Pac
 `Assets/Plugins/FMOD`, `Assets/Wwise`), never recall it.
 
 ## Concept mapping (write specs in the project's terms)
-| Spec concept | Unity Audio (built-in) | FMOD Studio | Wwise (verify names in the installed docs) |
+| Spec concept | Unity Audio (built-in) | FMOD Studio | Wwise (verify: Wwise docs block fetch; names from Audiokinetic Q&A/courses) |
 |---|---|---|---|
 | Sound event | AudioSource + clip or Audio Random Container | Event: instanceable unit with tracks, instruments, parameters | Event with actions (Play, Stop, Set State...) |
 | Variation pool | Audio Random Container (sequential / shuffle / random) | Multi instrument (playlist); Scatterer (spatial + temporal randomisation) | Random / Sequence Container |
@@ -25,10 +25,11 @@ middleware project file → unity-developer. Check what is installed first (`Pac
 | Option | Terms (as read 2026-11) |
 |---|---|
 | Unity Audio | included with the Unity licence |
-| FMOD | Indie: free when company revenue < USD 200k (else USD 2,000/title) and dev budget < USD 600k; Basic USD 6,000/title (budget < USD 1.8M); Premium USD 18,000/title (above). (verify: fmod.com/licensing is JS-only; figures from fmod.com search snippets) |
-| Wwise | Indie: free up to USD 250k production budget; Pro up to USD 2M; Premium / Platinum above; licence per platform; royalty option 1 % of gross after launch. (verify: audiokinetic.com/pricing blocks automated fetch) |
-- Both vendors expect project registration and credits before shipping (verify the current EULA);
-  licence questions → compliance-advisor; cost → producer.
+| FMOD | Indie: free when company revenue < USD 200k; Basic USD 6,000/title (budget < USD 1.8M); Premium USD 18,000/title (above) (fmod.com/studio, per title, no subscription). (verify: Indie dev-budget cap USD 600k and USD 2,000 Indie fee appear only in third-party listings; fmod.com/licensing is JS-only) |
+| Wwise | Indie Core: production budget ≤ USD 250k, first platform free; licence per platform; royalty option 1 % of gross after launch (registration required); GaaS licence free until launch, then monthly by revenue; DLC licence Pro USD 2,000 / Premium USD 6,000. (verify: Pro budget ceiling USD 2M not found; audiokinetic.com pricing blocks fetch) |
+- Both vendors expect project registration before shipping (Wwise: required for royalty and Indie);
+  credit/attribution clauses (verify: EULA pages unreadable to fetch); licence questions →
+  compliance-advisor; cost → producer.
 
 ## What the audio-designer delivers per option
 - Unity Audio: event table, clip sets, Audio Random Container settings, mixer plan, 3D table;
@@ -50,7 +51,9 @@ middleware project file → unity-developer. Check what is installed first (`Pac
 | VO per language | dialogue, barks | language select | language change |
 - Load banks on loading screens, never mid-combat; record size per bank and platform in the budget.
 - Streaming flags (music, long beds, VO) are set in the middleware too; each stream is one decoder and
-  one disk read; codec per platform is a per-bank build setting (verify available codecs per platform).
+  one disk read. FMOD sets encoding per platform (default in Preferences > Build) with per-asset
+  overrides: Vorbis for desktop/music, XMA on Xbox (hardware decoder), FADPCM light codec for
+  mobile/Switch; FADPCM/PCM change sample rate only (FMOD 2.03 "Getting Events into Your Game").
 
 ## Decision prompts for the ADR (inputs, not the decision)
 - Adaptive music with beat-synced transitions or many states → middleware saves custom scheduler work.
@@ -64,7 +67,9 @@ middleware project file → unity-developer. Check what is installed first (`Pac
 - https://d1s9dnlmdewoh1.cloudfront.net/2.02/studio/troubleshooting.html (max instances, stealing modes, Highest priority)
 - https://d1s9dnlmdewoh1.cloudfront.net/2.03/studio/mixing.html (group bus vs VCA vs return, overriding/blending snapshots, priority)
 - https://d1s9dnlmdewoh1.cloudfront.net/2.03/unity/integration-tutorial.html (FMOD for Unity 2.03.15, Live Update, banks)
-- https://fmod.com/licensing (tiers; verify, JS-only page)
-- https://audiokinetic.com/pricing/for-games (Wwise tiers; verify, blocked to fetch)
+- https://fmod.com/studio (tiers: revenue < USD 200k, Basic USD 6k < USD 1.8M, Premium USD 18k; via search snippet 2026-11-15)
+- https://fmod.com/licensing (JS-only page; full terms)
+- https://audiokinetic.com/pricing/for-games (Indie USD 250k, per-platform, royalty 1 %, GaaS, DLC; via search snippet 2026-11-15)
+- https://www.fmod.com/docs/2.03/studio/getting-events-into-your-game.html (per-platform encoding)
 - https://docs.unity.com/en-us/engine/6000.6/manual/audio/random-container/ui (Audio Random Container)
 - https://docs.unity.com/en-us/engine/6000.3/manual/audio/mixer/inspectors (Send, Receive, Duck Volume)

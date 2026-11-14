@@ -83,7 +83,9 @@ flowchart LR
 - Scaling sinks: costs indexed to level/progress; repair/maintenance fees proportional to power.
 - Lottery sinks: rerolls, cosmetic gacha for soft currency (watch disclosure rules if paid).
 - Prestige/rebirth: resets progress for permanent multipliers (idle genre standard).
-- Trading friction: marketplace fee (5-15% typical, verify per title), listing caps, trade locks.
+- Trading friction: marketplace fee, listing caps, trade locks. Reference point: Steam
+  Community Market = 5% Steam fee + publisher-set game fee (10% for CS2, Dota 2, TF2) per
+  Steam Support FAQ (checked 2026-11).
 - Never retroactively devalue purchased currency; inflate sink prices only for new content.
 - Full sink catalogue with adjustability/acceptance/distribution ratings, feedback patterns,
   converter-loop check and live dashboard: sinks-and-economy-health.md.
@@ -152,3 +154,4 @@ if __name__ == "__main__":
 - CPC Network key principles on in-game virtual currencies (2025-03-21), summary https://www.zwillgen.com/gaming/cpcn-announces-virtual-currency-consumer-protection-guidelines/
 - Apple App Review Guidelines 3.1.1 (currencies may not expire) https://developer.apple.com/app-store/review/guidelines/
 - Deconstructor of Fun (economy and monetization teardowns) https://www.deconstructoroffun.com/
+- Steam Support, Steam Community Market fees FAQ https://help.steampowered.com/faqs/view/61F0-72B7-9A18-C70B

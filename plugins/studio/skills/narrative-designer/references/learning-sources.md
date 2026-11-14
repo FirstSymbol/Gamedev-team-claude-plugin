@@ -89,9 +89,11 @@ Level: B beginner, I intermediate, A advanced. Prefer text/slides over video whe
   https://cldr.unicode.org/index/cldr-spec/plural-rules
   Take: plural categories per language; always write the `other` form.
 
-## Not free / verify before relying on
+## Not free or community-only
 - inkle official ink guide, GDC Vault talks without the free tag, "The Game Narrative Toolbox"
-  (book) - paid. IGDA Game Writing SIG site and materials: verify current content (gamewriting.org).
+  (book) - paid. IGDA Game Writing SIG (checked 2026-11): site gamewriting.org, Discord,
+  mailing list, volunteer script-reading sessions, yearly ArcJam with Arcweave; community
+  feedback, not a course.
 
 ## Sources
 - https://www.inklestudios.com/ink/
@@ -101,3 +103,4 @@ Level: B beginner, I intermediate, A advanced. Prefer text/slides over video whe
 - https://igda.org/resources-archive/best-practices-for-game-localization/
 - https://learn.microsoft.com/en-us/globalization/methodology/pseudolocalization
 - https://partnerhelp.netflixstudios.com/hc/en-us/articles/217350977-English-USA-Timed-Text-Style-Guide
+- https://igda.org/?p=9243 (IGDA Game Writing SIG page; links gamewriting.org)

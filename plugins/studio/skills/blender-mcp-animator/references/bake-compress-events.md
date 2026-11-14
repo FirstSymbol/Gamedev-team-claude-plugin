@@ -33,7 +33,7 @@ precision matters, or a clip carries gameplay/audio events.
 - Anim. Compression: Off (not advised), Keyframe Reduction, Keyframe Reduction and Compression
   (legacy only), Optimal (Generic/Humanoid: Unity picks per curve between reduction and dense).
 - Errors: Rotation Error in degrees; Position and Scale Error as percentages; a smaller value keeps
-  more precision (Unity Manual). Defaults are commonly 0.5 (verify in the importer of the project's version).
+  more precision (Unity Manual). Defaults are commonly 0.5 (verify: manual and API state no default; read the project's importer).
 - Known failure modes (Frechette 2017): errors are measured per curve in local space, so small
   errors stack down the chain - feet slide or float, hands leave grips; one threshold per curve type
   must satisfy the most sensitive bone. Fix by tightening error on that asset, not by Compression Off.
@@ -46,7 +46,8 @@ precision matters, or a clip carries gameplay/audio events.
 - Author events as pose markers in each action (`act.pose_markers.new("OnFootL")`, frame set);
   names from the spec (gameplay: `OnHitStart`, `OnHitEnd`, `InputReturn`; audio: `OnFootL/R`,
   `OnWhoosh`; FX: `OnSpawnFX`). One naming style per project.
-- FBX does not carry markers as Unity AnimationEvents (verify on first import). Write
+- FBX does not carry markers as Unity AnimationEvents: Blender's exporter (`export_fbx_bin.py`, main)
+  has no marker code, and Unity's clip Events are authored on the importer. Write
   `<asset>.events.json`: clip, event, frame, normalized time = (frame - start) / (end - start),
   optional int/float/string parameter. unity-developer applies them in an import postprocessor
   (`ModelImporterClipAnimation.events`).
@@ -71,3 +72,4 @@ precision matters, or a clip carries gameplay/audio events.
 - https://docs.unity.com/en-us/engine/current/manual/assets-and-media/asset-types/models/importing/class-animation-clip (Anim. Compression modes, error definitions, Events)
 - https://nfrechette.github.io/2017/01/30/anim_compression_unity5 (Frechette 2017: local-space error, sliding, thresholds)
 - https://docs.unity3d.com/ScriptReference/ModelImporterClipAnimation-events.html
+- https://projects.blender.org/blender/blender/src/branch/main/scripts/addons_core/io_scene_fbx/export_fbx_bin.py (no marker export; read 2026-11-15)

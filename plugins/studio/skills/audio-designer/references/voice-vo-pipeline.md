@@ -57,7 +57,7 @@ strings → narrative-designer; casting, script-sheet columns, recording spec an
 |---|---|---|
 | Rhubarb Lip Sync | offline CLI, open source | WAV/OGG in; 6 basic + 3 extended mouth shapes (A-F, G, H, X); PocketSphinx (English) or phonetic (language-independent) recogniser; TSV/XML/JSON out; best for 2D/stylised |
 | uLipSync | Unity package, MIT | MFCC-based, Job System + Burst, per-character profile calibration, bake to AnimationClip / Timeline |
-| SALSA LipSync Suite | Asset Store, commercial | check Unity 6 compatibility before buying (verify) |
+| SALSA LipSync Suite | Asset Store, commercial | no official Unity 6 statement found (2026-11-15); an Asset Store review reports null refs in Eyes/ManualEmote on Unity 6 - test those modules before buying |
 | Oculus/Meta Lipsync | end-of-life | successor Meta Movement SDK (audio-based face tracking, 15 visemes, Quest) |
 - Audio-designer delivers: final edited WAV per line and language + transcript text + timing; viseme
   or mouth-shape set agreed with creature-designer / blender-mcp-animator (face rig shapes).
@@ -76,6 +76,7 @@ strings → narrative-designer; casting, script-sheet columns, recording spec an
 - https://gamedeveloper.com/audio/notes-from-the-mix-i-prototype-2-i- (VO normalised, no pre-import limiting, shared radio presets)
 - https://asoundeffect.com/game-audio-tips (VO session planning heuristic, 2018)
 - https://github.com/hecomi/uLipSync (uLipSync features, MIT)
+- https://assetstore.unity.com/packages/tools/animation/salsa-lipsync-suite-148442/reviews (SALSA Unity 6 user report)
 - https://developers.meta.com/horizon/documentation/unreal/audio-ovrlipsync/ (Lipsync end-of-life, Movement SDK)
 - https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/104 (bark/cinematic subtitle toggles)
 - https://partner.steamgames.com/doc/gettingstarted/contentsurvey (AI content disclosure covers sound)

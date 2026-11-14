@@ -1,11 +1,11 @@
 # Dialogue tools in Unity: choose, integrate, conventions
 
 ## Choose
-| Tool | Authoring | Strengths | Weak spots | Licence/cost (verify) |
+| Tool | Authoring | Strengths | Weak spots | Licence/cost (checked 2026-11) |
 |---|---|---|---|---|
 | Ink (inkle) | plain-text markup; Inky editor | writer-friendly prose, powerful flow (knots/stitches/diverts/weave), state + lists, mature C# runtime | no built-in localisation pipeline; visual overview weak | MIT; Unity package free (`ink-unity-integration`) |
 | Yarn Spinner | screenplay-like text; VS Code extension | line IDs + built-in localisation, Unity Localization provider, commands as C# attributes, storylets/saliency & line groups (v3) | complex systemic state lives in C# | MIT core; Unity package via GitHub/OpenUPM or paid stores |
-| articy:draft X | visual flow/database app | visual flows, entity database (characters/items), designer-friendly, Unity importer + flow player | separate commercial app; merge/diff of project files; licence per seat | commercial; importer free |
+| articy:draft X | visual flow/database app | visual flows, entity database (characters/items), designer-friendly, Unity importer + flow player | separate commercial app; merge/diff of project files; licence per seat | commercial seats; FREE version allows commercial use, all exports, 700 objects per project; importer free |
 | Pixel Crushers Dialogue System | Unity editor + importers | full runtime (UI, quests, barks, save), imports articy/ink/others | asset-store dependency; large | commercial Asset Store |
 | Custom (SO graph) | Unity editor | exact fit | you own tooling, loc, debug forever | dev time |
 - Default picks: writer-led linear/branching story → Ink; dialogue-heavy game needing
@@ -37,8 +37,10 @@ public sealed class InkDialogue {
 ```
 - Ink conventions: `#speaker:kai`, `#id:<lineId>` tags on every line (for loc/VO), knots
   per scene (`=== harbor_intro ===`), globals in one `globals.ink`, `EXTERNAL` list documented
-  as the writer↔dev contract. Localisation: map `#id` tags to string tables (custom tool) or
-  ship per-language ink files (verify current community approach).
+  as the writer↔dev contract. Localisation: ink has no official pipeline (none found
+  2026-11). Prefer line-ID tags + export to string tables/PO (custom tool or e.g.
+  LocaliserLib, which writes IDs back as tags); per-language `.ink` copies are simpler but
+  every later story change must be repeated in each language file.
 
 ## Yarn Spinner integration (Unity)
 - Components: Yarn Project asset (compiles `.yarn` files), `DialogueRunner`, dialogue
@@ -107,3 +109,6 @@ public sealed class DialogueAudio : MonoBehaviour {
 - Yarn Spinner docs, Storylets and saliency https://docs.yarnspinner.dev/write-yarn-scripts/advanced-scripting/storylets-and-saliency-a-primer
 - articy, Importer for Unity tutorial (lesson 2: flow player) https://www.articy.com/en/importer-for-unity-tutorial-l2/
 - articy, Unity integration downloads https://www.articy.com/en/downloads/unity
+- articy:draft X FREE (commercial use, 700 objects) https://www.articy.com/en/articydraft/free/
+- ink and Yarn Spinner licences (MIT) https://github.com/inkle/ink/blob/master/LICENSE.txt ; https://github.com/YarnSpinnerTool/YarnSpinner/blob/main/LICENSE.md
+- LocaliserLib (ink/Yarn line IDs → CSV/JSON/PO) https://www.nuget.org/packages/wildwinter.LocaliserLib ; Nemann, "Localizing ink with Unity" https://johnnemann.medium.com/localizing-ink-with-unity-42a4cf3590f3

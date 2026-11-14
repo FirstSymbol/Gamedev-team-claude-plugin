@@ -66,18 +66,21 @@ Level: B beginner, I intermediate, A advanced. Prefer text/slides over video whe
 ## Platform guidelines
 - **Apple HIG, Accessibility** - guidelines; free; B-I.
   https://developer.apple.com/design/human-interface-guidelines/accessibility
-  Take: 44×44 pt targets, Dynamic Type, Reduce Motion (page is script-rendered; verify numbers live).
-- **Android, "Make apps more accessible"** - docs; free (Android docs, CC BY 4.0 for text; verify); B.
+  Take: 44×44 pt targets, Dynamic Type, Reduce Motion (verify: page is script-rendered and
+  not fetchable; 44 pt confirmed only via secondary sources, 2026-11).
+- **Android, "Make apps more accessible"** - docs; free (documentation incl. code: Apache 2.0;
+  other site content CC BY 2.5 - developer.android.com/license, checked 2026-11); B.
   https://developer.android.com/guide/topics/ui/accessibility/apps
   Take: 48×48 dp targets; 4.5:1 for text < 18 sp (or < 14 sp bold), else 3:1; content descriptions.
 
 ## Reference libraries and engine docs
 - **Game UI Database** (Edd Coates) - screenshot/video library, filters by screen type, HUD
-  element, controls; free to browse (v2.0, 2024: ~55k screens; verify paid tiers); B-A.
+  element, controls; free to browse (v2.0, 2024: 55,000+ screenshots, 1,700 videos, 1,341
+  games per Game Developer; no paid tier found 2026-11); B-A.
   https://www.gameuidatabase.com/
   Take: comparables for each screen archetype before wireframing; screenshots are publishers' IP.
 - **Unity, "User interface design and implementation in Unity"** - e-book, 130+ pages; free
-  (may ask for a form; verify); I.
+  ("Read now" link, no form, checked 2026-11); I.
   https://unity.com/resources/user-interface-design-and-implementation-in-unity
   Take: uGUI vs UI Toolkit workflows, styling with USS, fonts, Dragon Crashers sample.
 - **Unity Manual, UI Toolkit** (6000.x) - docs; free; I.
@@ -92,3 +95,5 @@ Level: B beginner, I intermediate, A advanced. Prefer text/slides over video whe
 - https://gameaccessibilityguidelines.com/use-an-easily-readable-default-font-size/
 - https://developer.android.com/guide/topics/ui/accessibility/apps
 - https://unity.com/resources/user-interface-design-and-implementation-in-unity
+- https://developer.android.com/license
+- https://gamedeveloper.com/design/game-ui-database-relaunches-with-new-features-video-support-and-over-55-000-screenshots

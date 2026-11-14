@@ -100,7 +100,7 @@ public sealed class DashConfig : ScriptableObject {
 
 ## Sources
 - Unity Manual, ScriptableObject https://docs.unity3d.com/Manual/class-ScriptableObject.html
-- Unity Manual, Time and fixed timestep https://docs.unity3d.com/Manual/fixed-updates.html (verify: page name for Unity 6)
+- Unity 6.3 Manual, "Fixed updates" (Manage time and frame rate) https://docs.unity.com/en-us/engine/6000.3/manual/scripting/managing-time-and-frame-rate/fixed-updates
 - RFC 2119, "Key words for use in RFCs to Indicate Requirement Levels" https://www.rfc-editor.org/rfc/rfc2119
 - Mermaid state diagrams https://mermaid.js.org/syntax/stateDiagram.html
 - Unity e-book "Create modular game architecture with ScriptableObjects" https://unity.com/resources/create-modular-game-architecture-with-scriptable-objects-ebook

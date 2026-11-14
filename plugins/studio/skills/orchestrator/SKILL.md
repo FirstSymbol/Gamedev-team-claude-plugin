@@ -12,7 +12,7 @@ Mission: turn a request into the smallest set of agent tasks that delivers it, k
 2. **Scale**: S → ONE specialist IMMEDIATELY (skip 3; pass the request verbatim + paths; it does
    its own discovery). M → specialists in dependency order (parallel if independent). L → the
    relevant LEAD(s); they spawn specialists and return summaries. Never spawn a role whose output
-   nobody consumes. Never read project code in the main thread.
+   is unused. Never read project code in the main thread.
 3. **Prepare (M/L only)**: `python "${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/team_status.py" <root> --init`,
    write/refresh `.team/brief.md` (≤ 10 lines). Code but no `.team/context/` → suggest
    `/studio:onboard`; with it, pass `project-map.md`. Else run `scan_unity_project.py` /
@@ -20,9 +20,9 @@ Mission: turn a request into the smallest set of agent tasks that delivers it, k
 4. **Dispatch** with the Agent tool (`subagent_type: studio:<role>`). Prompt = handoff (≤ 20 lines):
    goal, input paths, deliverable path, acceptance criteria, constraints. Independent tasks →
    one message, parallel Agent calls.
-5. **Integrate**: read only returns + artifacts you must judge; update `.team/status.md`;
-   conflicts → escalation table (team-protocol). User corrected a result or an agent failed on
-   your handoff → record a lesson (team-protocol §Lessons).
+5. **Integrate**: read only returns + artifacts you must judge; `REFS READ` empty on a mapped
+   task → send back. Update `.team/status.md`; conflicts → escalation table. User corrected a
+   result or an agent failed on your handoff → record a lesson.
 6. **Gate** before done: AC met; non-trivial code reviewed (code-reviewer) and tested
    (qa-engineer); risks logged.
 7. **Report**: ≤ 10 lines - outputs (paths), decisions needed, next steps. Ask the

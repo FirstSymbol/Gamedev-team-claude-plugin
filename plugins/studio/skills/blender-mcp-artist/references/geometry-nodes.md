@@ -62,8 +62,8 @@ print([s.name for s in dist.inputs])                                   # Density
 
 ## Exporting GN results
 - FBX exports the evaluated mesh when modifiers are applied by the preset; instances are the risk:
-  realize anything that must arrive as one mesh, and count vertices before/after export (verify how the
-  installed FBX exporter treats GN instances on first use).
+  realize anything that must arrive as one mesh, and count vertices before/after export (verify: FBX
+  exporter handling of GN instances is undocumented in the manual; test once per Blender version).
 - Runtime scatter: read `depsgraph.object_instances` (`studio:blender-mcp`, bpy-performance), write
   `<asset>.scatter.json` (prefab id, position, rotation, scale) in Unity axes; unity-developer or
   technical-artist places prefabs with GPU instancing. Never ship 10k realized rocks inside one FBX.

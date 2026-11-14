@@ -36,7 +36,8 @@ visual-indicator list. Targets (LUFS, true peak, LRA per platform) → `studio:a
    segment and whole session; scalars only into `.team/reports/audio/loudness-<platform>-<iter>.md`.
    Capture the digital output (HDMI de-embedder or in-app capture); AV receivers may not pass 1:1 level.
 4. Compare with targets (art-director table). Platform references: Sony 2012 guidance -23 LUFS home /
-   -18 LUFS handheld, ±2 LU; later ASWG-R001 reportedly -24 LUFS home (verify current SIE docs); -1 dBTP;
+   -18 LUFS handheld, ±2 LU; later ASWG-R001: -24 ±2 LUFS home, -18 ±2 portable (Flux R001 preset
+   docs; GANG IESD also -24 for console); -1 dBTP;
    LRA ≤ 20 LU (Sony's PS4-era advice as reported by Audiokinetic; verify). EBU R 128's -23 LUFS ±0.5 LU is
    a broadcast target - use its method, not its tolerance.
 5. Cutscenes and menus within ±2 LU of gameplay integrated (proposal); no stinger above the momentary
@@ -52,9 +53,9 @@ visual-indicator list. Targets (LUFS, true peak, LRA per platform) → `studio:a
 | Night / Low | low volume, shared rooms | heavy compression, low-frequency cut, lower limiter threshold, LFE muted |
 | Headphones | headsets | as Standard; optional HRTF for 3D (spatializer ADR) |
 - Precedents: Wwise mastering presets include Night Mode / Night Mode Strong (heavy compression,
-  reduced lows, LFE muted); Rocket League offers Low (Night) / Medium / High (Theater) (verify:
-  epicgames.com help blocks fetch); Arc Raiders' night mode makes quiet footsteps easier to hear
-  (PC Gamer, 2025; verify article body).
+  reduced lows, LFE muted); Rocket League offers Low (Night) / Medium (default) / High (Theater)
+  (Epic help); Arc Raiders' Night Mode compresses range so quiet footsteps read louder, but also lifts
+  quiet ambience (leaves) that can mask them (PC Gamer, Corsair guide, 2025) - test both ways.
 - Competitive games: compression changes footstep audibility → game-designer signs off fairness.
 - Measure LRA per preset; each preset is a separate row in the loudness report.
 
@@ -96,4 +97,8 @@ visual-indicator list. Targets (LUFS, true peak, LRA per platform) → `studio:a
 - https://designingsound.org/2012/07/30/video-games-and-loudness-standards-interview-with-sonys-garry-taylor/ (Sony 2012 targets, 30 min)
 - https://gameaudiolearning.com/knowledgebase/how-to-mix-and-qa-test-your-game (anchor, pillars, mix phases)
 - https://audiokinetic.com/en/mastering-a-game-with-wwise-part2 (Night Mode presets; verify, blocked to fetch)
-- https://www.pcgamer.com/games/third-person-shooter/if-you-ever-feel-like-youd-have-won-a-fight-in-arc-raiders-if-you-actually-heard-the-player-sneaking-up-on-you-then-you-need-to-turn-this-setting-on-right-away (verify)
+- https://www.pcgamer.com/games/third-person-shooter/if-you-ever-feel-like-youd-have-won-a-fight-in-arc-raiders-if-you-actually-heard-the-player-sneaking-up-on-you-then-you-need-to-turn-this-setting-on-right-away (Arc Raiders Night Mode; body via search summary 2026-11-15)
+- https://www.corsair.com/us/cf/explorer/gamer/gaming-pcs/best-settings-for-arc-raiders/ (Night Mode: duller explosions, louder footsteps)
+- https://www.epicgames.com/help/c-202300000001622/c-202300000001682/what-are-dynamic-range-presets-in-rocket-league-a202300000012407 (Rocket League presets)
+- https://doc.flux.audio/mira/Metering_Loudness.html (Sony R001 HOME -24 ±2 LUFS, PORTABLE -18 ±2, -1 dBTP)
+- https://www.audiogang.org/wp-content/uploads/2015/04/IESD-Mix-Ref-Levels-v03.02.pdf (GANG IESD: console -24 LUFS)

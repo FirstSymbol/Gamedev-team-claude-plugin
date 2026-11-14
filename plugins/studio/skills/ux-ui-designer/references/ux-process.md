@@ -85,7 +85,7 @@ flowchart LR
 |---|---|
 | Teach by doing | interactive steps, not text walls; GAG basic: "include interactive tutorials" |
 | One concept per step | introduce currency, then upgrade, then social - never all in session 1 |
-| Time to fun | first core-loop payoff in < 60 s from launch (casual/slots: first spin < 30 s) (verify per genre benchmarks) |
+| Time to fun | first core-loop payoff in < 60 s from launch (casual/slots: first spin < 30 s) (verify: practitioner heuristic; no published per-genre benchmark found 2026-11 - compare with comparables' FTUE) |
 | Gate permissions | ask push/ATT/notifications after value is shown, with a pre-prompt explaining why |
 | Skippable | returning players and reinstalls can skip; tutorial resumable after crash |
 | Progressive disclosure | lock/hide features until relevant; unlock moment = teaching moment |

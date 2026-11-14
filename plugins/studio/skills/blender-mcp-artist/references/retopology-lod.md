@@ -47,8 +47,10 @@ deformation-friendly topology. Treat any auto result on a rigged mesh as a draft
 - LOD pop: LOD-switch distances and fade are Unity side (technical-artist): give the screen-height
   each LOD was checked at. Simplygon's GDC talk frames LODs as cutting triangles, draw calls, skinning
   and material cost together, not tris alone (GDC 2013).
-- Unity 6.2+ can auto-generate Mesh LOD at import (verify the version and whether the project uses it);
-  then deliver LOD0 only and say so in the handoff.
+- Unity 6.2+ can generate Mesh LODs at import (Model Inspector "Generate mesh LODs",
+  `ModelImporter.generateMeshLods`; levels live in the mesh index buffer; triangles only; slower import;
+  not with a LOD Group; skinned meshes deform at LOD0). Check the project's importer setting; if on,
+  deliver LOD0 only and say so in the handoff.
 
 ## Count what Unity counts
 - Unity's vertex count is higher than Blender's: a vertex splits wherever normals, UVs or colours
@@ -74,3 +76,4 @@ deformation-friendly topology. Treat any auto result on a rigged mesh as a draft
 - https://docs.unity3d.com/Manual/ModelingOptimizedCharacters.html (vertex splits, one skinned mesh, 4 influences; redirects to docs.unity.com)
 - https://gdcvault.com/play/1018085/LOD-Techniques-for-Boosting-Rendering (Simplygon, GDC 2013, free)
 - https://studio.blender.org/tools/artist-guide/asset-creation/modeling (retopology after sculpt, even quads)
+- https://docs.unity3d.com/6000.2/Documentation/Manual/lod/mesh-lod-introduction.html (Mesh LOD, Unity 6.2; generate-at-import page alongside)

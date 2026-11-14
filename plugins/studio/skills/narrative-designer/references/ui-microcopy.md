@@ -18,9 +18,9 @@
 | Tooltip / tip | ≤ 2 short lines | one idea |
 | Tutorial prompt | ≤ ~12 words, one instruction | action verb + target: "Swipe to match 3 gems" |
 | Toast / feedback | ≤ 6 words | "Level up!", "Saved" |
-| Push notification | title few words; body ≤ ~1–2 lines | truncation differs per OS/device (verify) |
+| Push notification | title few words; body ≤ ~1–2 lines | no fixed limit: truncation varies by OS, device and banner vs lock screen; front-load the value, test on target devices |
 | Dialogue bubble (mobile) | ≤ 2–3 lines per tap | split long speeches |
-| Store: app name / subtitle / short desc | App Store 30 / 30; Google Play title 30, short desc 80 chars | marketing-manager owns (verify current limits) |
+| Store: app name / subtitle / short desc | App Store name 30, subtitle 30; Google Play title 30, short desc 80 chars (checked 2026-11) | marketing-manager owns |
 - Ask ux-ui-designer for the real limit per element (px width × font); record it as
   `maxLength` in the string table.
 
@@ -48,8 +48,8 @@
   than with adjectives.
 - Push notifications: value-first and specific ("Your harbor shipment arrived: 3 crates
   ready"), never guilt or fake urgency ("Your friends are leaving you!"). Promotional pushes
-  need user opt-in on iOS (App Store Review Guideline 4.5.4, verify current wording);
-  frequency/caps → liveops-manager.
+  on iOS need explicit opt-in via consent language in the app UI plus an in-app opt-out
+  (App Store Review Guideline 4.5.4, checked 2026-11); frequency/caps → liveops-manager.
 
 ## Ethics & compliance in copy
 - No fake scarcity/urgency, confirm-shaming ("No thanks, I like losing"), or hidden costs.
@@ -85,3 +85,4 @@
 - Apple, App Store Review Guidelines (4.5.4 push notifications) https://developer.apple.com/app-store/review/guidelines/
 - Nielsen Norman Group, "Error-Message Guidelines" https://www.nngroup.com/articles/error-message-guidelines/
 - Podmajersky, "Strategic Writing for UX" (O'Reilly, 2019)
+- Google Play metadata policy (title ≤ 30 chars) https://support.google.com/googleplay/android-developer/answer/9898842 ; short description 80 chars https://support.google.com/googleplay/android-developer/answer/1078870

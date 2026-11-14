@@ -81,8 +81,11 @@ Participants: n=<n>, profile <motivation/platform>, exclusions <devs, prior test
 - Triangulate: never ship a fix from one source alone when the stakes are high. Telemetry
   spike + observed confusion = strong signal.
 - Surveys: keep ≤ 10 items; mix 5/7-point scales with 1–2 open questions; ask after play,
-  not during. Validated instruments: PENS (need satisfaction), GEQ (game experience,
-  verify: licence/version). Self-reported "fun" ratings are weak; behaviour beats opinion.
+  not during. Instruments: PENS (need satisfaction); GEQ (IJsselsteijn, de Kort & Poels,
+  TU/e 2013; free PDF, no licence stated; 33-item core given right after play; validation
+  never peer-reviewed and Johnson et al. 2018 support only part of its structure - use its
+  immersion/flow/competence/positive-affect scales). Self-reported "fun" ratings are weak;
+  behaviour beats opinion.
 
 ### RITE (Rapid Iterative Testing and Evaluation)
 - Origin: Medlock, Wixon et al., Microsoft Games Studios, 2002 (Age of Empires II tutorial).
@@ -120,7 +123,7 @@ Participants: n=<n>, profile <motivation/platform>, exclusions <devs, prior test
 - Hodent, "The Gamer's Brain: How Neuroscience and UX Can Impact Video Game Design" (CRC Press, 2017)
 - GameAnalytics benchmarks summary (gamedevreports) https://gamedevreports.substack.com/p/gameanalytics-mobile-gaming-benchmarks
 - devtodev, "Main Metrics. FTUE" https://www.devtodev.com/resources/articles/main-metrics-ftue
-- Rigby & Ryan, "Glued to Games" (Praeger, 2011) — PENS
+- Rigby & Ryan, "Glued to Games" (Praeger, 2011) — PENS; GEQ status and validation notes: Game Evaluation Repository https://game-evaluation.github.io/questionnaires/repository/geq.html
 - Valve playtesting: Ambinder (GDC 2009) https://cdn.akamai.steamstatic.com/apps/valve/2009/GDC2009_ValvesApproachToPlaytesting.pdf ; Brown, "Valve's Secret Weapon" (GMTK, 2023) https://gmtk.substack.com/p/valves-secret-weapon
 - Bromley, "How To Run A Games User Research Playtest" https://gamesuserresearch.com/how-to-run-a-games-user-research-playtest/
 - The Level Design Book, "Playtesting" https://book.leveldesignbook.com/process/blockout/playtesting

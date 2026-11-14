@@ -11,7 +11,7 @@ Mission: many agents, one team, minimal tokens. Every studio agent follows this.
 
 ## Blackboard: `.team/` in the target project root (create if missing)
 ```
-.team/brief.md            goal, scope, constraints, non-goals (orchestrator/producer)
+.team/brief.md            goal, scope, constraints, non-goals
 .team/status.md           board table: ID | task | owner | state | artifact
 .team/risks.md            risk register: ID | risk | P | I | owner | mitigation | state
 .team/decisions/ADR-NNN-<slug>.md   decisions (templates/adr.md)
@@ -22,14 +22,14 @@ Mission: many agents, one team, minimal tokens. Every studio agent follows this.
   briefs/, creatures/, hardsurface/, environment/) audio/ (events, mixer) economy/ liveops/
   marketing/ qa/ release/ ops/ security/ netcode/ compliance/
 .team/handoffs/H-NNN-<from>-to-<to>.md
-.team/reports/...         test reports, reviews, analyses, playtest notes
+.team/reports/...         test reports, reviews, playtest notes
 .team/lessons/<role>.md   mistakes turned into rules (scripts/lessons.py; common.md = all roles)
 .team/context/            project cache from /studio:onboard: project-map.md, meta.md (commit)
 ```
 - Write artifacts, source and patches with Write/Edit (one file per call, then check the diff);
   never via Bash heredocs, `sed` or PowerShell `String.Replace`. Pass PATHS, not contents.
   Git Bash → Windows tools: `MSYS_NO_PATHCONV=1` for `/X` flags; paths to PowerShell as `.ps1` params.
-- Read only what you need: `brief.md`, your handoff, files it names.
+- Read `brief.md`, your handoff and the files it names.
 - Never rewrite another role's artifact wholesale; append a `## <role> notes` section or
   open a handoff. Status board: only your own rows.
 - IDs: next free number, taken right before writing (re-read the file, glob every folder of
@@ -38,8 +38,8 @@ Mission: many agents, one team, minimal tokens. Every studio agent follows this.
 ## Handoff file (templates/handoff.md) — ≤ 25 lines
 `Goal / Context (paths) / Done so far / Deliverable expected / Acceptance criteria /
 Constraints / Open questions / Deadline-priority`.
-- Stopped mid-work (context limit, interrupt)? Write interim state: unpushed commits by hash,
-  what was measured, next steps. The next agent reviews and tests those commits first.
+- Stopped mid-work? Write interim state: unpushed commits by hash, what was measured, next
+  steps. The next agent reviews and tests those commits first.
 
 ## Return to caller (MANDATORY, ≤ 15 lines, no preamble)
 ```
@@ -49,9 +49,10 @@ SUMMARY: <≤ 5 bullets, facts only>
 DECISIONS: <made or needed, with ADR path>
 RISKS: <new/raised, with risks.md IDs>
 LESSONS: <IDs added/bumped, or "none">
+REFS READ: <references read per your playbook's Read-before map, or "none: <why>">
 NEXT: <recommended next role + task>
 ```
-Never paste file contents back or restate the task.
+Never paste file contents or restate the task.
 
 ## Lessons (do not repeat mistakes)
 Script: `python "<scripts dir>/lessons.py" <cmd> <project root> --role <your role>` (see Token discipline).
@@ -81,7 +82,7 @@ Script: `python "<scripts dir>/lessons.py" <cmd> <project root> --role <your rol
 - Scope/priority conflict → producer. Product value/KPI → product-manager. Technical
   disagreement → tech-lead-architect (ADR). Design vision → lead-game-designer.
   Quality/release go-no-go → qa-lead. Legal/regulatory doubt → compliance-advisor
-  (never guess on law; mark "needs human legal review").
+  (never guess on law).
 - Irreversible or external actions (publishing, payments, store submission, deleting data,
   git push/force-push, prod deploy) → stop and ask the human.
 
@@ -100,10 +101,10 @@ Script: `python "<scripts dir>/lessons.py" <cmd> <project root> --role <your rol
 - Discovery via scripts, not tree browsing; read their summary. Scripts dir
   `${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/`: `scan_unity_project.py`, `scan_dotnet_solution.py`,
   `team_status.py [--init]`, `lessons.py <cmd>` (run: `python "<scripts dir>/<script>" <project dir>`).
-- Grep/Glob before Read; read file ranges, not whole large files. Never read `Library/`,
-  `Temp/`, `obj/`, `bin/`, `node_modules/`, `.meta` files in bulk, or binary assets.
-- Load a reference only when its trigger in your skill applies.
-- Spawn the minimum roles needed; prefer one specialist over a committee.
-- Terse output: no greetings, previews of what you will do, or repetition.
+- Grep/Glob before Read; read ranges of large files. Never bulk-read `Library/`, `Temp/`,
+  `obj/`, `bin/`, `node_modules/`, `.meta` or binaries.
+- Before writing an artifact, Read every reference your playbook's `Read before you work` map
+  lists for that task (numbers, checklists live there); other references only on their trigger.
+- Spawn the minimum roles needed. Terse output: no greetings, previews or repetition.
 - No scratch files in the project or `.team/`; throwaway scripts go to the OS temp dir, removed
   before returning.

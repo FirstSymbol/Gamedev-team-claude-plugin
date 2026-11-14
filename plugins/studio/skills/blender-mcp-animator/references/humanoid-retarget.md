@@ -8,8 +8,8 @@ Unity import settings to technical-artist. This file covers the Blender side.
 - A generated Rigify rig holds ORG, MCH, DEF and control bones (hundreds). Export only a deform
   skeleton; never the control rig (rigging.md).
 - Check the DEF hierarchy by script before anything else: every DEF bone's parent must be another
-  DEF bone or `Root`. Generated DEF bones can hang off ORG/MCH bones or be disconnected (verify per
-  Rigify version); `use_armature_deform_only` then ships those non-deform parents too.
+  DEF bone or `Root`. Generated DEF bones can hang off ORG/MCH bones or be disconnected (verify: varies
+  by Rigify version and meta-rig; the hierarchy script is the guard); `use_armature_deform_only` then ships those non-deform parents too.
 - Route A (scripted, default): build `<Asset>_GameRig` - copy DEF bones (head/tail/roll), rename to
   the spec names, re-parent into a clean chain, Copy Transforms from each Rigify DEF bone, bake
   every action to the game rig (anim_utils bake, visual keying), remove constraints, export it.
@@ -54,7 +54,9 @@ Blender constraint retarget recipe:
 5. Bake to the target deform bones, remove constraints, run the foot checks (locomotion.md).
 
 ## Store clips and Mixamo
-- Mixamo: free with an Adobe account (verify: current Adobe terms for commercial use); store packs:
+- Mixamo: free with an Adobe ID (no Creative Cloud plan; Enterprise/Federated IDs excluded);
+  royalty-free for personal, commercial and non-profit games (Adobe Mixamo FAQ); no resale or
+  redistribution of the raw files, no bulk download, no ML training (Adobe community answers); store packs:
   licence per seller. Both pass the licence gate (`studio:blender-mcp` tools) and stay PLACEHOLDER
   until art-director accepts them (G-105).
 - Imported FBX clips arrive at arbitrary scale and axis: fix on the source rig, never on the target.
@@ -80,4 +82,6 @@ Blender constraint retarget recipe:
 - https://docs.unity3d.com/Manual/ModelingOptimizedCharacters.html (IK baked to FK, bone cost)
 - https://github.com/nixkuroi/UnityRig (MIT, Rigify → Unity Humanoid)
 - https://cgdive.itch.io/game-rig-tools (Game Rig Tools, pay what you want)
+- https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html (Mixamo cost, Adobe ID, royalty-free use)
+- https://community.adobe.com/t5/mixamo-discussions/mixamo-faq-licensing-royalties-ownership-eula-and-tos/td-p/13234775 (restrictions)
 - https://docs.blender.org/manual/en/latest/addons/rigging/rigify/basics.html (meta-rig, Generate; verify path in 5.x)

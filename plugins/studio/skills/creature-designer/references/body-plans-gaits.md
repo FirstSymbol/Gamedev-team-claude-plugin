@@ -49,7 +49,7 @@ order and frame counts for the moveset table.
   impossible above Fr ≈ 1; asymmetric gaits (canter/gallop) preferred at Fr 2-3.
 - Walk-run speed: v = √(0.5 · 9.81 · L). L 0.3 m → 1.2 m/s; L 0.9 m → 2.1 m/s; L 2.5 m → 3.5 m/s.
 - Cycle time at equal Fr scales with √L: T ≈ T_human · √(L / 0.9). Human walk T ≈ 1.1 s
-  (cadence ~110 steps/min at ~1.4 m/s; verify: gait-lab data for the target speed) → L 2.5 m
+  (cadence ~110-118 steps/min at ~1.3-1.4 m/s in gait-lab tables; one cycle = 2 steps) → L 2.5 m
   creature ≈ 1.8 s; L 0.3 m ≈ 0.65 s.
 - A game speed far above the creature's walk-run speed needs a run/gallop clip, not a faster walk;
   a walk played > ~1.3x speed reads as sliding or scurrying (starting value; tune on capture).
@@ -59,10 +59,10 @@ order and frame counts for the moveset table.
 | Gait (example) | Cycle s | @30 fps | @60 fps |
 |---|---|---|---|
 | Human-size walk (L 0.9 m, 1.4 m/s) | ~1.1 | 32-34 | 64-66 |
-| Human-size run (~2.7 steps/s) (verify: cadence for target speed) | ~0.72 | 22 | 44 |
+| Human-size run (~2.75 steps/s = 165/min at ~3 m/s, de Ruiter 2020) | ~0.72 | 22 | 44 |
 | Large walker (L 2.5 m) walk | ~1.8 | 54 | 108 |
 | Small critter (L 0.3 m) walk / skitter | 0.65 / 0.35 | 20 / 10-11 | 40 / 21 |
-| Horse-like trot (~3.6 m/s) (verify: stride freq on reference video) | ~0.7 | 20-22 | 42 |
+| Horse-like working trot (3.61 m/s, stride 2.73 m; Clayton 1994) | ~0.76 | 22-24 | 46 |
 | Serpentine wave (one wavelength passes a point) | 0.8-1.5 | 24-45 | 48-90 |
 | Floater idle sway / breathing ~0.3 Hz | ~3.3 | 100 | 200 |
 - Author at the project frame rate; clips run time-based in Unity, so a 30 fps authored clip plays
@@ -101,7 +101,10 @@ order and frame counts for the moveset table.
 - https://en.wikipedia.org/wiki/Gait_(human) (60 % stance / 40 % swing, double support)
 - https://en.wikipedia.org/wiki/Froude_number (Fr ≈ 0.5 walk-run, 1.0 walk limit, 2-3 asymmetric; Alexander 1989)
 - Alexander R.McN., Jayes A.S. (1983) A dynamic similarity hypothesis for the gaits of quadrupedal
-  mammals, J. Zool. 201:135-152, doi:10.1111/j.1469-7998.1983.tb04266.x (verify: full text not fetched)
+  mammals, J. Zool. 201:135-152, doi:10.1111/j.1469-7998.1983.tb04266.x (metadata checked on Crossref; full text paywalled)
+- https://bmcresnotes.biomedcentral.com/articles/10.1186/s13104-019-4391-0/tables/2 (115 ± 6 steps/min at 1.4 m/s)
+- https://research.vu.nl/en/publications/individual-optimal-step-frequency-during-outdoor-running/ (de Ruiter et al. 2020, EJSS 20(2): preferred 165 ± 8 steps/min at ~3.04 m/s)
+- https://madbarn.com/research/comparison-of-the-stride-kinematics-of-the-collected-working-medium-and-extended-trot-in-horses (Clayton 1994: working trot 3.61 m/s, stride 2.73 m)
 - https://en.wikipedia.org/wiki/Horse_gait (beats and speeds)
 - https://en.wikipedia.org/wiki/Bird_flight (flight types, upstroke/downstroke, wingbeat rates)
 - https://en.wikipedia.org/wiki/Digitigrade (digitigrade/plantigrade/unguligrade; bird "knee" = ankle)

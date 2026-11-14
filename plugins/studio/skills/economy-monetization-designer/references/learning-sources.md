@@ -9,8 +9,8 @@ Loot box / gambling law is summarized here only as reading; rulings → `studio:
 | # | Source | Type / licence | Lvl | What to take | Used in |
 |---|---|---|---|---|---|
 | 1 | Schreiber, "Game Balance Concepts" (2010) gamebalanceconcepts.wordpress.com, L2, L3, L10 | blog course; not stated | B-I | L2 numeric relationships (linear, triangular, exponential; how chained ones combine); L3 cost-curve method; L10 economies: scarcity, sinks, trading, auctions, real-money trade. | economy-design.md, sinks-and-economy-health.md |
-| 2 | Dormans, "Engineering Emergence" (PhD, UvA, 2012) eprints.illc.uva.nl/id/eprint/2118/ | thesis PDF; CC BY-NC 3.0 NL in front matter (verify) | A | Internal-economy feedback patterns (engines, friction, escalation, attrition, stopping mechanism) for diagnosing runaway or stalled loops. | sinks-and-economy-health.md |
-| 3 | Machinations docs machinations.gitbook.io/docs + "What is game economy design" (2021, upd. 2024) | tool docs + article; free to read, tool has paid tiers (verify plan) | B | Six node types, resource vs state connections, time steps; simulate before soft launch; economy is a lifetime project. | sinks-and-economy-health.md |
+| 2 | Dormans, "Engineering Emergence" (PhD, UvA, 2012) eprints.illc.uva.nl/id/eprint/2118/ | thesis PDF; free download; CC BY-NC 3.0 NL per front matter (verify: record page states no licence; 18 MB PDF not rechecked 2026-11) | A | Internal-economy feedback patterns (engines, friction, escalation, attrition, stopping mechanism) for diagnosing runaway or stalled loops. | sinks-and-economy-health.md |
+| 3 | Machinations docs machinations.gitbook.io/docs + "What is game economy design" (2021, upd. 2024) | tool docs + article; free to read; tool has paid plans, free plan via the Academia Program (pricing page, 2026-11) | B | Six node types, resource vs state connections, time steps; simulate before soft launch; economy is a lifetime project. | sinks-and-economy-health.md |
 | 4 | Cook, "Value chains" (Lost Garden, 2021) lostgarden.com/2021/12/12/value-chains/ | essay; not stated | I | Every resource must chain to an anchor motivation; keep chains taut (sinks slightly above sources). | economy-design.md |
 | 5 | Unity, "How to design a game economy that supports IAP, hybrid, and D2C transactions" (2026-08) unity.com/resources/game-economy-design-guide | vendor web guide; not stated | B | Faucet/sink/converter checklist, 30/60/90-day spreadsheet runs per player type, genre IAP/ad revenue mix, KPI list incl. days-of-currency-on-hand. | monetization-models.md, sinks-and-economy-health.md |
 | 6 | Wiserax, "I designed economies for $150M games - here's my ultimate handbook" (Game Developer, 2024-11) gamedeveloper.com/production/i-designed-economies-for-150m-games-here-s-my-ultimate-handbook | article; not stated | B-I | Price everything in player time; resource flowchart vs analytics share; spreadsheet hygiene; mistake list. Revenue figures are self-reported. | sinks-and-economy-health.md |
@@ -36,8 +36,8 @@ Loot box / gambling law is summarized here only as reading; rulings → `studio:
 ## Casino and slot math
 | # | Source | Type / licence | Lvl | What to take | Used in |
 |---|---|---|---|---|---|
-| 17 | GLI standards page gaminglabs.com/gli-standards: GLI-11 v3.0 Gaming Devices (2016), GLI-19 v4.0 Interactive Gaming Systems (2026-11) | standards PDFs; free download, terms on site (verify gli-tc) | A | Lab requirements for RTP calculation, RNG, game rules; read the edition your lab certifies against. | casino-math.md |
-| 18 | Harrigan & Dixon, "PAR Sheets, probabilities, and slot machine play" (J. Gambling Issues 23, 2009) cdspress.ca PDF | peer-reviewed paper; open (verify licence) | I | Real PAR sheets: virtual-reel weighting, near-miss creation, how small wins carry most of the RTP. | casino-math.md |
+| 17 | GLI standards page gaminglabs.com/gli-standards: GLI-11 v3.0 Gaming Devices (2016), GLI-19 v4.0 Interactive Gaming Systems (2026-11) | standards PDFs; free download; no document-specific terms on the standards page (2026-11) | A | Lab requirements for RTP calculation, RNG, game rules; read the edition your lab certifies against. | casino-math.md |
+| 18 | Harrigan & Dixon, "PAR Sheets, probabilities, and slot machine play" (J. Gambling Issues 23, 2009) cdspress.ca PDF | peer-reviewed paper; free to read; licence not stated (DOI 10.4309/jgi.2009.23.5) | I | Real PAR sheets: virtual-reel weighting, near-miss creation, how small wins carry most of the RTP. | casino-math.md |
 | 19 | Bluejay, "How slot machines work" (easy.vegas, upd. 2025-03) easy.vegas/games/slots/how-they-work | article; not stated, ad-supported | B | Worked virtual-reel RTP with per-symbol contribution to payback; blanks next to the jackpot as near-miss weighting. | casino-math.md |
 | 20 | Wizard of Odds house-edge tables wizardofodds.com/gambling/house-edge/ | reference tables; not stated | B-I | Table-game edges by rule set; sanity checks for your own combinatorics. | casino-math.md |
 
@@ -45,7 +45,7 @@ Loot box / gambling law is summarized here only as reading; rulings → `studio:
 | # | Source | Type / licence | Lvl | What to take | Used in |
 |---|---|---|---|---|---|
 | 21 | GameRefinery Analyst Bulletins (monthly, e.g. 2025-12) gamerefinery.com | market notes; free to read | I | Which offer, event and currency layers top-grossing mobile games ship; trend input, never a benchmark. | monetization-models.md |
-| 22 | Deconstructor of Fun blog + podcast deconstructoroffun.com | teardowns + podcast; free to read (verify per post) | I | Teardowns of live economies and offers; treat numbers as analysis, not primary data. | monetization-models.md |
+| 22 | Deconstructor of Fun blog + podcast deconstructoroffun.com | teardowns + podcast; free to read; licence not stated (verify: free/paid status varies per post, not checkable site-wide) | I | Teardowns of live economies and offers; treat numbers as analysis, not primary data. | monetization-models.md |
 
 ## Video: what to take (prefer slides or text)
 - #9: slide 19 (sink catalogue) and the outflow table; skip the intro. #12: the pyramid slide;

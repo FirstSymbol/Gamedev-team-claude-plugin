@@ -116,7 +116,7 @@ with open("xp_table.csv", "w", newline="") as f:
 - Old School RuneScape Wiki, "Experience" https://oldschool.runescape.wiki/w/Experience
 - Bulbapedia, "Experience" (growth rates) https://bulbapedia.bulbagarden.net/wiki/Experience
 - Hunicke & Chapman, "AI for Dynamic Difficulty Adjustment in Games" (Hamlet) https://users.cs.northwestern.edu/~hunicke/pubs/Hamlet.pdf
-- Booth, "The AI Systems of Left 4 Dead", AIIDE 2009 keynote (Valve) (verify: slides on valvesoftware.com publications)
+- Booth, "The AI Systems of Left 4 Dead", AIIDE 2009 keynote (Valve) https://cdn.fastly.steamstatic.com/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf
 - Chen, "Flow in Games (and Everything Else)", CACM 2007
 - Schreiber, Game Balance Concepts L7 "Advancement, Progression and Pacing" (2010) https://gamebalanceconcepts.wordpress.com/2010/08/18/level-7-advancement-progression-and-pacing/
 - Machinations docs, Framework basics https://machinations.io/docs/framework-basics

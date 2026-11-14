@@ -15,7 +15,8 @@
 ## Menus and navigation depth
 - Hub-and-spoke for F2P/casino lobbies; tab bar ≤ 5 items mobile; PC/console top tabs with
   LB/RB (L1/R1) cycling.
-- Depth: frequent actions ≤ 2 interactions from hub; never > 4 for any player task.
+- Depth: frequent actions ≤ 2 interactions from hub (or a HUD shortcut); never > 4 for any
+  player task.
 - Back is always available and predictable: hardware back (Android), B/Circle, Esc.
   Android back on root screen → confirm-exit dialog, not instant quit.
 - Modals: only for blocking decisions; one at a time; queue the rest (popup manager with
@@ -31,8 +32,8 @@
 | Layout | 3-6 packs visible; anchor high pack first or center the target pack |
 | Confirm | platform sheet is the confirmation; add own confirm only for premium-currency spends above a threshold |
 | States | idle / processing (block double-tap) / pending (deferred, Ask to Buy) / success (grant animation) / failed (reason + retry) / restored |
-| Restore | non-consumables/subscriptions need "Restore Purchases" on iOS (verify: App Store Review Guidelines 3.1.1) |
-| Odds | randomized paid items: disclose odds before purchase (Apple 3.1.1, Google Play policy; verify current text) |
+| Restore | iOS: "a restore mechanism for any restorable in-app purchases" (non-consumables, subscriptions) - App Store Review Guidelines 3.1.1, checked 2026-11 |
+| Odds | randomized paid items: "disclose the odds of receiving each type of item ... prior to purchase" (Apple 3.1.1); Google Play Payments policy: odds in advance of and close to purchase (both checked 2026-11) |
 | Timers | countdowns must be real; no reset-on-relaunch fake urgency |
 | Insufficient funds | inline shortfall ("Need 1,200 more") + direct path to the right pack |
 - Social casino: coins are not cashable - copy must never imply real-money value or winnings;
@@ -67,7 +68,8 @@
 - Unity uGUI: `Selectable.navigation` Explicit for non-grid layouts (Automatic breaks on
   irregular layouts); `EventSystem.SetSelectedGameObject` on screen open; restore last focus on back.
 - Unity UI Toolkit: `focusable = true`, `tabIndex`, `element.Focus()`; handle
-  `NavigationMoveEvent`/`NavigationSubmitEvent`/`NavigationCancelEvent`. (verify per Unity version)
+  `NavigationMoveEvent` (`direction`, `move`) / `NavigationSubmitEvent` /
+  `NavigationCancelEvent` (all `NavigationEventBase`; Unity 6.3 manual, checked 2026-11).
 - Mouse + gamepad on PC: hover moves focus; hide cursor on gamepad input.
 - Text entry with gamepad: platform virtual keyboard; avoid required typing.
 
@@ -111,3 +113,5 @@ Thresholds follow NN/g response-time limits (0.1 s / 1 s / 10 s).
 - Steven Hoober, "How Do Users Really Hold Mobile Devices?" UXmatters 2013 https://www.uxmatters.com/mt/archives/2013/02/how-do-users-really-hold-mobile-devices.php
 - NN/g, "Response Times: The 3 Important Limits" https://www.nngroup.com/articles/response-times-3-important-limits/
 - Game Accessibility Guidelines https://gameaccessibilityguidelines.com/
+- Apple App Review Guidelines 3.1.1 https://developer.apple.com/app-store/review/guidelines/ ; Google Play Payments policy https://support.google.com/googleplay/android-developer/answer/9858738
+- Unity 6.3 manual, Navigation events https://docs.unity.com/en-us/engine/6000.3/manual/uitoolkits/uielements/uie-events/reference/uie-navigation-events

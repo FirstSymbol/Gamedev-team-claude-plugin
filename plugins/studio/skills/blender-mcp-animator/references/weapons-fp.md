@@ -37,7 +37,7 @@ CTRL_Hand_IK_L/R, CTRL_Pole_L/R, CTRL_Weapon    (use_deform=False)
 
 ## Events for Unity
 - Mark events as pose markers in each action; Blender's FBX export does not turn them into Unity
-  AnimationEvents (verify on first import). Write `<asset>.events.json` (clip, frame, normalized time,
+  AnimationEvents (exporter has no marker code; bake-compress-events.md). Write `<asset>.events.json` (clip, frame, normalized time,
   name) next to the rig report; unity-developer applies them via `ModelImporterClipAnimation.events`
   in an import postprocessor.
 - Event names come from the spec (e.g. `OnShot`, `OnMagOut`, `OnMagIn`, `OnBolt`, `OnReady`); audio
@@ -60,5 +60,5 @@ CTRL_Hand_IK_L/R, CTRL_Pole_L/R, CTRL_Weapon    (use_deform=False)
 - https://xandev133.github.io/2024/01/10/rigging-a-gun-in-blender.html (gun part bones)
 - https://kinemation.gitbook.io/fps-animation-pack-unity/tutorials/retargeting-animations (weapon bones must match)
 - https://blog.unity.com/games/advanced-animation-rigging-character-and-props-interaction (weapon bone, IK targets, Multi-Parent)
-- https://docs.unity3d.com/Packages/com.unity.animation.rigging@1.2/manual/constraints/TwoBoneIKConstraint.html (verify installed version)
+- https://docs.unity3d.com/Packages/com.unity.animation.rigging@1.3/manual/constraints/TwoBoneIKConstraint.html (Unity 6.0 ships 1.3.1; registry has 1.4.x; read the project's manifest)
 - https://docs.unity3d.com/ScriptReference/ModelImporterClipAnimation-events.html

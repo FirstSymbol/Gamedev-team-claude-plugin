@@ -15,7 +15,8 @@ Video talks: transcripts are rarely fetchable; take the listed points, watch for
   US (Project Gutenberg #77743) | mid. https://www.gutenberg.org/ebooks/77743
   Take: proportions and surface forms tied to bone and muscle; text-first, good for spec wording.
 - **Studies in the Art Anatomy of Animals** (E. T. Seton, 1896) - book scan | 1896, public domain
-  by age (verify: Canadiana terms) | mid. https://www.canadiana.ca/view/oocihm.35627
+  by age; Canadiana site terms allow personal, research and teaching use only, so study, do not
+  reproduce | mid. https://www.canadiana.ca/view/oocihm.35627
   Take: visible forms of mammals and birds, how fur and feathers hide or show the skeleton.
 - **The Science of Animal Locomotion (Zoopraxography)** (E. Muybridge) - e-book | public domain in
   the US (Gutenberg #39998) | all. https://www.gutenberg.org/ebooks/39998
@@ -47,13 +48,13 @@ Video talks: transcripts are rarely fetchable; take the listed points, watch for
   Take: model behaviour on real animals (threat display, retreat, curiosity); accuracy is optional.
 - **Designing the robot dinosaurs of Horizon Zero Dawn** (J.-B. van Beek, Guerrilla, GDC 2018) - talk |
   free on GDC YouTube | mid. https://gamedeveloper.com/art/video-designing-the-robot-dinosaurs-of-i-horizon-zero-dawn-i-
-  Take: the visual-style process for animal-like machines (write-up gives no detail; verify: watch).
+  Take: the visual-style process for animal-like machines (write-up gives no detail; verify: watch - video only, no transcript to check).
 - **Breathing life into the machines of Horizon Zero Dawn** (R. Oud, GDC 2018) - talk | free on
   YouTube | mid-adv. https://www.youtube.com/watch?v=50mIKB-NACU
   Take: reference gathering, motion style per machine, prototype-to-polish workflow for quadrupeds.
 - **Animating Rain World's creatures** (J. Jakobsson, J. Therrien, GDC 2016) - talk | free on YouTube |
   adv. https://www.youtube.com/watch?v=sVntwsrjNe4
-  Take: procedural animation for soft, stretchy, many-part creatures (verify: method details in video).
+  Take: procedural animation for soft, stretchy, many-part creatures (verify: method details - video only, no transcript to check).
 - **Bringing Hell to Life: AI and full-body animation in DOOM** (J. Campbell, id, GDC 2017) - talk |
   free on YouTube | adv. https://www.youtube.com/watch?v=3lO1q8mQrrg
   Take: stylized enemies whose combat AI leans on full-body clips; one clip per behaviour state,
@@ -97,6 +98,7 @@ Video talks: transcripts are rarely fetchable; take the listed points, watch for
 ## Sources
 - https://archive.org/details/constructiveanat00brid
 - https://www.gutenberg.org/ebooks/77743
+- https://www.canadiana.ca/terms (non-commercial site use; item rights statements govern)
 - https://med.libretexts.org/Bookshelves/Anatomy_and_Physiology/Animal_Anatomy/Atlas_of_Comparative_Vertebrate_Anatomy
 - https://animaldiversity.org/collections/mammal_anatomy/running_fast
 - https://gdcvault.com/play/1017631/contactUs

@@ -60,8 +60,7 @@ and copy its rules into spec §2, §5, §7, §8. The project style guide overrid
 
 ## Nature, foliage and terrain
 - Ecology drives placement: density maps per layer with ecotopes deciding asset types, colour,
-  weather, effects, sound, wildlife (Horizon Zero Dawn, GDC 2017; verify: slide PDF on
-  guerrilla-games.com). Artists paint rules and masks; the system places. Spec rules, not hand scatter.
+  weather, effects, sound, wildlife (Horizon Zero Dawn, van Muijden, GDC 2017 slides). Artists paint rules and masks; the system places. Spec rules, not hand scatter.
 - Placement rules per species: slope, altitude, moisture/near water, shade, distance from paths;
   three height layers (ground cover, shrubs, canopy) with gradients, not hard biome borders.
 - Cluster species (groups of 3-7 with a dominant), leave clearings; keep paths, sightlines and cover
@@ -98,6 +97,6 @@ and copy its rules into spec §2, §5, §7, §8. The project style guide overrid
 - https://80.lv/articles/3d-environment-artist-on-what-makes-environments-believable/ (Kislitsin, 2025)
 - https://80.lv/articles/designing-sci-fi-environments-workflow-tips (Hillman, 2020)
 - https://news.blizzard.com/en-us/article/23788294/diablo-iv-quarterly-updatemarch-2022
-- https://www.guerrilla-games.com/read/gpu-based-procedural-placement-in-horizon-zero-dawn (GDC 2017)
+- https://www.guerrilla-games.com/media/News/Files/GDC2017_VanMuijden_GPUBasedProceduralPlacementInHorizonZeroDawn.pdf (GDC 2017 slides)
 - https://80.lv/articles/realistic-vs-stylized-technique-overview/ (2017)
 - https://gdconf.com/news/see-how-ghost-tsushima%E2%80%99s-guiding-wind-came-life-gdc-2021 (Rockenbeck, 2021)

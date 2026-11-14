@@ -21,8 +21,13 @@ Rule: never claim "compliant/certified"; write "designed against <guideline> <le
   store page; solicit a11y feedback.
 - **Intermediate** (more effort): e.g. subtitle customization (size, background), captions for
   key sounds, colorblind-friendly cues, hold-to-toggle options, adjustable timing, practice modes.
-- **Advanced** (complex/niche): e.g. screen-reader support for menus, sign language, full
-  audio description, one-switch play. (verify full lists on site per category)
+- **Advanced** (complex/niche; site list checked 2026-11): screen-reader support incl. menus
+  and installers; pre-recorded voiceover for all text; audio description track; signing;
+  simple controls compatible with switch/eye tracking; 0.5 s post-acceptance delay between
+  inputs; no essential precise timing; landscape + portrait; hide non-interactive elements;
+  replayable narrative/instructions; no sudden unexpected movement; blood/gore toggle;
+  sonar-style audio map / voiced GPS; subtitle words-per-minute for the age group;
+  settings profiles; playtesters covering every relevant impairment category.
 - Categories: motor, cognitive, vision, hearing, speech, general.
 
 ## XAG numbers to design against (Microsoft Learn, verified 2026-11)
@@ -34,9 +39,12 @@ Rule: never claim "compliant/certified"; write "designed against <guideline> <le
 | 102 | Contrast | standard text/elements ≥ 4.5:1; large ≥ 3:1 (large = console 52 px @1080p, PC/VR 36 px @1080p, mobile 36 px @100 DPI); inactive-element text ≥ 3:1; input/placeholder 4.5:1; high-contrast mode ≥ 7:1 for all UI; measure against the lowest-contrast area of a non-solid background; no text inside images (logos exempt); read platform high-contrast setting at launch (page dated 2026-11) |
 | 104 | Subtitles/captions | speaker name on change; on by default or set before first audio; ≤ 40 chars/line, ≤ 2 lines; mixed case; background 0-100% opacity configurable; size ≥ XAG 101 min, scalable 200%; preview in settings |
 | 112 | UI navigation | a11y settings reachable at first launch; full digital (d-pad/keyboard) navigation; consistent prompts (A select, B back); linear menus wrap; focus order follows visual layout; always a way back |
-Other XAG topics (numbering: verify): additional visual/audio cue channels, audio
-accessibility, screen narration, input/remapping, difficulty options, haptics, time limits,
-photosensitivity, communication (chat), a11y settings menu.
+Full XAG list (devdocs.xbox.com, checked 2026-11): 103 Additional cues, 105 Audio
+accessibility, 106 Screen narration, 107 Input, 108 Difficulty options, 109 Object clarity,
+110 Haptic feedback, 111 Audio description, 113 UI focus handling, 114 UI context, 115 Error
+messages, 116 Time limits, 117 Visual distractions and motion, 118 Photosensitivity, 119 Chat
+(STT/TTS), 120 Communication experiences, 121 Accessible feature documentation, 122
+Accessible customer support, 123 Mental health best practices.
 
 ## Vision
 - Contrast: text ≥ 4.5:1, large text (≥ 18 pt or 14 pt bold) ≥ 3:1, UI components and
@@ -51,8 +59,9 @@ photosensitivity, communication (chat), a11y settings menu.
   shape + label.
 - Colorblind "filters" (full-screen daltonization) are a weak substitute; prefer selectable cue
   colors for key gameplay signals (enemy outline, team color).
-- Simulate: Unity has no built-in CVD sim in all versions (verify); use Color Oracle, Chrome
-  DevTools "Emulate vision deficiencies", or Figma plugins on screenshots.
+- Simulate: no CVD mode found in the URP/HDRP Rendering Debugger docs (2026-11); the legacy
+  Post Processing v2 debug overlay has a color-blindness simulation. Otherwise Color Oracle,
+  Chrome DevTools "Emulate vision deficiencies", or Figma plugins on screenshots.
 
 ## Hearing
 - Subtitles for all speech, captions for gameplay-relevant sounds with direction (`< footsteps`).
@@ -78,19 +87,21 @@ photosensitivity, communication (chat), a11y settings menu.
   time and spend on request (responsible-gaming tools; see studio:domain-igaming).
 
 ## Motion and photosensitivity
-- No content flashing > 3 times/s (WCAG 2.3.1, A). For console/broadcast-heavy titles run a
-  Harding FPA or PEAT test on trailers/cutscenes (verify requirements per publisher).
+- No content flashing > 3 times/s (WCAG 2.3.1, A; XAG 118). For console/broadcast-heavy
+  titles run a Harding FPA or PEAT test on trailers/cutscenes; ask the publisher/platform
+  holder whether a report is required (it varies by publisher).
 - Provide "reduce motion": disable screen shake, camera bob, parallax, zoom bursts, flashing
   win effects; shorten transitions. Respect OS setting where available: iOS
   `UIAccessibility.isReduceMotionEnabled`, Android "Remove animations", web
   `@media (prefers-reduced-motion: reduce)`.
 - Auto-moving content > 5 s needs pause/stop/hide (WCAG 2.2.2) - e.g. admin dashboard tickers.
-- Camera: FOV slider (PC default 90 horizontal is common; verify per genre), motion-blur toggle.
+- Camera: FOV slider (take the default from genre comparables), motion-blur toggle.
 
 ## Screen readers / narration
 - Unity: Accessibility module screen-reader API (`AccessibilityHierarchy`, `AccessibilityNode`,
-  `AssistiveSupport`) for iOS VoiceOver / Android TalkBack since 2023.2; desktop support
-  newer (verify per Unity 6.x release notes). Otherwise: menu narration via TTS plugin.
+  `AssistiveSupport`) for iOS VoiceOver / Android TalkBack since 2023.2; Windows Narrator
+  (Win10 21H1+) and macOS VoiceOver (11+) since Unity 6.3. Screen-reader focus on an
+  `AccessibilityNode` does not move keyboard focus - sync both. Otherwise: TTS plugin.
 - Spec narration labels per component (role, name, value, hint) in the screen spec.
 
 ## WCAG 2.2 AA checklist for web admin panels
@@ -104,18 +115,29 @@ photosensitivity, communication (chat), a11y settings menu.
       allow paste/password managers (3.3.8 AA, new); help in consistent place (3.2.6 A, new).
 - [ ] Data tables with `<th scope>`; status messages via `aria-live` (4.1.3); name/role/value (4.1.2).
 - [ ] Session timeouts warn and allow extension (2.2.1).
-- 4.1.1 Parsing was removed in 2.2. Test: axe DevTools/Lighthouse (catches ~30-40% of issues;
-  verify) + manual keyboard + screen-reader pass (NVDA/VoiceOver).
+- 4.1.1 Parsing was removed in 2.2. Test: axe DevTools/Lighthouse (Deque 2021, vendor study:
+  axe-core found ~57% of issues by volume, but only 16 of 50 WCAG 2.1 AA criteria are
+  automatable) + manual keyboard + screen-reader pass (NVDA/VoiceOver).
 
 ## European Accessibility Act (EAA) note
 - Directive (EU) 2019/882 applies since 2025-06-28. Video games are not a listed product, but
   in-scope services can touch games: e-commerce (buying in apps/web stores), consumer
   banking/payments, electronic communications (chat). Interpretation for in-game purchases is
-  contested (verify with compliance-advisor; needs human legal review).
+  contested → compliance-advisor (needs human legal review).
 - Microenterprises providing services (< 10 staff and ≤ EUR 2M turnover/balance) are exempt;
   document the assessment.
-- Practical target for web/admin/store checkout: EN 301 549 (≈ WCAG 2.1 AA; WCAG 2.2 alignment
-  in progress, verify) - designing to WCAG 2.2 AA covers it.
+- Practical target for web/admin/store checkout: EN 301 549. v4.1.1 (published 2026-09-02)
+  is based on WCAG 2.2 A/AA; v3.2.1 (WCAG 2.1) stays the OJEU-cited version until v4.1.1 is
+  cited (status 2026-11). Designing to WCAG 2.2 AA covers both.
+
+## Accessibility pass (per screen, step 8 of the playbook)
+- [ ] Contrast (XAG 102) on the worst background; info never by color alone.
+- [ ] Text size ≥ XAG 101 minimum and scaling to 200%; subtitles per XAG 104.
+- [ ] Targets ≥ platform minimum (game-ui-patterns.md touch table); no gesture-only actions.
+- [ ] Remapping, hold/toggle, adjustable timing; full digital navigation (XAG 112).
+- [ ] Focus visible, default focus and order defined; narration labels (role, name, value).
+- [ ] Reduced-motion and flash checks; captions for gameplay-relevant sounds.
+- [ ] Gaps recorded as risks with the guideline ID.
 
 ## Barrier brainstorm: AbleGamers APX lenses
 - Use the 22 Accessible Player Experiences pattern names as review prompts per screen/mechanic.
@@ -134,15 +156,13 @@ photosensitivity, communication (chat), a11y settings menu.
 - Live preview for subtitle/text changes; all settings persisted and cloud-synced if accounts.
 
 ## Sources
-- Game Accessibility Guidelines https://gameaccessibilityguidelines.com/
-- Xbox Accessibility Guidelines (v3.2) https://learn.microsoft.com/en-us/gaming/accessibility/guidelines
-- XAG 101 Text display https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101
-- XAG 102 Contrast https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102
+- Game Accessibility Guidelines (incl. Advanced list) https://gameaccessibilityguidelines.com/ ; https://gameaccessibilityguidelines.com/advanced/
+- Xbox Accessibility Guidelines v3.2: index https://learn.microsoft.com/en-us/gaming/accessibility/guidelines ; full list https://devdocs.xbox.com/build/game-principles/accessibility/xbox-accessibility-guidelines ; XAG 101/102/104/112 pages https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101 (…/102, …/104, …/112)
 - AbleGamers, Accessible Player Experiences https://accessible.games/accessible-player-experiences/
 - Hamilton, "How to do subtitles well" (2015) https://www.gamedeveloper.com/audio/how-to-do-subtitles-well-basics-and-good-practices
-- XAG 104 Subtitles and captions https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/104
-- XAG 112 UI navigation https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/112
 - WCAG 2.2 (W3C Recommendation) https://www.w3.org/TR/WCAG22/
-- M. Okabe & K. Ito, "Color Universal Design (CUD): How to make figures and presentations that are friendly to colorblind people" (2002, rev. 2008)
-- IGDA GA-SIG, "Demystifying EAA & GPSR" https://igda-gasig.org/what-and-why/demystifying-eaa-gpsr/
-- Taylor Wessing, "Accessibility in the gaming industry" (2025-03) https://www.taylorwessing.com/en/insights-and-events/insights/2025/03/accessibility-in-the-gaming-industry
+- Unity 6.3 manual, Accessibility (desktop screen readers) https://docs.unity3d.com/Manual/accessibility.html ; Post Processing v2 OverlaySettings (color blindness) https://docs.unity3d.com/Packages/com.unity.postprocessing@3.5/api/UnityEngine.Rendering.PostProcessing.PostProcessDebugLayer.OverlaySettings.html
+- Deque, "Automated testing study identifies 57 percent of digital accessibility issues" (2021) https://www.deque.com/blog/automated-testing-study-identifies-57-percent-of-digital-accessibility-issues
+- Deque, "EN 301 549 v4.1.1 is final" (2026) https://www.deque.com/blog/en-301-549-v4-1-1-is-final-what-changed-what-it-means-and-what-you-should-do/ ; NDA Ireland https://nda.ie/news/en301549-published
+- IGDA GA-SIG, "Demystifying EAA & GPSR" https://igda-gasig.org/what-and-why/demystifying-eaa-gpsr/ ; Taylor Wessing (2025-03) https://www.taylorwessing.com/en/insights-and-events/insights/2025/03/accessibility-in-the-gaming-industry
+- M. Okabe & K. Ito, "Color Universal Design (CUD)" (2002, rev. 2008)

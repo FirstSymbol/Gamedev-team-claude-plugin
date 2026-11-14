@@ -34,14 +34,14 @@ Craft-level sources (MDA, balance, prototyping) are in `studio:game-designer` (l
 ## Scope, greenlight, postmortems
 | # | Source | Type / licence | Lvl | What to take | Used in |
 |---|---|---|---|---|---|
-| 16 | Petrillo et al., "What went wrong? A survey of problems in game development" (ACM CIE, 2009) doi.org/10.1145/1486508.1486521 | paper (verify: free full-text copy; ACM may paywall) | A | 20 postmortems: unrealistic scope and feature creep top the list. | scope-and-direction.md |
-| 17 | Washburn et al., "What Went Right and What Went Wrong: 155 postmortems" (ICSE 2016) thomas-zimmermann.com/publications/files/washburn-icse-2016.pdf | author PDF; free | A | Postmortem categories and best practices/pitfalls (verify specific list in paper). | scope-and-direction.md |
+| 16 | Petrillo et al., "What went wrong? A survey of problems in game development" (ACM CIE, 2009) doi.org/10.1145/1486508.1486521 | paper; free to read in ACM DL (all ACM content open access since 2026-01-01) | A | 20 postmortems: unrealistic scope and feature creep top the list. | scope-and-direction.md |
+| 17 | Washburn et al., "What Went Right and What Went Wrong: 155 postmortems" (ICSE 2016) thomas-zimmermann.com/publications/files/washburn-icse-2016.pdf | author PDF; free | A | 155 postmortems 1998-2015, 22 categories; best practices/pitfalls (list only in figures; read the PDF before citing items). | scope-and-direction.md |
 | 18 | Zywiczynski, "Fear of Scope" (GDC 2022) gdcvault.com/play/1027880/Fear-of-Scope-The-1 | video; free content | I | Revise scope early instead of defending an imagined fixed scope. | scope-and-direction.md |
 | 19 | Francis, scope change on Heat Signature vs Gunpoint (GDC 2018) write-up gamedeveloper.com/production/video-how-tom-francis-dealt-with-scope-change-while-making-i-heat-signature-i- | video on GDC YouTube; free | I | 3× schedule overrun from open-ended scope; how to bound the next project. | scope-and-direction.md |
 | 20 | Telfer, "The Art of Killing Games" (GDC Europe 2014) gdcvault.com/play/1020855/The-Art-of-Killing | video; free content | I | Wooga hit filter: hard, pre-agreed kill criteria per gate; failure-tolerant culture. | scope-and-direction.md |
 | 21 | Yu, "Indie Game Dev: Death Loops" derekyu.com/makegames/deathloops.html | essay; not stated | I | Restart and polish loops; size projects by what the team has finished. | scope-and-direction.md |
 | 22 | MIT OCW CMS.611J Creating Video Games (2014) ocw.mit.edu/courses/cms-611j-creating-video-games-fall-2014/ | course; CC BY-NC-SA 4.0 | I | Small multidisciplinary teams, vision statement, agile PM, team postmortems. | scope-and-direction.md |
-| 23 | Cerny, "Method" (GDC Europe/DICE 2002) | talk; only unofficial slide copies found | A | Pre-production vs production split; greenlight at a publishable first playable (verify: original slides/video). | scope-and-direction.md |
+| 23 | Cerny, "Method" (DICE 2002 per secondary accounts; Cerny's 2004 interview places "The Method" at GDC Europe) slideshare.net/holtt/cerny-method | talk; only unofficial slide copies found | A | Pre-production vs production split; greenlight at a "publishable" first playable (verify: no official slides/video or venue record found, 2026-11; slide wording from unofficial copies). | scope-and-direction.md |
 | 24 | Valve Handbook for New Employees cdn.akamai.steamstatic.com/apps/valve/Valve_NewEmployeeHandbook.pdf | PDF; free | I | Flat-team culture reference; read as one studio's model, not a template. | scope-and-direction.md |
 
 ## How to use

@@ -8,7 +8,8 @@
 | ARPPU | IAP revenue / payers | heavy-tailed: report median and p90 too |
 | LTV(d) | Σ_{t=0..d} ARPDAU(t) × retention(t) | cohort-based; cap horizon (D180/D365) |
 | Net revenue | gross × (1 - store fee) - VAT/GST | store fees differ by program/region (below) |
-- Genre benchmarks (conversion, ARPDAU, D1/D7/D30) → studio:domain-f2p-liveops; cite source + year.
+- Genre benchmarks (conversion, ARPDAU, D1/D7/D30) and live-event types → studio:domain-f2p-liveops
+  (lifecycle-and-kpis, event-types); cite source + year.
 - Revenue mix by genre, IAP / ads (Unity guide, 2026-08; approximate, vendor data): hypercasual
   5-15 / 85-95%, casual 40-60 / 40-60%, hybrid-casual ~45 / 55%, midcore 55-65 / 35-45%,
   RPG/strategy 60-80 / 20-40%. Same guide: ~5% of players drive > 50% of IAP revenue - so
@@ -63,8 +64,9 @@
   value) and the final tier (completion goal); cosmetics over power.
 - Rebate: if R (currency returned along premium track) ≥ next season price, completers renew for
   free — strong retention, lower net revenue per completer; model both.
-  (Example often cited: Fortnite pass 950 V-Bucks returning up to 1,500; verify: Epic's current
-  Battle Pass help page - not rechecked 2026-11.)
+  (Example: Fortnite passes long cost 950-1,000 V-Bucks and returned up to 1,500; from
+  Chapter 7 Season 2, 2026-03-18, the pass costs 800 and returns 800 - Vice, 2026. Rebates
+  change: recheck the live season before citing.)
 - Tier skips: price per tier ≈ P / (0.3-0.5·T) so buying the whole pass via skips is expensive;
   cap skips or disclose total cost. Bundle "pass + 25 tiers" at ~2.5x P.
 - Rules: no paid random items as the only path to pass rewards; time-limited passes now push
@@ -123,12 +125,12 @@ too tight; add 300 XP weekly-challenge average/day -> 38 days (69%) OK; casual 4
 
 ## Sources
 - Apple App Review Guidelines (3.1.1, 3.1.2; updated 2026-10-16) https://developer.apple.com/app-store/review/guidelines/
-- Apple App Store Connect Help: set a price for an in-app purchase https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/set-a-price-for-an-in-app-purchase
+- Apple App Store Connect Help: set a price for an in-app purchase https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/set-a-price-for-an-in-app-purchase ; Small Business Program https://developer.apple.com/app-store/small-business-program/
 - Google Play Console Help, service fees https://support.google.com/googleplay/android-developer/answer/112622
-- Apple App Store Small Business Program https://developer.apple.com/app-store/small-business-program/
 - Steamworks, Pricing https://partner.steamgames.com/doc/store/pricing
 - Commission guidance on art. 6a Directive 98/6/EC (2021) https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52021XC1229(06)
 - Google Play policy: Ads (interstitials, 15-second rule) https://support.google.com/googleplay/android-developer/answer/9857753
 - Unity, "How to design a game economy that supports IAP, hybrid, and D2C transactions" (2026-08) https://unity.com/resources/game-economy-design-guide
 - CPC Network key principles on in-game virtual currencies (2025), summary https://www.zwillgen.com/gaming/cpcn-announces-virtual-currency-consumer-protection-guidelines/
 - Deconstructor of Fun https://www.deconstructoroffun.com/ ; GameRefinery (feature/monetization trends) https://www.gamerefinery.com/
+- Vice, Fortnite V-Bucks/Battle Pass price change (2026) https://www.vice.com/en/article/fortnite-v-bucks-price-increase-confirmed-by-epic-games-new-prices-explained/

@@ -26,7 +26,8 @@
 ## Layout grid
 - Spacing scale on 4/8 base: 4, 8, 12, 16, 24, 32, 48, 64. Name them (`space-2` = 8).
 - Mobile portrait reference 1080×1920 (9:16); test 9:19.5 (modern phones) and 3:4 (iPad).
-  Landscape reference 1920×1080; test 4:3 to 21:9 (verify target device list with producer).
+  Landscape reference 1920×1080; test 16:9 to 21:9, plus 4:3 if tablets ship (take the
+  target device list from producer).
 - Margins: ≥ 16 dp/pt mobile; content inside safe area; backgrounds full-bleed.
 - ASCII wireframe rules: box per region, label with component ID, `[Button]`, `(icon)`,
   `{binding}`, `<loc.key>`, `~~~` = scroll region, `*` = primary CTA, `▼` = focus start.
@@ -103,13 +104,16 @@ State definitions (spec only those that apply, but consider all):
 ```json
 {
   "color": {
+    "gold": { "500": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.85, 0.65, 0.13] } } },
     "action": { "primary": { "$type": "color", "$value": "{color.gold.500}" } }
   },
   "space": { "2": { "$type": "dimension", "$value": { "value": 8, "unit": "px" } } },
   "motion": { "fast": { "$type": "duration", "$value": { "value": 150, "unit": "ms" } } }
 }
 ```
-(verify exact `$value` object shape against the 2025.10 spec before tooling)
+- Shapes per 2025.10 (checked 2026-11): color `$value` = object with `colorSpace` +
+  `components` (Color module; not a hex string); dimension `{value, unit: px|rem}`; duration
+  `{value, unit: ms|s}`; `"{group.token}"` references a whole token value.
 - Unity mapping: UI Toolkit USS custom properties (`--color-action-primary`) in a theme
   `.tss`; uGUI: ScriptableObject theme + binder component. Web: CSS variables.
 
@@ -120,7 +124,7 @@ State definitions (spec only those that apply, but consider all):
 | Scaling | uGUI Canvas Scaler "Scale With Screen Size", reference resolution, Match 0-1 (0.5 typical; portrait games favor width=0) ; UI Toolkit PanelSettings Scale Mode equivalent |
 | Anchors | per element: anchor preset + pivot; stretch for bars, corner anchors for HUD widgets |
 | Safe area | `Screen.safeArea` applied to a root `RectTransform`/VisualElement, re-applied on orientation change |
-| Text | TextMeshPro (in `com.unity.ugui` 2.0+ since 2023.2) or UI Toolkit TextCore; SDF font assets; fallback chain for CJK/Cyrillic/emoji; avoid Auto Size in lists (perf); RTL needs plugin for uGUI TMP (verify) |
+| Text | TextMeshPro (in `com.unity.ugui` 2.0+ since 2023.2) or UI Toolkit TextCore; SDF font assets; fallback chain for CJK/Cyrillic/emoji; avoid Auto Size in lists (perf); RTL: TMP lacks bidi/shaping (plugin, e.g. RTLTMPro), UI Toolkit Advanced Text Generator supports RTL (Unity 6.0+) |
 | Batching | static vs dynamic canvases split; avoid layout groups on frequently changing elements |
 | Input | EventSystem + Input System UI Input Module; navigation mode per screen |
 Deep engine facts → `studio:stack-unity` (input-and-ui).
@@ -139,6 +143,12 @@ Deep engine facts → `studio:stack-unity` (input-and-ui).
 - Dev Mode: mark frames "Ready for dev"; annotate measurements only where not tokenized.
 - Code Connect maps Figma components to code snippets when configured (frontend/Unity UI).
 
+## Visual mockup check (before review)
+- [ ] Alignment checked numerically, not by eye: icon centre = plate centre, equal gaps,
+      no overlaps or clipped glyphs (read coordinates/bounds from the tool or export).
+- [ ] Screenshot every variant (states, longest locale, smallest device) at 2-4x zoom and
+      inspect edges, outlines and text baselines before sending to review.
+
 ## Sources
 - Design Tokens Format Module 2025.10 https://www.w3.org/community/reports/design-tokens/CG-FINAL-format-20251028/
 - Unity Manual (6000.3), Comparison of UI systems https://docs.unity.com/en-us/engine/6000.3/manual/uitoolkits/ui-system-compare
@@ -146,3 +156,4 @@ Deep engine facts → `studio:stack-unity` (input-and-ui).
 - Unity Scripting API, Screen.safeArea https://docs.unity3d.com/ScriptReference/Screen-safeArea.html
 - Unicode CLDR / ICU MessageFormat plural rules https://unicode-org.github.io/icu/userguide/format_parse/messages/
 - Figma Dev Mode https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode
+- Unity 6 manual, Advanced Text Generator (RTL) https://docs.unity3d.com/6/Documentation/Manual/UIE-advanced-text-generator.html

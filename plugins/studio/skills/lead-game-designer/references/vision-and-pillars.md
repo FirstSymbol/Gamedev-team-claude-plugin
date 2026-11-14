@@ -56,8 +56,9 @@ play, spend profile (hand to economy-monetization-designer).
 | Immersion–Creativity | Immersion (Fantasy, Story), Creativity (Design, Discovery) |
 - 12 motivations / 6 pairs / 3 clusters; Discovery and Power act as bridges between clusters.
 - Use: pick 2–3 primary motivations for the core audience and 1–2 secondary; every pillar
-  should serve a primary one. QF publishes genre-level motivation profiles
-  (verify: current data on quanticfoundry.com; sample sizes grew from ~30k to 500k+ gamers).
+  should serve a primary one. QF publishes genre-level motivation profiles; the 2025
+  Insight Report uses 466k+ gamers aged 13-64 (Jan 2023-Apr 2025), the 2026 "Evolution of
+  Play" report ~1.9M; self-selected sample skewing to core PC/console players.
 - Caveat (QF's own): the map shows relationships of motivations, not boxes for people.
 
 ### Self-Determination Theory (PENS: Rigby & Ryan, "Glued to Games", 2011)
@@ -81,7 +82,7 @@ Pick 3–5 comparables: 1–2 market leaders, 1–2 closest in fantasy, 1 adjace
 | FTUE | time to first fun, tutorial steps, first choice, first reward |
 | Economy | currencies, sinks/sources, energy/timers, IAP/ads placement (economy designer) |
 | Retention hooks | dailies, streaks, events, social obligations (note dark patterns) |
-| Market | genre rank, downloads/revenue estimates (verify: AppMagic/Sensor Tower data), reviews |
+| Market | genre rank, downloads/revenue (AppMagic/Sensor Tower figures are modelled estimates: cross-check two providers, date them), reviews |
 | Player complaints | top 1–3-star review themes = opportunity space |
 | Steal / avoid | what we adopt, what we explicitly reject (link to anti-pillars) |
 - Mobile F2P: Deconstructor of Fun and Mobile Free to Play publish deconstructions; for
@@ -99,6 +100,7 @@ Pick 3–5 comparables: 1–2 market leaders, 1–2 closest in fantasy, 1 adjace
 - Hunicke, LeBlanc, Zubek, "MDA: A Formal Approach to Game Design and Game Research" (2004) https://users.cs.northwestern.edu/~hunicke/MDA.pdf
 - Bartle, "Hearts, Clubs, Diamonds, Spades: Players Who Suit MUDs" (1996) https://mud.co.uk/richard/hcds.htm
 - Quantic Foundry, "How we developed the Gamer Motivation Profile v2" https://quanticfoundry.com/2015/07/20/how-we-developed-the-gamer-motivation-profile-v2/
+- Quantic Foundry, Gamer Motivation Insight Report (2025 edition) https://quanticfoundry.com/insight-report/ ; "The Evolution of Play" (2026) https://quanticfoundry.com/evolution-of-play/
 - Game Developer, "Player segments based on gaming motivations" https://www.gamedeveloper.com/business/player-segments-based-on-gaming-motivations
 - Rigby & Ryan, "Glued to Games: How Video Games Draw Us In and Hold Us Spellbound" (Praeger, 2011)
 - Schell, "The Art of Game Design: A Book of Lenses", 3rd ed. (CRC Press, 2019)

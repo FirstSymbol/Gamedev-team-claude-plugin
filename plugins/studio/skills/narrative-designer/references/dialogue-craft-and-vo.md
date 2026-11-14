@@ -32,7 +32,7 @@
 - Barks are UI: they announce state (spotted, reloading, low health, objective). Pair each
   gameplay-critical bark with a visual/caption cue (deaf and sound-off players).
 - Variety budget per concept by frequency: frequent concepts need several variants plus
-  cooldowns (heuristic: 3-5+ variants for per-minute concepts; verify in playtest by
+  cooldowns (heuristic: 3-5+ variants for per-minute concepts; confirm in playtest by
   counting repeats per session). Priority: critical info > reactions > ambient chatter.
 - Keep barks short (one breath) so they don't overlap and fit one subtitle line.
 - Bark spec fields: see story-structures.md (Barks & systemic dialogue).

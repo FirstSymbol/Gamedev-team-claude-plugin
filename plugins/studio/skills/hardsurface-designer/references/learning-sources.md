@@ -66,7 +66,7 @@ Video talks: transcripts are rarely fetchable; take the listed points, watch for
   Take: button, toggle and knob sizes, travel, force and spacing (table in design-language.md).
 - **Human Integration Design Handbook, Rev. 1** (NASA/SP-2010-3407/REV1) - handbook | US government,
   free | adv. https://www.nasa.gov/human-integration-design-handbook/
-  Take: anthropometry, reach and strength data for hands and gloves (verify: chapter numbers in PDF).
+  Take: ch. 4 "Anthropometry, Biomechanics and Strength" - hand, reach and strength data.
 - **Hand tool ergonomics: tool design** (CCOHS, rev. 2023) - fact sheet | free | beginner.
   https://ccohs.ca/oshanswers/ergonomics/handtools/tooldesign.html
   Take: grip diameters, handle lengths, one-hand weights (in design-language.md).
