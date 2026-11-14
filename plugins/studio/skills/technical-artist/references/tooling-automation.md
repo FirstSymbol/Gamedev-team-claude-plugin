@@ -68,9 +68,11 @@ print("\n".join(rows) or "OK"); sys.exit(1 if rows else 0)
 
 ## DCC export pipeline
 - Blender headless export: `blender -b source.blend -P tools/export_fbx.py -- --out Assets/_Project/Art/...`
-  (script: apply transforms, `bpy.ops.export_scene.fbx(apply_scale_options='FBX_SCALE_UNITS',
-  bake_space_transform=True, use_mesh_modifiers=True, add_leaf_bones=False)`); options confirmed in the Blender 5.2 API;
-  `bake_space_transform` is experimental and "known to be broken with armatures/animations" - set False for rigs.
+  (script: apply transforms, `bpy.ops.export_scene.fbx(apply_unit_scale=True, apply_scale_options='FBX_SCALE_NONE',
+  axis_forward='Z', axis_up='Y', bake_space_transform=True, use_mesh_modifiers=True, add_leaf_bones=False)`);
+  importer `bakeAxisConversion = true`. One shared preset, measured in Unity 6.3 LTS (scale 1, correct facing):
+  `studio:blender-mcp` (export-verify); never mix `FBX_SCALE_UNITS` into it. `bake_space_transform` is
+  experimental and "known to be broken with armatures/animations" - set False for rigs.
 - Maya/Max: FBX presets checked into repo; 1 unit = 1 cm in Maya → set FBX/importer scale consistently.
 - Naming conventions (enforced by validator):
 | Asset | Pattern |

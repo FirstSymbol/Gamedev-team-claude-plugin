@@ -129,6 +129,10 @@ public sealed class PlayerMover : NetworkBehaviour {
 - Remove rendering, audio, UI assets via `#if UNITY_SERVER` and Addressables groups excluded from server profile.
 - Memory/CPU per instance measured with bots at max players — hand numbers to devops-sre-engineer.
 
+## Voice chat (any framework)
+- Steam voice: after `StopVoiceRecording` keep calling `GetVoice` until it returns `NotRecording`
+  (with a timeout); `NoData` right after Stop is not the end of the push-to-talk tail (lesson G-115).
+
 ## Sources
 - Unity docs: Netcode for GameObjects https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@latest/
 - Unity docs: Netcode for Entities (prediction, ghosts, lag compensation) https://docs.unity3d.com/Packages/com.unity.netcode@latest

@@ -54,6 +54,13 @@ Mission: networked play that feels instant, stays consistent and fair, and fits 
   double); per-peer buffers/rates capped with disconnect on overflow; claimed ids checked vs sender.
 - [ ] Cross-peer ordering/ties use sender-stamped shared-clock time, never local arrival; tested
   with asymmetric per-link latency; a missing shared clock fails loudly (harness included).
+- [ ] Client→host RPCs owner-only (NGO `[Rpc]` default: any client, any object; set the permission
+  per the installed package); payload checked on host.
+- [ ] Fixed send buffers sized from the largest legal payload (named const) + worst-case test.
+- [ ] Unreliable entity deltas forget ids by themselves (client expiry or periodic Full; never a Full
+  only on connect); spawn, removal and id reuse tested over a lossy link.
+- [ ] Approvals stay Pending during every scene event (first load too); before granting, re-check it
+  is still pending. Session clocks/offsets reset at spawn/despawn; a pause freezes net-time timers.
 - [ ] Deterministic paths (lockstep/rollback) have checksum desync detection in tests.
 - [ ] Netcode unit tests (serialization round-trip, reconciliation) + multi-client PlayMode/integration test.
 

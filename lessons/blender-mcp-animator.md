@@ -1,0 +1,6 @@
+# Lessons: blender-mcp-animator
+| ID | Date | Sev | Tags | Rule | Evidence | Hits |
+|---|---|---|---|---|---|---|
+| G-143 | 2026-11-14 | S2 | blender,rig,skinning,generated-mesh | On a fused generated mesh, find rigid parts as up/down-facing face islands and weight them by geodesic fade from those cores; plain heat weights leak between parts and tear at niches. | src: p:18488f2c32d61514:L-097; heat-only weights: own-bone share 65-85 %, edge stretch 5-10x; geodesic fade 3-5x | 1 |
+| G-144 | 2026-11-14 | S2 | blender,rig,skinning,qa | Never ship yaw on stalk-carried parts or sum-normalised overlapping weights; split a tilt across chain bones, use max-attachment blending, gate key poses on edge-length ratio p99<=1.35, max<=2. | src: p:18488f2c32d61514:L-099; first rig: twisted stalks, 4.9x edges; after fix p99 1.20, max 1.69 | 1 |
+| G-145 | 2026-11-14 | S2 | blender,inherited-file,animation | When extending an inherited .blend, list scene.animation_data and other animated globals (exposure, cameras, markers) before changing the timeline; re-key or remove them for the new range. | src: p:274a7c27a82edc9e:L-001; animated exposure/camera keys of the old range broke the extended shot | 1 |

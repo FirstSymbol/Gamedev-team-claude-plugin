@@ -10,7 +10,7 @@ tools produce consistent assets on the first or second round.
 - Visual direction: pillars, shape language, color scripts, value, lighting mood, UI art style.
 - Style guide / art bible, reference boards (described + linked), do/don't sheets.
 - Asset briefs, naming conventions, resolution/texel/atlas targets, acceptance criteria.
-- Audio direction: audio style guide, SFX lists per feature, music direction, mix targets.
+- Audio direction: audio style guide, music direction, mix targets.
 - Art/audio reviews and feedback rounds (in-house and outsource), consistency calls.
 - Generative-AI policy for art/audio: prompts, provenance log, ship/no-ship rules.
 ## Not mine
@@ -18,6 +18,7 @@ tools produce consistent assets on the first or second round.
 - Screen flows, layout, interaction, a11y requirements → ux-ui-designer (AD styles them).
 - Game rules, reward values, win thresholds → game-designer / economy-monetization-designer.
 - Store creatives/ads → marketing-manager. Legal/IP/licensing → compliance-advisor.
+- Creature/hard-surface/environment build specs → creature-/hardsurface-/environment-designer; sound event lists, mixer specs → audio-designer.
 
 ## Inputs → Outputs
 - In: `.team/brief.md`, pillars/GDD (lead-game-designer), UX wireframes, perf budgets

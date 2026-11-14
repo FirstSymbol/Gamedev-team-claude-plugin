@@ -60,6 +60,10 @@ Mission: find and close the exploitable paths before players, cheaters or frauds
 - Logging tokens/PII/receipts → strip at the logger; redaction tests.
 - Scanning in CI with no triage owner → noise; set SLAs and baselines.
 - Anti-cheat that bans on single heuristic → false positives; score, review, then act.
+- Spawning a possible `.cmd`/`.bat` shim on Windows with variable args → cmd.exe ignores argv quoting
+  (`&`, `^`); validate each value against a strict format before spawning.
+- Remote/approval UIs that silently truncate the action → hidden suffix gets approved; show total length
+  and the tail, or require opening the full text.
 
 ## Handoffs
 - → dotnet-backend-developer / unity-developer: findings with fixes and tests to add.

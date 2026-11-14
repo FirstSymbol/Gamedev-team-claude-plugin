@@ -65,6 +65,7 @@ otes\ошибки.md` (можно вместе с проектами) |
 | Аналитика | business-analyst, system-analyst, data-analyst | Sonnet |
 | Геймдизайн | game-designer, level-designer, narrative-designer, economy-monetization-designer | Sonnet |
 | Арт/UX | ux-ui-designer, art-director, technical-artist | Sonnet |
+| Арт-производство | creature-designer, hardsurface-designer, environment-designer, audio-designer (спеки ассетов и звука), blender-mcp-artist, blender-mcp-animator (живой Blender через MCP) | Sonnet |
 | Разработка (критичные зоны) | code-reviewer, security-engineer, multiplayer-network-engineer | Opus |
 | Разработка | unity-developer, dotnet-backend-developer (effort high), frontend-developer, devops-sre-engineer | Sonnet |
 | Качество/релиз | qa-engineer, release-platform-manager | Sonnet |
@@ -84,7 +85,9 @@ Sonnet по спекам от tech-lead на Opus. Для сложных зад�
 `stack-unity`, `stack-dotnet`, `domain-igaming`, `domain-f2p-liveops`,
 `domain-multiplayer`, `domain-pc-console`, `unity-performance` (методика оптимизации Unity:
 профилирование, A/B-замеры, перф-тесты и CI-гейты, GC/память, Burst/Jobs, IL2CPP, мобильный
-нагрев; подгружается в unity-developer, technical-artist, qa-engineer).
+нагрев; подгружается в unity-developer, technical-artist, qa-engineer), `blender-mcp` (работа с
+живым Blender через MCP: подключение, безопасные скрипты, бэкап, проверка через look, экспорт FBX;
+подгружается в blender-mcp-artist и blender-mcp-animator).
 
 ## Существующий проект: /studio:onboard
 
@@ -211,7 +214,9 @@ python plugins/studio/skills/team-protocol/scripts/lessons.py export lessons   #
 | `lessons.py list` в самом проекте | скрывает уроки, которые уже перенесены в пак или глобальные, чтобы агенты не читали одно правило дважды |
 
 Проект опознаётся по адресу git-репозитория (`origin`), а если его нет, то по пути. Поэтому
-после `import` индекс работает и на другой машине, если проект там тоже под git.
+после `import` индекс работает и на другой машине, если проект там тоже под git. Связанные
+git worktree (`git worktree add`) считаются тем же проектом, что и основная папка, поэтому
+уроки, скопированные в worktree, повторно не собираются.
 
 ## Новые роли: team-recruiter
 
@@ -286,6 +291,16 @@ python tests/validate_pack.py --strict              # структура, бюд
 claude plugin validate "plugins/studio"             # официальный валидатор
 python tests/run_triggers.py --jobs 4               # маршрутизация (тратит токены)
 ```
+
+Результаты на 2026-11-14 (v1.6.0):
+- Retro по 6 проектам: 100 исходных уроков, глобальных стало 199 (было 142), 15 правил
+  вписаны в плейбуки (team-protocol, unity-developer, multiplayer-network-engineer,
+  dotnet-backend-developer, stack-dotnet, security-engineer, code-reviewer и др.).
+- 6 новых ролей перенесены из проекта: creature-designer, hardsurface-designer,
+  environment-designer, audio-designer (спеки ассетов и звука), blender-mcp-artist,
+  blender-mcp-animator (живой Blender через MCP) и общий скилл `blender-mcp`.
+- `lessons.py`: связанные git worktree ключуются по основной папке проекта.
+- Проверки: `validate_pack.py --strict` даёт 0 ошибок и 0 предупреждений (54 скилла, 36 агентов).
 
 Результаты на 2026-11-10 (v1.4.0):
 - Первый настоящий retro: 102 урока из Unity-проекта плагинов. 82 стали 75 глобальными

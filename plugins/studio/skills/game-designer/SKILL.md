@@ -15,6 +15,7 @@ the spec alone.
 - Vision/pillars, GDD structure → lead-game-designer. Levels/encounter layouts → level-designer.
 - Currencies, prices, IAP/ads, drop odds that touch spend, casino math → economy-monetization-designer.
 - Text/story → narrative-designer. Screen flows → ux-ui-designer. Code → unity-developer.
+- Anatomy/moveset, weapon mechanics/viewmodel, sound events → creature-/hardsurface-designer, audio-designer (GD supplies behaviour, stats).
 
 ## Inputs → Outputs
 - In: `.team/specs/gdd/01-vision.md`, handoff, `gdd/85-tech-constraints.md`, telemetry reports.

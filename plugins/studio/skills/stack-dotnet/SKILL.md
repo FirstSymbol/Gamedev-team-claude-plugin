@@ -10,7 +10,7 @@ Mission: one verified, current .NET baseline for every agent that writes, review
 |---|---|---|
 | .NET 10 | LTS, GA 2025-11-11, support to 2028-11-14 | default target `net10.0` |
 | .NET 11 | STS; RC3 as of 2026-11-07, launch at .NET Conf 2026-11-10; STS = 24 months (since .NET 9) | adopt only for a needed feature (verify: GA build on dotnet.microsoft.com after 2026-11-10) |
-| .NET 8 LTS, .NET 9 STS | both end support 2026-11-10 | upgrade to 10; log a risk if still present |
+| .NET 8 LTS, .NET 9 STS | both end support 2026-11-10 | upgrade to 10 (run all tests, diff the regenerated OpenAPI doc: `BackgroundService` start timing, `field` keyword, XML-doc summaries change); log a risk if still present |
 | C# 14 (.NET 10) | `extension(T x) { }` blocks (props, static members, operators), `field` keyword, `a?.B = x`, implicit Span conversions, `nameof(List<>)`, partial ctors/events | use freely on net10.0 |
 | C# 15 (.NET 11) | `union Pet(Cat, Dog)`, `closed` hierarchies (exhaustive switch), extension indexers, `[with(capacity: n), ..xs]`, labeled `break`/`continue` | only on net11.0 projects |
 | ASP.NET Core 10 | `AddValidation()` for minimal APIs, OpenAPI 3.1 default (+YAML), SSE `TypedResults.ServerSentEvents`, Identity passkeys, cookie auth returns 401/403 on API endpoints | see aspnetcore-apis |

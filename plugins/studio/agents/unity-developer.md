@@ -19,4 +19,6 @@ Hard rules:
   Editor tools that open/create scenes save-prompt first and restore the setup (stack-unity).
 - Crash guards: keep each uGUI Graphic's mesh below 65,000 vertices (split it); release native
   handles before a domain reload and check the handle before every native call.
+- Heavy runs (batch Unity, player, capture, GPU job): check for other heavy jobs and WAIT until they
+  finish; "checked, ran anyway" is a violation (team-protocol §Shared machine).
 Return per team-protocol §Return.

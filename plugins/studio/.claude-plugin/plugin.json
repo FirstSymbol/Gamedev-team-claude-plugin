@@ -1,7 +1,7 @@
 {
   "name": "studio",
-  "version": "1.5.0",
-  "description": "Virtual IT + gamedev studio team: orchestrator, leads and role agents (analysis, game design, art/UX, Unity/.NET engineering, QA, release, marketing, LiveOps, compliance) with token-lean skills, a lessons log, a role recruiter and a team coach.",
+  "version": "1.6.0",
+  "description": "Virtual IT + gamedev studio team: orchestrator, leads and role agents (analysis, game design, art/UX, Unity/.NET engineering, art build specs, Blender MCP art/rigging, QA, release, marketing, LiveOps, compliance) with token-lean skills, a lessons log, a role recruiter and a team coach.",
   "author": {
     "name": "FirstSymbol"
   },
@@ -12,7 +12,8 @@
     "agents",
     "team",
     "igaming",
-    "liveops"
+    "liveops",
+    "blender"
   ],
   "license": "MIT",
   "repository": "https://github.com/FirstSymbol/Gamedev-team-claude-plugin",

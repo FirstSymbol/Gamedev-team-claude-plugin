@@ -122,6 +122,18 @@ def raw_project_keys(root):
     root = os.path.abspath(root)
     keys = [root.replace("\\", "/").rstrip("/").lower()]
     try:
+        # A linked git worktree shares the main checkout's lessons history: key it by the main path.
+        r = subprocess.run(["git", "-C", root, "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                           capture_output=True, text=True, timeout=10)
+        common = r.stdout.strip() if r.returncode == 0 else ""
+        if common and os.path.basename(common.rstrip("/\\")) == ".git":
+            main = os.path.dirname(os.path.abspath(common.rstrip("/\\")))
+            main = main.replace("\\", "/").rstrip("/").lower()
+            if main != keys[0]:
+                keys.insert(0, main)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
         r = subprocess.run(["git", "-C", root, "remote", "get-url", "origin"],
                            capture_output=True, text=True, timeout=10)
         url = r.stdout.strip() if r.returncode == 0 else ""

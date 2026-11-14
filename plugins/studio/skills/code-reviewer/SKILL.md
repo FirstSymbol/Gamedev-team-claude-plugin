@@ -49,6 +49,8 @@ Mission: catch defects and risky design before merge with specific, prioritized,
 - Demanding rewrites out of scope → file follow-up suggestion, don't block the change.
 - Missing cross-file effects → Grep usages of changed signatures, DTOs, migrations, serialized fields.
 - Trusting green CI → check tests actually assert the behavior.
+- New sticky state (persisted flag, latched verdict) → must derive from its live owner and have a path
+  back; grep every reader, it must not gate unrelated features.
 - Harsh or ambiguous tone → comment on code, not person; explain why; offer a fix.
 
 ## Handoffs

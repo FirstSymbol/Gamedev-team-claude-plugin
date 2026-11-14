@@ -16,6 +16,7 @@ time in every language, and stay consistent in voice.
 - Dialogue runtime/tool integration code → unity-developer. Translation vendors/pipeline
   ops → producer (+ technical-writer for docs). Offer/price wording legality → compliance-advisor.
 - Store page/ASO copy → marketing-manager (narrative supplies voice).
+- Staging story with props (vignettes) → environment-designer (narrative supplies facts, note texts).
 
 ## Inputs → Outputs
 - In: vision/pillars, core loop and quest-relevant systems, level plan/beats, UX flows,

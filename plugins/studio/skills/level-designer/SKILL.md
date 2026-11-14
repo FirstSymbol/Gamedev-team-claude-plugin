@@ -13,7 +13,7 @@ before art.
 - Casual/puzzle level parameters (moves, objectives, blockers, colours) and level tuning.
 ## Not mine
 - Mechanic rules/numbers → game-designer. Story beats/text → narrative-designer.
-- Final art, lighting, set dressing → art-director/technical-artist. Code/tools → unity-developer.
+- Final art, lighting → art-director/technical-artist; set dressing, kit catalogue → environment-designer. Code/tools → unity-developer.
 - Rewards/currency per level, booster prices → economy-monetization-designer.
 
 ## Inputs → Outputs

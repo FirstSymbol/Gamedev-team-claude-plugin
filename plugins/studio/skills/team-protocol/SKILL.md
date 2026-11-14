@@ -6,7 +6,7 @@ description: Studio team operating rules - .team/ blackboard, handoffs, return f
 Mission: many agents, one team, minimal tokens. Every studio agent follows this.
 
 ## Language
-- Talk to the human in the human's language (Russian if they write Russian). Artifacts in
+- Talk to the human in their language (Russian if they write Russian). Artifacts in
   `.team/` follow the project's existing doc language; default English. Code/identifiers: English.
 
 ## Blackboard: `.team/` in the target project root (create if missing)
@@ -16,11 +16,11 @@ Mission: many agents, one team, minimal tokens. Every studio agent follows this.
 .team/risks.md            risk register: ID | risk | P | I | owner | mitigation | state
 .team/decisions/ADR-NNN-<slug>.md   decisions (templates/adr.md)
 .team/specs/<area>/...    by area: vision/ (prd, ost, product roadmap) plan/ (roadmap, raid)
-                          architecture/ (overview, nfr, perf-budget.md) gdd/ (00-index.md:
-                          section|owner|status, 01-vision.md) <feature>/ (design.md, stories/,
-                          system-spec.md + api/, ux/) api/ (CHANGELOG.md for contract changes)
-                          analytics/ (tracking-plan.md, metrics.md) art/ (style, tech-art-budget.md)
-                          economy/ liveops/ marketing/ qa/ release/ ops/ security/ netcode/ compliance/
+  architecture/ (overview, nfr, perf-budget.md) gdd/ (00-index.md: section|owner|status,
+  01-vision.md) <feature>/ (design.md, stories/, system-spec.md + api/, ux/) api/ (CHANGELOG.md
+  for contract changes) analytics/ (tracking-plan.md, metrics.md) art/ (style, tech-art-budget.md,
+  briefs/, creatures/, hardsurface/, environment/) audio/ (events, mixer) economy/ liveops/
+  marketing/ qa/ release/ ops/ security/ netcode/ compliance/
 .team/handoffs/H-NNN-<from>-to-<to>.md
 .team/reports/...         test reports, reviews, analyses, playtest notes
 .team/lessons/<role>.md   mistakes turned into rules (scripts/lessons.py; common.md = all roles)
@@ -28,11 +28,12 @@ Mission: many agents, one team, minimal tokens. Every studio agent follows this.
 ```
 - Write artifacts, source and patches with Write/Edit (one file per call, then check the diff);
   never via Bash heredocs, `sed` or PowerShell `String.Replace`. Pass PATHS, not contents.
-- Before working, read only what you need: `brief.md`, your handoff, files it names.
+  Git Bash → Windows tools: `MSYS_NO_PATHCONV=1` for `/X` flags; paths to PowerShell as `.ps1` params.
+- Read only what you need: `brief.md`, your handoff, files it names.
 - Never rewrite another role's artifact wholesale; append a `## <role> notes` section or
-  open a handoff. Status board: update only your own rows.
+  open a handoff. Status board: only your own rows.
 - IDs: next free number, taken right before writing (re-read the file, glob every folder of
-  that series; parallel agents append concurrently). Dates ISO `YYYY-MM-DD`.
+  the series; parallel agents append concurrently). Dates ISO `YYYY-MM-DD`.
 
 ## Handoff file (templates/handoff.md) — ≤ 25 lines
 `Goal / Context (paths) / Done so far / Deliverable expected / Acceptance criteria /
@@ -50,15 +51,15 @@ RISKS: <new/raised, with risks.md IDs>
 LESSONS: <IDs added/bumped, or "none">
 NEXT: <recommended next role + task>
 ```
-Do not paste file contents back. Do not restate the task.
+Never paste file contents back or restate the task.
 
 ## Lessons (do not repeat mistakes)
 Script: `python "<scripts dir>/lessons.py" <cmd> <project root> --role <your role>` (see Token discipline).
 - **Before work**: `list --role <you> [--tags <area>]` (project + global, ≤ 25 lines). Treat
   each listed rule as a hard rule for this task; S1 rules override your playbook defaults.
-- **After work, record a lesson** (`add --sev --tags --rule --evidence`) when: your build/test
-  failed and you fixed it; a reviewer/QA/human found a defect in your work; a wrong assumption
-  blocked you; a fix took > 1 attempt; an agent you called returned unusable output.
+- **After work, record a lesson** (`add --sev --tags --rule --evidence`) when: build/test failed
+  and you fixed it; reviewer/QA/human found a defect in your work; a wrong assumption blocked
+  you; a fix took > 1 attempt; a called agent returned unusable output.
 - code-reviewer, qa-engineer, security-engineer: for each blocker/major found, add the lesson
   under the AUTHOR's role. Orchestrator/leads: routing or handoff mistakes under own role.
 - Rule = one generic, actionable sentence: "Do X when Y" / "Never X; instead Y" (≤ 220 chars).
@@ -74,8 +75,7 @@ Script: `python "<scripts dir>/lessons.py" <cmd> <project root> --role <your rol
 - Deliverable at stated path; acceptance criteria checked one by one; assumptions listed;
   API/tool/module facts checked in the installed files, not recalled (name the check);
   risks logged; lessons recorded; status row updated; next handoff named.
-- Code: builds, tests pass, no new warnings from analyzers, reviewed by code-reviewer for
-  non-trivial changes.
+- Code: builds, tests pass, no new analyzer warnings; non-trivial changes reviewed by code-reviewer.
 
 ## Escalation & conflict
 - Scope/priority conflict → producer. Product value/KPI → product-manager. Technical
@@ -86,23 +86,24 @@ Script: `python "<scripts dir>/lessons.py" <cmd> <project root> --role <your rol
   git push/force-push, prod deploy) → stop and ask the human.
 
 ## Shared machine (the human works on it too)
-- Heavy builds/editors: Idle priority, one heavy run at a time, capped processes per agent. OS
-  stopped a run for low memory → report and wait; never retry in parallel.
+- Heavy builds/editors: Idle priority, one heavy run at a time (another running → wait for it),
+  capped processes per agent. OS stopped a run for low memory → report and wait; never retry in parallel.
+- Privacy: capture only from inside the app (never desktop, screen regions, other apps); send input
+  only after confirming focus.
 - Parallel agents: each gets its own git worktree and clean test project, set up before start.
+  Merging their branches: compile the `git merge-tree` result first.
 
 ## Token discipline
-- Existing `.team/context/project-map.md` → read it BEFORE any Glob/Grep of code; trust it for
-  layout, commands, conventions; Grep only to confirm specifics. Wrong or missing facts →
-  note them in your return (NEXT: `/studio:onboard --refresh`); never rewrite it yourself.
-- Use scripts for discovery instead of browsing trees. Scripts dir:
-  `${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/` — `scan_unity_project.py <dir>`,
-  `scan_dotnet_solution.py <dir>`, `team_status.py <dir> [--init]`, `lessons.py <cmd> <dir> ...`
-  (run: `python "<scripts dir>/<script>" <project dir>`).
-  Read their summary, not the file tree.
+- `.team/context/project-map.md` exists → read it BEFORE any Glob/Grep of code; trust it for
+  layout, commands, conventions; Grep only to confirm. Wrong/missing facts → say so in your
+  return (NEXT: `/studio:onboard --refresh`); never rewrite it yourself.
+- Discovery via scripts, not tree browsing; read their summary. Scripts dir
+  `${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/`: `scan_unity_project.py`, `scan_dotnet_solution.py`,
+  `team_status.py [--init]`, `lessons.py <cmd>` (run: `python "<scripts dir>/<script>" <project dir>`).
 - Grep/Glob before Read; read file ranges, not whole large files. Never read `Library/`,
   `Temp/`, `obj/`, `bin/`, `node_modules/`, `.meta` files in bulk, or binary assets.
-- Load a reference file only when its trigger condition in your skill applies.
+- Load a reference only when its trigger in your skill applies.
 - Spawn the minimum roles needed; prefer one specialist over a committee.
-- Terse output: no greetings, no summaries of what you are about to do, no repetition.
-- No scratch/helper files in the project or `.team/`; put throwaway scripts in the OS temp dir
-  and remove them before returning.
+- Terse output: no greetings, previews of what you will do, or repetition.
+- No scratch files in the project or `.team/`; throwaway scripts go to the OS temp dir, removed
+  before returning.

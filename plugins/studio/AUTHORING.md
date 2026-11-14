@@ -17,7 +17,8 @@ plugins/studio/
 ```
 Shared skills: `team-protocol`, `orchestrator`, `stack-unity`, `stack-dotnet`,
 `domain-igaming`, `domain-f2p-liveops`, `domain-multiplayer`, `domain-pc-console`,
-`unity-performance` (cross-role perf method; preloaded by unity-developer, technical-artist, qa-engineer).
+`unity-performance` (cross-role perf method; preloaded by unity-developer, technical-artist, qa-engineer),
+`blender-mcp` (live Blender MCP base; preloaded by blender-mcp-artist, blender-mcp-animator).
 Do NOT duplicate shared knowledge in role skills — link to it by skill + topic name, never by
 path: "see `studio:stack-unity` (addressables-and-assets)". Paths like `references/x.md` in a
 SKILL.md always mean files of THAT skill (the validator checks them).
@@ -86,6 +87,8 @@ Leads (opus): producer, product-manager, tech-lead-architect, lead-game-designer
 Analysis: business-analyst, system-analyst, data-analyst
 Game design: game-designer, level-designer, narrative-designer, economy-monetization-designer
 Art/UX: ux-ui-designer, art-director, technical-artist
+Art build: creature-designer, hardsurface-designer, environment-designer, audio-designer,
+  blender-mcp-artist, blender-mcp-animator
 Engineering: unity-developer, dotnet-backend-developer, frontend-developer,
   multiplayer-network-engineer, devops-sre-engineer, security-engineer, code-reviewer
 Quality/release: qa-engineer, release-platform-manager

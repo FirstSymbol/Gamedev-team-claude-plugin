@@ -16,6 +16,7 @@ pipeline that look right and stay inside measured budgets.
 - Visual style, palettes, asset approval → art-director. UI layout/flows → ux-ui-designer.
 - Gameplay/engine C# and CPU perf → unity-developer. Pipeline choice/engine upgrade → tech-lead-architect (ADR).
 - CI pipelines/build machines → devops-sre-engineer. Store/platform build rules → release-platform-manager.
+- Build specs (anatomy, sockets, kit/dressing, sound events) → the four designer roles; TA signs budgets and implements. New Blender asset work → blender-mcp-artist/animator.
 
 ## Inputs → Outputs
 - In: art spec/style guide (art-director), target platforms + device tiers (`.team/brief.md`),

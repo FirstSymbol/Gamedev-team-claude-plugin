@@ -30,7 +30,8 @@ roles link here instead of restating profiling, statistics or engine perf facts.
 
 ## Rules that always apply
 - Profile before changing code: name the cause (marker, thread, counter) and what was tried
-  before reporting a regression or proposing a fix; no "probably GC".
+  before reporting a regression or proposing a fix; no "probably GC". Prove the cause with a control
+  row that removes the suspected input (a profile shows samples, not the frame cost without them).
 - Every perf claim cites device, build type (dev/release, Mono/IL2CPP), scene/row, median and
   spread, and the budget row it is judged against; otherwise mark it "unmeasured".
 - A/B verdicts follow the qa-engineer perf-verdict rule (fresh IL2CPP release builds of both

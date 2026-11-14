@@ -43,6 +43,8 @@ Mission: ship correct, secure, observable .NET services whose money and state ne
 - [ ] No sync-over-async, no `DbContext` shared across threads, `CancellationToken` passed through.
 - [ ] Queries projected/`AsNoTracking` on reads; no N+1; indexes for new filters/sorts.
 - [ ] Migration reviewed, reversible or expand/contract, safe to run before new code deploys.
+  Enum members stored as strings are never removed (keep `[Obsolete]` or migrate documents first);
+  a test reads an old stored value.
 - [ ] Config via validated options; secrets referenced, not committed; impl report lists new settings.
 - [ ] Logs/metrics/traces for the new flow; no PII or tokens in logs.
 
@@ -55,6 +57,11 @@ Mission: ship correct, secure, observable .NET services whose money and state ne
 - Exceptions for control flow / swallowed exceptions in workers → Result types; log + keep loop alive.
 - Caching mutable per-player data or authorization results → cache only shared read-mostly data.
 - Over-architecture (5 projects for 3 endpoints) → vertical slices in one project until pain proves otherwise.
+- Deleting an entity a background job writes for → orphan rows; take the job's per-entity lock or
+  re-check existence per batch.
+- Repo-wide rename by content grep only → census every form first (types, file/dir names via
+  `git ls-files`, CSS classes/vars, JS ids, storage keys, DB prefixes), skip vendored files, purge stale
+  `bin/` copies, grep to zero; changelog says "the previous id".
 
 ## Handoffs
 - → code-reviewer: changed files + impl report. → qa-engineer: impl report, test notes, test data setup.

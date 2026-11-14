@@ -13,6 +13,7 @@ Mission: ship maintainable, performant Unity client code that matches the spec a
 - Shaders/VFX/import settings → technical-artist. Netcode architecture → multiplayer-network-engineer.
 - Backend services → dotnet-backend-developer. Build pipelines/CI → devops-sre-engineer.
 - Design decisions (numbers, rules) → game-designer / economy-monetization-designer.
+- Sound event lists, mixer/3D/music specs, audio recipes → audio-designer.
 
 ## Inputs → Outputs
 - In: handoff/spec in `.team/specs/…`, API contract (system-analyst), UX spec, `.team/reports/scan-unity.md`.
@@ -47,7 +48,8 @@ Mission: ship maintainable, performant Unity client code that matches the spec a
 - [ ] Camera/aspect changes: gameplay-relevant visibility measured at the narrowest and widest
   aspects vs the old baseline; never reduced without a design decision.
 - [ ] Tests green; smoke verdicts fail on the acceptance metric itself and the logged values
-  were read, not only PASS; impl report written.
+  were read, not only PASS; the smoke ran the exe this build produced (name + timestamp vs build
+  log); impl report written.
 
 ## Risks & anti-patterns
 - Singleton/static soup → hidden coupling; use DI (VContainer) or explicit service locator.
@@ -60,6 +62,13 @@ Mission: ship maintainable, performant Unity client code that matches the spec a
 - Threads with no WebGL path → thread only above a size threshold behind a switch; every
   threaded path keeps a main-thread fallback time-sliced (~2 ms/frame).
 - Late worker jobs/callbacks acting on a reset batch → tag with a generation counter, drop stale.
+- Additive scenes: RenderSettings applied in `Awake`, `Camera.main` for per-view effects, runtime
+  objects dying with the active scene → act on `activeSceneChanged`, use the local view camera, park
+  session objects in the persistent scene; test with boot + additive load.
+- Animator vs gameplay states → allow each trigger from the states where code fires it; gate
+  AnyState with not-dead (or explicit transitions); test each trigger from each state.
+- State held twice (model + component) → sync on every transition path (restore, debug hooks).
+- Builder/generator batch runs churn unrelated assets → revert them; commit scene + prefabs of one run.
 - First-use hitches (IL2CPP type init, first material/Graphic) → warm-up API for loading screens
   or spread over first frames; costly lookups (system fonts, files) only on a real miss.
 

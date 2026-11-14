@@ -22,6 +22,8 @@ git diff <base>...HEAD -U0 | grep -nE \
 - [ ] SQL built only with parameters (EF LINQ, `FromSql($"...")` interpolated API, Dapper parameters); no concatenation into raw SQL, ORDER BY whitelist for dynamic sorts.
 - [ ] No Newtonsoft `TypeNameHandling` != None, `BinaryFormatter`, MessagePack Typeless, `XmlSerializer` on arbitrary types for untrusted input.
 - [ ] No command execution with user input (`Process.Start` args), no path traversal (`Path.Combine(root, userInput)` without canonical check).
+- [ ] Windows: an exe that may be a `.cmd`/`.bat` shim runs through cmd.exe, which ignores list/argv quoting
+  for `& | ^ %`; every variable argument validated against a strict format (e.g. canonical UUID) first.
 - [ ] Frontend: no `dangerouslySetInnerHTML`/`innerHTML` with untrusted data; URLs scheme-checked.
 - [ ] SSRF: server fetches only allow-listed hosts.
 
