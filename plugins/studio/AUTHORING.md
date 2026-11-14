@@ -62,7 +62,7 @@ Body sections, in this order (use exactly these headings; terse bullets, no pros
 ---
 name: <role>
 description: <≤ 210 chars. "<Role>: <scope>. Use for <triggers>." Shown to the orchestrator every turn.>
-tools: <minimal whitelist, comma-separated>   # designers: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Skill (+ Bash only to run own sim/forecast scripts)
+tools: <minimal whitelist, comma-separated>   # designers: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Skill (+ Bash only for own sim/forecast scripts, lessons.py, git on own files)
 # MCP-capable roles: no tools: line; disallowedTools: <denylist> instead (see below)
 model: <opus|sonnet|haiku>                     # leads + high-stakes specialists opus, others sonnet, routine haiku
 effort: <low|medium|high>
