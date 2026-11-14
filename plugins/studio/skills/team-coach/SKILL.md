@@ -63,7 +63,7 @@ the right place, so agents stop repeating errors without bloating their context.
    covered|dropped [--ref G-NNN] [--role <r>]` (`--role` if an ID exists in several roles; next
    retro skips them; `list` in `<p>` hides carried ones).
    Pack scope: apply verified source `pack-improvements.md` proposals (step 5 rules), then
-   `lessons.py export <root>/lessons --replace` (also syncs the harvest index).
+   `lessons.py export <root>/lessons --replace` (the harvest index stays local, not in git).
 8. Retro report: counts before/after; deleted (reason), merged, moved, promoted, embedded
    (file + IDs); per source file: extracted / rewritten / skipped (why) / secrets found
    (location only); proposals applied/rejected; custom roles in sources (port candidates);

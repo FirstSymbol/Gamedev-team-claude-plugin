@@ -15,13 +15,14 @@ Usage:
   python lessons.py stats <root>
   python lessons.py delete <root> --id <ID> --role <role> [--global] [--reason "<why>"]
   python lessons.py move   <root> --id <ID> --role <role> --to <role> [--global]
-  python lessons.py export <dir> [--replace]   global store -> <dir> (backup / git sync)
-  python lessons.py import <dir>               <dir> -> global store (new machine / teammate)
+  python lessons.py export <dir> [--replace] [--with-index]   global store -> <dir> (backup / git sync)
+  python lessons.py import <dir> [--with-index]               <dir> -> global store (new machine / teammate)
   python lessons.py pending <source root>                 source rows not yet harvested (or Hits grew)
   python lessons.py mark <source root> --id L-1,L-2 --outcome <embedded|global|project|covered|dropped> [--ref G-012]
 export/import merge by rule text (Hits = max, never summed), so repeated syncs are idempotent.
 --replace makes <dir> an exact copy of the global store (use after curation deleted rows).
-Harvest index (~/.claude/studio/lessons/_harvested.md, synced by export/import): which source
+Harvest index (~/.claude/studio/lessons/_harvested.md, local; export/import copy it only with
+--with-index, e.g. to move it to another machine by hand): which source
 project rows a retro already processed. `list` in that project hides rows carried elsewhere
 (embedded/global/covered/dropped) until their Hits grow; `pending` shows only unprocessed rows.
 Projects are keyed by an opaque hash (p:<sha256[:16]>) of the git remote without login, else of
@@ -383,7 +384,7 @@ def merge_index(src, dst, replace=False):
         write_index(list(merged.values()), dst)
 
 
-def merge_dir(src, dst, replace=False):
+def merge_dir(src, dst, replace=False, with_index=False):
     if not os.path.isdir(src):
         print(f"Nothing to sync: {src} does not exist")
         return 0
@@ -417,7 +418,8 @@ def merge_dir(src, dst, replace=False):
         for fn in os.listdir(dst):
             if is_role_file(fn) and fn not in keep:
                 os.remove(os.path.join(dst, fn))
-    merge_index(src, dst, replace)
+    if with_index:
+        merge_index(src, dst, replace)
     print(f"SYNC {src} -> {dst}: {added} added, {updated} updated" + (" (replace)" if replace else ""))
     return 0
 
@@ -428,11 +430,11 @@ def next_id_from(ids, prefix):
 
 
 def cmd_export(a):
-    return merge_dir(GLOBAL_DIR, os.path.abspath(a.root), a.replace)
+    return merge_dir(GLOBAL_DIR, os.path.abspath(a.root), a.replace, a.with_index)
 
 
 def cmd_import(a):
-    return merge_dir(os.path.abspath(a.root), GLOBAL_DIR)
+    return merge_dir(os.path.abspath(a.root), GLOBAL_DIR, with_index=a.with_index)
 
 
 def cmd_stats(a):
@@ -471,6 +473,9 @@ def main():
             s.add_argument("--role", help="required when the same ID exists in several roles")
         if name == "export":
             s.add_argument("--replace", action="store_true")
+        if name in ("export", "import"):
+            s.add_argument("--with-index", dest="with_index", action="store_true",
+                           help="also copy the local harvest index (_harvested.md)")
         if name == "list":
             s.add_argument("--tags")
             s.add_argument("--limit", type=int, default=25)

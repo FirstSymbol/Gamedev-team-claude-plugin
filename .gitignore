@@ -4,5 +4,8 @@ tests/sandbox/**/obj/
 __pycache__/
 *.pyc
 
+# local harvest index of /studio:retro (lives in ~/.claude/studio/lessons/)
+lessons/_harvested.md
+
 # studio blackboard created when running /studio:retro or the team in this repo
 .team/
