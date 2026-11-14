@@ -20,11 +20,12 @@ creature-designer hardsurface-designer environment-designer audio-designer
 blender-mcp-artist blender-mcp-animator""".split()
 SHARED = ["team-protocol", "orchestrator", "stack-unity", "stack-dotnet", "domain-igaming",
           "domain-f2p-liveops", "domain-multiplayer", "domain-pc-console", "unity-performance",
-          "blender-mcp"]
+          "blender-mcp", "mcp-live-apps"]
+MCP_BASE = {"blender-mcp", "mcp-live-apps"}  # agents that inherit tools must preload one
 WORKFLOWS = ["kickoff", "feature", "bugfix", "release", "status", "risk-review", "retro", "onboard"]
 MODELS = {"opus", "sonnet", "haiku", "inherit", "fable"}
 TOOLS = {"Read", "Write", "Edit", "Glob", "Grep", "Bash", "PowerShell", "Skill", "WebSearch",
-         "WebFetch", "Agent", "NotebookEdit", "TodoWrite"}
+         "WebFetch", "Agent", "NotebookEdit", "TodoWrite", "Monitor"}
 LEADS = {"producer", "product-manager", "tech-lead-architect", "lead-game-designer", "qa-lead"}
 CYR = re.compile(r"[Ѐ-ӿ]")
 
@@ -178,7 +179,21 @@ def main():
         bad = [t for t in tools if t not in TOOLS]
         if bad:
             err(f"{rel(p)}: unknown tools {bad}")
-        if a in LEADS and "Agent" not in tools:
+        denied = parse_list(fm.get("disallowedTools", ""))
+        bad = [t for t in denied if t not in TOOLS and not re.match(r"^mcp__[\w-]+(__[\w*-]+)?$", t)]
+        if bad:
+            err(f"{rel(p)}: unknown disallowedTools {bad}")
+        if "tools" not in fm:
+            # MCP-capable role: inherits every session tool; disallowedTools keeps the old whitelist intent
+            if a not in LEADS and "Agent" not in denied:
+                err(f"{rel(p)}: no tools line and Agent not in disallowedTools (specialist could spawn agents)")
+            if not MCP_BASE & set(parse_list(fm.get("skills", ""))):
+                warn(f"{rel(p)}: inherits tools but preloads no MCP base skill {sorted(MCP_BASE)}")
+            if "No `tools:` line on purpose" not in body:
+                warn(f"{rel(p)}: inherits tools but body does not say so (body must match tools)")
+            if "Bash" in denied and re.search(r"\bBash\b", body):
+                warn(f"{rel(p)}: Bash is disallowed but the body mentions Bash")
+        if a in LEADS and ("Agent" in denied or ("tools" in fm and "Agent" not in tools)):
             warn(f"{rel(p)}: lead without Agent tool")
         for sk in parse_list(fm.get("skills", "")):
             if sk not in skills:

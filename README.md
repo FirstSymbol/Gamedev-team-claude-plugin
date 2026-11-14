@@ -87,7 +87,26 @@ Sonnet по спекам от tech-lead на Opus. Для сложных зад�
 профилирование, A/B-замеры, перф-тесты и CI-гейты, GC/память, Burst/Jobs, IL2CPP, мобильный
 нагрев; подгружается в unity-developer, technical-artist, qa-engineer), `blender-mcp` (работа с
 живым Blender через MCP: подключение, безопасные скрипты, бэкап, проверка через look, экспорт FBX;
-подгружается в blender-mcp-artist и blender-mcp-animator).
+подгружается в blender-mcp-artist и blender-mcp-animator), `mcp-live-apps` (работа с живыми
+приложениями владельца через MCP: Unity-редактор, Figma, Blender; поиск серверов, проверка, что
+открыт именно этот проект, фокус окна, снимки только изнутри приложения, бэкап и проверка после
+записи, запасной вариант без сервера; подгружается в technical-artist, ux-ui-designer,
+art-director, unity-developer, level-designer, qa-engineer).
+
+**MCP в ролях.** Роли, которым нужны живые приложения, не имеют строки `tools:` и наследуют
+MCP-инструменты сессии; лишнее запрещено через `disallowedTools`. Копировать роли в проект как
+`<role>-mcp` больше не нужно.
+
+## Хуки (механические ограничители)
+
+Плагин ставит два хука (`plugins/studio/hooks/`, нужен `python` в PATH):
+- PreToolUse Bash/PowerShell блокирует запись файлов через heredoc/here-string, `sed -i`,
+  `perl -pi` и inline python/node-скрипты, которые пишут файлы (урок G-006). Используйте
+  Edit/Write. Коммиты (`git commit -F - <<EOF`) и read-only heredoc разрешены.
+- PostToolUse для `*.cs` подсказывает Claude, если редактор-инструмент открывает сцены через
+  EditorSceneManager с `[MenuItem]` без `SaveCurrentModifiedScenesIfUserWantsTo` (урок G-107).
+
+Отключить: переменная окружения `STUDIO_GUARD=off`. Тесты: `python tests/test_hooks.py`.
 
 ## Существующий проект: /studio:onboard
 
@@ -291,6 +310,12 @@ python tests/validate_pack.py --strict              # структура, бюд
 claude plugin validate "plugins/studio"             # официальный валидатор
 python tests/run_triggers.py --jobs 4               # маршрутизация (тратит токены)
 ```
+
+Результаты на 2026-11-14 (v1.7.0):
+- Общий скилл `mcp-live-apps`; technical-artist, ux-ui-designer, art-director, unity-developer,
+  level-designer, qa-engineer наследуют MCP-инструменты (`disallowedTools` вместо `tools:`).
+- Хуки против записи файлов через heredoc/sed (G-006) и подсказка по сценам в editor-тулах
+  (G-107); `tests/test_hooks.py`: 58/58.
 
 Результаты на 2026-11-14 (v1.6.0):
 - Retro по 6 проектам: 100 исходных уроков, глобальных стало 199 (было 142), 15 правил

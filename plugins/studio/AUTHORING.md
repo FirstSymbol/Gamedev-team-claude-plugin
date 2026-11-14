@@ -18,7 +18,9 @@ plugins/studio/
 Shared skills: `team-protocol`, `orchestrator`, `stack-unity`, `stack-dotnet`,
 `domain-igaming`, `domain-f2p-liveops`, `domain-multiplayer`, `domain-pc-console`,
 `unity-performance` (cross-role perf method; preloaded by unity-developer, technical-artist, qa-engineer),
-`blender-mcp` (live Blender MCP base; preloaded by blender-mcp-artist, blender-mcp-animator).
+`blender-mcp` (live Blender MCP base; preloaded by blender-mcp-artist, blender-mcp-animator),
+`mcp-live-apps` (rules for the owner's live apps via MCP: Unity editor, Figma, Blender; preloaded by
+technical-artist, ux-ui-designer, art-director, unity-developer, level-designer, qa-engineer).
 Do NOT duplicate shared knowledge in role skills — link to it by skill + topic name, never by
 path: "see `studio:stack-unity` (addressables-and-assets)". Paths like `references/x.md` in a
 SKILL.md always mean files of THAT skill (the validator checks them).
@@ -61,6 +63,7 @@ Body sections, in this order (use exactly these headings; terse bullets, no pros
 name: <role>
 description: <≤ 210 chars. "<Role>: <scope>. Use for <triggers>." Shown to the orchestrator every turn.>
 tools: <minimal whitelist, comma-separated>   # designers: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Skill (+ Bash only to run own sim/forecast scripts)
+# MCP-capable roles: no tools: line; disallowedTools: <denylist> instead (see below)
 model: <opus|sonnet|haiku>                     # leads + high-stakes specialists opus, others sonnet, routine haiku
 effort: <low|medium|high>
 skills: [team-protocol, <role>, <shared/domain skills it always needs>]
@@ -74,6 +77,13 @@ Leads additionally list which specialists they may spawn (`Agent` tool) and when
 Tool whitelist guide: engineers `Read, Write, Edit, Glob, Grep, Bash, Skill` (+ WebSearch,
 WebFetch if docs lookups needed); reviewers read-only `Read, Glob, Grep, Bash, Skill`;
 leads add `Agent`.
+MCP-capable roles (drive live apps: Unity editor, Figma, Blender): a `tools:` whitelist strips
+every MCP tool, so omit `tools:` (inherit the session's tools) and keep the whitelist intent with
+`disallowedTools`: always `Agent` for specialists; `Bash, PowerShell, Monitor` for roles without a
+shell; plus whatever else the whitelist excluded (e.g. `WebSearch, NotebookEdit`). Preload an MCP
+base skill (`mcp-live-apps` or `blender-mcp`); the body says "No `tools:` line on purpose", names the
+apps, the fallback when no server exists, and must not promise tools that are disallowed.
+Never project-copy a role just to add MCP; extend the pack role this way (validator enforces it).
 
 ## Style rules
 - Imperative voice. Bullets ≤ 2 lines. Tables for comparisons. No emojis.
