@@ -171,6 +171,17 @@ Run on a fixed reference device; compare medians/p95 with previous baseline (±1
 Full A/B procedure, allocation tests, `-perfTestResults`, baselines and the CI gate ladder:
 `studio:unity-performance` (measurement-methodology, budgets-and-ci-gates).
 
+Perf verdict rules (full form of the SKILL.md Quality bar/Risks):
+- Build fresh IL2CPP release players of A and B (delete old build folders first); run them
+  alternately in one session; report the median of 5+ runs per side. Take counters from a dev
+  build. Report every regressed row, not only the headline. Apply any harness change to all sides
+  and document it.
+- Scatter between runs, or a bisect that jumps across unrelated commits → suspect incremental GC:
+  settle each row (collect + 10 idle frames) and confirm by rerunning with incremental GC disabled.
+- An allocation test that reads 0 with `GC.GetAllocatedBytesForCurrentThread` on Unity Mono is not
+  proof: use `ProfilerRecorder` "GC Allocated In Frame", and first assert that a deliberate control
+  allocation registers.
+
 ## Sources
 - Unity Test Framework manual, command-line reference https://docs.unity3d.com/Packages/com.unity.test-framework@1.4/manual/reference-command-line.html
 - Unity 6.3 Manual, Test Framework command-line reference https://docs.unity.com/en-us/engine/6000.3/manual/programming-environment/test-framework-introduction/reference-command-line

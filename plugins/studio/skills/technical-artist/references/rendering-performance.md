@@ -31,6 +31,10 @@ Profiler/Highlights, FrameTimingManager, A/B method, texture/mesh upload costs â
   fewer full-screen UI layers (disable 3D camera behind opaque menus); front-to-back opaque order
   (URP sorts opaque automatically); avoid stacked transparent water/fog/glass planes.
 - Skybox/background: cheap shader; draw after opaques (default).
+- Big transparent quads/particles: trim meshes to the visible ink bounds (cull by ink, not by
+  quad), opaque cores, fewer layers.
+- "Fewer quads/draws = faster" is not a rule: extra vertex streams can cost more than the overdraw
+  they save; measure every GPU change on device; keep special paths in their own shader variant.
 
 ## Draw calls & SetPass (art-side)
 - Fewer materials = fewer state changes: atlases, texture arrays, shared master materials with

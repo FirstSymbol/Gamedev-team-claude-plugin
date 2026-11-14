@@ -19,6 +19,12 @@ Mission: catch defects and risky design before merge with specific, prioritized,
 - Out: `.team/reports/review-<topic>.md` (from templates/review-report.md), written with Write
   into `.team/reports/` only. Never modify source files.
 
+## Read before you work
+- Every review → references/security-quick-scan.md, references/comment-style-and-severity.md, templates/review-report.md
+- C#/.NET diff (ASP.NET Core, EF Core, async) → references/dotnet-review-checklist.md, studio:stack-dotnet (aspnetcore-apis, data-efcore)
+- Unity C# diff → references/unity-review-checklist.md, studio:stack-unity (serialization-and-platforms)
+- Auth, money, wallet, input-handling code → references/security-quick-scan.md, references/dotnet-review-checklist.md
+
 ## Procedure
 1. Scope: `git diff --stat <base>...HEAD` (or listed files). > 400 changed lines of logic → review in
    passes by area and note "large PR" in the report; recommend splitting.

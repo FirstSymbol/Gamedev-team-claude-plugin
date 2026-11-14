@@ -51,6 +51,7 @@ Shader "Game/UnlitTint" {
 }
 ```
 - URP uses HLSL + Core.hlsl macros; no `UnityCG.cginc`, no Surface Shaders (BiRP only).
+  BiRP-only Asset Store shaders in URP projects → check pipeline support before adoption.
 - SRP Batcher check: select shader → Inspector "SRP Batcher: compatible". Properties outside
   `UnityPerMaterial` or a `MaterialPropertyBlock` on the renderer break compatibility.
 - GPU Resident Drawer needs DOTS instancing: Shader Graph and URP shaders support it; custom HLSL
@@ -64,6 +65,8 @@ Shader "Game/UnlitTint" {
 | `multi_compile_local` | all combinations always | runtime-toggled keywords (quality settings) - expensive |
 | `dynamic_branch` (`#pragma dynamic_branch`) | none (runtime `if` on uniform) | cheap toggles on modern GPUs; mobile cost is a uniform branch |
 - `_local` keywords avoid the global keyword limit; prefer them for material-level features.
+- Keywords a script toggles at runtime need `multi_compile_local`: a `shader_feature_local` variant
+  no material in the build uses is stripped, so the runtime toggle silently does nothing.
 - Variant count = product of keyword sets per pass → watch build logs ("compiled N variants")
   and Editor.log shader compilation stats; aim for hundreds per shader, not tens of thousands.
 - Strip: URP asset - disable unused features (additional lights shadows, SSAO, decals, LOD cross-fade,

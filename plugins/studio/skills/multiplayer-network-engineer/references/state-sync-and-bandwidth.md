@@ -91,6 +91,23 @@ hosting-and-services.md).
 - Log per-tick bytes per entity type; alert in tests when a type exceeds its budget.
 - Report in `.team/reports/net-<feature>.md`: bytes/s per client (p50/p95), egress per match, tick ms p99.
 
+## Transport and session hardening (full form of the SKILL.md Quality bar rules)
+- Connection states: map every transport state explicitly, relay states too; test each one in the
+  loopback double (in-process fake transport).
+- Per-peer limits: cap buffers and message rates per peer; disconnect on overflow. Check every
+  claimed id (player, entity, owner) against the sending connection.
+- Cross-peer ordering and ties: use sender-stamped shared-clock time, never local arrival order;
+  test with asymmetric per-link latency; a missing shared clock fails loudly (test harness included).
+- Client→host RPCs are owner-only. NGO `[Rpc]` default: any client may call it on any object; set
+  the invoke permission per the installed package version; check the payload on the host.
+- Fixed send buffers: size from the largest legal payload (a named const) + a worst-case test.
+- Unreliable entity deltas forget ids by themselves: client-side expiry or a periodic Full snapshot;
+  never a Full only on connect. Test spawn, removal and id reuse over a lossy link.
+- Connection approvals stay Pending during every scene event (first load too); before granting,
+  re-check the approval is still pending.
+- Session clocks/offsets reset at spawn/despawn; a pause freezes net-time timers.
+- Provider/hosting SDK calls live behind one hosting adapter (no lock-in spread across code).
+
 ## Sources
 - Glenn Fiedler, "State Synchronization", "Snapshot Compression", "Reading and Writing Packets" https://gafferongames.com/post/state_synchronization/ , https://gafferongames.com/post/snapshot_compression/
 - Glenn Fiedler, "Packet Fragmentation and Reassembly" https://gafferongames.com/post/packet_fragmentation_and_reassembly/

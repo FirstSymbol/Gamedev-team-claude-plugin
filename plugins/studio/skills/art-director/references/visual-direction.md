@@ -42,6 +42,21 @@ Keep it ≤ 20 pages; every rule testable on a screenshot.
 - Lighting supports focal hierarchy; brightest value near gameplay focus, not at frame edges.
 - Mobile: fake lighting in textures/vertex color when real-time budget is low (technical-artist).
 
+## Direction workflow (detail of SKILL.md Procedure)
+- Frame: pillars, audience, platform(s), camera/view, target devices, budget (in-house vs
+  outsource), deadlines. Unknown perf budgets → ask technical-artist before writing specs.
+- Research: competitor/theme teardown (what reads, what is cliché); 3-5 reference directions
+  described in words + links; flag IP look-alike risks.
+- Direction doc: pillars (3 words, each with its meaning), shape language, palette + value rules,
+  lighting mood, UI art style, audio mood.
+- Prove it: brief one style-target piece (key art or one finished screen/level slice) before
+  mass production; review it against pillars and readability at gameplay size.
+- Briefs: one per asset or family: purpose, context, references, constraints, acceptance
+  criteria, rounds, due date. Form constraints are readability tests (scale, silhouette, glow,
+  motion), never bans on whole shape/asset families.
+- Review rounds: the critique order below; numbered, prioritized notes; accept/reject against the
+  brief criteria only.
+
 ## Critique / review framework (order matters)
 | Pass | Question | Typical fixes |
 |---|---|---|

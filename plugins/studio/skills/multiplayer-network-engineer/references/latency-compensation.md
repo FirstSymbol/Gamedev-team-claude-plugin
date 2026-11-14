@@ -122,6 +122,11 @@ public sealed class HitboxHistory {
 | Vehicles (fast, momentum) | interpolate + short extrapolation; or predict all (Rocket League style) at high tick |
 | Doors/pickups/state | replicated state, no prediction (or predicted with rollback of UI) |
 
+## Common anti-patterns
+- Predicting other players' actions → mispredictions/rubber-banding; predict only local inputs (or design for it).
+- Trusting client timestamps/positions → speed hacks; server clamps and validates.
+- Sim tied to frame rate/`Update` → divergence; fixed tick, `NetworkTime`/tick APIs.
+
 ## Sources
 - Gabriel Gambetta, "Client-Side Prediction and Server Reconciliation", "Entity Interpolation", "Lag Compensation" https://www.gabrielgambetta.com/client-side-prediction-server-reconciliation.html
 - Valve Developer Community, "Source Multiplayer Networking" https://developer.valvesoftware.com/wiki/Source_Multiplayer_Networking

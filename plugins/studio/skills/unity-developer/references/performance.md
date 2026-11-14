@@ -70,6 +70,8 @@ void OnDisable() { _gc.Dispose(); _main.Dispose(); }
 | `Debug.Log` in release | wrap in `[Conditional("DEVELOPMENT_BUILD")]` logger; strip |
 | `Mesh.vertices`/`material` property getters | `GetVertices(list)`, `sharedMaterial`, `MaterialPropertyBlock` (non-SRP) |
 - `tag == "x"` allocates → `CompareTag("x")`. `Camera.main` is cached since 2020.2 (cheap now).
+- No per-call array rent in hot paths; create buffers lazily and size them to the visible window
+  (rows/cells on screen), not to the content length or scroll extent.
 - Many `Update()` methods: each MonoBehaviour message has native→managed overhead; for 1000+
   entities use a manager ticking plain C# objects, or Jobs/ECS.
 

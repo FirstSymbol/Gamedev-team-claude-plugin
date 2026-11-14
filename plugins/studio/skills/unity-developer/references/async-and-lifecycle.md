@@ -127,6 +127,20 @@ static void ResetStatics() { s_Score = 0; s_OnWin = null; }
 | Background thread exception "can only be called from the main thread" | Unity API off-thread | `await Awaitable.MainThreadAsync()` before Unity calls |
 | Await hangs/throws randomly | awaited the same Awaitable twice | await once; wrap in Task for multiple consumers |
 
+## Field rules (full form of SKILL.md Risks)
+- Threads with no WebGL path: use a thread only above a size threshold and behind a switch; every
+  threaded path keeps a main-thread fallback, time-sliced (~2 ms/frame).
+- Late worker jobs/callbacks acting on a reset batch: tag each batch with a generation counter;
+  drop results whose generation is stale.
+- Additive scenes: RenderSettings applied in `Awake`, `Camera.main` used for per-view effects and
+  runtime objects dying with the active scene all break → act on `activeSceneChanged`, use the
+  local view camera, park session objects in the persistent scene; test with boot + additive load.
+- Animator vs gameplay states: allow each trigger from every state where code fires it; gate
+  AnyState with not-dead (or use explicit transitions); test each trigger from each state.
+- State held twice (model + component): sync on every transition path, including restore and debug hooks.
+- First-use hitches (IL2CPP type init, first material/Graphic): expose a warm-up API for loading
+  screens or spread the work over the first frames; costly lookups (system fonts, files) only on a real miss.
+
 ## Sources
 - Unity Manual: Order of execution for event functions https://docs.unity3d.com/Manual/execution-order.html
 - Unity Manual 6.3: Introduction to Awaitable https://docs.unity.com/en-us/engine/6000.3/manual/scripting/programming-distribute-work-threads/async-await-support/async-awaitable-introduction

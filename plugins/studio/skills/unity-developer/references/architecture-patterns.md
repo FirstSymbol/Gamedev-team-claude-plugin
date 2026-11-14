@@ -58,6 +58,17 @@ public sealed class GameLifetimeScope : LifetimeScope {
 - `UnityEngine.Pool.ObjectPool<T>` for bullets/VFX/UI rows; reset state on `actionOnGet`.
 - Scene loading: additive scenes for persistent systems (Bootstrap scene) + content scenes.
 - `DontDestroyOnLoad` only for a single root object owned by the composition root.
+- Components that register with a scene object via a serialized reference get it the same way as
+  their siblings (incl. scene overrides); check them in Play mode, not only in an editor preview.
+- Camera/aspect changes: measure gameplay-relevant visibility at the narrowest and widest
+  supported aspects vs the old baseline; never reduce it without a design decision.
+- Builder/generator batch runs churn unrelated assets: revert those; commit the scene + prefabs of one run together.
+
+## Platform and module guards
+- Platform code behind `#if UNITY_ANDROID`/`UNITY_IOS`/…; IL2CPP-safe (no unpreserved reflection:
+  `link.xml` / `[Preserve]`).
+- Optional modules/packages via asmdef `versionDefines`, not hard references; limit per-platform
+  assets/native plugins with the importer's platform settings.
 
 ## Save/load
 - Versioned DTOs (`saveVersion` int + migrations), never serialize MonoBehaviours directly.

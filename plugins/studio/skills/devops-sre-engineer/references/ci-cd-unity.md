@@ -162,6 +162,13 @@ end
 - [ ] Nightly: long tests, perf capture on device farm (Firebase Test Lab / AWS Device Farm), size report.
 - [ ] Build size tracked per platform; alert on > 5% growth per release (budget owned by tech-lead-architect).
 - [ ] Secrets only in CI secret store / environment secrets; keystores never committed.
+- [ ] Each player ships only its platform/CPU: set the native plugin importer per library
+  (platform + CPU), so no foreign-architecture binaries ride along.
+- [ ] Build size measured from shipped files only (exclude IL2CPP C++ output and pdb/"DoNotShip"
+  folders) and compared against a fixed baseline project, not a moving one.
+- [ ] CI/local scripts proven on the target machine: run the documented command verbatim, then
+  force a failure and confirm the step turns red (no false green). Windows: call scripts with
+  `powershell -File`; never assume `pwsh` is installed.
 
 ## Sources
 - GameCI docs: activation, builder, test runner https://game.ci/docs/github/activation , https://game.ci/docs/github/builder

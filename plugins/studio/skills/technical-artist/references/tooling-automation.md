@@ -82,6 +82,11 @@ print("\n".join(rows) or "OK"); sys.exit(1 if rows else 0)
 | Materials / shaders | `M_<Name>`, `MI_<Name>` (variant), `SG_<Name>` Shader Graph, `SubG_<Name>` |
 | VFX | `VFX_<Name>` (VFX Graph), `PS_<Name>` (Particle System prefab) |
 - Source files (PSD/blend/spp) in LFS outside `Assets/` unless live import is wanted (keeps imports fast).
+- DCC scripts: resolve absolute output paths (relative paths land elsewhere) and check the
+  generated images (Blender pixel rows run bottom-up; pack images before saving a .blend copy).
+- Verify every DCC export with an import test in the target Unity version: assert bounds/pivot on
+  the mesh-carrying node (not the root); acceptance numbers come from the checker's script and
+  engine renders, not from the DCC viewport.
 
 ## CI integration
 - Pre-commit (fast, no Unity): texture/meta audit script, LFS check (`git lfs ls-files` covers new binaries).

@@ -134,6 +134,10 @@ Unity -batchmode -projectPath . -runTests -testPlatform PlayMode -testCategory "
 - Personal license: one-time manual activation → store license file as secret; Pro: serial or
   floating license server (`unityLicensingServer`). Pipeline ownership → devops-sre-engineer.
 - PR gate: compile + EditMode on every PR (< 10 min); PlayMode + player tests nightly or on main.
+- Judge runs by the results XML + log, never the exit code alone; check for asmdef reference errors
+  and missing references in touched prefabs.
+- Smoke verdicts: fail on the acceptance metric itself (not a proxy) and read the logged values,
+  not only PASS; confirm the smoke ran the exe this build produced (file name + timestamp vs build log).
 
 ## Checklist
 - [ ] Test asmdefs with `UNITY_INCLUDE_TESTS`, EditMode = Editor-only, PlayMode without editor refs.
