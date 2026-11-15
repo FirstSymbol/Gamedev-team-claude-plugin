@@ -50,6 +50,41 @@ print([s.name for s in dist.inputs])                                   # Density
 - Expose parameters (density, seed, scale range) on the group interface and set them on the modifier
   per variant; record the values in the asset's metrics JSON.
 
+## Build from a JSON spec (`gn_builder.py`, `studio:blender-mcp` scripts)
+Cheaper and more reviewable than raw bpy; works for geometry, shader and compositor trees.
+```json
+{"name": "GN_Scatter", "tree": "geometry",
+ "inputs": [["Geometry","GEOMETRY"], ["Density","FLOAT",10,{"min":0}], ["Seed","INT",7], ["Instance","OBJECT"]],
+ "outputs": [["Geometry","GEOMETRY"]],
+ "nodes": {"dist": ["GeometryNodeDistributePointsOnFaces", {"distribute_method":"POISSON"}],
+           "obj":  ["GeometryNodeObjectInfo", {"transform_space":"RELATIVE"}],
+           "inst": ["GeometryNodeInstanceOnPoints"], "join": ["GeometryNodeJoinGeometry"]},
+ "links": [["in.Geometry","dist.Mesh"], ["in.Density","dist.Density"], ["in.Seed","dist.Seed"],
+           ["in.Instance","obj.Object"], ["dist.Points","inst.Points"], ["obj.Geometry","inst.Instance"],
+           ["dist.Rotation","inst.Rotation"], ["inst.Instances","join.Geometry"],
+           ["in.Geometry","join.Geometry"], ["join.Geometry","out.Geometry"]]}
+```
+- Node entry = `[type, props, input defaults, item collections]`; socket refs `node.Socket` or
+  `node.<index>`; `in`/`out` = group input/output; zones via `"pairs": [["rin","rout"]]` + 4th field
+  `{"repeat_items": [["GEOMETRY","Geometry"]]}`.
+- `--describe GeometryNodeDistributePointsOnFaces ...` first: socket names change per version.
+  `--apply Obj --set Density=20 Seed=3 Mask=@paint_mask` (`@attr` feeds an input from an attribute);
+  the result reports evaluated counts and node warnings.
+- Builder sets props (`data_type`, `mode`) before links and links the ENABLED socket of a name.
+
+## Version traps (5.x)
+- 5.2: modifier inputs are `getattr(mod.properties.inputs, ident).value` (not `mod["Socket_2"]`);
+  attribute input: `.type = "ATTRIBUTE"`, `.attribute_name`. Random Value has single dynamic
+  `Min`/`Max`/`Value` sockets typed by `data_type`. 5.3: Realize Instances adds `Preserve Normals`
+  (negative-scale instances) (verify per version).
+- GN output loses smoothing: add Set Shade Smooth + the Smooth by Angle essentials group, or store
+  `sharp_edge`. Primitive UVs are dropped unless stored (Store Named Attribute, Face Corner, 2D
+  Vector, name `UVMap`).
+- Zones: Repeat (iterate N), For Each Element (per lot/island), Simulation (bake before export);
+  SDF grid nodes (`MeshToSDFGrid`, `SDFGridBoolean`, `SDFGridFillet`, `GridToMesh`) give smooth
+  booleans/fillets inside GN - an alternative to our numpy SDF pipeline for small parts.
+- Random Value fed by ID/Index + an exposed `Seed` keeps results stable when counts change.
+
 ## Kits with GN
 - Grid and sizes come from the kit spec (`studio:environment-designer`, modular-kit): pivots on the grid
   corner, lengths in grid multiples, openings at spec sizes. Snap generated positions to the grid with
@@ -77,8 +112,27 @@ print([s.name for s in dist.inputs])                                   # Density
   vertex group/attribute and check the walkable area stays clear.
 - Scale-random on instances without a minimum → microscopic rocks that only cost draw calls.
 
+## Field and tool rules (Thommes, Erindale via scenario-labs; verified on 5.2.1)
+- A field is a deferred question evaluated by the consuming node on its domain: coupled updates
+  (position + velocity) go through ONE Capture Attribute, or the second reads the moved value.
+- Domain changes interpolate and floats become Booleans by "> 0": a subdivided vertex-group selection
+  bleeds; decide with Compare (epsilon) or Float to Integer. Prefer trait selections (position,
+  normal, proximity, raycast) over index ones unless you generated the order.
+- Simulation zones only when history matters; otherwise drive from Scene Time (scrubbable).
+  For-each zones are a last resort (no acceleration structures): field outside, single value inside.
+- Everything is object-local: world directions need Self Object → Object Info → Invert Matrix →
+  Transform Direction.
+- Reusable groups: every scene dependency and tweakable value is a Group Input; never hard-reference
+  an object inside an asset.
+- Traps: two Random Value nodes with the same seed are perfectly correlated (offset seeds); Random
+  Value's implicit ID inside a for-each zone is silently wrong (wire the zone Index); simulation state
+  not wired Input→Output resets each frame; Join output order is not link order; after setting a GN
+  modifier input from Python call `ob.update_tag()`; `links.new` across trees returns None silently.
+
 ## Sources
 - https://docs.blender.org/manual/en/latest/modeling/geometry_nodes/introduction.html (modifier, node group, geometry types; 5.3, 2026)
 - https://docs.blender.org/manual/en/latest/modeling/geometry_nodes/instances.html (instances, Realize, 8 nested levels)
 - https://docs.blender.org/api/current/bpy.types.NodeTreeInterface.html (new_socket; verify per version)
 - https://studio.blender.org/training/geometry-nodes-from-scratch/ (Simon Thommes; theory videos free, scattering examples paid)
+- https://github.com/EL4CTEO/blender-skills (MIT; gn_builder.py spec format, recipes verified on 5.2, 5.x API changes)
+- https://github.com/scenario-labs/skills (MIT; dcc/blender/scenario-blender-geometry-nodes: field/domain rules, verified traps)

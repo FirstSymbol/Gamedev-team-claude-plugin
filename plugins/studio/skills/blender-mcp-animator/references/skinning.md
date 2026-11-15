@@ -2,6 +2,11 @@
 Read when: binding a mesh, editing/cleaning weights, or checking a rig before export.
 
 ## Bind
+- Default tool: `bind_mesh.py -- --armature RIG --meshes Body Head [--method auto|proxy|envelope|empty]
+  [--limit 4] [--clean 0.01]` (`studio:blender-mcp` scripts). `auto` = bone heat; when heat leaves
+  vertices unweighted it falls back to `proxy` (voxel-remeshed manifold proxy gets heat weights,
+  transferred back) - use `proxy` directly for non-manifold, AI or kitbashed meshes. Then cleans,
+  limits to 4, normalizes. Fused/generated organic shells still need the geodesic-fade pass below.
 - Automatic weights (bone heat): mesh and rig selected, rig active →
   `bpy.ops.object.parent_set(type="ARMATURE_AUTO")` under `temp_override(active_object=rig,
   selected_objects=[mesh, rig], selected_editable_objects=[mesh, rig])` - some ops read the editable
@@ -32,11 +37,59 @@ with bpy.context.temp_override(active_object=me_ob, object=me_ob, selected_objec
 - Remove empty and non-bone groups from export meshes (`use_armature_deform_only` drops control bones,
   not stray vertex groups).
 
+## Weight rules per region (what riggers check)
+- Joint falloff: 50/50 at the joint line, fading over ~1-2 edge loops. A hard 1/0 cut creases; a
+  wider band gives rubbery limbs.
+- Elbows/knees: keep the outer side on the upper bone longer (volume); sharp bends get a helper bone
+  or a corrective shape (facial-shapekeys.md §Correctives).
+- Shoulders: blend clavicle + upper arm + upper spine; test arms raised above the head.
+- Hips: thigh/pelvis blend tight in front (crease), soft at the back (glutes).
+- Head 100 % head bone above the jawline, smooth neck blend. Rigid props (helmet, armour plates,
+  buckles) 100 % to one bone - no stretching.
+- Mirror: weight one side, then `object.vertex_group_mirror(all_groups=True, flip_group_names=True,
+  use_topology=False)` (needs `.L/.R` names and an X-symmetric mesh).
+- Modifier order: shape-key-like deforms → Armature → Corrective Smooth (reduces collapse; preview only,
+  it does not export) → Subdivision.
+- Parenting with "Keep Transform" on a mesh with unapplied scale → double transform; apply scale first.
+
+- Expert weighting (CGDive, Demeter, Dikko via scenario-labs): automatic weights fail SILENTLY
+  (`parent_set` returns FINISHED while bone heat failed): always count unweighted verts and empty
+  deform groups. Heat weights leak across crotch and armpits: strip `.L` groups from the right half
+  (and vice versa). Limit each seam to 2-3 bones; firm beats mushy (slight intersection is better
+  than rubbery transitions); rigid parts (eyes, teeth, plates) assigned at 1.0, never painted or
+  auto-weighted. Clean near-zero weights before blurring (0.001-0.01). Judge weights in motion.
+- Proxy route voxel size: H/180, then H/90, H/45 (H = character height) until heat succeeds.
+- Deformation flags per pose (relative to rest): joint-band volume collapse < 0.85 or bulge > 1.25,
+  cross-side leak > 0.001 H, edge strain outside 0.5-1.6. Numbers passed while renders showed broken
+  arms during upstream testing: always open the pose renders.
+- Fix order: placement/roll → back to the metarig and regenerate; weights → targeted edits
+  (strip opposite side, assign rigid, masked smooth, clean); volume at deep bends → corrective shape
+  keys; re-run the pose gate after every fix and re-check earlier poses.
+- 5.2.1: weight operators (`vertex_group_smooth`, `_clean`) need Weight Paint mode headless: do
+  clean/normalize/limit on data instead; Weight Paint auto-normalize and mirror default ON in 5.3.
+
+## Clothing and attached meshes
+- Copy weights from the body, never paint garments from scratch: Data Transfer (nearest face
+  interpolated, all groups by name), apply, limit 4, normalize, drop < 0.001. Every layer (shirt,
+  vest, jacket) copies from the BODY, not from the layer below - layers then move together.
+- Smoother weights or extra bones only on loose parts (skirt, coat tails).
+- Hide covered body faces per outfit (mask modifier in Blender; delete faces on the export copy),
+  keeping one skin ring under cuffs and collars.
+- Poke-through gate in every stress pose: `garment.py -- --check Shirt --body Body` (rays along body
+  normals on the evaluated pose; reports `poke_verts`, `poke_max_m`; target 0). Fix order: ease
+  offset → smooth the body there → weights → hide faces. Garment authoring itself is blender-mcp-artist's.
+
 ## Check (print, then look)
+- Scripted gates first: `rig_check.py -- --armature RIG --meshes Body --profile unity` (skin section)
+  and, before FBX, `qa_check.py` (weights checks); then the pose gate below.
 - `get_scene_info(query="<ASSET>", fields=["weights"])`: vertices no deform bone moves; deform bones
   without a group. Both 0 (or listed as intended).
 - Script: per-vertex count of groups with weight > 0 → histogram (max <= 4); weight sum 1 ± 1e-3;
   vertex count per bone.
+- Humanoids: `stress_poses.py -- --armature RIG` adds action `QA_Stress` (works on Rigify FK
+  controls, game/Mixamo/UE names): f1 rest, f10 arms raised, f20 elbows 130° + arms forward, f30 hip
+  flex + knee 120° (L), f40 crouch, f50 spine twist + head turn → `look(mode="frames",
+  frames=[1,10,20,30,40,50])`; `--clear` removes it before export. Creatures: spec ROM poses below.
 - Pose gate: rotate each deform bone to its spec ROM limit; per key pose compute edge-length ratio vs
   rest: p99 <= 1.35, max <= 2 (one production rig went from 4.9x max to p99 1.20 / max 1.69 after the
   fixes above). Then `look` close-up in material view: no spikes, collapse, candy-wrapper twist (add a
@@ -61,3 +114,5 @@ performance cost. Author <= 4 so Unity drops nothing. Strip Bones keeps only wei
 - https://docs.blender.org/manual/en/latest/modeling/modifiers/edit/data_transfer.html
 - https://docs.unity3d.com/Manual/FBXImporter-Rig.html (Skin Weights, Strip Bones)
 - Harvested project lessons (2026-11): geodesic fade on fused meshes, edge-length gate
+- https://github.com/EL4CTEO/blender-skills (MIT; blender-character-rigging, blender-clothing, bind_mesh.py, stress_poses.py, garment.py; 2026-11)
+- https://github.com/scenario-labs/skills (MIT; dcc/blender/scenario-blender-rigging: silent heat failure, leak strip, proxy voxel steps, deformation flags)

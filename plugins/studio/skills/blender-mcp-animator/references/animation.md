@@ -11,6 +11,13 @@ API change log). Safest paths:
   ob.animation_data.action_slot)` (or `action_ensure_channelbag_for_slot`), then `cb.fcurves`.
 - Bake constraints/drivers to keys: `anim_utils.bake_action(...)` / `bake_action_objects(...)`
   (read the installed signature first: `inspect.signature`).
+- One action can animate several IDs (rig + camera) through different slots. No suitable slot after
+  assigning → `act.slots.new(id_type="OBJECT", name=ob.name)` and set `animation_data.action_slot`.
+- Create curves: `cb.fcurves.ensure(data_path, index=i, group_name=bone)`; NLA strips on a
+  multi-slot action need `strip.action_slot` set.
+- Setting `pb.matrix` then keying: call `scene.frame_set(f)` FIRST, or evaluation overwrites the pose.
+- 5.3: convert existing keys with `pose_bone.convert_rotation_mode("QUATERNION", bake=False)` (also on
+  objects) or `anim.rotation_mode_convert(mode=...)` (verify: 5.3 API).
 ```python
 import bpy, math
 rig = bpy.data.objects["<ASSET>_Rig"]; rig.animation_data_create()
@@ -30,7 +37,17 @@ print(act.name, tuple(act.frame_range))
   ranges explicitly.
 - Quaternion rotation for deform bones (no gimbal flips); Euler only for single-axis controls.
 - Loops: first == last pose; range excludes the duplicate last frame; Cycles modifiers help authoring
-  but bake away - verify the seam numerically (max delta < 1e-4).
+  but do not export - bake them; verify the seam numerically (max delta < 1e-4).
+- Loop gate script: `loop_check.py -- --object GAME_RIG --action A_<Asset>_Walk [--root-motion Root]
+  [--tol-deg 0.5 --tol-m 0.001] [--fix]` compares evaluated poses (constraints/drivers included):
+  pose pops (last != first, per bone, deg/m) and speed hitches across the seam. `--fix` keys first-frame
+  values on the last frame (root travel kept). Its default tolerance is looser than our 1e-4 bar:
+  pass tighter tolerances or keep our numeric check as the acceptance number.
+- Do not key bone scale in game clips unless the spec needs it (mobile pipelines often drop it).
+- Additive/overlay clips (aim offsets, breathing): export as normal clips; technical-artist marks
+  them additive in Unity.
+- Mocap cleanup: decimate keys (`graph.decimate`, ratio 0.3-0.5), F-curve `SMOOTH` modifier or
+  `graph.butterworth_smooth`, foot sliding fixed with IK pins → bake (locomotion.md checks).
 - One-shots (Attack, Hit, Death): start from the Idle pose; mark events as pose markers
   (`act.pose_markers.new("hit")`) and list frames in the clip table for unity-developer.
 - Interpolation: Bezier for organic motion; Constant for snaps (2-frame holds).
@@ -38,16 +55,59 @@ print(act.name, tuple(act.frame_range))
 - Animate bones, never the mesh object's transforms: object keys are lost or misapplied in Unity;
   keep mesh and rig objects at their applied rest transforms.
 
+## Blocking → spline (Hjalti, Rik Schutte, Alex Nagy via scenario-labs; measured on 5.2.1)
+- Stay stepped long (Constant, "Blocking+"): add hand-made breakdowns while stepped; spline late
+  and short. Never convert the whole blocking to Bezier: key every main control on every key pose,
+  copy each pose to the end of its hold ("pillars"), spline the body only; face and fingers stay
+  stepped until their own pass. Naive conversion drifted 84 % of the next move across a hold;
+  pillars held at exactly 0 (gate: hold drift < 1e-5).
+- A contact inside continuous motion (jump landing, foot plant mid-run) is NOT a hold: pillaring it
+  cut body speed at impact 0.101 → 0.007 m/frame (floaty). Interpolate it, VECTOR on the foot.
+- Handles are timing: AUTO_CLAMPED keeps holds flat; AUTO overshoots between equal keys (only for a
+  push or settle); VECTOR for hits, contacts, take-offs; heel curve eased during contact slid the
+  foot 5.8 cm per step. `keyframe_points.insert` gives BEZIER AUTO_CLAMPED.
+- Key poses on odd frames with even gaps (a true middle frame exists). Snap = hold, then change
+  pose in 2-3 frames; aggressive change 4 frames instead of 8; hold 6 frames to read an idea;
+  settle 1-2 frames (4 soft); reaction ~6 frames after the stimulus; eye dart 1-2, brows 3-10.
+- Ease rule: each in-between covers 80 % of the remaining way (slow-in; mirror 20 % for slow-out).
+  Micro-anticipation: push the last 1-2 frames before a hit or release to an extreme (game clips).
+- After splining, re-inject energy: offset chain links 1-2 frames, head lag 2-3 frames in cycles,
+  foot offset 1 frame; a head never turns on one axis only.
+- Polish gates: foot slip < 1 mm on planted feet; lowest point never below the floor (sample
+  sub-frames); no rotation flips; IK leg extension < 0.99 where the leg should stay bent (> 1.0 =
+  IK stretch, 18 % longer leg measured in a jump draft); arcs checked in camera pixels; airborne COG
+  fits one gravity (24 fps: 0.01703 m/frame²).
+- Walk reference (30 fps): contact 0, down 5, passing 10, up 15; 40-frame cycle; root linear with
+  REPEAT_OFFSET while authoring, then bake.
+
 ## NLA
 Use NLA to preview combinations (Idle + breath shape key) and for export layout. Exporter options:
 `bake_anim_use_all_actions=True` exports every action compatible with the object as its own clip;
 `bake_anim_use_nla_strips=True` exports each non-muted strip. Use exactly one per export to avoid
 duplicates; default: all-actions with fake-user actions named per clip.
 
+## Bake control rig → export skeleton (`bake_action.py`, `studio:blender-mcp` scripts)
+```
+bake_action.py -- --list
+bake_action.py -- --source RIG_Body --target GAME_RIG_Body [--actions Walk Run] [--root-motion xy|xyz --hips spine] [--step 1]
+bake_action.py -- --target GAME_RIG_Body --follow       # unmute constraints: drive from the control rig again
+bake_action.py -- --source X --target X                 # self-bake IK/constraints/drivers to keys
+```
+- Visual keying on evaluated poses (IK, constraints, drivers captured), one cleaned action per clip
+  with a fake user, plus one muted NLA track per clip (`CLIP_<name>`); target constraints are muted
+  afterwards so the exporter plays the baked keys.
+- Output actions are named `<Target>|<Clip>`: rename to `A_<Asset>_<Clip>` before export, and make
+  sure only game-rig actions are compatible with the exported armature (all-actions export would
+  ship control-rig clips otherwise); assert the Unity clip count (unity-export.md §Verify).
+- Pose library (bundled `pose_library`): poses as assets (`poselib.create_pose_asset`,
+  `apply_pose_asset`, `blend_pose_asset`) for hand shapes, face poses and the T/A rest pose.
+
 ## Root motion vs in-place
 - Default: in-place clips; movement by NavMeshAgent/code on the authority (simpler multiplayer sync).
 - Root motion only when the spec says (e.g. a lunge whose distance must match the animation): animate
   the `Root` bone (not the object), keep the body relative to Root; Unity Generic root node = `Root`.
+  Root carries ground travel (+ yaw); hips keep bob/sway. Authored on the hips (mocap, Rigify) →
+  `bake_action.py --root-motion xy --hips <hips bone>` moves the hips' ground motion onto the root.
 - Floating/sliding creatures: no foot contacts; clip stays in place, slide speed from game-designer.
 
 ## Shape keys
@@ -64,4 +124,6 @@ duplicates; default: all-actions with fake-user actions named per clip.
 - https://docs.blender.org/manual/en/latest/animation/actions.html
 - https://docs.blender.org/manual/en/latest/editors/nla/index.html
 - https://docs.unity3d.com/Manual/RootMotion.html
+- https://github.com/EL4CTEO/blender-skills (MIT; blender-animation, bake_action.py, loop_check.py; 2026-11)
+- https://github.com/scenario-labs/skills (MIT; dcc/blender/scenario-blender-animation: blocking-to-spline pillars, handle rules, timing numbers, polish gates)
 - Installed `bpy_extras/anim_utils.py` in Blender 5.2 (`action_get_channelbag_for_slot`, `bake_action`; verify per version)

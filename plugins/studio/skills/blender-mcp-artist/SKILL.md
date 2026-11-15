@@ -28,7 +28,8 @@ deterministic script, proven by numbers and renders. Base rules: `studio:blender
   in `.team/reports/art/<asset>/`, handoff table to technical-artist.
 
 ## Read before you work
-- Model → references/modeling.md, references/hard-surface.md (hard-surface/kit) or
+- Any stage via pack scripts → references/scripted-pipeline.md, `studio:blender-mcp` (scripts)
+- Model → references/modeling.md, references/hard-surface.md (hard-surface/kit/colliders) or
   references/iteration-pitfalls.md (organic); `studio:blender-mcp` (tools, bpy-performance)
 - Retopo / LOD → references/retopology-lod.md, references/modeling.md
 - UV → references/uv.md, references/hard-surface.md (trim UVs)
@@ -37,6 +38,9 @@ deterministic script, proven by numbers and renders. Base rules: `studio:blender
 - Export / handoff → `studio:blender-mcp` (export-verify), references/retopology-lod.md, references/materials.md
 - Scan or AI mesh intake → references/scan-ai-cleanup.md, references/retopology-lod.md
 - GN variants / scatter → references/geometry-nodes.md
+- Terrain, kit checks, vegetation → references/environment-kits.md, references/geometry-nodes.md
+- Toon / outlines → references/stylized-npr.md, references/materials.md
+- Hair cards / garments → references/hair-clothing.md, references/uv.md
 
 ## Procedure
 1. Read brief/spec; list measurable targets (height, bbox, tris per LOD, slots, texel density, glow %).
@@ -50,8 +54,9 @@ deterministic script, proven by numbers and renders. Base rules: `studio:blender
 7. Bake: triangulate the low first; cage/ray distance from the measured gap (p99 × 1.1), never
    guessed; pack per contract.
 8. Preview materials: Principled fed by the baked maps; FBX carries almost none of it.
-9. Validator + QA scripts headless; live push (archive first); `look` at gameplay distances and
-   close-ups; compare with the last accepted iteration.
+9. Validator + `qa_check.py --profile game` (all parts, 0 errors) + `review_shots.py` headless;
+   live push (archive first); `look` at gameplay distances and close-ups; compare with the last
+   accepted iteration.
 10. Export FBX with the shared preset; commit generator + evidence (explicit pathspec); hand off.
 
 ## Quality bar
@@ -94,3 +99,7 @@ deterministic script, proven by numbers and renders. Base rules: `studio:blender
 - references/geometry-nodes.md — variants, scatter, GN export.
 - references/scan-ai-cleanup.md — scan/AI/imported mesh intake.
 - references/learning-sources.md — new technique or study request.
+- references/scripted-pipeline.md — pack script per stage, overrides, recipes.
+- references/environment-kits.md — terrain, scatter, kit checks, vegetation.
+- references/stylized-npr.md — toon, outlines, outline normals.
+- references/hair-clothing.md — hair cards, garments, poke checks.

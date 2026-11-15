@@ -25,6 +25,33 @@ the SDF approach produced continuous organic forms. Switch technique at round 2,
   patches on a chest = face.
 - Smooth-min reference: Inigo Quilez (polynomial smin); Surface Nets on GPU/CPU: arXiv 2204.06396.
 
+## Sculpt route (agents: procedural ops, not brushes)
+- Sculpt Mode operators (incl. `mesh_filter`) crash Blender in background mode: never enter Sculpt
+  Mode headless. Use `sculpt_ops.py --ops remesh=0.02 symmetrize=+X multires=3 inflate=0.002
+  detail=0.01,0.05 smooth=3 apply` (`studio:blender-mcp` scripts) + SDF/GN, then `look`; brush
+  strokes (`sculpt.brush_stroke`) need a 3D View override and are fragile - hand brushwork to the human.
+- Voxel remesh 0.02 m for a 2 m figure while big forms change; a 2 m figure at 0.005 is already
+  millions of polys. Remesh destroys UVs, vertex groups and multires: before UV/rig only.
+- `symmetrize` mirrors across the object's LOCAL axis: centre the origin on the symmetry plane first.
+- Multires on a clean quad base only; never edit base topology after subdividing.
+  `multires_rebuild_subdiv` recovers levels from a dense subdivided import; `multires_reshape` moves
+  detail onto a same-topology retopo.
+- Form order: primary masses must read at ~5 % of screen before secondary (muscle groups, folds) or
+  tertiary (pores, scratches → normal maps). Check proportions orthographic vs a 1.75 m human
+  (realistic 7.5 heads, stylized 5-7, chibi 2-4; head ≈ 0.22 m).
+- Sculpt judgement (Thelen, Naydenov, Zarins, Kaspar via scenario-labs): planes are stated (cut by a
+  given plane/point+normal), not found with flatten dabs (dabs follow the brush ball → facets); if
+  re-cutting planes does not fix a look, the mass or proportion is wrong: rebuild it first. Stay low
+  resolution as long as possible, symmetrize after every remesh, indicate small landmarks (nostrils,
+  brows, eyes) early: they expose width errors. Stylize by consistent exaggeration. Expression and
+  asymmetry live on shape keys; the basis stays neutral and symmetric. Concept heads need their cues
+  (hair, costume) or read as bald mannequins. A remesh can leave a mask that blocks every brush:
+  clear masks after remesh. Expression tests: a mouth-corner move of 1-2 mm is invisible; ~1/8 of
+  mouth width reads.
+- Bake source: >= ~1 high face per target texel over the region (2k map on a 1 m prop ≈ 2-4 M faces);
+  Decimate collapse 0.2-0.4 on the high before baking keeps normals and cuts memory; chamfer high
+  edges 0.5-2 mm so normals capture them.
+
 ## Topology for games
 - Export mesh: tris/quads only (no n-gons > 4), manifold where closed, outward normals, applied
   transforms (scale 1, rotation 0), no unapplied modifiers unless the preset applies them.
@@ -60,3 +87,6 @@ the SDF approach produced continuous organic forms. Switch technique at round 2,
 - https://docs.blender.org/manual/en/latest/modeling/modifiers/generate/decimate.html
 - https://docs.blender.org/manual/en/latest/modeling/modifiers/edit/data_transfer.html
 - https://docs.unity3d.com/Manual/LevelOfDetail.html (LOD Group naming; verify Mesh LOD page for 6.2+)
+- https://github.com/EL4CTEO/blender-skills (MIT; sculpt_ops.py, headless sculpt limits, proportions, bake-source density)
+- https://docs.blender.org/manual/en/latest/sculpt_paint/sculpting/introduction/general.html (sculpt workflow; verify per version)
+- https://github.com/scenario-labs/skills (MIT; dcc/blender/scenario-blender-sculpting: plane/mass diagnostics, sculpt mistakes table)

@@ -13,6 +13,9 @@ Unity import settings to technical-artist. This file covers the Blender side.
 - Route A (scripted, default): build `<Asset>_GameRig` - copy DEF bones (head/tail/roll), rename to
   the spec names, re-parent into a clean chain, Copy Transforms from each Rigify DEF bone, bake
   every action to the game rig (anim_utils bake, visual keying), remove constraints, export it.
+  Tooling: `rigify_build.py --rig RIG --game-skeleton` builds it, `bake_action.py` bakes the clips
+  (rigging.md §Rigify pipeline, animation.md §Bake); still run the DEF-hierarchy check and
+  `rig_check.py --profile unity` (prints the Humanoid mapping and gaps) on the result.
 - Route B (tools, human installs): UnityRig (MIT, Blender 4.0+; converts Rigify to Unity Humanoid
   naming and hierarchy) or CGDive Game Rig Tools (pay what you want; deform-rig extraction + Action
   Bakery; downloads listed up to Blender 4.1 - verify for 5.x). Run the checks below on their output.
@@ -44,7 +47,25 @@ Unity import settings to technical-artist. This file covers the Blender side.
 | Humanoid clips → Humanoid character | Unity Humanoid retarget (both models Humanoid with configured Avatars, same Animator Controller) |
 | Any → Generic or non-humanoid target | Blender constraint retarget, bake, export |
 | Same skeleton, other file | Generic + Copy From Other Avatar |
-Blender constraint retarget recipe:
+Scripted retarget (default for Any → Generic/Blender-side): `retarget.py` (`studio:blender-mcp` scripts)
+```
+retarget.py -- --source Mocap --target GAME_RIG --show-map          # check first: unmapped_key_parts must be []
+retarget.py -- --source Mocap --target GAME_RIG [--map auto|map.json] [--frames 1 120] [--in-place] --name Walk
+```
+- Constraint-free: each mapped target bone gets the source bone's world-space rotation change from
+  rest applied to its own rest orientation, so roll, bone axes, Y-up/0.01-scale FBX objects and
+  proportions do not matter; hips translation scaled by the hips-height ratio. Keys go into a new
+  slotted action `TARGET|Name` (quaternion, linear, fake user) - rename to `A_<Asset>_<Clip>`.
+- Auto map knows Mixamo (`mixamorig:LeftUpLeg`), Rigify `DEF-`/`ORG-`, UE/Unity-style, BVH names and
+  spine chains of different length; fingers, props, custom names → JSON `{target_bone: source_bone}`.
+- Author's measurement: Mixamo-style rig (Y-up, 0.01 scale, rolled) → Rigify-named rig with 15 %
+  longer legs, 17 bones, < 0.1° error (verify on your rig with the overlay check below).
+- Rest poses must match (T vs A matters most): pose the target rest like the source first frame.
+- Imports: BVH `bpy.ops.import_anim.bvh(filepath=..., global_scale=0.01 if cm else 1,
+  rotate_mode="NATIVE", update_scene_fps=True)`; Mixamo FBX `import_scene.fbx(...,
+  automatic_bone_orientation=True)`. Set `scene.render.fps` before importing mocap.
+- Then clean (animation.md §Rules mocap), root motion (`bake_action.py --root-motion`), loop check.
+Manual constraint retarget recipe (fallback when the scripted map cannot express the rig):
 1. Match rest poses (both T or both A); scale the source to the target's height.
 2. Map table source bone → target bone (print unmapped bones on both sides).
 3. Where rest orientations differ, add `MCH_` helper bones parented to the source bones with the
@@ -85,3 +106,4 @@ Blender constraint retarget recipe:
 - https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html (Mixamo cost, Adobe ID, royalty-free use)
 - https://community.adobe.com/t5/mixamo-discussions/mixamo-faq-licensing-royalties-ownership-eula-and-tos/td-p/13234775 (restrictions)
 - https://docs.blender.org/manual/en/latest/addons/rigging/rigify/basics.html (meta-rig, Generate; verify path in 5.x)
+- https://github.com/EL4CTEO/blender-skills (MIT; blender-animation retargeting, retarget.py, rigify_build.py; 2026-11)

@@ -46,6 +46,75 @@ Read when: before any bake, texture write, channel packing or texture handoff.
   technical-artist allows.
 - Target needs a UV map and an active Image Texture node in every material slot of the low.
 
+## Scripted bake (`bake_maps.py`, `studio:blender-mcp` scripts)
+- `bake_maps.py --low SM_X --high X_high [X_bolts] --maps normal ao curvature id --res 2048
+  --samples 64 --margin-px 16 [--cage X_cage | --extrusion <measured>] --name <Group>_<Name>`.
+  Picks GPU (OptiX/CUDA/HIP/Metal/oneAPI), falls back to CPU, sets colour spaces, cleans temp nodes.
+  Self-bake (no `--high`): `--maps basecolor roughness metallic normal` turns procedurals into images.
+- Outputs `T_<name>_N|AO|CURV|ID|BC|R|M|E|TH`: rename to the pack names (`_Normal`, `_BaseColor`,
+  ...). Skip `--pack-orm` (glTF R=AO G=Rough B=Metal): pack MaskMap/URP maps per the contract below.
+- Default extrusion is 2 % of the low's diagonal; replace it with the measured value (cage section).
+| Map | Space | Notes |
+|---|---|---|
+| ao | Non-Color | 64-256 samples; high only (no ground) unless contact AO is wanted |
+| curvature | Non-Color, 0.5 = flat | derived from the baked normal; drives edge wear |
+| id | sRGB | one flat colour per high-poly material → masks |
+| thickness | Non-Color | AO with inside rays, dark = thin; SSS/translucency masks |
+| basecolor/metallic/opacity | via emission override | reads Principled inputs, procedural chains too |
+| Symptom | Fix |
+|---|---|
+| Wavy lines on cylinders | more low segments, a cage, or more support on the low |
+| Skewed details (bolts lean) | hard edges + seams, a cage, or bake the floater separately |
+| Black/garbage areas | raise extrusion, fix flipped normals (`qa_check.py` on low and high) |
+| Neighbour part projected in | explode the bake or bake per pair |
+- Vertex-colour bake: `bake.target = "VERTEX_COLORS"` with an active colour attribute (mobile masks).
+- Multires as high: `bake.use_multires=True`, `bake.type="NORMALS"`, `use_lores_mesh=True`,
+  `bpy.ops.object.bake_image()` (viewport level = low).
+- Images are not saved automatically: `img.save()`; packed/internal images vanish on reload.
+
+## Bake gates in pixels (measured upstream on 5.2.1)
+- Iterate: bake 512 with low samples, final 2048. Samples: 16 for normals, 128 for AO (1 only while
+  iterating). AO distance ~0.2 x asset bbox diagonal (Blender default 10 units → all dark or flat).
+- Read the normal map numerically: blue < 0.5 = rays hit the far side (inverted texels), exactly flat
+  (128,128,255) = rays missed, all-white AO = distance too small. Gate: inverted texels < 2 %
+  (investigate from 0.2 %). Inverted pixels that do not move when extrusion changes = geometry
+  problem (holes, thin parts, bad fit): fix the mesh, not the numbers.
+- One global extrusion is scene-specific: the value that fixed the face broke the armpit. Per-texel
+  adaptive extrusion (smallest that hits a front face) cut inverted texels 7.5 % → 1.2 % on a
+  character; otherwise explode or bake per pair. `max_ray_distance` counts from the extruded start:
+  ray = extrusion + inward depth, or 90 % of the map comes out flat.
+- Projection pre-check from the low: miss < 2 %, wrong-part hits < 1 %, else cage/explode/per-pair.
+- Hide every other object from render during AO (else black AO); a low carrying Multires must bake
+  at render level 0 (else an almost flat normal map).
+- Target node selected AND active (5.0) or the bake CANCELs silently; pass every bake setting to the
+  operator (its defaults differ from the scene's).
+- Cycles-only and stochastic: Bevel, AO node, Pointiness, Random Per Island. Thresholding them live
+  gave 17-18 % fractional metallic at any sample count: bake first, then threshold. Procedural
+  channels bake via Emission with >= 30 samples; validate by rebuilding the material from the maps.
+- Judge the bake on the low under a raking light next to the high (same views); it must read alike.
+
+## Surface story: wear, grime, decals (`smart_material.py`, `decal.py`)
+| Layer (inside → out) | Mask (physical cause) | Look |
+|---|---|---|
+| Edge wear | convex curvature × chip noise | reveals under-material (bare metal, primer, raw wood) |
+| Rust | cavities + worn edges × blotch noise | orange-brown, metallic 0, roughness ~0.85 |
+| Grime | concave curvature + (1 - AO) | darker, rougher, dielectric |
+| Dust | world up-facing normal × patch noise | light, roughness ~0.9 |
+| Breakup | fine noise on roughness ±25 % | never ship a flat roughness |
+- Wear 0.2-0.4 reads "used", 0.7+ "abandoned"; always multiply curvature by noise (pure curvature
+  looks procedural).
+- `smart_material.py --objects X --wear 0.3 --grime 0.3 --dust 0.2 [--rust 0.6]` inserts one
+  `TX_Layers` group per Principled (`--remove` restores exactly). Live curvature (`TX_Curvature`,
+  `--edge-width` ≈ bevel width, 1-3 cm props) needs mid-poly density; on low game meshes pass
+  `--curvature-map`/`--ao-map` from the bake. Noise is object-space (`--scale` = feature size m).
+  Then self-bake to the texture set: Unity never sees the node tree.
+- `decal.py --target Wall --at x y z --image //decals/x.png --size 0.4 --offset 0.002`: shrinkwrapped
+  plane, subdivided until it stops dipping over creases (reports gap min/max); never 0 offset
+  (z-fighting). Unity: merge atlas decals into one mesh, URP Decal Projector for dynamic ones, or
+  bake into the base texture.
+- Tiling + vertex-colour blend for big surfaces: height-blend `t = clamp((hB - hA + (mask*2 - 1)) *
+  contrast + 0.5)`; agree the colour channel meaning with technical-artist.
+
 ## Procedural → image
 - Procedural node textures do NOT survive FBX/Unity. Bake every procedural look (noise, mottling,
   wear) into BaseColor/MaskMap, or keep it in vertex colours (e.g. R wear, G dirt, B wet, A emission -
@@ -87,3 +156,5 @@ Read when: before any bake, texture write, channel packing or texture handoff.
 - http://www.mikktspace.com/
 - https://marmoset.co/posts/toolbag-baking-tutorial/ (cage, triangulation, hard edges vs seams, 16-bit, floaters)
 - https://www.adobe.com/learn/substance-3d-designer/web/the-pbr-guide-part-2 (albedo/metal ranges, free)
+- https://github.com/EL4CTEO/blender-skills (MIT; bake_maps.py, smart_material.py, decal.py, artifact table, layer stack)
+- https://github.com/scenario-labs/skills (MIT; dcc/blender/scenario-blender-uv-baking and -texturing-shading: pixel sanity gates, adaptive extrusion, sample counts)

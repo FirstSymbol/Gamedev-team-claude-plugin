@@ -35,6 +35,24 @@ FBX_PRESET = dict(axis_forward="Z", axis_up="Y", apply_unit_scale=True, apply_sc
   `SOCK_`, markers `MRK_`, textures `T_<Group>_<Name>_<Map>`. File name = main collection = Unity mesh.
 - Budgets: `.team/specs/art/tech-art-budget.md`, `.team/specs/architecture/perf-budget.md`, the brief.
 
+## Round-trip verification (export is not done until re-imported)
+- Re-import every exported file in a fresh headless Blender and compare with the scene: object and
+  mesh counts, tris, bbox (mm tolerance), materials and which image maps each one carries, armature
+  bone count, action names, shape-key names. Size/floor check: base at z = 0, pivot per naming spec.
+- FBX map transport (measured 5.2.1): base colour, normal (through a Normal Map node) and emission
+  travel; metallic/roughness travel only when an image links straight to the Principled input.
+  A glTF-style Separate Color layout (G roughness, B metallic) loses both. Unity ignores them from
+  FBX anyway: textures are assigned by technical-artist from the handed-off files.
+- Packed images: name them with their file extension before export, or Unity's Extract Textures
+  writes `Image_0` with no extension, never imports it, and the model stays untextured silently.
+  Our default (`path_mode="STRIP"`, no embedding) avoids this; textures ship as separate files.
+- Unity 6000.3.21f1 import results upstream (batch mode, 2026-10): static FBX scale 1 / rotation 0 /
+  size kept; `Name_LOD0..2` under one parent → LOD Group with 3 levels; an FBX written with Unreal
+  units imports as file scale 0.01 / node scale 100. Their static preset (`-Z`, FBX_SCALE_ALL,
+  Apply Transform) differs from ours; G-125 stays authoritative: prove facing per project.
+- `bake_space_transform` is documented by Blender as experimental and broken with armatures: never on
+  rigged exports (animator `unity-export.md`).
+
 ## Git rules
 - `.blend` scratch files are never committed. FBX/PNG/EXR go through Git LFS: the pattern must be in
   `.gitattributes` before the file is added. Unity `.meta` files are created by Unity import
@@ -60,3 +78,6 @@ FBX_PRESET = dict(axis_forward="Z", axis_up="Y", apply_unit_scale=True, apply_sc
 - https://docs.unity3d.com/Manual/FBXImporter-Model.html (Bake Axis Conversion, Unity 6.3 LTS)
 - https://docs.github.com/en/repositories/working-with-files/managing-large-files/configuring-git-large-file-storage
 - Pack lessons G-079, G-125, G-126, G-127, G-128, G-129, G-130 (`lessons/technical-artist.md`)
+- https://github.com/scenario-labs/skills (MIT; dcc/blender/scenario-blender-export references/engines.md, Unity 6000.3 import measurements)
+- https://docs.unity3d.com/6000.3/Documentation/Manual/FBXImporter-Materials.html (Extract Textures)
+- https://docs.unity3d.com/6000.0/Documentation/Manual/importing-lod-meshes.html (LOD naming)

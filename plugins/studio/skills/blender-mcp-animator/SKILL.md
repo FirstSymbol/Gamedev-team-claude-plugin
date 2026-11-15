@@ -43,17 +43,20 @@ built by script, proven by a Unity import. Base rules: `studio:blender-mcp`.
 3. Mesh readiness via `get_scene_info`: scale 1, rotation 0, rest pose = spec, deformation loops.
    Defects → blender-mcp-artist.
 4. Armature by script: explicit head/tail/roll; `CTRL_`/`MCH_`/`IK_`/`POLE_` bones `use_deform=False`.
-5. Skin: scripted or automatic weights; clean, limit 4, normalize; 0 unweighted vertices, 0 empty
-   deform groups; edge-stretch gate.
+   Humanoid/quadruped: `rigify_build.py` → game skeleton; `rig_check.py --profile unity|game` clean.
+5. Skin: `bind_mesh.py` (heat, proxy fallback) or scripted weights; limit 4, normalize; 0 unweighted
+   vertices, 0 empty deform groups; gate = `stress_poses.py` / spec ROM poses + edge-stretch.
 6. Controls: IK + pole, spline IK for tendrils, damped track; all bake to deform bones.
 7. Animate: one action per clip, poses first; player moves minimal windup + `InputReturn` marker,
    enemy telegraphs longer; events as pose markers.
 8. Locomotion: cycles in a blend share phase (L contact at t 0); speed = measured stride / cycle
    time, in the clip table.
 9. Verify: `look` frame strips per clip (x-ray), ROM-limit poses in material view; print bone counts,
-   influence histogram, clip ranges, loop seam delta.
-10. Export deform-only, baked actions, preset overrides; Unity import test (technical-artist);
-    commit generator + report.
+   influence histogram, clip ranges, loop seam delta (`loop_check.py`); faces `shapekeys.py --report`.
+10. Bake control rig → game rig (`bake_action.py`); mocap via `retarget.py`; `qa_check.py` on skinned
+    meshes; export deform-only with our preset overrides (not `export_asset.py` Unity defaults);
+    Unity import test (technical-artist); commit generator + report.
+Scripts: `studio:blender-mcp` (scripts); `run(**kw)` over MCP or headless `run_in_blender.py`.
 
 ## Quality bar
 - Bones within budget; every deform bone weighted; <= 4 influences, weights sum 1.

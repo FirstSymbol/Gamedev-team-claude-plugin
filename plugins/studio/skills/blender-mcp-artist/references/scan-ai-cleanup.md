@@ -23,6 +23,9 @@ marketplace/CC0 import that must become a budgeted game asset. Case lessons: ite
 | Flipped normals | recalc outside; for open scans check per-island orientation |
 Log the counts per stage; when a rule barely moves the residue after 2 tries, inspect it and report
 (G-153).
+Scripted chain (scripted-pipeline.md): `scene_audit.py --fix purge scale` → `qa_check.py --profile
+game` → `make_lods.py --cleanup` → `sculpt_ops.py remesh=<size>` (garbage topology only) →
+`auto_retopo.py --method decimate --tris <budget>` → `uv_pack.py` → `bake_maps.py --high <original>`.
 
 ## Build the low and bake
 - Low poly by method from retopology-lod.md (static: decimate to budget; deforming: retopo).
@@ -57,3 +60,4 @@ Log the counts per stage; when a rule barely moves the residue after 2 tries, in
 - https://docs.blender.org/manual/en/latest/modeling/meshes/retopology.html (voxel remesh limits)
 - https://docs.blender.org/manual/en/latest/render/cycles/baking.html (Selected to Active, cage)
 - Pack lessons G-105, G-149, G-151 to G-156
+- https://github.com/EL4CTEO/blender-skills (MIT; AI/downloaded asset cleanup recipe)

@@ -13,6 +13,7 @@ with numbers and `look` before anyone reports it. Preloaded by `blender-mcp-arti
 | MCP server | `mcp-for-blender` 2.2.x on PyPI (formerly `blender-mcp`, repo ahujasid/blender-mcp) | `claude mcp add blender uvx mcp-for-blender`; tools appear as `mcp__blender__*` (verify: server name in `/mcp`) |
 | Add-on | "Interface: MCP for Blender" (`uvx mcp-for-blender install-addon`) | TCP localhost:9876, no auth; protocol checked by `get_addon_status` |
 | Blender | 5.x; use the project's pinned line (verify: `blender_version` in `get_addon_status`) | 4.4+ slotted actions; 4.1+ no Auto Smooth; `generate_gaussian_world` needs 5.3+ |
+| Pack scripts | 34 bpy tools in `${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp/scripts/` (EL4CTEO/blender-skills 1.3.1, MIT) | QA, bake, LOD, UV, rig, clips, export; `run(**kw) -> dict` live or headless |
 - Tools: `execute_blender_code`, `look`, `get_scene_info`, `get_addon_status`, `search_assets`,
   `import_asset`, `generate_3d`, `generate_gaussian_world`, `record_trajectory_feedback`, `disable_telemetry`.
 
@@ -47,6 +48,9 @@ with numbers and `look` before anyone reports it. Preloaded by `blender-mcp-arti
 11. Asset imports pass the licence gate (tools.md); `generate_3d`/`generate_gaussian_world` may spend
     the human's credit: explicit go each time. Telemetry and add-on settings are the human's.
 12. Return every MCP change: scene, collections, object/armature/action names, evidence paths.
+13. Prefer a pack script over hand-written bpy for its job (references/scripts.md); pass explicit
+    `objects=`, never `save=` on the human's file; pack rules (Unity FBX axis, LOD caps) override its defaults.
+14. Geometry changed → `qa_check.py` (profile `game`) passes before any handoff; rigs add `rig_check.py`.
 
 ## Who does what
 | Concern | Owner |
@@ -65,3 +69,7 @@ with numbers and `look` before anyone reports it. Preloaded by `blender-mcp-arti
 - references/export-verify.md — before a live push, an FBX export, or reporting any visual result.
 - references/bpy-performance.md — script loops over >10k verts/loops/keys, nears the time limit,
   builds meshes/F-curves in bulk, or reads modifier/Geometry Nodes results.
+- references/scripts.md — before running any pack script or writing bpy that one already covers.
+- references/api-changes-5x.md — AttributeError/KeyError/enum error, porting a 4.x snippet, new Blender line.
+- references/expert-loop.md — planning a multi-stage asset, a non-trivial bpy script, review sheets,
+  the delivery gate before handoff, or headless-vs-live capability questions.
