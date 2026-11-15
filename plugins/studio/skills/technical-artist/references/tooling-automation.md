@@ -100,13 +100,13 @@ print("\n".join(rows) or "OK"); sys.exit(1 if rows else 0)
 
 ## DCC export pipeline
 - Blender headless export: `blender -b source.blend -P tools/export_fbx.py -- --out Assets/_Project/Art/...`
-  (script: apply transforms, `bpy.ops.export_scene.fbx(apply_unit_scale=True, apply_scale_options='FBX_SCALE_NONE',
-  axis_forward='Z', axis_up='Y', bake_space_transform=True, use_mesh_modifiers=True, add_leaf_bones=False)`);
-  importer `bakeAxisConversion = true`. One shared preset, measured in Unity 6.3 LTS (scale 1, correct facing):
-  `studio:blender-mcp` (export-verify); never mix `FBX_SCALE_UNITS` into it. `bake_space_transform` is
-  experimental and "known to be broken with armatures/animations" - set False for rigs.
-- Other sources recommend Blender "FBX All + Apply Transform" (scenario-labs pipeline skill); our
-  measured preset above (G-125) stays authoritative - prove any change with an import test first.
+  (script: apply transforms, `bpy.ops.export_scene.fbx(apply_unit_scale=True, apply_scale_options='FBX_SCALE_ALL',
+  axis_forward='-Z', axis_up='Y', bake_space_transform=True, use_mesh_modifiers=True, add_leaf_bones=False)`);
+  importer `bakeAxisConversion = false`. One shared preset, measured 2026-11-15 in Unity 6000.3.28f1
+  (G-125: -Y front faces +Z, scale 1, root rotation 0): `studio:blender-mcp` (export-verify); never mix
+  `FBX_SCALE_UNITS` into it. Rigs: same axes, `bake_space_transform=False`.
+- Re-measure on a new Unity line or exporter version with references/fbx-axis-probe.md (10 imports,
+  ~3 min batch mode). Projects already shipping on the old `Z` + bake-axis preset keep it until an ADR.
 - Maya/Max: FBX presets checked into repo; 1 unit = 1 cm in Maya → set FBX/importer scale consistently.
 - Naming conventions (enforced by validator):
 | Asset | Pattern |

@@ -314,6 +314,17 @@ claude plugin validate "plugins/studio"             # официальный в�
 python tests/run_triggers.py --jobs 4               # маршрутизация (тратит токены)
 ```
 
+Результаты на 2026-11-15 (v1.11.0):
+- FBX Blender → Unity перемерен в Unity 6000.3.28f1 (batch-режим, 10 импортов пробника): старое G-125
+  (`axis_forward=Z` + Bake Axis Conversion) разворачивало статику на −Z, а ригам давало масштаб 100.
+  Новый единый пресет для статики и ригов: `-Z` + `FBX_SCALE_ALL` + Bake Axis Conversion **OFF**
+  (фронт −Y в Blender → +Z в Unity, масштаб 1, root motion вперёд). Обновлены G-125,
+  `export-verify.md`, `unity-export.md`, `rigging.md`, справочники technical-artist и китов.
+  Пробник для повторных замеров — `technical-artist/scripts/fbx-axis-probe/` + `references/fbx-axis-probe.md`.
+  Проекты, где ассеты уже идут на старом пресете, остаются на нём до ADR.
+- Из [achimala/dream-loop](https://github.com/achimala/dream-loop) (MIT): цикл «целевой скриншот →
+  свежий судья по рубрике 0-10 → правки», правила застоя и выхода — `art-director/references/target-image-loop.md`.
+
 Результаты на 2026-11-15 (v1.10.0):
 - Интеграция [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) v1.3.1 (MIT):
   34 проверенных bpy-скрипта скопированы без изменений в `blender-mcp/scripts/` (лицензия и

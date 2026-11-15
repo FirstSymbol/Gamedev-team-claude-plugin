@@ -9,13 +9,16 @@ preset.update(object_types={"ARMATURE", "MESH", "EMPTY"}, use_armature_deform_on
               bake_anim=True, bake_anim_use_all_actions=True, bake_anim_use_nla_strips=False,
               bake_anim_use_all_bones=True, bake_anim_force_startend_keying=True,
               bake_anim_step=1.0, bake_anim_simplify_factor=0.0,
-              bake_space_transform=False)   # see warning; MUST be verified in Unity
+              bake_space_transform=False)   # measured: rigs never use Apply Transform
 ```
-- WARNING: the exporter's "Apply Transform" (`bake_space_transform`) is labelled experimental and
-  "known to be broken with armatures/animations". For rigs, test both False (+ Unity Bake Axis
-  Conversion) and True on a 3-bone test rig; adopt the one where Unity bounds, facing (+Z) and bone
-  rotations match Blender. Record the result as a lesson and an ADR note.
-- Keep `apply_unit_scale=True`, `apply_scale_options="FBX_SCALE_NONE"`, armature/mesh scale 1 → Unity scale 1.
+- Inherits `axis_forward="-Z"`, `apply_scale_options="FBX_SCALE_ALL"` from the shared preset; Unity
+  importer `bakeAxisConversion = false` (G-125). Measured 2026-11-15 (Unity 6000.3.28f1, probe rig
+  Root/Hips/Head/Nose/LeftHand + 1 m root-motion clip): faces +Z, left at -X, scale 1 on every node,
+  size 1.8 m kept, root motion +Z. The armature node imports with X 270 and `Root` with X 90; they
+  cancel - never "fix" them in Unity.
+- Rejected, measured the same day: bake axis conversion ON → faces -Z, root motion backward;
+  `FBX_SCALE_NONE` → armature and mesh nodes at scale 100; `bake_space_transform=True` → mesh node
+  rotated 180° against the armature.
 - `use_armature_deform_only=True` writes deform bones plus non-deform parents of deform bones: no
   control bone may sit between deform bones, or it ships.
 - Unity clip names come from FBX take names; the exporter names takes from object and action (commonly
@@ -27,10 +30,9 @@ preset.update(object_types={"ARMATURE", "MESH", "EMPTY"}, use_armature_deform_on
 - Pre-export gates (in order): `rig_check.py --profile unity` clean, `stress_poses.py --clear` (no
   `QA_Stress` action shipped), `loop_check.py` on every loop, `qa_check.py` (weights section) on the
   skinned meshes (`studio:blender-mcp` scripts).
-- `export_asset.py --preset unity_skeletal` (`studio:blender-mcp` scripts) ships axis_forward="-Z" and
-  FBX_SCALE_ALL, which contradicts this file and G-125. Use the project preset above, or override:
-  `--set axis_forward=Z apply_scale_options=FBX_SCALE_NONE` plus the rig overrides, then run the
-  Verify step. Never adopt the script's Unity defaults unverified.
+- `export_asset.py --preset unity_skeletal` (`studio:blender-mcp` scripts) matches the axis/scale
+  above (-Z, FBX_SCALE_ALL, Apply Transform off); still pass the rig overrides (deform only, no leaf
+  bones, bake settings) and run the Verify step.
 
 ## Unity import facts (technical-artist applies them; state them in the handoff)
 - Animation Type: Generic for non-humanoids (creatures, props, weapons); Humanoid only for two legs,
@@ -49,22 +51,17 @@ preset.update(object_types={"ARMATURE", "MESH", "EMPTY"}, use_armature_deform_on
 | FBX path | Type (Generic/Humanoid) | Root node | Deform bones | Max influences | Clips: name / frames / fps / loop / root motion / events | Blend shapes | Known issues |
 Plus: facing measured in the test import, bounds, and the `bake_space_transform` choice.
 
-## Upstream Unity measurement to test against (scenario-labs, Unity 6000.3.21f1, batch mode)
-- Their `unity_skeletal` FBX (`axis_forward="-Z"`, FBX_SCALE_ALL, Apply Transform off): scale 1 on
-  every node, 3 bones, blend shape `jawOpen` and clip `Rig|Wave` kept; head joint within 4 mm of its
-  Blender position at frame 12; character faced +Z. The armature node imported with X rotation 270
-  and its first bone with 90 (they cancel). With Unity Bake Axis Conversion ON the pair became 90 /
-  270 and the character faced -Z; Blender Apply Transform changed nothing on the armature.
-- This contradicts the static rule (G-125: `axis_forward="Z"` + Bake Axis Conversion) for rigs:
-  run the 3-bone test above with BOTH settings in the project's Unity version and adopt the one where
-  facing is +Z; record the result as a lesson. Until then our preset stays, flagged unverified for rigs.
+## Upstream measurement (scenario-labs, Unity 6000.3.21f1) agrees with ours
+- Their `unity_skeletal` FBX (-Z, FBX_SCALE_ALL, Apply Transform off): scale 1 on every node, blend
+  shape and clip kept, head joint within 4 mm at frame 12, faced +Z; bake axis conversion ON → -Z.
 - Clip names arrive as `<Armature>|<Action>` (measured): rename actions or clips per the naming spec.
 
 ## Verify (G-125)
 Batch-import into a COPY of the Unity project in the project's Unity version (never the human's open
-editor, G-001; done by technical-artist or their tool): assert clip count/names/lengths, bone count,
-bounds of the node that holds the mesh, forward direction, no > 4 weights dropped (Unity warns),
-first/last frame equality on loops.
+editor, G-001; done by technical-artist with `studio:technical-artist` (fbx-axis-probe)): assert clip
+count/names/lengths, bone count, bounds of the node that holds the mesh, forward direction (+Z), left
+at -X, node scale 1, root motion direction, no > 4 weights dropped (Unity warns), first/last frame
+equality on loops.
 
 ## Sources
 - https://docs.blender.org/api/current/bpy.ops.export_scene.html (FBX options incl. Apply Transform note; verify per version)
@@ -73,5 +70,5 @@ first/last frame equality on loops.
 - https://docs.unity3d.com/Manual/class-AnimationClip.html (Loop Time, Bake Into Pose)
 - https://docs.unity3d.com/Manual/ConfiguringtheAvatar.html (Humanoid required bones, T-pose)
 - Pack lessons G-001, G-125
-- https://github.com/EL4CTEO/blender-skills (MIT; blender-export-pipelines unity.md, export_asset.py presets - axis/scale defaults rejected per G-125; 2026-11)
+- https://github.com/EL4CTEO/blender-skills (MIT; blender-export-pipelines unity.md, export_asset.py presets - axis/scale defaults confirmed by the 2026-11-15 probe)
 - https://github.com/scenario-labs/skills (MIT; dcc/blender/scenario-blender-export references/engines.md: Unity 6000.3 skeletal import measurements, 2026-10)

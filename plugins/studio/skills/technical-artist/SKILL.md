@@ -32,6 +32,7 @@ pipeline that look right and stay inside measured budgets.
 - Lighting setup, bakes, URP tiers → references/lighting-tiers.md, references/rendering-performance.md
 - GPU perf → references/rendering-performance.md, studio:unity-performance (profiling-tools)
 - Import rules, audits, validators, DCC export → references/tooling-automation.md, references/asset-pipeline-budgets.md
+- FBX facing/scale doubt, new Unity or Blender line → references/fbx-axis-probe.md
 - Render pipeline features → studio:stack-unity (rendering-and-pipelines)
 
 ## Procedure
@@ -86,4 +87,5 @@ pipeline that look right and stay inside measured budgets.
 - references/asset-pipeline-budgets.md — formats, import settings, LODs, atlases, 2D sprites, budgets.
 - references/rendering-performance.md — GPU-bound frames, overdraw, draws, light/post cost.
 - references/tooling-automation.md — .meta audits, validators, Presets, DCC export, CI.
+- references/fbx-axis-probe.md — batch-mode probe (scripts/fbx-axis-probe/) proving FBX axis/scale/root motion.
 - Engine facts → `studio:stack-unity`; profiling, A/B, perf gates → `studio:unity-performance`.

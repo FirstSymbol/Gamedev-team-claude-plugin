@@ -74,8 +74,8 @@
 - Normals: Import; Tangents: only when normal-mapped (Calculate Mikktspace).
 - Characters: Optimize Game Objects (strips transform hierarchy, expose only needed bones);
   Skin Weights 2-4 bones per vertex on mobile (Quality setting).
-- Scale: 1 unit = 1 m; export from DCC with applied transforms and "Bake Axis Conversion" to avoid
-  rotated roots; pivot at logical base/hinge.
+- Scale: 1 unit = 1 m; Blender FBX with the pack preset (-Z forward, FBX_SCALE_ALL, applied
+  transforms) and importer "Bake Axis Conversion" OFF (G-125, measured 6000.3.28f1); pivot at logical base/hinge.
 - LODs: name `<Mesh>_LOD0/_LOD1/...` in FBX → LOD Group auto-created. Unity 6.2+ Mesh LOD: auto-generated
   in importer (Generate Mesh LODs) stored in one index buffer; triangle meshes only; ignores skin weights/
   blend shapes; GPU instancing/Entities Graphics always use LOD0; don't combine with LOD Group.

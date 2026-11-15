@@ -32,6 +32,7 @@ tools produce consistent assets on the first or second round.
 - Asset brief, naming, specs, outsourcing → references/asset-specs-and-pipeline.md, templates/asset-brief.md
 - Audio style guide, SFX list, loudness → references/audio-direction.md
 - Any generative-AI asset or prompt → references/ai-assisted-art.md
+- Look target, stalled review rounds, look acceptance → references/target-image-loop.md
 - Gambling win/celebration art → references/visual-direction.md, studio:domain-igaming (responsible-gambling-and-aml)
 
 ## Procedure
@@ -85,5 +86,6 @@ tools produce consistent assets on the first or second round.
 - references/asset-specs-and-pipeline.md — briefs, naming, resolutions, atlases, outsourcing.
 - references/audio-direction.md — audio style guide, SFX lists, music, loudness.
 - references/ai-assisted-art.md — generative AI, prompts, licensing, disclosure.
+- references/target-image-loop.md — locked target screenshot, fresh-judge rubric, stall/exit rules.
 - templates/asset-brief.md — copy for each new asset brief.
 - Engine/rendering facts → studio:stack-unity. Gambling UX rules → studio:domain-igaming.

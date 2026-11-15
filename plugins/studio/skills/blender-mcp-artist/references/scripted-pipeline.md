@@ -37,7 +37,7 @@ EL4CTEO/blender-skills (MIT), verified by the author on Blender 5.3; our rules w
 | QA gate | `qa_check.py --objects <asset parts> --profile game` | pass = no errors; n-gon warnings are errors on the export mesh (pack topology rule) |
 | Visual review | `look` live; headless `review_shots.py --mode solid\|wire\|random\|material` | `random` exposes detached parts |
 | Presentation | `turntable.py --rig studio --backdrop --frames 120 --lens 85` | orbits camera, asset untouched; set resolution first |
-| Export | `studio:blender-mcp` (export-verify) preset | do NOT use `export_asset.py --preset unity` axes (-Z / FBX_SCALE_ALL) - pack rule G-125 |
+| Export | `studio:blender-mcp` (export-verify) preset | `export_asset.py --preset unity` has the same axes (-Z / FBX_SCALE_ALL, G-125) but not our STRIP/no-embed fields; Unity bake axis conversion OFF |
 
 ## Recipe: mid-poly prop (no bake)
 1. Blockout at spec scale; gate `ob.dimensions` vs spec (±1 %).

@@ -32,6 +32,10 @@ validating modular kit pieces, or making trees/plants/grass. Kit catalogue and m
 - The result verifies each instance against the surface (`slope_max_deg`, `height_range`) - quote it.
 
 ## Modular kit validation (`kit_check.py`)
+- Quadrant: the pack FBX preset maps Blender (x,y,z) → Unity (-x,z,-y) (G-125), so a piece built in
+  Blender +X,+Y from its corner pivot lands in Unity -X,-Z. Agree the kit's Unity footprint with
+  level-designer and build toward Blender -X,-Y if it must be +X,+Z; `kit_check.py --pivot corner`
+  (bbox min) then means the far corner: pass the project's pivot rule, check the first import.
 - `kit_check.py --objects SM_Wall_4m SM_Floor_4m --grid 0.5 --pivot corner --texture 2048 --fix`:
   footprint multiples of the grid, pivot convention, open edges only on outer seam faces (inner holes
   = error), seam verts on grid, texel density vs kit median, `SM_` prefix.

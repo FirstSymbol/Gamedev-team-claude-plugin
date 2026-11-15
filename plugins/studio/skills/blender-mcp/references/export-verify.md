@@ -16,14 +16,21 @@ Read when: before a live push, an FBX export, or reporting any visual result.
 
 ## Static FBX preset (one shared preset; per-asset overrides, never edits)
 ```python
-FBX_PRESET = dict(axis_forward="Z", axis_up="Y", apply_unit_scale=True, apply_scale_options="FBX_SCALE_NONE",
+FBX_PRESET = dict(axis_forward="-Z", axis_up="Y", apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL",
     bake_space_transform=True, use_mesh_modifiers=True, mesh_smooth_type="OFF", colors_type="LINEAR",
     use_tspace=False, add_leaf_bones=False, bake_anim=False, path_mode="STRIP", embed_textures=False,
     use_custom_props=False, use_triangles=False, object_types={"MESH", "EMPTY"}, use_selection=True)
 ```
-- Unity side: `ModelImporter.bakeAxisConversion = true`. Measured in Unity 6.3 LTS: `axis_forward="Z"`
-  + bake axis conversion gives correct facing; `-Z` put the footprint at -X,-Z (G-125). Blender (x,y,z)
-  → Unity (x,z,y). Prove it per project with an import test; technical-artist owns the importer side.
+- Unity side: `ModelImporter.bakeAxisConversion = false`. Measured 2026-11-15 in Unity 6000.3.28f1 with
+  a probe (G-125): Blender (x,y,z) → Unity (-x,z,-y); Blender front (-Y) faces Unity +Z, left (+X) lands
+  at -X (no mirroring), root rotation 0, scale 1; the same settings work for rigs (animator
+  unity-export.md). The old `axis_forward="Z"` + bake axis conversion faced statics -Z and gave rigs
+  node scale 100. Same as `export_asset.py --preset unity` (`studio:blender-mcp` scripts).
+- Kits: a piece authored in Blender's +X,+Y quadrant lands in Unity's -X,-Z. Author modules so their
+  Unity footprint is +X,+Z (Blender -X,-Y from the pivot) or set the project's pivot/grid rule and
+  prove it on the first import. A project with assets already shipped on the old preset keeps it until
+  an ADR migrates (mixing presets rotates assets 180°).
+- Prove it per project with the probe (`studio:technical-artist` (fbx-axis-probe)); technical-artist owns the importer side.
 - Reproducible FBX: pin the exporter timestamp and sort bmesh elements by geometry (G-128); then
   `--hash-check` (same sha256 on two runs) catches nondeterminism.
 - Rigged/animated assets extend the preset (ARMATURE, `bake_anim=True`, ...): skill
@@ -49,7 +56,7 @@ FBX_PRESET = dict(axis_forward="Z", axis_up="Y", apply_unit_scale=True, apply_sc
 - Unity 6000.3.21f1 import results upstream (batch mode, 2026-10): static FBX scale 1 / rotation 0 /
   size kept; `Name_LOD0..2` under one parent → LOD Group with 3 levels; an FBX written with Unreal
   units imports as file scale 0.01 / node scale 100. Their static preset (`-Z`, FBX_SCALE_ALL,
-  Apply Transform) differs from ours; G-125 stays authoritative: prove facing per project.
+  Apply Transform) matches ours since G-125 was re-measured (2026-11-15).
 - `bake_space_transform` is documented by Blender as experimental and broken with armatures: never on
   rigged exports (animator `unity-export.md`).
 

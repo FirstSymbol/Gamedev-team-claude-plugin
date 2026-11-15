@@ -4,10 +4,10 @@ Read when: creating or changing an armature, naming bones, or deciding on Rigify
 ## Conventions
 - Armature object `<Asset>_Rig`; armature data same name; one armature per asset; mesh parented to it
   with an Armature modifier. Root bone `Root` at the pivot (0,0,0).
-- Facing: with the shared static preset (`axis_forward="Z"` + Unity bake axis conversion) Blender
-  (x,y,z) → Unity (x,z,y), so Blender +Y becomes Unity forward +Z. Blender's "front" view and `look`
-  view "front" show the -Y side. Model the face toward the side the spec names and verify Unity
-  forward with an import test (G-125); never assume.
+- Facing: characters face Blender -Y (front view, Rigify, `stress_poses.py`). With the pack preset
+  (`axis_forward="-Z"`, FBX_SCALE_ALL, Unity bake axis conversion OFF) Blender (x,y,z) → Unity
+  (-x,z,-y): -Y front faces Unity +Z, left (+X) lands at Unity -X, root motion toward -Y moves +Z
+  (measured 2026-11-15, Unity 6000.3.28f1, G-125). Verify on each new project with the probe.
 - Bone names: spec names win. Sides: Blender mirrors names ending `.L/.R`, `_L/_R`, `-L/-R`
   (symmetrize, X-mirror, paste flipped); one style per rig. No spaces, ASCII only, unique.
 - Prefixes: deform bones plain names (they become Unity transforms and clip curves); control `CTRL_`,
@@ -63,7 +63,7 @@ Path: `${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp/scripts/rigify_build.py`; MCP: `
 r.run(...)`; headless: `run_in_blender.py --blend in.blend rigify_build.py -- <flags>` (prints `@@JSON@@`).
 1. Mesh ready: scale applied, feet at Z=0, centred on X=0, symmetric, T- or A-pose (A 30-45° deforms
    shoulders better; Unity Humanoid prefers T - see humanoid-retarget.md). Facing: the script and
-   `stress_poses.py` assume Blender front (-Y); confirm against this file's facing rule (G-125).
+   `stress_poses.py` assume Blender front (-Y), which matches the pack facing rule above (G-125).
 2. `--add basic_human --fit Body` (games: `basic_human`, or `human --no-face` + shape keys; also
    `basic_quadruped|horse|wolf|cat|bird|shark`). The fit only scales and centres.
 3. Place joints by hand/script in X-ray: joints at the pivot of rotation (inside the volume, not on the

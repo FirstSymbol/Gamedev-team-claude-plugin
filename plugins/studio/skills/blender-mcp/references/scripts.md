@@ -69,10 +69,10 @@ v1.3.1 (MIT), copied verbatim, see `VENDORED.md` there. Target: Blender 5.2 LTS+
 | `batch_process.py` | many files: convert, inventory, run any script per file, shards | `--op report/convert/script` `--shard i/N` | headless only |
 
 ## Pack rules override script defaults
-- Unity FBX: the script presets `unity`/`unity_skeletal` use `axis_forward="-Z"` + `FBX_SCALE_ALL`.
-  Our measured preset (export-verify.md, G-125) is `axis_forward="Z"`, `FBX_SCALE_NONE` + Unity
-  `bakeAxisConversion`. Use the project's shared preset, or
-  `--set axis_forward=Z apply_scale_options=FBX_SCALE_NONE`, and prove it with an import test.
+- Unity FBX: the script presets `unity` (static) / `unity_skeletal` match our measured axis/scale
+  (`-Z`, `FBX_SCALE_ALL`; export-verify.md, G-125); the Unity importer must keep
+  `bakeAxisConversion = false`. The script lacks our other preset fields (`path_mode="STRIP"`, no
+  embedding, deform-only, no leaf bones): pass them with `--set`, or export with the shared preset.
 - LOD ratios: `make_lods.py` halves by default (0.5/0.25/0.125); pass our caps (LOD1 <= 45 %, LOD2 <= 20 %).
 - Bakes: `bake_maps.py --pack-orm` writes glTF ORM (R=AO G=Rough B=Metal), not the URP/HDRP MaskMap
   the technical-artist contract asks for; output names `T_<n>_N/BC` → rename to `T_<Group>_<Name>_<Map>`.

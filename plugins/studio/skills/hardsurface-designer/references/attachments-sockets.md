@@ -18,7 +18,8 @@ checking sockets/pivots in a delivered model.
 | Mount | attachment to body/holster/vest | out of the body |
 - Positions in mm in asset space, rounded to 0.5 mm. DCC axis mapping, units and transform apply are
   maker craft: see `studio:blender-mcp-artist` (modeling, static FBX export). Unity imports at
-  1 unit = 1 m (Scale Factor, Convert Units, Bake Axis Conversion in the FBX importer).
+  1 unit = 1 m (Scale Factor 1, Convert Units; Bake Axis Conversion OFF with the pack's Blender preset).
+  Blender front (-Y) becomes Unity +Z and Blender +X becomes Unity -X: write socket axes in Unity terms.
 - Ask technical-artist for a validator rule if socket names are not checked by the pipeline yet.
 
 ## Rail and slot standards (real geometry gives believable spacing; skin stays fictional)
