@@ -29,6 +29,16 @@ void Update() {
 - Rebinding: `action.PerformInteractiveRebinding().WithCancelingThrough("<Keyboard>/escape")
   .OnComplete(op => op.Dispose()).Start()`; persist `actions.SaveBindingOverridesAsJson()`;
   restore with `LoadBindingOverridesFromJson` at boot. Disable the action during rebind.
+- Rebinding traps (Input System 1.20, all tested by scenario-labs): rebinding an enabled action
+  throws `InvalidOperationException`; Escape does not cancel a Button rebind unless
+  `WithCancelingThrough`; a composite head cannot be rebound (rebind its parts); judge duplicates on
+  `effectivePath`, composite parts only against earlier parts; modifier combos depend on
+  `shortcutKeysConsumeInput` (off by default: Shift+B also fires B); Reset All must also delete the
+  persisted JSON; `LoadBindingOverridesFromJson(json, removeExisting: false)` to layer loads.
+  Start from the Rebinding UI sample. Share ONE instance of a generated input class (each `new` is a
+  separate asset: a rebind would show on one screen only).
+- Scripted `InputSystemUIInputModule`: point its actions at `InputSystem.actions`, or rebinds never
+  reach UI navigation.
 - Touch: `EnhancedTouchSupport.Enable()` + `Touch.activeTouches`; on-screen controls
   (`OnScreenStick`, `OnScreenButton`) feed virtual gamepad bindings.
 - UI: EventSystem needs `InputSystemUIInputModule` (not `StandaloneInputModule`).
@@ -119,3 +129,5 @@ void Update() {
 - Localization changelog (1.5.14) https://docs.unity3d.com/Packages/com.unity.localization@1.5/changelog/CHANGELOG.html
 - Screen.safeArea API https://docs.unity3d.com/ScriptReference/Screen-safeArea.html
 - Unity Manual 6.3: Advanced Text Generator https://docs.unity.com/en-us/engine/6000.3/manual/uitoolkits/uielements/uie-work-with-text/uie-advanced-text-generator
+- Input System 1.20 workflows https://docs.unity3d.com/Packages/com.unity.inputsystem@1.20/manual/Workflows.html
+- scenario-labs/skills (MIT), scenario-unity-architecture rebinding tests https://github.com/scenario-labs/skills

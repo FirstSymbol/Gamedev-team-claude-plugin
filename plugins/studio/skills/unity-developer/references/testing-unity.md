@@ -32,6 +32,11 @@
 // reference UnityEngine.TestRunner only (UnityEditor.TestRunner breaks player builds).
 ```
 - Production asmdefs never reference test asmdefs. Internal access: `[assembly: InternalsVisibleTo("Game.Tests.EditMode")]`.
+- Never mix this style with `optionalUnityReferences: ["TestAssemblies"]`: "Assembly has duplicate
+  references: UnityEngine.TestRunner" carries no `error CS` line and aborts every batch job (measured).
+- Input tests: reference `Unity.InputSystem.TestFramework`. After any `InputTestFixture` test,
+  `InputSystem.actions` is null for the rest of the run: read the project-wide asset via
+  `EditorBuildSettings.TryGetConfigObject("com.unity.input.settings.actions", out InputActionAsset a)`.
 - Testing a package: add it to `testables` in `Packages/manifest.json`.
 
 ## NUnit + UTF essentials
@@ -66,6 +71,12 @@ public class PlayerMovementPlayTests {
 - Logs: an unexpected `Debug.LogError`/exception fails the test; expect with
   `LogAssert.Expect(LogType.Error, new Regex("not found"))`; `LogAssert.ignoreFailingMessages` only temporarily.
 - `[Category("Slow")]`, `[Timeout(ms)]`, `[Retry(n)]` sparingly; `[Ignore("reason + ticket")]` never without ticket.
+- `[Explicit]` tests are skipped (counted in `skipped`) in normal runs and run when named with
+  `-testFilter`. Gate on `failed == 0` AND `total > 0` (an empty filter "passes").
+- Batch Play mode runs uncapped (37k-61k fps with `-nographics`, measured): wait on time
+  (`WaitForSeconds`, `Awaitable.WaitForSecondsAsync`), never on frame counts.
+- Lifecycle tests worth having: enter Play twice with domain reload off and compare statics/event
+  counts; await-after-Destroy (no tick after `Destroy`); each key prefab alone in an empty scene.
 - `[UnityPlatform(RuntimePlatform.Android)]`, `[RequiresPlayMode]`, `[PrebuildSetup(typeof(T))]`
   (`IPrebuildSetup` builds test data before run, e.g. generated scenes).
 - Name tests `Method_Condition_Expected`; one behavior per test; arrange-act-assert.
@@ -138,6 +149,9 @@ Unity -batchmode -projectPath . -runTests -testPlatform PlayMode -testCategory "
   and missing references in touched prefabs.
 - Smoke verdicts: fail on the acceptance metric itself (not a proxy) and read the logged values,
   not only PASS; confirm the smoke ran the exe this build produced (file name + timestamp vs build log).
+- Run one development-player smoke before calling code done: only development builds throw on
+  off-main-thread Unity calls (release players stay silent). Batch-mode traps (compile error aborts
+  all jobs, `-nographics` captures, target pinning): `studio:stack-unity` (unity-6.3-traps).
 
 ## Checklist
 - [ ] Test asmdefs with `UNITY_INCLUDE_TESTS`, EditMode = Editor-only, PlayMode without editor refs.
@@ -156,3 +170,5 @@ Unity -batchmode -projectPath . -runTests -testPlatform PlayMode -testCategory "
 - GameCI test runner docs https://game.ci/docs/github/test-runner
 - Unity forum: Hard dependency on Test Framework 1.5? https://discussions.unity.com/t/hard-dependency-on-test-framework-1-5/1632378
 - Custom NUnit package (based on NUnit 3.5) https://docs.unity3d.com/Packages/com.unity.ext.nunit@2.0/manual/index.html
+- Test Framework 6.3 command line https://docs.unity3d.com/6000.3/Documentation/Manual/test-framework/reference-command-line.html
+- scenario-labs/skills (MIT), scenario-unity-expert/architecture test traps (measured on 6000.3.21f1) https://github.com/scenario-labs/skills

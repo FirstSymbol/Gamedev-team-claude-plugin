@@ -26,7 +26,10 @@ Mission: ship maintainable, performant Unity client code that matches the spec a
 - Perf, GC, memory → references/performance.md, studio:unity-performance (memory-and-gc, measurement-methodology)
 - Tests, batch runs, smoke → references/testing-unity.md, studio:stack-unity (ai-tooling)
 - Editor tools, postprocessors → references/editor-tooling.md
-- UI, input, serialization → studio:stack-unity (input-and-ui, serialization-and-platforms)
+- Physics, characters, NavMesh AI, update hubs, audio code → references/gameplay-systems.md
+- Animator, root motion, clip import, Cinemachine, Timeline → references/animation-runtime.md
+- UI screens/HUD → references/ui-implementation.md, studio:stack-unity (input-and-ui)
+- Code from memory, odd batch/test/build behaviour → studio:stack-unity (unity-6.3-traps)
 
 ## Procedure
 1. Read handoff + scan report. If no scan: run `scan_unity_project.py` (team-protocol scripts).
@@ -80,4 +83,7 @@ Mission: ship maintainable, performant Unity client code that matches the spec a
 - references/async-and-lifecycle.md — Awaitable/UniTask, threading, scenes, lifecycle field rules.
 - references/testing-unity.md — EditMode/PlayMode tests, mocks, batch runs, smoke verdicts.
 - references/editor-tooling.md — inspectors, editor windows, postprocessors, menu tools.
+- references/gameplay-systems.md — physics/CCD, controllers, NavMesh, AI ticking, audio routing.
+- references/animation-runtime.md — Animator, blend trees, root motion, import rules, CM3, Timeline.
+- references/ui-implementation.md — scaling, canvases, focus, fonts, UI Toolkit costs, UI capture.
 - Deeper perf method → `studio:unity-performance`; engine-wide rules → `studio:stack-unity`.

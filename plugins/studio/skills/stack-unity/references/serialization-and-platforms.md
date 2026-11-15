@@ -105,6 +105,8 @@
 - Serve Brotli/gzip with correct `Content-Encoding` headers or enable decompression fallback.
 - Audio starts only after a user gesture; mobile browsers have tight memory - test Safari iOS.
 - No LZMA AssetBundles; engine bundle caching limited (see addressables ref).
+- Hosts, header table, server configs, failure signatures, budgets, memory, `.jslib` interop:
+  references/web-platform.md.
 ### Consoles / PC storefronts
 - Platform SDKs/packages under NDA from platform holders; certification rules (TRC/XR/Lotcheck) →
   studio:domain-pc-console and release-platform-manager.

@@ -44,6 +44,28 @@
 - Unity 6.4+: `SpriteAtlasManager.CreateSpriteAtlas` builds atlases at runtime (UGC/dynamic avatars).
 - Sprite Mesh Type = Tight for large irregular sprites (less overdraw), Full Rect for UI 9-slice.
 
+## 2D sprites, pixel art and 2D lights (URP 17.3; scenario-labs, measured on macOS)
+- Pixel art: one PPU on every sprite (tile px = 1 unit), Filter Point, Compression None, whole-pixel
+  pivots, Pixel Perfect Camera Assets PPU = sprite PPU. Reference 320 x 180 scales x4 720p, x6 1080p,
+  x8 1440p, x12 4K (ortho 5.625 at 16 PPU). HD art: PPU = screen height / (2 × ortho size) at the
+  closest zoom (216 at 4K, size 5).
+- Use URP's `PixelPerfectCamera`; never install `com.unity.2d.pixel-perfect` in URP (Built-in component).
+  Grid Snapping: Pixel Snapping snaps sprites only (lights, bloom, particles stay at screen res);
+  Upscale Render Texture pixelates everything. Judge shimmer on a sub-pixel pan, not stills
+  (no Pixel Perfect Camera: 2.8% pixels shimmer per frame; Stretch Fill Point 0.6%; integer crop rigid).
+- Under the SRP Batcher a sprite atlas cuts bound textures (20 → 1), not Batches/SetPass (21/21,
+  2/2 measured); memory drops only with high co-usage. Group atlases by co-visibility; keep lit and
+  unlit sprites apart; compress once on the atlas, but pixel-art pages stay Compression None (colour
+  shift). Wastage flag > 400 KB per atlas (Sprite Atlas Analyzer, Window > Analysis, 6.3).
+- 2D lights are paid per light batch: consecutive sorting layers share a batch only if every visible
+  light lights both or neither; one fill light skipping the Characters layer split 1 batch into 4 and
+  light fill 0.99 → 3.64 screens. Bench at 4K: shadows x5.4-5.9, batch split +72-101%, normal maps
+  +15-36%. Few sorting layers; Global light ≥ 0.25 (never pitch black); Fast normal quality and 1-2
+  shadow lights on low tiers. Window > 2D > Light Batching Debugger shows the batches.
+- `Light2D` added by script: set shadows and normal map quality explicitly (`m_NormalMapQuality` via
+  SerializedObject; property is read-only). 16 px sprites generate a 4-point physics outline -
+  shaped tiles need `SetPhysicsOutline`.
+
 ## Mesh / model import
 - Read/Write OFF; Import Cameras/Lights OFF; Animation import OFF and Rig = None for static props.
 - Index Format Auto (16-bit when < 65k verts); Optimize Mesh ON; Blend shapes OFF unless used.
@@ -100,3 +122,6 @@
 - Unity e-book: Optimize your mobile game performance (Unity 6 ed.) https://unity.com/blog/games/optimize-your-mobile-game-performance-tips-on-profiling-memory-and-code-architecture-from
 - ARM: ASTC format overview https://github.com/ARM-software/astc-encoder/blob/main/Docs/FormatOverview.md
 - Unity Manual 6.6: Filter default preset assets (glob syntax) https://docs.unity.com/en-us/engine/6000.6/manual/assets-and-media/presets/default
+- Unity Manual 6.3: 2D Pixel Perfect (URP) https://docs.unity3d.com/6000.3/Documentation/Manual/urp/2d-pixelperfect-ref.html
+- Unity e-book: 2D game art, animation and lighting (Unity 6.3 LTS) https://unity.com/resources/2d-game-art-animation-lighting-unity-6-3-lts
+- scenario-labs Unity expert skills (MIT), scenario-unity-2d https://github.com/scenario-labs/skills

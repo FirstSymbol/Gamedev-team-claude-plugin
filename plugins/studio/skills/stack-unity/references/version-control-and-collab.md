@@ -97,6 +97,9 @@ LightingData.asset filter=lfs diff=lfs merge=lfs -text
 - `-p` premerges and opens the fallback tool only for remaining conflicts; fallback tools in
   `mergespecfile.txt` (same Tools folder); `--fallback none` disables.
 - By default `.asset`, `.mat`, `.controller` go to the fallback tool; `--force` merges them as YAML.
+- Exit codes (measured 6000.3.21f1): 0 clean, 2 on any conflicted field even with `-l`/`-r`; without
+  them the conflicted field is written with the BASE value. Scripts must check the exit code and keep
+  exit-2 files unmerged for a human.
 - After any scene/prefab merge: open it in Unity, check Console for "missing prefab"/"broken
   PPtr" errors, and run the team's missing-reference validator before pushing.
 - Never "resolve" a YAML conflict by picking hunks blindly in a text editor: fileIDs and
@@ -147,3 +150,5 @@ LightingData.asset filter=lfs diff=lfs merge=lfs -text
 - Unity e-book "Version control and project organization best practices" https://unity.com/resources/version-control-project-organization-best-practices-ebook
 - Unity DevOps product page (Version Control) https://unity.com/products/unity-devops
 - Perforce P4 (Helix Core) product page https://www.perforce.com/products/helix-core
+- Unity Manual 6.3: Smart merge https://docs.unity3d.com/6000.3/Documentation/Manual/SmartMerge.html
+- scenario-labs/skills (MIT), UnityYAMLMerge exit-code tests https://github.com/scenario-labs/skills

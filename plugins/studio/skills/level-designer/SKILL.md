@@ -27,6 +27,7 @@ before art.
 ## Read before you work
 - Layout / level doc → references/layout-and-flow.md, references/wayfinding-guidance.md, templates/level-doc.md
 - Greybox / blockout in Unity → references/blockout-unity.md, references/layout-and-flow.md
+- Terrain, open area, modular kit, streaming → references/world-building-unity.md, references/wayfinding-guidance.md
 - Encounters / pacing / beat chart → references/pacing-and-encounters.md
 - Playtest plan, results, change list → references/playtesting-iteration.md
 - Level review / greybox → art gate → references/level-review.md, references/playtesting-iteration.md
@@ -80,6 +81,7 @@ before art.
 ## References (read on demand)
 - references/layout-and-flow.md — layouts: critical path, landmarks, gating, metrics tables.
 - references/blockout-unity.md — greybox in Unity: ProBuilder, Splines, Terrain, kits, NavMesh, handoff.
+- references/world-building-unity.md — terrain/kits/procedural, graybox exit gate, edges, streaming, tours.
 - references/pacing-and-encounters.md — pacing graphs, beat charts, encounters, footholds, cover, bosses.
 - references/wayfinding-guidance.md — players lost; aid ladder, affordance language.
 - references/playtesting-iteration.md — running a playtest, change lists, exit criteria.

@@ -65,6 +65,8 @@ roles link here instead of restating profiling, statistics or engine perf facts.
   scheduling patterns, unsafe code review, threading thresholds, Web multithreading.
 - references/platform-il2cpp-mobile-web.md — IL2CPP perf settings and costs, mobile thermals
   and frame pacing, Adaptive Performance, Web constraints, CPU-side render submission, texture uploads.
+- references/bound-and-hitch-attribution.md — classifying the bound, attributing a spike or first-use
+  hitch, forecasting GRD/graphics-jobs/warm-up wins, mobile sustained budget, perf-pass review.
 
 ## Sources
 - Unity Manual 6.3: Highlights Profiler module https://docs.unity.com/en-us/engine/6000.3/manual/analysis/profiler/visualizing-data/highlights

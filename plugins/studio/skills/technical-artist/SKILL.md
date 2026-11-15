@@ -26,9 +26,11 @@ pipeline that look right and stay inside measured budgets.
 
 ## Read before you work
 - Per-tier budget doc → references/asset-pipeline-budgets.md, references/rendering-performance.md, studio:unity-performance (budgets-and-ci-gates)
-- Shader write/review, keywords, warmup → references/shaders-urp.md, references/rendering-performance.md
+- Shader write/review, keywords, warmup → references/shaders-urp.md, references/shader-recipes-urp17.md
+- Renderer feature, full-screen effect, compute → references/shader-recipes-urp17.md, references/rendering-performance.md
 - VFX → references/vfx.md, references/rendering-performance.md
-- GPU perf, lighting/shadows → references/rendering-performance.md, studio:unity-performance (profiling-tools)
+- Lighting setup, bakes, URP tiers → references/lighting-tiers.md, references/rendering-performance.md
+- GPU perf → references/rendering-performance.md, studio:unity-performance (profiling-tools)
 - Import rules, audits, validators, DCC export → references/tooling-automation.md, references/asset-pipeline-budgets.md
 - Render pipeline features → studio:stack-unity (rendering-and-pipelines)
 
@@ -78,8 +80,10 @@ pipeline that look right and stay inside measured budgets.
 
 ## References (read on demand)
 - references/shaders-urp.md — Shader Graph/HLSL, keywords, variants, warmup, mobile cost.
-- references/vfx.md — Particle System vs VFX Graph, budgets, optimization.
-- references/asset-pipeline-budgets.md — formats, import settings, LODs, atlases, budget numbers.
+- references/shader-recipes-urp17.md — pass agreement, Forward+ loop, Render Graph, toon/water/dissolve/outline.
+- references/vfx.md — Particle System vs VFX Graph, budgets, readability, uber shader, optimization.
+- references/lighting-tiers.md — exposure, shadows, GI/APV, probes, URP tier settings.
+- references/asset-pipeline-budgets.md — formats, import settings, LODs, atlases, 2D sprites, budgets.
 - references/rendering-performance.md — GPU-bound frames, overdraw, draws, light/post cost.
 - references/tooling-automation.md — .meta audits, validators, Presets, DCC export, CI.
 - Engine facts → `studio:stack-unity`; profiling, A/B, perf gates → `studio:unity-performance`.

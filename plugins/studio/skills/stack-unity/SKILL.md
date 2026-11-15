@@ -72,8 +72,11 @@ instead of restating engine facts.
   workflow to avoid conflicts, Unity Version Control.
 - references/rendering-and-pipelines.md — choosing BiRP/URP/HDRP, SRP Batcher, GPU Resident
   Drawer, Render Graph, lighting/baking basics (deep shader work: studio:technical-artist).
-- references/ai-tooling.md — Unity AI, Unity MCP servers, batch-mode CLI, logs, how an agent
-  verifies Unity work without the GUI.
+- references/ai-tooling.md — Unity AI, Unity MCP servers, Unity CLI, channel choice, batch-mode CLI,
+  logs, how an agent verifies Unity work without the GUI.
+- references/unity-6.3-traps.md — writing Unity code or editor jobs from memory; a batch job, test,
+  capture or build behaves oddly.
+- references/web-platform.md — Web build, host/portal choice, headers, black canvas, Web size/memory.
 
 ## Sources
 - Unity forum: CoreCLR, Scripting and .NET update, October 2026 https://discussions.unity.com/t/coreclr-scripting-and-net-update-october-2026/1738338

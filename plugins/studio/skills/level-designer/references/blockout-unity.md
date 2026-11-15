@@ -29,7 +29,7 @@ gameplay before final art. Goal: cheapest geometry that answers the playtest que
 | Splines 2.x | `com.unity.splines` | paths: roads, rails, rivers, patrol/camera paths, prefab scatter |
 | Terrain + Terrain Tools | built-in + `com.unity.terrain-tools` | outdoor heightmaps, sculpt/erosion |
 | AI Navigation 2.x | `com.unity.ai.navigation` | NavMeshSurface/Modifier/Link for AI and reachability checks |
-| Polybrush | `com.unity.polybrush` | vertex paint/sculpt/scatter on meshes (optional) |
+| Polybrush | `com.unity.polybrush` | deprecated from 6.3, not for Terrain; prefer raycast scatter (references/world-building-unity.md) |
 | FBX Exporter | `com.unity.formats.fbx` | export greybox to DCC for art (optional) |
 
 ## Project setup

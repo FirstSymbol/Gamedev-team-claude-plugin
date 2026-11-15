@@ -86,7 +86,8 @@ Sonnet по спекам от tech-lead на Opus. Для сложных зад�
 `domain-multiplayer`, `domain-pc-console`, `unity-performance` (методика оптимизации Unity:
 профилирование, A/B-замеры, перф-тесты и CI-гейты, GC/память, Burst/Jobs, IL2CPP, мобильный
 нагрев; подгружается в unity-developer, technical-artist, qa-engineer), `blender-mcp` (работа с
-живым Blender через MCP: подключение, безопасные скрипты, бэкап, проверка через look, экспорт FBX;
+живым Blender через MCP: подключение, безопасные скрипты, бэкап, проверка через look, экспорт FBX,
+34 готовых bpy-скрипта в `blender-mcp/scripts/` — QA, бейк, LOD, UV, риг, клипы, экспорт;
 подгружается в blender-mcp-artist и blender-mcp-animator), `mcp-live-apps` (работа с живыми
 приложениями владельца через MCP: Unity-редактор, Figma, Blender; поиск серверов, проверка, что
 открыт именно этот проект, фокус окна, снимки только изнутри приложения, бэкап и проверка после
@@ -312,6 +313,26 @@ python tests/validate_pack.py --strict              # структура, бюд
 claude plugin validate "plugins/studio"             # официальный валидатор
 python tests/run_triggers.py --jobs 4               # маршрутизация (тратит токены)
 ```
+
+Результаты на 2026-11-15 (v1.10.0):
+- Интеграция [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) v1.3.1 (MIT):
+  34 проверенных bpy-скрипта скопированы без изменений в `blender-mcp/scripts/` (лицензия и
+  происхождение — `LICENSE-blender-agent-skills.txt`, `VENDORED.md`); каталог и правила —
+  `blender-mcp/references/scripts.md`, таблица API 4.x→5.3 — `references/api-changes-5x.md`.
+  Знания влиты в справочники blender-mcp-artist и blender-mcp-animator, скрипты вписаны в их
+  процедуры (`qa_check.py` — обязательный гейт). Новых описаний скиллов нет — расход токенов на
+  каждом ходу не вырос. Наши правила главнее дефолтов скриптов (Unity FBX: `axis_forward=Z`, G-125).
+- Из [arjun988/blender-skills](https://github.com/arjun988/blender-skills) (MIT) взяты только
+  растительность и коллайдеры; остальное — неглубокие чек-листы.
+- Из [scenario-labs/skills](https://github.com/scenario-labs/skills) (MIT) — только знания, без кода:
+  Unity 6.3-семейство → unity-developer (gameplay, animation runtime, UI implementation), stack-unity
+  (web-platform, unity-6.3-traps, Unity CLI вместо устаревшего Unity MCP), technical-artist
+  (shader-recipes-urp17, lighting-tiers), unity-performance (bound-and-hitch-attribution),
+  level-designer (world-building-unity), ux-ui-designer (unity-ui-field-rules); Blender-семейство →
+  `blender-mcp/references/expert-loop.md`, round-trip-проверка экспорта, 22 ловушки API 5.2.
+  Их замеры сделаны на macOS — помечены `(verify: Windows)`.
+- Открыто: для ригов их замер в Unity 6000.3 противоречит G-125 (оси FBX) — прогнать тестовый
+  риг из 3 костей в обоих вариантах (`blender-mcp-animator/references/unity-export.md`).
 
 Результаты на 2026-11-15 (v1.9.1):
 - Карты `## Read before you work` теперь у всех ролей со справочниками: добавлены 15 ролей

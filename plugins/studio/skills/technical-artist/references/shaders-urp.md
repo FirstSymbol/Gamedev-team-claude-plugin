@@ -78,6 +78,31 @@ Shader "Game/UnlitTint" {
   `CreateGraphicsGraphicsPipelineImpl`. Older path: `ShaderVariantCollection.WarmUp`.
 - Enable "Strict shader variant matching" in dev builds (Player settings) to catch missing variants (pink errors).
 
+## Variant facts measured in 6.3 / URP 17.3 (scenario-labs, macOS; verify per project)
+- Read the Editor.log funnel per build: Full variant space → After settings filtering → After built-in
+  stripping → After scriptable stripping. Example: a Lit-style shader 7,688 → 4,046 per stage → 62 →
+  13 shipped. Track per build; fail CI on growth. Counts print with the OS thousands separator.
+- A `shader_feature(_local)` variant ships only if a material in the build enables it (0 vs 6
+  `_NORMALMAP` variants observed). Never toggle one from runtime C#: material swap or `multi_compile_local`.
+- Shader Build Settings (`EditorGraphicsSettings.Get/SetShaderBuildSettings`, per build profile):
+  excluding a keyword set works (13 → 11); a Type Override to `dynamic_branch` is silently ignored for
+  keywords tested with `#if` (URP soft shadows, SSAO) and honoured only for `if()`-tested keywords
+  declared without a stage suffix.
+- Post-processing variants follow every VolumeProfile ASSET under `Assets/`, not only scenes: one
+  stray Bloom HQ + dirt profile took UberPost 433 → 577. Move sample/test profiles out of `Assets/`.
+  URP re-adds all overrides to the Default Volume Profile before a build, so most post families ship.
+- Never ship URP assets with different rendering paths (variants per keyword double); > 128 keywords
+  per shader slows compile (4 reserved). Shader Variant Collections: preload/warm-up yes, strip
+  whitelist no (they miss device-only paths - Carotenuto, Unity 2024).
+- PSO warm-up proof: one `.graphicsstate` per platform AND graphics API, traced in a development
+  player; gameplay frames must show 0 `Shader.CreateGPUProgram` samples while a cold control shows
+  some (observed 14 → 0, warm-up 1.8-2.4 ms in one frame). On Metal the PSO marker is
+  `CreateGraphicsPipelineAsync`, not `CreateGraphicsGraphicsPipelineImpl`. Log Shader Compilation
+  prints `Uploaded shader variant to the GPU driver: ...`. Android caches compiled shaders: reinstall
+  before a Log Shader Compilation pass.
+- Pass agreement, Forward+ light loop, Render Graph features, toon/water/dissolve/outline recipes,
+  compute limits → shader-recipes-urp17.md.
+
 ## Mobile cost rules
 - Precision: `half` for colors/UVs/normals in fragment code; `float` for positions/depth/time.
 - Fragment cost dominates (more pixels than vertices): move math to vertex stage, bake gradients
@@ -118,3 +143,6 @@ Shader "Game/UnlitTint" {
 - Unity how-to: Mobile optimization part 2 (shaders) https://unity.com/how-to/mobile-game-optimization-tips-part-2
 - Unity Manual 6.0: Writing custom shaders in URP https://docs.unity3d.com/6000.0/Documentation/Manual/urp/writing-custom-shaders-urp.html
 - Unity Manual: Declare DOTS Instanced properties https://docs.unity3d.com/Manual/dots-instancing-shaders-declare.html
+- Unity Manual 6.3: Shader variant stripping https://docs.unity3d.com/6000.3/Documentation/Manual/shader-variant-stripping.html
+- Unity blog (Carotenuto 2024): Shader variants optimization and troubleshooting https://unity.com/blog/engine-platform/shader-variants-optimization-troubleshooting-tips
+- scenario-labs Unity expert skills (MIT), scenario-unity-shaders https://github.com/scenario-labs/skills

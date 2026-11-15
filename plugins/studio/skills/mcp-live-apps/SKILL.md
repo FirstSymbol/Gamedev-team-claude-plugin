@@ -48,8 +48,8 @@ qa-engineer. Blender work: `studio:blender-mcp` rules apply on top of these.
     paths. Visual results stay WIP until an independent checker passes them (G-080, G-078).
 
 ## Per-app rules
-- **Unity editor** (official `com.unity.ai.assistant` relay or community servers; tool names vary
-  by package version, list them): identify via the project-info call (e.g. `Unity_GetProjectData`)
+- **Unity editor** (official `com.unity.ai.assistant` relay, deprecated in 2.18 for Unity CLI
+  `unity mcp`, or community servers; see `studio:stack-unity` (ai-tooling); tool names vary by version, list them): identify via the project-info call (e.g. `Unity_GetProjectData`)
   and compare with this project's Unity root. Allowed: read console, hierarchy, assets, settings;
   scoped scene/prefab/material edits, then read the console and save the scenes you changed.
   Never via MCP: tests, editor restarts, `EditorApplication.Exit`, build-target or package

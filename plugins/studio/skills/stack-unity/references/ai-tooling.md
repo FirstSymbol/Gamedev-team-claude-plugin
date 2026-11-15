@@ -7,7 +7,8 @@
 | Unity AI (Unity 6.2+) | beta; Assistant uses credits - included with Pro/Enterprise/Industry subscriptions, Personal = trial then $10/month (unity.com/products/ai, 2026-11) | in-Editor Assistant (agentic: scene/asset/code actions), Generators (sprites, textures, materials, sound, animation) |
 | AI Gateway | connect a verified third-party agent you already subscribe to | bypasses Unity's agent + credit system (no Unity credits consumed); Assistant also offers per-task model choice |
 | Inference Engine (formerly Sentis) | runtime package | run ONNX models in player builds (on-device ML), not an authoring tool |
-| Unity MCP server (`com.unity.ai.assistant`) | beta, Unity 6.0+, free (no credits, no concurrency limits) | lets external agents (Claude Code, Cursor) drive the Editor |
+| Unity MCP server (`com.unity.ai.assistant`) | beta, Unity 6.0+, free; **deprecated in package 2.18**: "Use the Unity CLI instead" (verify: your package version) | lets external agents (Claude Code, Cursor) drive the Editor; successor below |
+| Unity CLI + `com.unity.pipeline` | CLI 1.0.0-beta, package 0.7.0-exp (2026-09) | official live channel: 151 named commands + Roslyn `eval`; `unity mcp` exposes them over stdio MCP |
 - Generated assets: track provenance (store/legal policies on AI content) → compliance-advisor;
   record generator + prompt in asset metadata or an art log.
 
@@ -32,6 +33,42 @@ claude mcp add unity -- <relay> --mcp --project-path "D:\Game"   # or --instance
   - Security: MCP = arbitrary Editor code execution. Approve only known clients; never on
     machines holding signing keys/store credentials without human consent.
 - MCP needs an open Editor; batch mode needs the project NOT open (project lock). Pick one.
+
+## Pick the channel (one editor per project; the live editor wins)
+| Situation | Channel | Cost (measured, 6000.3.21f1, macOS) |
+|---|---|---|
+| No editor holds the project | batch job `-executeMethod` (one editor per job) | 6-13 s per job incl. editor boot |
+| Many calls in a row, no GUI | resident headless editor (`-batchmode` without `-quit`/`-executeMethod`) + a file or CLI bridge | boot 5-20 s once, then 0.1-0.5 s per call; holds the project lock and a licence seat |
+| Human's editor has the project open | Unity CLI/pipeline or an MCP server into that editor | CLI `eval` 0.03-0.15 s after a 0.5-1.1 s first call |
+| Editor holds the project, nothing answers | blocked: check Safe Mode and sandboxed loopback, then ask the human | - |
+- Never hand-edit `.unity`/`.prefab`/`.asset` YAML while an editor holds the project: wrong fileIDs,
+  invisible until reimport. "Can't connect" does not prove the editor is closed.
+- Named jobs (static methods, committed) for anything repeated; `eval` only to explore.
+
+## Unity CLI + `com.unity.pipeline` (beta/experimental, fast-moving)
+- Install the package BEFORE the editor opens the project (server starts with the editor):
+  `unity pipeline install --project-path <P> --non-interactive`. The official installer edits shell
+  profiles and PATH; ask the human before installing (verify: Windows installer path).
+- Commands (`unity command --format json`): scenes, gameobjects, prefabs, scripts, assets,
+  materials, animation, baking, build, tests, capture, settings, packages, `wait_for`, `batch`
+  (transactional, `$0.path` refs), `eval` / `eval_file` / `run_script` (in-memory compile, no domain
+  reload), `screenshot`, `get_performance_stats`, `audit` (Project Auditor).
+- Rules: branch on `success` + exit code, never on `data`; always `--project-path` when several
+  editors may run (`AMBIGUOUS_EDITOR` lists candidates); `unity test` exit 8 = failing tests (do not
+  retry), 6 = no verdict (retry). Each CLI run sends one anonymous telemetry ping; set
+  `UNITY_NO_CONSENT_PROMPT`, `UNITY_NO_UPDATE_CHECK`, `UNITY_NO_CRASH_REPORT`, `UNITY_NO_PAGER`.
+- `capture_game_view` misses Screen Space Overlay UI and falls back to a whole-desktop screenshot when
+  a modal blocks the main thread: reject such frames.
+- Claude Code wiring: `claude mcp add unity -- <path to unity> mcp --project-path "<P>"` (verify; it
+  changes the human's MCP config: ask first).
+
+## When nothing answers
+1. Safe Mode: compile errors boot the editor without packages (pipeline and bridges down). Grep the
+   narrowest log for `error CS[0-9]{4}|Scripts have compiler errors`; fixing the `.cs` is the one
+   case where editing files under an open editor is right; then ask the human to restart it.
+2. Sandboxed shell blocking loopback looks exactly like "no editor": say so, ask; never silently start
+   a second headless editor to approximate a live change.
+3. Stop editors by the PID you started; never by process name.
 
 ## Batch-mode CLI (no GUI)
 - Editor binary (Hub default): Windows `C:\Program Files\Unity\Hub\Editor\<ver>\Editor\Unity.exe`;
@@ -104,3 +141,5 @@ grep -E "error CS[0-9]+|Scripts have compiler errors" build/compile.log
 - Unity Manual 6.3: Log files https://docs.unity.com/en-us/engine/6000.3/manual/get-started/project-configuration/log-files
 - Unity Manual: Build from the command line https://docs.unity.com/en-us/engine/current/manual/building-and-publishing/build-command-line
 - Unity Manual: Editor command line arguments https://docs.unity3d.com/Manual/EditorCommandLineArguments.html
+- Unity MCP overview (deprecation notice, AI Assistant 2.18) https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.18/manual/integration/unity-mcp-overview.html
+- scenario-labs/skills (MIT), scenario-unity-expert live-channels and traps (measured timings, 2026-09) https://github.com/scenario-labs/skills

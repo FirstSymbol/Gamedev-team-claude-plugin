@@ -41,6 +41,13 @@ public sealed class GameLifetimeScope : LifetimeScope {
 | Message bus (MessagePipe, custom) | decoupled modules, many publishers | overuse = invisible control flow |
 | Reactive (R3/UniRx) | UI binding, streams | learning curve; dispose subscriptions (`AddTo(this)`) |
 | Direct interface call | clear owner relationship | fine — prefer it when coupling is legitimate |
+| UnityEvent | rare designer-wired responses | serialized hard refs resolved by method name; 0 B per invoke after warm-up (measured) |
+- Event channels: iterate listeners BACKWARDS (a self-removing listener skips the next otherwise);
+  ship a debug plan: listener count, a log toggle, a `RaiseDebug()` callable from tests/editor.
+- Composition root runs first: `[DefaultExecutionOrder(-1000)]` on the bootstrap/LifetimeScope
+  (without it a consumer's `Awake` found no service, measured) and fails loudly on missing config.
+- Every prefab must run alone in an empty scene (no hidden dependency on scene singletons): one
+  PlayMode test per key prefab.
 
 ## State management
 - Game flow: explicit state machine (`IState { Enter; Tick; Exit }`) owned by a plain class;
@@ -51,6 +58,13 @@ public sealed class GameLifetimeScope : LifetimeScope {
 ## Data with ScriptableObjects
 - Static config (items, levels, balance tables) → SO assets; runtime state → plain C# objects.
 - Never mutate SO assets at runtime in builds expecting persistence (edits persist in Editor only).
+  Measured on 6.3: a Play-mode write lives only in Editor memory (`IsDirty` false, `.asset` unchanged
+  even after `SaveAssets`), so a file-hash test never catches it; guard in the playing process
+  (snapshot SO values before Play, compare after). Builds restart from the baked value every launch.
+- Runtime modifiers apply to a struct copy of the SO data (`var stats = config.Stats;`).
+- Session state kept in an unreferenced SO resets after a scene load in builds: keep it referenced
+  or hold it in C#. Live registries = runtime sets (objects register in `OnEnable`), not scene searches.
+- Enums only for sets fixed "by some law"; categories designers extend become SO assets.
 - Large tables: import from CSV/Sheets via editor tool into SOs; keep source of truth explicit.
 - Use `[CreateAssetMenu]`, validation in `OnValidate`, and unique IDs (string/GUID) not list indices.
 
@@ -73,6 +87,10 @@ public sealed class GameLifetimeScope : LifetimeScope {
 ## Save/load
 - Versioned DTOs (`saveVersion` int + migrations), never serialize MonoBehaviours directly.
 - Write to temp file then atomic replace; `Application.persistentDataPath`; handle corrupt files.
+- Save ids, not object references; keep a backup of the previous file; tests: EditMode round trip,
+  corrupt-file fallback, v1 → vN migration; persistence claims proven by running a built player twice.
+- Renamed `[SerializeReference]` classes need `[MovedFrom]` in the same change (entries load as null
+  otherwise); `[Serializable]` on every such type (required from 6.4).
 - Server-authoritative economies: client save is cache only (see `studio:domain-f2p-liveops`).
 
 ## Shared code with .NET backend
@@ -92,6 +110,9 @@ Assets/_Project/
   Tests/PlayMode (Game.Tests.PlayMode.asmdef)
 ```
 - Dependencies point inward (Features → Core, never Core → Features). Cycles = compile error.
+- Core asmdef with `noEngineReferences: true` holds rules testable in milliseconds. A runtime asmdef
+  referencing an editor asmdef compiles in the Editor and fails the player build (measured): check
+  the asmdef graph in CI.
 - Split asmdefs to cut iteration time; don't over-split (< ~20 lines each is noise).
 
 ## Sources
@@ -102,3 +123,5 @@ Assets/_Project/
 - Unity Manual: Object pooling API https://docs.unity3d.com/ScriptReference/Pool.ObjectPool_1.html
 - Unity Manual: Configurable Enter Play Mode https://docs.unity3d.com/Manual/configurable-enter-play-mode.html
 - Unity forum: CoreCLR, Scripting and .NET update, October 2026 (7.0 alpha still .NET Std 2.1 / C# 9) https://discussions.unity.com/t/coreclr-scripting-and-net-update-october-2026/1738338
+- scenario-labs/skills (MIT), scenario-unity-architecture (measured on 6000.3.21f1) https://github.com/scenario-labs/skills
+- Unity: Organizing your project https://unity.com/how-to/organizing-your-project

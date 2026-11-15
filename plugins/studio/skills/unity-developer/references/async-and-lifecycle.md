@@ -75,6 +75,11 @@ public sealed class LootPopup : MonoBehaviour {
   awaits that don't take tokens (e.g. Addressables handles, Tasks from SDKs).
 - After an await, the object may be destroyed: re-check `this == null` (Unity null) before touching it
   if no token was used.
+- Awaits survive `Destroy` and Play exit: a token-less 0.02 s Awaitable loop ticked 13-14 more times
+  in the 0.3 s after `Destroy` (measured, 6000.3.21f1). Every await has an owner token:
+  MonoBehaviours `destroyCancellationToken` (linked with `Application.exitCancellationToken` when IO
+  must also stop at exit), plain C# services `Application.exitCancellationToken`.
+- A `Task` continuation started on the main thread resumes on the next `Update` (33 ms at 30 fps).
 
 ## Threading rules
 - `UnityEngine.Object` APIs, `transform`, `GameObject`, `Component`, `Physics` queries, most
@@ -89,6 +94,9 @@ public sealed class LootPopup : MonoBehaviour {
   use threads. Design async code to degrade.
 - `SynchronizationContext` in Unity = main-thread `UnitySynchronizationContext`; `ConfigureAwait(false)`
   on a Task drops you on a thread pool thread - don't touch Unity API after it.
+- Release players skip the main-thread check: off the main thread a development player threw on
+  `persistentDataPath`, `Time.time`, `transform` and `new GameObject`; the release player threw
+  nothing (undefined behaviour, measured). Smoke-test threaded code in a DEVELOPMENT build.
 
 ## Domain reload & Enter Play Mode Options
 - Fast Enter Play Mode (default "Reload Scene only" = no domain reload) is the default from Unity 6.6
@@ -105,6 +113,12 @@ static void ResetStatics() { s_Score = 0; s_OnWin = null; }
     CoreCLR update) designed to survive the CoreCLR move (verify: exact names in 6.5+ Script Reference).
 - Scene Reload disabled: scene objects are not recreated - non-serialized/runtime state may
   persist; test both settings if the project toggles them.
+- Measured with domain reload off: a static counter read 2 and a static event had 2 subscribers in
+  Play session 2. Unregister static handlers on `EditorApplication.playModeStateChanged` ==
+  `ExitingPlayMode` AND reset values at `SubsystemRegistration`; prove it with a test that enters
+  Play twice and compares watched values. A script change still reloads the domain.
+- `Object.Destroy` on 6000.3.21f1 calls `OnDisable` on every descendant, then `OnDestroy` (docs say
+  direct children only before 6.4): unregister in `OnDisable` and again, idempotently, in `OnDestroy`.
 - CoreCLR (6.7 experimental player, Unity 7.0 editor — formerly announced as 6.8) replaces domain reload with finer-grained code
   reload - code that resets statics explicitly is future-proof.
 - Third-party packages relying on statics: test with domain reload off before enabling project-wide.
@@ -152,3 +166,5 @@ static void ResetStatics() { s_Score = 0; s_OnWin = null; }
 - Scripting API: JsonUtility.FromJson (background threads) https://docs.unity.com/en-us/engine/current/script-reference/unityengine/jsonutility/fromjson
 - Unity forum: CoreCLR, Scripting and ECS status update (March 2026) https://discussions.unity.com/t/coreclr-scripting-and-ecs-status-update-march-2026/1711852
 - UniTask (Cysharp) https://github.com/Cysharp/UniTask
+- Unity Manual 6.3: Domain reloading https://docs.unity3d.com/6000.3/Documentation/Manual/domain-reloading.html
+- scenario-labs/skills (MIT), scenario-unity-architecture lifecycle and threading tests https://github.com/scenario-labs/skills

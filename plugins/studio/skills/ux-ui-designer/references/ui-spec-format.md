@@ -121,7 +121,7 @@ State definitions (spec only those that apply, but consider all):
 | Topic | Decide and write |
 |---|---|
 | UI system | uGUI (default runtime per Unity 6.3 docs; needed for Animator/Timeline keyframed UI, in-scene authoring) vs UI Toolkit (multi-resolution menus/HUDs, data binding, USS styling, world-space in recent 6.x) |
-| Scaling | uGUI Canvas Scaler "Scale With Screen Size", reference resolution, Match 0-1 (0.5 typical; portrait games favor width=0) ; UI Toolkit PanelSettings Scale Mode equivalent |
+| Scaling | uGUI Canvas Scaler "Scale With Screen Size", reference resolution, Match 0-1 (0.5 typical; portrait games favor width=0 with a portrait reference; field numbers in references/unity-ui-field-rules.md) ; UI Toolkit PanelSettings Scale Mode equivalent |
 | Anchors | per element: anchor preset + pivot; stretch for bars, corner anchors for HUD widgets |
 | Safe area | `Screen.safeArea` applied to a root `RectTransform`/VisualElement, re-applied on orientation change |
 | Text | TextMeshPro (in `com.unity.ugui` 2.0+ since 2023.2) or UI Toolkit TextCore; SDF font assets; fallback chain for CJK/Cyrillic/emoji; avoid Auto Size in lists (perf); RTL: TMP lacks bidi/shaping (plugin, e.g. RTLTMPro), UI Toolkit Advanced Text Generator supports RTL (Unity 6.0+) |

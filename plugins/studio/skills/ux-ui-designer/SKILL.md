@@ -33,6 +33,7 @@ that engineers build it without guessing.
 - HUD, menus, shop, rewards → references/game-ui-patterns.md, references/ui-spec-format.md
 - FTUE, tutorial, onboarding → references/cognition-and-onboarding.md, references/ux-process.md
 - Accessibility audit, settings menu → references/accessibility.md, references/game-ui-patterns.md
+- Unity implementation notes, scaling, layers/focus, Unity UI review → references/unity-ui-field-rules.md, references/ui-spec-format.md
 
 ## Procedure
 1. Frame: user goal, business goal, platforms, inputs, aspect ratios, locales. Missing
@@ -88,6 +89,7 @@ that engineers build it without guessing.
 - references/accessibility.md — a11y requirements, settings menu, WCAG, EAA.
 - references/ui-spec-format.md — spec format, tokens, implementation notes, Figma, mockups.
 - references/cognition-and-onboarding.md — FTUE/tutorials, affordances, UX laws.
+- references/unity-ui-field-rules.md — Unity 6.3 system choice, scaling/touch size, layers, focus, text, UI review.
 - references/learning-sources.md — free docs/talks/tools to study or cite.
 - templates/screen-spec.md — copy for each new screen spec.
 - Engine UI facts (uGUI vs UI Toolkit, TMP) → studio:stack-unity (input-and-ui).

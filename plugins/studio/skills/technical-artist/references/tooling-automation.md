@@ -59,6 +59,38 @@ print("\n".join(rows) or "OK"); sys.exit(1 if rows else 0)
 - Project Auditor (Unity 6 module) for settings/shader/texture diagnostics; Addressables Build Report for duplicates.
 - Shader variants: build log "Compiled shader ... variants"; `IPreprocessShaders` logging to CSV to find explosions.
 
+## Import rules that stay deterministic (6.3 Manual; Abud Chavez, Unity; measured by scenario-labs, macOS)
+- Set importer settings in `OnPreprocess*` (Postprocess is too late for settings); bump
+  `GetVersion()` on every postprocessor code change; declare config inputs before reading them
+  (`context.DependsOnSourceAsset`); no clocks, no dictionary/HashSet order, no asset writes inside callbacks.
+- A version bump or a new postprocessor reimports EVERY asset of that importer type, packages
+  included (one do-nothing texture postprocessor bump: 1,513 textures, 17 s). Keep non-import keys
+  (validation thresholds) in a separate file or every governed asset reimports when they change.
+- Prove it before trusting a shared cache/Accelerator/CI: `Unity -batchmode -projectPath . -consistencyCheck`
+  (12,184 assets in 23.5 s; flags non-deterministic importers).
+- One AssetDatabase batch per stage: `AssetDatabase.StartAssetEditing()` / `StopAssetEditing()` in
+  `try/finally` (else a frozen database), `SaveAndReimport`/`ImportAsset` inside it (195 FBX remaps
+  19.0 s one by one vs 5.1 s batched). Count imports with
+  `UnityEditor.Experimental.AssetDatabaseExperimental.counters`, not the log.
+- Same `-buildTarget` on every CI stage, tests included: build target is an import dependency (a
+  stage on another target reimported 1,717 assets in 52 s). Switching target inside a batch job does nothing.
+- Editor edits count only through serialization: `Undo.RecordObject` on the exact component
+  (`go.transform`, not `go`), `PrefabUtility.RecordPrefabInstancePropertyModifications` for prefab
+  instances, `EditorUtility.SetDirty` for ScriptableObjects. A rerun of the pipeline must rewrite 0
+  files (`git status` clean).
+- Duplicate asset names in a drop: reject every copy and ask; never resolve by order.
+
+## Content rules as tests
+- One parametric Edit Mode test case per asset (texture size cap, vertex budget, material set,
+  naming), category e.g. `PipelinePreBuild`, run in a pre-build callback; ~800 cases ran in 10-16 s.
+- Any logged error fails a test unless `LogAssert.Expect`-ed (import errors from a reimport too).
+  Never pass `-quit` with `-runTests`; use absolute result paths. `IPreprocessBuildWithContext` also
+  fires for AssetBundle builds: filter with `BuildPipeline.isBuildingPlayer`.
+- Addressables packing (layout owned with unity-developer): group by loading condition, not folder;
+  place shared dependencies explicitly (unassigned ones, even URP `Lit.shader`, are copied into every
+  bundle); build layout check `duplicated assets == 0`; a build scene hard-referencing Addressable
+  content loads it twice.
+
 ## Presets & Preset Manager
 - Create presets from a correctly configured importer (Inspector → preset icon → Save current to...).
 - Preset Manager → add default per importer type with filter (folder/glob) - e.g. UI textures, normal maps,
@@ -73,6 +105,8 @@ print("\n".join(rows) or "OK"); sys.exit(1 if rows else 0)
   importer `bakeAxisConversion = true`. One shared preset, measured in Unity 6.3 LTS (scale 1, correct facing):
   `studio:blender-mcp` (export-verify); never mix `FBX_SCALE_UNITS` into it. `bake_space_transform` is
   experimental and "known to be broken with armatures/animations" - set False for rigs.
+- Other sources recommend Blender "FBX All + Apply Transform" (scenario-labs pipeline skill); our
+  measured preset above (G-125) stays authoritative - prove any change with an import test first.
 - Maya/Max: FBX presets checked into repo; 1 unit = 1 cm in Maya → set FBX/importer scale consistently.
 - Naming conventions (enforced by validator):
 | Asset | Pattern |
@@ -110,3 +144,7 @@ print("\n".join(rows) or "OK"); sys.exit(1 if rows else 0)
 - Blender Python API (5.2): export_scene.fbx https://docs.blender.org/api/current/bpy.ops.export_scene.html
 - Unity Manual 6.6: Filter default preset assets https://docs.unity.com/en-us/engine/6000.6/manual/assets-and-media/presets/default
 - Unity e-book: Version control and project organization best practices https://unity.com/resources/version-control-project-organization-best-practices-ebook
+- Unity Manual 6.3: Customizing the AssetDatabase workflow https://docs.unity3d.com/6000.3/Documentation/Manual/AssetDatabaseCustomizingWorkflow.html
+- Unity Manual 6.3: Editor command line arguments (`-consistencyCheck`) https://docs.unity3d.com/6000.3/Documentation/Manual/EditorCommandLineArguments.html
+- Addressables 2.9: Memory management https://docs.unity3d.com/Packages/com.unity.addressables@2.9/manual/memory-assets.html
+- scenario-labs Unity expert skills (MIT), scenario-unity-pipeline-automation https://github.com/scenario-labs/skills
