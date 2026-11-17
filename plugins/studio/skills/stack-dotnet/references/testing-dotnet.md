@@ -88,6 +88,15 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime 
   `--mutate "src/Economy/**/*.cs"` and `--since:main` for PR-only runs.
 - Thresholds in `stryker-config.json` (`high: 80, low: 60, break: 50` as a start); target domain/economy code, not controllers/DTOs.
 - Surviving mutants = missing assertions; fix tests, don't chase 100%.
+- Manual mutation for "tests prove X" claims: flip each check/verdict, watch a test go red, revert;
+  pick inputs where the mutant differs (e.g. bounds near 2^31 for modulo rejection). Disable a rule
+  via a non-constant switch (`cond && Mut.Off`), never `if (false)`: warnings-as-errors turns the
+  unreachable code into a build error that reads as a kill. A survivor because another check
+  already rejects the input marks a redundant check: delete it.
+- Judge runs by the summary counts (failed, total vs expected), never by exit code alone.
+- Golden files: pin hashes on frozen inputs and commit the fixture's generator beside it; hash
+  "variety" with header fields (seed, difficulty) zeroed; re-pin catalog/data and code changes
+  separately so a code change cannot hide behind a data edit.
 
 ## Other useful tests
 - Architecture rules: NetArchTest.Rules / ArchUnitNET (e.g. Domain must not reference EF Core).

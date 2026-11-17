@@ -61,6 +61,24 @@ Must-have scenarios:
 - [ ] Host/session-owner leaves (listen/DA): defined behavior (migration or clean end).
 - [ ] Protocol version mismatch → clean rejection message.
 - [ ] Server tick p99 under max players with bots stays within budget.
+- [ ] Clients started long before the host: no clock floor before the first host time sample;
+  an empty host sample (n = 0) never ends a window or hold.
+- [ ] Repeat start/ready sends in the approval-to-sync window never reset a recorded Ready;
+  info-only notes are flagged on the wire and never build state.
+- [ ] Earned rewards survive the fastest legit path: restart/rejoin under a rate limit (a late check
+  spends the token), and a settled duplicate is republished to a new session's result screen.
+
+## Harness and smoke evidence (field rules)
+- Each drill logs its precondition (offset, target in reach); events whose precondition failed are
+  printed as harness misses, never counted for or against the AC. Keep a negative-control log
+  that must fail the gate.
+- Summary checkers: grep the emitting code for every asserted marker (absence guards too) and
+  build fixtures from real log lines; match exceptions by the `<Type>Exception:` line start.
+- Run a new regression test on the old code first; it must go red, else it proves nothing.
+- Harness sessions: latch the end reason from the phase-change event (not a one-frame phase poll),
+  exit with a final code, stop at once on a host reject, bound retries by one total deadline.
+- Before a gate run: dry-run every leg's argument guards, check summaries for stub markers; classify
+  a red leg by its first failing stage (damage dealt, wall hits), not downstream result lines.
 
 ## Desync detection (lockstep/rollback and shared-sim stacks)
 - Hash critical state every N ticks (e.g. FNV-1a/xxHash over positions, HP, RNG state in fixed order);

@@ -77,6 +77,9 @@ public sealed class GameLifetimeScope : LifetimeScope {
 - Camera/aspect changes: measure gameplay-relevant visibility at the narrowest and widest
   supported aspects vs the old baseline; never reduce it without a design decision.
 - Builder/generator batch runs churn unrelated assets: revert those; commit the scene + prefabs of one run together.
+- Pooled/hidden views: cache render state (property-block tint, renderer enabled) per model or
+  renderer and restore each one's own value; skip renderers a self-timed effect (muzzle flash) owns;
+  never one view-wide flag or a snapshot taken mid-effect.
 
 ## Platform and module guards
 - Platform code behind `#if UNITY_ANDROID`/`UNITY_IOS`/…; IL2CPP-safe (no unpreserved reflection:
@@ -89,6 +92,13 @@ public sealed class GameLifetimeScope : LifetimeScope {
 - Write to temp file then atomic replace; `Application.persistentDataPath`; handle corrupt files.
 - Save ids, not object references; keep a backup of the previous file; tests: EditMode round trip,
   corrupt-file fallback, v1 → vN migration; persistence claims proven by running a built player twice.
+- Corrupt = parse/format failure only. IO/permission errors (file locked by a second instance, ACL)
+  → retry 3x, then "unavailable": in-memory session, persistence off, files untouched (treating them
+  as corrupt rolled progress back to the backup). Test: hold the file with `FileShare.None`.
+- Newer schema than this build reads → read-only, never quarantine or replace. Tightened validation
+  limits degrade old values at read (drop + note), never throw from the reader.
+- Persisting services never throw save IO into gameplay after mutating state: dirty flag, retry on
+  the next change, flush on quit. Dev/cheat tools write only a sandbox profile dir or no-persist session.
 - Renamed `[SerializeReference]` classes need `[MovedFrom]` in the same change (entries load as null
   otherwise); `[Serializable]` on every such type (required from 6.4).
 - Server-authoritative economies: client save is cache only (see `studio:domain-f2p-liveops`).

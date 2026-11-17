@@ -139,7 +139,9 @@ app.MapHealthChecks("/health/ready", new() { Predicate = r => r.Tags.Contains("r
   Authorization → RateLimiter → OutputCache → endpoints. Docs constraints: CORS before auth and caching;
   RateLimiter after Routing for endpoint policies (template puts it right after Routing; keep it after auth when partitioning by user).
 - CORS: explicit origins for the admin panel; never `AllowAnyOrigin` with credentials.
-- Timeouts: `AddRequestTimeouts()` + `.WithRequestTimeout(...)`; pass `HttpContext.RequestAborted` downstream.
+- Timeouts: `AddRequestTimeouts()` + `.WithRequestTimeout(...)`; pass `HttpContext.RequestAborted`
+  downstream for reads and idempotent work, never into wallet/payment calls or rollbacks once money
+  moves: use a server-owned timeout and treat a cancelled call as an unknown outcome (reconcile).
 - JSON: `ConfigureHttpJsonOptions` (web defaults: camelCase, case-insensitive read); enums as strings
   via `JsonStringEnumConverter` consistently across all clients; source-gen `JsonSerializerContext` for AOT.
 - Antiforgery: `AddAntiforgery()`; minimal APIs validate it automatically for form-bound endpoints; cookie-auth JSON APIs need SameSite + CSRF token/custom header.

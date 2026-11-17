@@ -6,7 +6,7 @@ description: Shared rules for driving the owner's live apps via MCP (Unity edito
 Mission: use the owner's open apps through MCP only when they hold THIS project, change only
 what is yours, prove every change, and fall back to text artifacts when a server is missing.
 Preloaded by technical-artist, ux-ui-designer, art-director, unity-developer, level-designer,
-qa-engineer. Blender work: `studio:blender-mcp` rules apply on top of these.
+qa-engineer, tripo-creature-artist. Blender work: `studio:blender-mcp` rules apply on top of these.
 
 ## Key concepts
 - Access: an agent without a `tools:` line inherits the session's MCP tools; `disallowedTools`
@@ -70,6 +70,7 @@ qa-engineer. Blender work: `studio:blender-mcp` rules apply on top of these.
 |---|---|---|
 | Unity scene, prefab, editor tooling, console | unity-developer | qa-engineer reads + captures repro evidence |
 | Unity greybox scenes | level-designer | unity-developer builds tooling |
+| Tripo web studio in the owner's Chrome | tripo-creature-artist | others never drive it |
 | Unity URP materials, lighting, import checks | technical-artist | art-director reviews captures |
 | Figma frames, components, tokens | ux-ui-designer | art-director reviews; developers read only |
 | Blender assets, rigs | blender-mcp-artist / blender-mcp-animator | technical-artist, art-director `look` only |

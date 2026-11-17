@@ -36,7 +36,8 @@ pipeline that look right and stay inside measured budgets.
 - Render pipeline features → studio:stack-unity (rendering-and-pipelines)
 
 ## Procedure
-1. Read handoff, brief, scan; confirm render pipeline, Unity version, tiers (no scan → `scan_unity_project.py`).
+1. Read handoff, brief, scan; confirm render pipeline, Unity version, tiers (no scan → `scan_unity_project.py`);
+   read the URP asset/renderer flags a spec or tool relies on, record requested vs effective (G-247).
 2. Budget first: write/update `tech-art-budget.md` (texture memory, tris, materials, particles,
    overdraw, lights/shadows per tier); agree with art-director and tech-lead-architect.
 3. Pick techniques per tier (Shader Graph/HLSL, Shuriken/VFX Graph, baked/realtime); note fallbacks.

@@ -45,6 +45,7 @@ roles link here instead of restating profiling, statistics or engine perf facts.
 - "Zero GC" or "N ms" claims in docs/specs need an automated test that would fail (allocation
   test with a control allocation, budget test); otherwise drop the claim. Count allocations with
   `ProfilerRecorder`/`Profiler` APIs: `GC.GetAllocatedBytesForCurrentThread` reads 0 on Unity Mono.
+  Judge early and late windows after a full warm-up; never pass on 1 clean retry (budgets-and-ci-gates).
 - Accepted misses go to a perf backlog (measured vs target, suspected cause); never silently
   relax a budget - budget changes need tech-lead-architect sign-off.
 - Engine facts stay in their homes: GC alloc fix table and Jobs basics in

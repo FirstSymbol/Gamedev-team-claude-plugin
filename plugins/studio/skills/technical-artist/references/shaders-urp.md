@@ -133,6 +133,11 @@ Shader "Game/UnlitTint" {
 - [ ] Mobile tier: half precision, ≤ N samples, no clip on big surfaces, cheap transparent path.
 - [ ] Warmup collection updated after adding shaders/materials used in gameplay.
 - [ ] Fallback for unsupported platforms (e.g. no compute → simpler path).
+- [ ] Every pass force-compiled (`ShaderUtil.CompilePass`) before trusting a batch check: missing
+      includes (`Color.hlsl` for `LinearToSRGB`) and functions reading `#if`-trimmed interpolators fail
+      only in some passes, sometimes with zero messages (G-248).
+- [ ] Vertex-colour masks: the importer guarantees the stream (fill zeros + warn, validator flag); a
+      new channel layout is diffed against shader, importer, tests and DCC scripts first (G-243).
 
 ## Sources
 - Unity e-book: Create popular shaders and visual effects with URP (Unity 6) https://unity.com/resources/create-shaders-visual-effects-urp-unity-6
@@ -146,3 +151,4 @@ Shader "Game/UnlitTint" {
 - Unity Manual 6.3: Shader variant stripping https://docs.unity3d.com/6000.3/Documentation/Manual/shader-variant-stripping.html
 - Unity blog (Carotenuto 2024): Shader variants optimization and troubleshooting https://unity.com/blog/engine-platform/shader-variants-optimization-troubleshooting-tips
 - scenario-labs Unity expert skills (MIT), scenario-unity-shaders https://github.com/scenario-labs/skills
+- Pack lessons G-243, G-248 (`lessons/technical-artist.md`)

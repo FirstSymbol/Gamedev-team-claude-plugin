@@ -17,7 +17,7 @@ marketplace/CC0 import that must become a budgeted game asset. Case lessons: ite
 | Wrong scale/orientation | scale to the spec's measured size (one known dimension), base on z = 0, apply transforms |
 | Duplicate vertices, cracks | Merge by Distance (0.1-1 mm at prop scale), print merged count |
 | Floaters, dust, scanned ground | delete islands below N faces / outside the object mask; trim flat up-facing slabs near z = 0 (G-151) |
-| Holes | `bmesh.ops.holes_fill` for small boundaries; cap big ones with a plane and bake; report what was capped |
+| Holes | `bmesh.ops.holes_fill` for small boundaries; cap big ones with a plane and bake; report what was capped. Repairs run on a copy, kept only if non-manifold/open counts and UV area sum do not get worse (filled faces get junk UVs: leave UV'd sheets open); list each accepted non-manifold edge with location and visibility (G-225) |
 | Non-manifold, self-intersections | voxel remesh a copy (voxel >= half the smallest wanted feature) as the bake source |
 | Huge input (millions of tris) | numpy vertex clustering or Decimate Collapse on a copy; Collapse stalls ~45 % on non-manifold AI meshes (G-149) |
 | Flipped normals | recalc outside; for open scans check per-island orientation |
@@ -29,6 +29,13 @@ game` → `make_lods.py --cleanup` → `sculpt_ops.py remesh=<size>` (garbage to
 
 ## Build the low and bake
 - Low poly by method from retopology-lod.md (static: decimate to budget; deforming: retopo).
+- Detailed generated mesh: per-region tri budgets, projected onto the raw high, gated per region; when
+  its detail is finer than the LOD0 edge, collapse a low-passed (Taubin) copy and bake detail from the
+  raw high - one global QEM pass folds it into shards (G-223). First measure what the stage can reach
+  (high→low floor at the budget, how far a filter moves the surface, a library option on a primitive)
+  and send gaps to the gate owner (G-224).
+- Check UV chart count and overlap before downsampling its texture or building LODs: sliver charts
+  (~1,000+) stall collapse at the seam limit; re-unwrap low-chart and rebake from the dense (G-226).
 - UV the low (uv.md); measure low → high distance for the cage (texturing-baking.md).
 - Bake high → low: normal (tangent), AO, and colour transfer (Cycles bake type Diffuse with only the
   Color pass, or Emit from an emission-wired copy of the scan material) into the low's UVs.
@@ -46,6 +53,11 @@ game` → `make_lods.py --cleanup` → `sculpt_ops.py remesh=<size>` (garbage to
 - Expect non-manifold shells, fused parts, ground slabs, symmetric-but-wrong backs: check all 4 sides.
 - Fit to reference silhouettes per view (IoU), warping along depth only (G-154); report IoU before/after.
 - Never pass shared arrays to in-place consumers (`torch.from_numpy` shares memory, G-152).
+- View-driven texturing (AI paint conditioned on a front image, recolor from a view mask): limit it to
+  texels facing and first hit by that camera (normal + depth), then check every other approved view;
+  front-only features get copied to the back (G-221).
+- Script-built part fitted to an import (lid, cover): fix the fit on the new part (tabs, skirts), never
+  fill the import; accept on an assembled ortho render, 0 px gap, open edges 0 (G-222).
 - Generation costs the human's credit: explicit go each time.
 
 ## Done for a scan/AI asset
@@ -59,5 +71,5 @@ game` → `make_lods.py --cleanup` → `sculpt_ops.py remesh=<size>` (garbage to
 - https://www.adobe.com/learn/substance-3d-designer/web/the-pbr-guide-part-2 (albedo ranges, no baked light)
 - https://docs.blender.org/manual/en/latest/modeling/meshes/retopology.html (voxel remesh limits)
 - https://docs.blender.org/manual/en/latest/render/cycles/baking.html (Selected to Active, cage)
-- Pack lessons G-105, G-149, G-151 to G-156
+- Pack lessons G-105, G-149, G-151 to G-156, G-221 to G-226
 - https://github.com/EL4CTEO/blender-skills (MIT; AI/downloaded asset cleanup recipe)

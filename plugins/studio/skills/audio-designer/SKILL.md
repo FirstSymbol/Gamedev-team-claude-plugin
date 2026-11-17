@@ -30,7 +30,7 @@ legible in busy multiplayer moments, within budget and licences.
 ## Read before you work
 - Event list → templates/sound-spec.md, references/worked-event-spec.md, references/audio-systems.md
 - Sound recipe/sourcing → references/sound-design.md, references/audio-build-tool.md,
-  references/libraries-recording.md
+  references/libraries-recording.md (+ references/audio-systems.md for weapons, footsteps, impacts)
 - Mix spec → references/unity-mixer-spatial.md, references/runtime-variation-voices.md,
   references/mix-loudness-accessibility.md
 - Music plan → references/music-adaptive.md (+ references/middleware.md if FMOD/Wwise)

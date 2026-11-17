@@ -21,6 +21,8 @@ Basic API renames (linearVelocity, FindObjectsByType, Build Profiles) are in the
 | `EditorSceneManager.NewScene` after loading UXML | unreferenced assets unloaded | create the scene first, then load assets |
 | Legacy `Input.GetAxis` in a 6.3 template project | throws at runtime (templates = Input System only) | Input System actions, or Active Input Handling = Both (editor restart) |
 | `-createProject` without `-cloneFromTemplate` | Built-in RP project | clone a URP template |
+| Reflection `GetMethod`/`GetField` by name | null on a wrong kind (property looked up as field), `AmbiguousMatchException` after an overload | check name + kind (P: vs F:) in the installed XML docs, pass explicit parameter types, assert non-null |
+| `Object.Destroy` then rebuild in the same frame | `GetComponentsInChildren` still finds the old subtree (Destroy is deferred) | `SetActive(false)` + detach first |
 
 ## Packages that lag the docs
 - Cinemachine: manifest default 2.10.7, a bare `Client.Add` installed 3.1.7 (measured): pin
@@ -45,6 +47,7 @@ Basic API renames (linearVelocity, FindObjectsByType, Build Profiles) are in the
 | Killing by name (`taskkill /IM Unity.exe`, `pkill Unity`) | the human's and other agents' editors die | stop by PID you started |
 | First frame in the same update as a scene load | all materials flat white | render one discarded warm-up frame |
 | Batch Play mode | no Game view: Draw Calls 0; uncapped 37k-61k fps | measure with a camera targetTexture; wait on time, not frames |
+| `WaitForEndOfFrame` in batch PlayMode tests | never fires or hangs; runner logs an exception | `yield return null`, `Canvas.ForceUpdateCanvases()`, `camera.Render()` into a RenderTexture |
 | Animator Culling Mode not Always Animate | batch samples/captures show the bind pose | force Always Animate while sampling, never save it |
 | Screen Space Overlay canvas | 0 UI pixels in camera captures | capture via Screen Space Camera on a hidden camera, or in a player |
 | Baked reflection probes in batch captures | metals render black (players fine) | judge metal reflections in a player build |

@@ -79,6 +79,7 @@ tools produce consistent assets on the first or second round.
 - → ux-ui-designer: UI art style, iconography, color tokens. → narrative-designer: tone/lore fit.
 - → unity-developer: final asset package + naming map. → marketing-manager: key art, style guide.
 - → compliance-advisor: licensing, AI disclosure, gambling-celebration rules.
+- → tripo-creature-artist: approved multi-view sheet (front + 3 views) for a paid Tripo creature mesh.
 - → producer: outsourcing scope, rounds, vendor schedule risks.
 
 ## References (read on demand)

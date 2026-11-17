@@ -67,12 +67,20 @@ static object s_Sink;                                  // keeps the control allo
     yield return null;                                 // warm-up frame
     long quietest = long.MaxValue;
     for (int i = 0; i < 5; i++) { _view.Tick(); yield return null; quietest = Math.Min(quietest, rec.LastValue); }
-    Assert.That(quietest, NUnit.Framework.Is.EqualTo(0));   // quietest window: Editor noise excluded
+    Assert.That(quietest, NUnit.Framework.Is.EqualTo(0));   // quietest early window; judge a late window too (below)
 }
 ```
 - `Is.Not.AllocatingGCMemory()` checks the main-thread delegate only; frame-level tests catch
   allocations from callbacks, coroutines and Unity internals.
 - `GC.GetAllocatedBytesForCurrentThread` reads 0 on Unity Mono: never use it as the probe.
+- Frame-level judging (field-measured): one frame flakes on Editor allocation chunks (2.9-5.3 KB);
+  a min over ALL frames passed an allocation injected late. Judge the min of an early AND a late
+  window plus the work call's own bytes; for in-call bytes use a main-thread-only counter
+  (`Recorder.Get("GC.Alloc")` + `FilterToCurrentThread()`), since other-thread noise lands in the frame total.
+- Never pass a gating allocation test on 1 clean retry out of N (an intermittent alloc then slips
+  through at p^N): attribute each retried failure to proven noise or require a majority of clean runs.
+- Warm-up covers the full measured motion/input pattern; first-use logging or lazy init in the hot
+  path otherwise fails the first measured frame.
 - Also guard object size for hot per-object classes (references/memory-and-gc.md, IL2CPP 2 KB).
 
 ## Timing budget tests (noisy - design for it)

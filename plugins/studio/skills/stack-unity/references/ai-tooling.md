@@ -104,7 +104,16 @@ grep -E "error CS[0-9]+|Scripts have compiler errors" build/compile.log
 - Batch mode fails fast if the project is open in another Editor ("another Unity instance is
   running") - ask the human to close it or use MCP instead.
 - First run on a clean clone imports everything (`Library/` rebuild): minutes to hours; cache
-  `Library/` in CI keyed on `Packages/packages-lock.json` + editor version.
+  `Library/` in CI keyed on `Packages/packages-lock.json` + editor version. New local worktree: copy
+  `Library/` from an idle sibling on the same editor version (7 GB in ~2.5 min vs an hour-plus cold
+  import at Idle priority), then delete `Library/ScriptAssemblies`, `Bee`, `ScriptMapper` before the
+  first run (Git Bash robocopy: `MSYS_NO_PATHCONV=1`).
+- Windows PowerShell 5.1 wrappers around Unity.exe: take ONE string argument and split it inside
+  (`-File` binds an array or comma list as one value → a hidden non-batch editor that never exits);
+  keep paths with spaces out of nested argument strings; .NET Framework APIs only (no
+  `Process.Kill(true)`); never `2>&1` a native child under `$ErrorActionPreference = 'Stop'` (any
+  stderr line aborts); verify `HasExited` before reporting a timeout; a process tree built from parent
+  PIDs keeps a child only if it started after its parent (PIDs are reused).
 
 ## Logs
 | Log | Location |

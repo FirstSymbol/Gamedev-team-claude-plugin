@@ -140,6 +140,7 @@ static void ResetStatics() { s_Score = 0; s_OnWin = null; }
 | Jittery movement | physics in `Update` / transform set in `FixedUpdate` | forces in FixedUpdate, Rigidbody interpolation, camera in LateUpdate |
 | Background thread exception "can only be called from the main thread" | Unity API off-thread | `await Awaitable.MainThreadAsync()` before Unity calls |
 | Await hangs/throws randomly | awaited the same Awaitable twice | await once; wrap in Task for multiple consumers |
+| Same-frame rebuild finds the old children | `Object.Destroy` is deferred to end of frame | `SetActive(false)` + detach before `Destroy`; test the no-yield teardown→build path |
 
 ## Field rules (full form of SKILL.md Risks)
 - Threads with no WebGL path: use a thread only above a size threshold and behind a switch; every
@@ -152,6 +153,16 @@ static void ResetStatics() { s_Score = 0; s_OnWin = null; }
 - Animator vs gameplay states: allow each trigger from every state where code fires it; gate
   AnyState with not-dead (or use explicit transitions); test each trigger from each state.
 - State held twice (model + component): sync on every transition path, including restore and debug hooks.
+- Latches and caches: a shown/hidden latch or "had data" flag is re-derived in `OnEnable`/`Show`
+  (with an initialised flag, so a first empty tick still renders); per-session/per-mission latches
+  and "first X" baselines reset at that start, keyed to an owner living the whole session, never a
+  lifetime counter; track state edges in a step that runs in every state. An object that may start
+  inactive has not run `Awake`: subscribe lazily on first use.
+- State-change events: finish your own cleanup and derived data before raising them (handlers run
+  synchronously and may rebuild), or re-check a generation counter after the call.
+- Async engine jobs (NavMesh bake etc.): poll completion before ticking the timeout; timeouts use a
+  wall clock and end as Failed (drop a late completion); verify the result by a direct query (e.g.
+  `NavMesh.SamplePosition` at a spawn); free native data from a static drain that outlives the scene.
 - First-use hitches (IL2CPP type init, first material/Graphic): expose a warm-up API for loading
   screens or spread the work over the first frames; costly lookups (system fonts, files) only on a real miss.
 

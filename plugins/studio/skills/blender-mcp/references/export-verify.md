@@ -33,6 +33,11 @@ FBX_PRESET = dict(axis_forward="-Z", axis_up="Y", apply_unit_scale=True, apply_s
 - Prove it per project with the probe (`studio:technical-artist` (fbx-axis-probe)); technical-artist owns the importer side.
 - Reproducible FBX: pin the exporter timestamp and sort bmesh elements by geometry (G-128); then
   `--hash-check` (same sha256 on two runs) catches nondeterminism.
+- Prove it across two SEPARATE Blender processes writing to the same `--out` dir (`path_mode="STRIP"`
+  embeds the dir name): `io_scene_fbx` derives UIDs and the animated-wrapper order from Python's
+  per-process salted `hash()`, so an in-run double export matches while runs differ. Pin UIDs and
+  `ObjectWrapper.__hash__` to a stable digest (md5/sha1 of the name/key); sort faces after extrude ops
+  (side faces come in run-dependent order); hash verts, face sets and face order separately to find drift (G-212).
 - Rigged/animated assets extend the preset (ARMATURE, `bake_anim=True`, ...): skill
   `blender-mcp-animator` references/unity-export.md.
 - Units: Z-up, 1 unit = 1 m, transforms applied. Pivot rule per category in the naming spec
@@ -72,7 +77,9 @@ FBX_PRESET = dict(axis_forward="-Z", axis_up="Y", apply_unit_scale=True, apply_s
    8-bit PNG without re-applying sRGB (G-130).
 2. Pictures: black-fill silhouette at gameplay distance (4 sides), colour at near and far gameplay
    distances, close-ups at 3 m and 1 m, a human-height reference (1.8 m) in frame; zoom on facets,
-   seams, glow edges. Hide collider helpers before renders (G-129).
+   seams, glow edges. Hide collider helpers before renders (G-129). Own headless renders (not
+   `review_shots.py`): delete the factory Cube/Camera/Light, clear `hide_render` on collections you
+   render, re-look objects up by name after each render - else frames come out blank (G-227).
 3. Compare with the previous accepted iteration side by side (archived set): catches regressions
    from shared-library edits.
 4. Save evidence PNG/JSON under `.team/reports/art/<asset>/` with the iteration tag; label WIP (G-079).
@@ -84,7 +91,8 @@ FBX_PRESET = dict(axis_forward="-Z", axis_up="Y", apply_unit_scale=True, apply_s
 - https://docs.blender.org/manual/en/latest/advanced/command_line/arguments.html (`-b`, `--factory-startup`, `--python-exit-code`)
 - https://docs.unity3d.com/Manual/FBXImporter-Model.html (Bake Axis Conversion, Unity 6.3 LTS)
 - https://docs.github.com/en/repositories/working-with-files/managing-large-files/configuring-git-large-file-storage
-- Pack lessons G-079, G-125, G-126, G-127, G-128, G-129, G-130 (`lessons/technical-artist.md`)
+- Pack lessons G-079, G-125, G-126, G-127, G-128, G-129, G-130 (`lessons/technical-artist.md`);
+  G-212, G-227 (`lessons/blender-mcp-artist.md`)
 - https://github.com/scenario-labs/skills (MIT; dcc/blender/scenario-blender-export references/engines.md, Unity 6000.3 import measurements)
 - https://docs.unity3d.com/6000.3/Documentation/Manual/FBXImporter-Materials.html (Extract Textures)
 - https://docs.unity3d.com/6000.0/Documentation/Manual/importing-lod-meshes.html (LOD naming)

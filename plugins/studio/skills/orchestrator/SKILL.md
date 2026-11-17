@@ -48,6 +48,7 @@ Mission: turn a request into the smallest set of agent tasks that delivers it, k
 | Shaders, VFX, rendering perf, asset pipeline/import | technical-artist |
 | Specs + checks: creature, weapon/prop, environment kit, sound events/mixer | creature-designer / hardsurface-designer / environment-designer / audio-designer |
 | Live Blender: model/UV/bake/FBX; rig/skin/clips | blender-mcp-artist / blender-mcp-animator |
+| Paid Tripo web: creature views → quad FBX | tripo-creature-artist |
 | Unity C# client/gameplay code, editor tools, Unity tests | unity-developer |
 | ASP.NET Core / EF Core services, APIs, workers | dotnet-backend-developer |
 | Web admin panels, dashboards, web frontends | frontend-developer |
@@ -61,7 +62,7 @@ Mission: turn a request into the smallest set of agent tasks that delivers it, k
 | Live events, segmentation, live tuning, calendar | liveops-manager |
 | Privacy, store policy, loot boxes, gambling law, rating impact | compliance-advisor |
 | Docs, README, changelog, release notes, API docs | technical-writer |
-| No role fits: add a custom specialist | team-recruiter |
+| No role fits (table + `.team/roles.md` checked) | team-recruiter |
 | Retro, recurring agent mistakes, lessons → playbooks | team-coach |
 | Custom roles in `.team/roles.md` | `<role>` (no `studio:` prefix) |
 
@@ -74,8 +75,8 @@ Mission: turn a request into the smallest set of agent tasks that delivers it, k
 - Release (`/studio:release`): qa-lead gate + release-platform-manager checklist +
   compliance-advisor (if monetization/data/gambling) + marketing-manager.
 - Art asset: GD stats + art-director brief → creature/hardsurface/environment-designer spec →
-  blender-mcp-artist → blender-mcp-animator → technical-artist → unity-developer; designer
-  checks makers vs spec. One live-Blender driver at a time. Audio: AD → audio-designer → unity-dev.
+  (tripo-creature-artist →) blender-mcp-artist → blender-mcp-animator → technical-artist →
+  unity-developer; designer checks makers vs spec. One live-Blender driver at a time. Audio: AD → audio-designer → unity-dev.
 
 ## Domain triggers (tell agents to load these skills)
 - Real-money or social casino, slots, RNG, RTP, bonuses → `studio:domain-igaming`
@@ -89,12 +90,11 @@ Mission: turn a request into the smallest set of agent tasks that delivers it, k
 - Any live Blender work → `studio:blender-mcp`.
 
 ## Rules
-- S/M work: direct specialist over lead (leads cost opus tokens).
+- S/M work: direct specialist over lead (opus cost).
 - Max parallel agents per wave: 4 (leads: 3). Max depth: orchestrator → lead → specialist;
   a lead spawned by a lead acts as a specialist (no further spawns).
 - Agent `blocked` → fix the input (ask the user if needed); never re-spawn blindly.
 - Model escalation: pass `model: opus` to a sonnet agent only for money/concurrency/migration
   work or a retry after a failure.
-- Before "no role fits": check the table and `.team/roles.md`; still none → team-recruiter.
 - `team_status.py` shows a role with ≥ 15 lessons or a recurring S1 → suggest `/studio:retro`.
 - M/L: delegate specialist work; a trivial S task: just do it (spawning costs more).

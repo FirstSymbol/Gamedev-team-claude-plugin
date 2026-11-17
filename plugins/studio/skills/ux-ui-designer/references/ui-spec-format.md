@@ -142,6 +142,11 @@ Deep engine facts → `studio:stack-unity` (input-and-ui).
 - Name Figma components = spec component IDs; variants = states; variables = tokens.
 - Dev Mode: mark frames "Ready for dev"; annotate measurements only where not tokenized.
 - Code Connect maps Figma components to code snippets when configured (frontend/Unity UI).
+- Figma MCP (figma-console) field rules: PNG capture times out while the bridge is green → try one
+  SVG capture and rasterize it headless; never loop PNG retries. Use async API variants
+  (`setTextStyleIdAsync`, `getMainComponentAsync`); find instances by main component, not variant
+  name; semi-transparent overlays = opaque bound paint + `node.opacity`; keep each call < ~60 s
+  (build rows fresh rather than clone-and-edit many nested nodes).
 
 ## Visual mockup check (before review)
 - [ ] Alignment checked numerically, not by eye: icon centre = plate centre, equal gaps,

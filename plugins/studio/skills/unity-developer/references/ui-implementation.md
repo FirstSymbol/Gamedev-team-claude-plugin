@@ -43,6 +43,22 @@ Screen specs: ux-ui-designer. "Measured" = scenario-labs live tests on 6000.3.21
   uGUI popup over UI Toolkit.
 - UI in its own additive scene holding the only EventSystem.
 - Subscribe in `OnEnable`, `-=` in `OnDisable` (handlers pile up on reloads otherwise).
+- Shared global state (cursor lock, input block, timeScale): one owner bit per screen; each overlay
+  sets/clears only its bit and restores only what it changed; never open over another owner's screen.
+
+## HUD geometry and state (field rules)
+- Positions come from shared constants (neighbour top + height + grid gap; one sort-order table),
+  never typed offsets; tests read the BUILT RectTransforms (`anchoredPosition` vs spec, no overlap
+  with every element in that corner on all canvases). Pure helper tests do not prove the view uses them.
+- An element drawn on a semi-opaque plate is created after it (`SetAsLastSibling`); measure its
+  pixels on a capture. Narrowing a text box: check the longest localized string at its font size;
+  size text boxes only after a forced layout rebuild, never from bounds read in the frame the text changed.
+- "Nothing overlaps" claims need a capture with the HUD, toasts and every overlay at the narrowest
+  layout; otherwise say "frame fit only".
+- What a widget shows (locked/ready, totals, "+N") comes from the authority's own predicate or pure
+  function and a source-confirmed baseline (never the pre-sync placeholder); fade/hold timers in a
+  plain class with explicit dt. Trace who feeds the data in each scene; moving an element to another
+  canvas keeps its hide path.
 
 ## Text and fonts
 - TMP fallbacks never reach UI Toolkit text: UI Toolkit resolves its own font and Panel Text Settings

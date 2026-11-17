@@ -65,6 +65,8 @@ Scripts: `studio:blender-mcp` (scripts); `run(**kw)` over MCP or headless `run_i
 - Loops: first = last pose (bone delta < 1e-4); one-shots start/end in Idle unless specced.
 - Clip table (frames, fps, loop, root motion, events) = spec.
 - Key poses read as black silhouettes at gameplay distance.
+- Every clip fix seen frame by frame on a contact sheet with limb close-ups; background pixels at
+  joints counted in 4 views on extreme frames (metrics miss twists and holes, G-236).
 - Contact feet drift < 2 mm/frame, re-checked after Unity compression.
 - FBX imports with expected clips, bone count, bounds, facing, Generic/Humanoid.
 
@@ -74,6 +76,7 @@ Scripts: `studio:blender-mcp` (scripts); `run(**kw)` over MCP or headless `run_i
 - Animating mesh object transforms → animate bones only.
 - Root motion on networked AI without agreement → desync; default in-place.
 - Heat weights on fused meshes, yaw on stalk-carried parts → geodesic fade; tilt across the chain.
+- Spec ROM ported as-is → sweep each angle against the stretch gate (cloth joins), report deviations (G-242).
 - Scripted weights as final on hero organic meshes → human brush pass.
 - Bone translation keys on a Humanoid → dropped; Generic or Translate DoF.
 - Sim caches/drivers expected in Unity → bake to keys.

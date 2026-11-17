@@ -12,6 +12,10 @@ clips in Blender: blender-mcp-animator. "Measured" = scenario-labs live tests on
   base pose they were authored on. Import masks drop fingers/IK goals a clip does not need (cost).
 - Apply Optimize Game Objects late, before shipping (exposed transforms vanish from the scene).
 - Gameplay states: allow each trigger from every state where code fires it (async-and-lifecycle.md).
+- Transform or camera bug: before compensating in code, list every writer (clip curves on the object
+  AND its children, other scripts) and keep one; camera follow anchors to the target's real position,
+  never a constant from the camera's initial pose (two writers = orbits, spirals).
+- Changing reference speeds or cycle caps: check which clips the controller actually plays first.
 - Parameter hashes (`Animator.StringToHash`) in one static class; `Animator.ResetControllerState` (6.3).
 
 ## Blend trees

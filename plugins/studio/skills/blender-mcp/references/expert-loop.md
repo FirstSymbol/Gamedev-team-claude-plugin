@@ -1,6 +1,7 @@
 # Expert loop: stage gates, review sheets, delivery gate, bpy reliability
 Read when: planning any multi-stage Blender task, before writing a non-trivial bpy script, before a
-handoff or export, or when a result must be judged like a senior artist would.
+handoff or export, before a fix round against a review or reference, or when a result must be
+judged like a senior artist would.
 
 ## The loop (every domain)
 1. Brief in numbers: purpose (game/still/anim), budgets (tris, texture size, frames), style, refs.
@@ -24,6 +25,16 @@ handoff or export, or when a result must be judged like a senior artist would.
 - Engines cull back faces: render once with back-face culling on (inward faces show through); a
   sheet without culling hides inside-out parts.
 - A straight-down shiny view saturates white: judge the top in matcap or grey.
+- Build sheets from the gate JSON of the same run (counts in titles never typed) and compare against
+  the build the owner last judged (ref / owner-seen / new), not only the previous round (G-220).
+
+## Fix rounds against a review or reference (pack lessons)
+- Before building to a reviewer's numbers, script the measure and reproduce the reviewer's figures
+  on the old build, locating the same bands in the reference file; resolve method/offset first (G-213).
+- Judge each feature by its own local measure on every cut/view that shows it, then re-check all
+  views after each form change: whole-view IoU hides local losses; smoother is not closer (G-215).
+- Prove the rest unchanged after a local edit: surface-distance diff vs the accepted build outside the
+  edit zone (self-test the tool on a copy: 0); never "unchanged" from counts or by eye (G-214).
 
 ## Delivery gate (what an engine receives, one asset at a time)
 - Errors in every profile: mesh with no faces after modifiers, floating parts/fragments, closed parts
@@ -93,3 +104,4 @@ handoff or export, or when a result must be judged like a senior artist would.
 - https://docs.blender.org/api/current/info_best_practice.html
 - https://docs.blender.org/manual/en/latest/advanced/command_line/arguments.html (argument order, exit code)
 - https://developer.blender.org/docs/release_notes/5.0/python_api/ (temp_override logging, props split)
+- Pack lessons G-213, G-214, G-215, G-220 (`lessons/blender-mcp-artist.md`)

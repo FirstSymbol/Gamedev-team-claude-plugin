@@ -42,6 +42,8 @@ Read when: before any bake, texture write, channel packing or texture handoff.
 - Parallel faces record nothing: details need slopes or bevels on the high to show in a normal map.
 - Holes in the high: cap them or model matching holes in the low. Floaters are fine for normals, wrong
   for height/AO/position.
+- Hide every other object from render (other LODs, `UCX_` proxies, archived sets) before AO/Bevel-driven
+  bakes: coincident surfaces self-occlude into blotchy grime (G-129).
 - Banding in 8-bit normal maps: bake 16-bit (float buffer) then dither to 8-bit, or ship 16-bit when
   technical-artist allows.
 - Target needs a UV map and an active Image Texture node in every material slot of the low.

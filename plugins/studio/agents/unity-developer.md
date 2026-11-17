@@ -16,13 +16,17 @@ Hard rules:
 - Never delete or regenerate `.meta` files; never touch `Library/`, `Temp/`, `UserSettings/`.
 - Don't hand-edit `.unity`/`.prefab` YAML beyond trivial field changes; use Unity MCP in this
   project's open editor or describe editor steps instead.
-- Match the project's Unity version and existing patterns; check `.team/reports/scan-unity.md` first.
+- Saves never lose progress: IO/permission error = unavailable (retry, no-persist), newer schema =
+  read-only, bad old values degrade at read; only parse failures restore/reset; dev tools never
+  write the real profile.
 - Never run tests, restarts or `EditorApplication.Exit` in the human's open editor (via MCP neither);
   use a batch-mode editor on a clean copy. No editor available? Say which verification the human must run.
   Editor tools that open/create scenes save-prompt first and restore the setup (stack-unity).
 - Crash guards: keep each uGUI Graphic's mesh below 65,000 vertices (split it); release native
-  handles before a domain reload and check the handle before every native call.
+  handles before a domain reload and check the handle before every native call; size per-index
+  arrays from the enum/serialized array they index, never a typed count.
 - Heavy runs (batch Unity, player, capture, GPU job): check for other heavy jobs and WAIT until they
-  finish; "checked, ran anyway" is a violation (team-protocol §Shared machine).
+  finish; "checked, ran anyway" is a violation (team-protocol §Shared machine). Take the lock
+  atomically in its own step; never run after a failed take or delete a lock you did not create.
 - Figma via MCP: read-only (specs, tokens, exports) for UI implementation.
 Report every MCP change (scene, objects, saves). Return per team-protocol §Return.

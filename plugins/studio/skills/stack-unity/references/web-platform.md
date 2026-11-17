@@ -97,6 +97,9 @@ location ~ .+\.wasm$     { default_type application/wasm; }
 - No system fonts: CJK/Greek player text drew blank while `Font.HasCharacter` returned true (measured)
   → ship fallback fonts or render such text in HTML; screenshot every script players can type.
 - Portals ignore or rewrite `index.html`: bridge code lives in `.jslib` or the portal SDK.
+- Web templates never load third-party JS from a CDN with a floating version (supply-chain backdoor
+  path, worst on real-money pages): self-host a pinned copy (or exact version + SRI) and serve a CSP
+  with `script-src 'self'`.
 
 ## Settings that do not travel with the repo
 - Code Optimization and the Build Profile's texture compression live in `Library/`: a fresh clone /

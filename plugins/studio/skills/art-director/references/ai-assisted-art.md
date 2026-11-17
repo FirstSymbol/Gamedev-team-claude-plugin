@@ -27,6 +27,19 @@ negative: [what to avoid: text, watermarks, extra limbs, photoreal skin]
 - Prompt library: `.team/specs/art/prompts.md` with versioned prompts that produced approved
   directions, linked to style-guide sections.
 
+## Generation and retry rules (pack lessons, creature reference rounds 2026-11)
+- Setup: attach the approved design sheet as image input for any creature/hero asset; canvas aspect
+  from the subject's width:height, passed explicitly (square default squeezes wide subjects); ASCII
+  prompts passed from a text file; never ask for coloured rim/fill light - give glow radius in metres (G-315).
+- Retry: attach the approved draft last; one keep-list + one change-list sentence; name which
+  dimension may give and its limit, and every part that stays (e.g. other openings stay dark and
+  opaque); rewrite design text that contradicts the change (G-316).
+- Multi-view: side depth derived from the accepted front's width (agree with creature-designer); back
+  view checked by IoU vs the mirrored front with one named asymmetric landmark (G-317).
+- Measure per height band, in metres: openings as total background per row, masks closed beyond the
+  thickest occluder (stable at two radii), containment by arcs crossing the object; resize targets
+  from the approved image's measured widths, never from words (G-318).
+
 ## Style consistency techniques
 - Fixed seeds + fixed style block; reference-image conditioning from approved in-house art.
 - Custom fine-tunes/LoRA only on data you own or licensed for training; record dataset source.
@@ -78,3 +91,4 @@ negative: [what to avoid: text, watermarks, extra limbs, photoreal skin]
 - Copyright Alliance, summary of USCO Part 2 https://copyrightalliance.org/ai-report-part-2-copyrightability/
 - Cooley, "EU AI Act: Transparency Obligations Take Effect 2 August 2026" https://www.cooley.com/news/insight/2026/2026-08-03-eu-ai-act-transparency-obligations-take-effect-2-august-2026
 - C2PA (Coalition for Content Provenance and Authenticity) https://c2pa.org/
+- Pack lessons G-315 to G-318 (`lessons/art-director.md`)

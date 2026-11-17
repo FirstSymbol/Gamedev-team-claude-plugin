@@ -1,0 +1,5 @@
+# Lessons: environment-designer
+| ID | Date | Sev | Tags | Rule | Evidence | Hits |
+|---|---|---|---|---|---|---|
+| G-333 | 2026-11-18 | S2 | props,owner-refs,spec | When a spec claims to echo an owner reference, open the owner's images and list the visible parts before writing; check the part list and ref prompt against that list, never derive it from text or the object type. | src: p:18488f2c32d61514:L-419, art-director L-418; a spec described a steel-frame case while the reference showed a moulded banded shell; the ref sheet was dispatched and retried | 2 |
+| G-334 | 2026-11-18 | S2 | spec,verification,assets,tools | Verify every asset, material or tool capability a spec names before writing it: query the library catalogue for real size/tris/tags, grep the project for materials, read the capture tool's arg parser. | src: p:18488f2c32d61514:L-379+L-420+L-477; catalogue candidates were rusted, red or 10-29k tris; budget-doc materials did not exist; the capture tool lacked the specced states | 3 |

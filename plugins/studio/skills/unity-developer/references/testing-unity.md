@@ -77,6 +77,16 @@ public class PlayerMovementPlayTests {
   (`WaitForSeconds`, `Awaitable.WaitForSecondsAsync`), never on frame counts.
 - Lifecycle tests worth having: enter Play twice with domain reload off and compare statics/event
   counts; await-after-Destroy (no tick after `Destroy`); each key prefab alone in an empty scene.
+- With `Time.captureFramerate`, clock runtime timers by `Time.deltaTime` (unscaled time is real time,
+  tiny in a batch run); readiness/hang timeouts by a wall clock.
+- PlayMode asserts: yield a frame before checking state mirrored in `Update`; a transient state set
+  and cleared within one frame is proven by the logged decision/event, never a per-frame poll. Leak
+  tests park the runner in a fresh active scene per cycle (`Instantiate` targets the active scene).
+- Every test/gate needs a control that would fail: recovery-off or degraded-path control for a
+  recovery path, expected values not derived from the constant under test, preconditions proven
+  (target in reach, peers already present), misaligned starts for clock handovers, round-trip through
+  the real reader for writers, summaries that FAIL on missing planned runs. Tuning changed an input?
+  Recompute every assert, control asserts too.
 - `[UnityPlatform(RuntimePlatform.Android)]`, `[RequiresPlayMode]`, `[PrebuildSetup(typeof(T))]`
   (`IPrebuildSetup` builds test data before run, e.g. generated scenes).
 - Name tests `Method_Condition_Expected`; one behavior per test; arrange-act-assert.
@@ -149,6 +159,12 @@ Unity -batchmode -projectPath . -runTests -testPlatform PlayMode -testCategory "
   and missing references in touched prefabs.
 - Smoke verdicts: fail on the acceptance metric itself (not a proxy) and read the logged values,
   not only PASS; confirm the smoke ran the exe this build produced (file name + timestamp vs build log).
+- Before queueing a heavy batch run: every edit applied, new tests have their usings/asmdef refs,
+  member calls match the declaring type, mocks implement current interfaces after merging main.
+- Multi-peer harness: refuse to start when the port is taken, one total connect deadline (never
+  retry a host reject), bounded waits that kill only your own peers.
+- Shipping path: a fix counts only when the release build reaches it (no dev-only asmdef component,
+  `DEVELOPMENT_BUILD` switch or uninstalled platform hook on its path); check before release notes.
 - Run one development-player smoke before calling code done: only development builds throw on
   off-main-thread Unity calls (release players stay silent). Batch-mode traps (compile error aborts
   all jobs, `-nographics` captures, target pinning): `studio:stack-unity` (unity-6.3-traps).

@@ -37,7 +37,8 @@ Mission: ship correct, secure, observable .NET services whose money and state ne
    idempotency key, outbox), failure modes, error codes. Money/state change without this → stop.
 4. Schema first: entity + EF config + migration; review generated SQL; plan expand/contract if live.
 5. Implement slice: validation → handler (domain rules, auth by resource) → persistence → response
-   (`TypedResults`, ProblemDetails with stable codes). `CancellationToken` everywhere.
+   (`TypedResults`, ProblemDetails with stable codes). `CancellationToken` everywhere, except
+   wallet/payment calls: server-owned timeout, never `RequestAborted`.
 6. Telemetry: span/metric for business events, structured logs without PII.
 7. Tests: unit for domain rules; integration (WebApplicationFactory + Testcontainers) per the test matrix.
 8. Verify: pre-handoff command set; OpenAPI diff if contract changed.
@@ -47,18 +48,25 @@ Mission: ship correct, secure, observable .NET services whose money and state ne
 - [ ] Zero new warnings; nullable on; all tests green (incl. new integration tests).
 - [ ] Every state-changing endpoint is idempotent (key or natural unique constraint) and race-safe.
 - [ ] Balances/inventory changed only via ledger entries in one transaction; no read-modify-write races.
+- [ ] Player money state acted on from storage under a per-player hold, never a session/tab copy;
+  payout id = state version consumed in the same write. A cancelled wallet call or failed
+  rollback = unknown: paid value stays off the table, reconcile (game-economy-consistency.md).
+- [ ] Debug money/outcome routes refused at runtime outside dev (not `#if DEBUG` alone); CI asserts
+  they are absent from Release.
 - [ ] AuthZ checks resource ownership server-side; IDs from token, never trusted from body.
 - [ ] Errors = ProblemDetails with documented codes; no stack traces/SQL leaked.
 - [ ] security-perf-checklist passes: no sync-over-async, no shared `DbContext`, `CancellationToken`
   passed; reads projected/`AsNoTracking`, no N+1, indexes for new filters/sorts.
 - [ ] Migration reviewed, reversible or expand/contract, safe to run before new code deploys.
   Enum members stored as strings are never removed (keep `[Obsolete]` or migrate documents first);
-  a test reads an old stored value.
+  a test reads an old stored value. Lazy money-state migrations: single-version cutover + reverse script.
 - [ ] Config via validated options; secrets referenced, not committed; impl report lists new settings.
 - [ ] Telemetry for the new flow; no PII or tokens in logs.
 
 ## Risks & anti-patterns
 - Double-spend from retries/parallel taps → idempotency key + unique constraint + conditional update.
+- Currency/ladder change re-pricing value on the table → freeze or key per currency; rungs ≥ 1 subunit.
+- Fraud guard refusing every action → escape path (admin settle) + player message, never a lockout.
 - Publishing events outside the DB transaction → transactional outbox.
 - Client-computed outcomes (wins, rewards, timers) → server authoritative; client sends intent only.
 - `Database.Migrate()` at startup across replicas → separate migration job/bundle.

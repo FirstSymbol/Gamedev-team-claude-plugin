@@ -170,7 +170,34 @@ end
   force a failure and confirm the step turns red (no false green). Windows: call scripts with
   `powershell -File`; never assume `pwsh` is installed.
 
+## Shared-machine heavy-run locks and Windows job wrappers (field rules)
+- Queue: FIFO tickets with hand-off and token-checked release; claim atomically (directory
+  rename/move), never Test-Path then New-Item (several winners); no per-waiter polling races.
+- Nesting: re-entrant for child processes (owner token in env, checked against the current owner)
+  or forbidden; an exempt waiter may claim past a blocked head; substitute lanes only for
+  single-slot requests (an all-lanes request holds each for real).
+- Hold until the work ends: start exes with `Process.Start` + `WaitForExit` (PowerShell `& exe`
+  returns at once for GUI-subsystem exes such as Unity/Blender); on Ctrl-C stop the job's
+  processes and wait for them BEFORE releasing.
+- Liveness = whole job tree: start the wrapper suspended, assign to a Job Object (handle opened with
+  PROCESS_SET_QUOTA + PROCESS_TERMINATE; fail loudly on assign errors), resume. Arm
+  KILL_ON_JOB_CLOSE only against wrapper death and disarm it on normal exit: shared per-user
+  daemons (license client, build servers) started inside the job would die with it.
+- Kill only what you started: identity from an opened handle + CreationDate after the parent (PID
+  reuse); unreadable info = unknown = keep; never `taskkill /T` on a ParentProcessId match.
+- Status: match your own entries by PID/token per lane, never owner text (ASCII files turn
+  non-ASCII names into `?`).
+- Tests: private lock path + stub exes (incl. one that ignores Ctrl-C); build keep markers at
+  runtime, never in the tested job's own argv; assert the log line of the path that must act.
+- Result caches: validate each hit (parses, total > 0, failed = 0), key on tree + env re-read after
+  the lock wait, write temp + rename; a corrupt entry misses.
+- Shared persistent workspaces (slots, cache dirs): refuse to modify while in use (lock file, live
+  processes naming it, reservation).
+- PowerShell: never name a helper after the native exe it wraps (recursion); never pipe native
+  output into `Select-Object -First` (early pipe close sets `$LASTEXITCODE`); capture to an array.
+
 ## Sources
+- Microsoft Learn: Job Objects https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects
 - GameCI docs: activation, builder, test runner https://game.ci/docs/github/activation , https://game.ci/docs/github/builder
 - Unity Manual: Command line arguments https://docs.unity3d.com/Manual/EditorCommandLineArguments.html
 - Unity Manual: Dedicated Server https://docs.unity3d.com/Manual/dedicated-server.html

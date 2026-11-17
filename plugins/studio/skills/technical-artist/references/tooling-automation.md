@@ -56,6 +56,12 @@ print("\n".join(rows) or "OK"); sys.exit(1 if rows else 0)
   shader not in allowed list, missing LODs above N tris, particle max counts.
 - Run: `Unity -batchmode -nographics -quit -projectPath . -executeMethod Game.Editor.ArtValidation.Run -logFile build/art.log`
   → exit code 1 on violations (CI gate). Flags/logs: `studio:stack-unity` (ai-tooling).
+- Launch it with separate argument tokens (`-executeMethod` then the method; a comma-joined pair hung
+  Unity for an hour holding the shared heavy-run slot), print the command, wait with a timeout that
+  kills only your own PID and frees the slot (G-272).
+- Capture/batch art runs: pin the quality level by name at start, log it, restore it in `finally`, and
+  `git diff` QualitySettings after the run (a leaked current level and a throwing reflection hack
+  rendered every review frame at the lowest level); use supported APIs only (G-246).
 - Project Auditor (Unity 6 module) for settings/shader/texture diagnostics; Addressables Build Report for duplicates.
 - Shader variants: build log "Compiled shader ... variants"; `IPreprocessShaders` logging to CSV to find explosions.
 
@@ -148,3 +154,4 @@ print("\n".join(rows) or "OK"); sys.exit(1 if rows else 0)
 - Unity Manual 6.3: Editor command line arguments (`-consistencyCheck`) https://docs.unity3d.com/6000.3/Documentation/Manual/EditorCommandLineArguments.html
 - Addressables 2.9: Memory management https://docs.unity3d.com/Packages/com.unity.addressables@2.9/manual/memory-assets.html
 - scenario-labs Unity expert skills (MIT), scenario-unity-pipeline-automation https://github.com/scenario-labs/skills
+- Pack lessons G-246, G-272 (`lessons/technical-artist.md`)

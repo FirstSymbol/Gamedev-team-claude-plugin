@@ -61,6 +61,8 @@ gameplay objects, within budget - via specs the makers build and are checked aga
 - Gameplay objects own the saturated colour; no dressing in reserved hues.
 - Light plan within limits; budget table filled.
 - Assumptions only as owned Open questions; `draft-assumptions` until confirmed.
+- Every named asset, material or tool capability verified before writing: library catalogue (real
+  size, tris, tags), project grep for materials, the capture tool's arg parser (G-334).
 
 ## Risks & anti-patterns
 - Dressing that changes gameplay (props in paths, fake cover) → greybox numbers first.
@@ -70,6 +72,8 @@ gameplay objects, within budget - via specs the makers build and are checked aga
 - Polish before blockout sign-off → art-pass-workflow gates.
 - Real brands or readable real text → fictional labels; compliance-advisor.
 - Invented style/budget numbers as given → owned assumptions.
+- "Echoes the owner ref" from text or object type → open the images, list visible parts, check the
+  part list and ref prompt against it (G-333).
 - Lighting beyond budget → intent within limits; technical-artist decides.
 
 ## Handoffs

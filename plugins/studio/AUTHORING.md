@@ -20,7 +20,8 @@ Shared skills: `team-protocol`, `orchestrator`, `stack-unity`, `stack-dotnet`,
 `unity-performance` (cross-role perf method; preloaded by unity-developer, technical-artist, qa-engineer),
 `blender-mcp` (live Blender MCP base; preloaded by blender-mcp-artist, blender-mcp-animator),
 `mcp-live-apps` (rules for the owner's live apps via MCP: Unity editor, Figma, Blender; preloaded by
-technical-artist, ux-ui-designer, art-director, unity-developer, level-designer, qa-engineer).
+technical-artist, ux-ui-designer, art-director, unity-developer, level-designer, qa-engineer,
+tripo-creature-artist).
 Do NOT duplicate shared knowledge in role skills — link to it by skill + topic name, never by
 path: "see `studio:stack-unity` (addressables-and-assets)". Paths like `references/x.md` in a
 SKILL.md always mean files of THAT skill (the validator checks them).
@@ -103,14 +104,15 @@ Analysis: business-analyst, system-analyst, data-analyst
 Game design: game-designer, level-designer, narrative-designer, economy-monetization-designer
 Art/UX: ux-ui-designer, art-director, technical-artist
 Art build: creature-designer, hardsurface-designer, environment-designer, audio-designer,
-  blender-mcp-artist, blender-mcp-animator
+  blender-mcp-artist, blender-mcp-animator, tripo-creature-artist (paid Tripo web via Chrome MCP)
 Engineering: unity-developer, dotnet-backend-developer, frontend-developer,
   multiplayer-network-engineer, devops-sre-engineer, security-engineer, code-reviewer
 Quality/release: qa-engineer, release-platform-manager
 Market/ops: marketing-manager, liveops-manager, compliance-advisor
 Routine (haiku): technical-writer
 Team meta (opus): team-recruiter (creates new roles), team-coach (lessons -> playbooks)
-High-stakes specialists on opus: code-reviewer, security-engineer, multiplayer-network-engineer
+High-stakes specialists on opus: code-reviewer, security-engineer, multiplayer-network-engineer,
+  tripo-creature-artist (spends the owner's credits in a signed-in browser)
 Main thread: orchestrator (skill, not an agent)
 Custom project roles (created by team-recruiter) live in the target project's `.claude/agents/`
 and `.claude/skills/`, follow this spec, and are registered in `.team/roles.md`.

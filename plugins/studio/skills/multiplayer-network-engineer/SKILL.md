@@ -51,8 +51,14 @@ Mission: networked play that feels instant, stays consistent and fair, and fits 
 - [ ] Reconnect/late join gets a full snapshot; protocol mismatch rejected cleanly.
 - [ ] Transport: every connection state (relay too) mapped explicitly; per-peer buffers/rates
   capped, disconnect on overflow; claimed ids checked vs sender.
-- [ ] Cross-peer ordering/ties use sender-stamped shared-clock time, never local arrival; a missing
-  shared clock fails loudly.
+- [ ] Cross-peer ordering/ties (and harness drill steps) use sender-stamped shared-clock time, never
+  local arrival or process start; a missing shared clock fails loudly.
+- [ ] Per-stage replicated facts stay readable into the next stage (cleared at next start); handlers
+  read event args or live authority state; publish before sync side effects fire events.
+- [ ] No peer standing/verdict latched while its identity is unknown or after its press/mode changed;
+  every latch reversible; clients take seed/plan only from the host's message.
+- [ ] Smoke gates: precondition logged (else harness miss); asserted markers grepped in emitting
+  code; a negative control fails; new regression tests run red on the old code first.
 - [ ] Client→host RPCs owner-only (NGO `[Rpc]` default: any client, any object); payload checked on host.
 - [ ] Fixed send buffers sized from the largest legal payload (named const) + worst-case test.
 - [ ] Unreliable entity deltas forget ids by themselves (never a Full only on connect); spawn,
@@ -70,6 +76,8 @@ Mission: networked play that feels instant, stays consistent and fair, and fits 
 - Localhost-only testing → ships broken; simulator profiles mandatory.
 - Provider SDK calls spread across code → lock-in; one hosting adapter.
 - Remote prediction, client trust, frame-tied sim → see latency-compensation.md.
+- Parallel stories gating one phase/hold → hold contract in both reports; rerun both stories'
+  evidence tests after the merge.
 
 ## Handoffs
 - → tech-lead-architect: topology/framework recommendation with prototype data (ADR).

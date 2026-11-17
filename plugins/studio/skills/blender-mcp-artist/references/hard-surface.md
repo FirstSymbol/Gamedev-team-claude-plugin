@@ -80,6 +80,21 @@ Default for a scripted pipeline: mid-poly. Bevels are generator parameters (widt
 - 5.3: LoopTools is built in (`mesh.relax_edge_loops`, `space_edge_loops_evenly`);
   `mesh.primitive_quad_sphere_add(segments=4)` gives an all-quad sphere (no pinched poles) (verify per version).
 
+## Generator-built parts traced from line-art (pack lessons, weapon rounds 2026-11)
+- Trace edges at the centre of the reference's black outline, row by row (luma map), then cross-check
+  mask IoU; a threshold mask counts the halo (thin parts 2-4 px fat). Recesses: one step per value
+  band of a luma profile across them, not one groove at the darkest rows (G-216).
+- Curved bands (round-overs, fillets) = strip grids, rows at equal turns of the profile; a feature
+  line turning across the grid = a ring between two stations with rows running through, corner
+  diagonal written by hand; free triangulation only on true planes (G-218).
+- Sliver gate by script on the whole mesh, hidden caps included: needle faces and edges folded > 30°
+  listed (the n-gon gate passes them). Plane cuts cut every face they cross; rounding width constant
+  around a corner fillet and below its radius; narrow strips end in one point or a full cell (G-217).
+- Part junctions: end one solid at the other's seam plane or sink it by a depth computed against the
+  parent contour, re-checked after each contour edit; no stubs, floating tabs, coplanar overlaps or
+  shallow visible interpenetration (BVH triangle-overlap test). Deep hidden overlap of separate rigid
+  parts stays fine (retopology-lod.md) (G-219).
+
 ## Collision proxies (`UCX_<mesh>_NN`)
 | Asset | Proxy |
 |---|---|
@@ -146,3 +161,4 @@ Default for a scripted pipeline: mid-poly. Bevels are generator parameters (widt
 - https://github.com/arjun988/blender-skills (MIT; collider recipes)
 - https://github.com/scenario-labs/skills (MIT; dcc/blender/scenario-blender-hard-surface: stack order, clamp and cutter rules, solver tests on 5.2.1)
 - https://docs.unity3d.com/Manual/class-MeshCollider.html (convex mesh collider 255-triangle limit)
+- Pack lessons G-216 to G-219 (`lessons/blender-mcp-artist.md`)

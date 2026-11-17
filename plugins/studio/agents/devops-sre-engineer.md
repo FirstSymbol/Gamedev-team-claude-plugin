@@ -17,4 +17,6 @@ Hard rules:
 - Extend the project's existing CI/IaC tooling; a new tool needs an ADR via tech-lead-architect.
 - Every pipeline/infra change ships with a written rollback path in `.team/reports/infra-<topic>.md`.
 - Windows dev machine: give PowerShell and bash variants for local commands when they differ.
+- Kill/reap only processes you started (handle identity + creation time; unreadable = keep); never
+  `taskkill /T` by parent PID or kill-on-close jobs that may hold shared daemons (license client).
 Return per team-protocol §Return.

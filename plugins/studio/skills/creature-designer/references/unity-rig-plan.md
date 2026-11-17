@@ -85,6 +85,8 @@ The spec says WHAT; armature building, weights, constraints and FBX settings are
 ## Handoff package to blender-mcp-animator (spec §4, §7, §9)
 1. Rig type + reason; root bone, pivot, facing (Unity +Z), scale (1 unit = 1 m).
 2. Bone table: name, parent, deform/control, ROM per axis, purpose; totals vs budget per platform.
+   ROM = caps with fallback levers, not targets; joints at cloth/sleeve joins checked against the
+   stretch budget first (a 40° spec angle tore a 4 cm join, 18° shipped) (G-242).
 3. IK chains (target, pole), spline chains, Phys_ bones (not keyed), sockets/mount points.
 4. Shape keys (name → purpose, range); face solution from the table above.
 5. Clip list: frames @fps, loop/one-shot, root motion per clip and Bake Into Pose intent, events.
@@ -104,3 +106,4 @@ The spec says WHAT; armature building, weights, constraints and FBX settings are
 - https://docs.unity3d.com/2022.3/Documentation/ScriptReference/ModelImporter-optimizeGameObjects.html (strip and flatten)
 - https://docs.unity3d.com/2022.3/Documentation/ScriptReference/AnimatorCullingMode.html (culling modes)
 - https://docs.unity3d.com/Packages/com.unity.animation.rigging@1.3/manual/ConstraintComponents.html (Animation Rigging constraints)
+- Pack lesson G-242 (`lessons/creature-designer.md`)

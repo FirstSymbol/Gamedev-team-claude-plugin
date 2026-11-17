@@ -102,6 +102,11 @@ sealed class UiTexturePostprocessor : AssetPostprocessor {
 - Postprocessors must be deterministic and fast (run on every import, also in CI/Accelerator).
 - Never `AssetDatabase.Refresh()`/`ImportAsset` inside a postprocessor callback (reentrancy, loops).
 - ScriptedImporter: declare dependencies (`ctx.DependsOnSourceAsset`, `DependsOnCustomDependency`) so reimports trigger.
+- Generated prefabs/scenes (builders): unique names for siblings (duplicates made `SaveAsPrefabAsset`
+  assign random fileIDs, so every rerun churned the YAML); never save runtime-only
+  (`HideAndDontSave`) materials/textures or generated children into the asset (fileID 0); prove
+  rerun stability on the final builder with a canonical dump incl. serialized references plus
+  `.meta`/`.mat` hashes (scene fileIDs renumber on save, so a raw diff proves nothing).
 
 ## Validation tools (run in Editor and CI)
 - Checks worth automating: missing scripts (`GameObjectUtility.GetMonoBehavioursWithMissingScriptCount`),

@@ -53,6 +53,11 @@ Variation and voice limits → references/runtime-variation-voices.md.
   keeps a steady interval) or loop + release tail for very high rates; choose with unity-developer and
   measure voices.
 - Own weapon: spatial blend 0.8-1 near-field layers; others fully 3D (references/unity-mixer-spatial.md).
+- Gunshots (pack lesson G-323, six owner rejections): layer real recordings (close crack + real low boom
+  + gated room tail); noise or sine synthesis read as drum/soft; multi-event generative "series" takes
+  come out limited flat. Rank candidates against the owner-accepted take by time shape first (5/20 ms
+  envelope, >300 Hz plateau, dropouts, -20/-30/-40 dB decay times), band shares second; at a fixed LUFS
+  / -1 dBTP target keep limiter gain reduction ≤ 1 dB (short body, low-crest crack).
 
 ## Impacts: material matrix
 | Projectile / object ↓ × surface → | concrete | metal | wood | dirt | water | glass | flesh |
@@ -99,3 +104,4 @@ Variation and voice limits → references/runtime-variation-voices.md.
 - https://docs.unity.com/en-us/engine/6000.6/manual/audio/random-container/ui (Pulse/Offset triggers)
 - https://asoundeffect.com/game-audio-tips (asset lists miss 100-400 %, coverage baselines, 2018)
 - https://pcgamesn.com/overwatch/overwatch-devs-on-creating-a-game-you-can-play-by-sound-and-announcing-dolby-atmos-support (unique footsteps per hero)
+- Pack lesson G-323 (`lessons/audio-designer.md`)

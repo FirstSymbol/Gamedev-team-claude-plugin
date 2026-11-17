@@ -66,6 +66,9 @@
   ultimate; review with the worst-case copy count on screen (default 20), not one effect.
 - Mobile low-end LOD: drop the least important layer (fluff particles) first - tag primary vs
   secondary at authoring time.
+- Hit feedback keys on the hit collider's identity in the shot-feedback path (analytic segment test
+  for cosmetic shells sized around the gameplay collider); never a volume test or an extra collider on
+  the shot layer - one changes other impacts, the other changes hit claims (G-273).
 
 ## Mobile backbone: textures moving over meshes (Nordeus, shipped mobile PvP)
 - ~90% of shipped effects = scrolling/eroding textures on meshes; particles are fluff, max 100 per
@@ -142,6 +145,13 @@
   Control panel + GPU timings in Frame Debugger / platform tools.
 - Test worst case: max simultaneous effects in a real combat scene on the lowest device; record
   GPU ms with and without VFX.
+- Full-screen overlay vs a reference: gate where and how the darkness is built (edge-mid vs corner
+  p90, clear-zone outline, zone ahead of a growth front, darkening derived from the pattern's own
+  density), measured the same way on the reference; total coverage alone passes a vignette with
+  stickers (G-244).
+- Linear project: CPU previews model the exact sRGB transfer (linear toe, not pow 2.2); a spec's
+  perceptual overlay alpha a is output as 1-(1-a)^2.2 under `#ifndef UNITY_COLORSPACE_GAMMA`; verify
+  luma on a grey-128 frame (G-245).
 
 ## Checklist
 - [ ] System choice matches platform tier; VFX Graph has fallback if any target lacks compute.
@@ -162,3 +172,4 @@
 - Fred Moreau (Unity): Shuriken particles and Shader Graph https://discussions.unity.com/t/shuriken-particles-shader-graph/1669355
 - VFX Graph 17.3: Component API https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.3/manual/ComponentAPI.html
 - Jason Keyser, VFX for gameplay https://www.youtube.com/watch?v=BOE8osaPzOY ; Nordeus Spellsouls VFX (Unite Europe 2017) https://www.youtube.com/watch?v=YZWKdw03Gls
+- Pack lessons G-244, G-245, G-273 (`lessons/technical-artist.md`)

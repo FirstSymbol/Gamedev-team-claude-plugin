@@ -42,7 +42,9 @@ instead of restating engine facts.
   polymorphism without `[SerializeReference]`; renames need `[FormerlySerializedAs]`. One
   MonoBehaviour/ScriptableObject per file, named like it (else `m_Script` fileID 0 = missing script).
   Saved scene/prefab/asset values override C# field initializers: take gameplay numbers from the
-  shipped asset or server config, never from the code default.
+  shipped asset or server config, never from the code default. Never serialize per-developer
+  credentials (session ids, tokens) into shipped assets, not even behind an editor-only getter:
+  EditorPrefs or UserSettings.
 - **Main thread**: all `UnityEngine.Object` APIs on the main thread only. Background work =
   plain C#, Jobs/Burst on NativeContainers, or `Awaitable.BackgroundThreadAsync()` then back.
 - **Unity null**: destroyed objects `== null` but are not C# null; never `?.`/`??`/`is null`

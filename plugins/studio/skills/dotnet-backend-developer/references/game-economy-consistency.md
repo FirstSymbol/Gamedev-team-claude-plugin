@@ -81,6 +81,12 @@ public async Task<Result<TxDto>> Apply(WalletCommand cmd, CancellationToken ct) 
 | Reward claimed twice across days/timezones | unique `(player_id, reward_type, period_key)`; period from server time + defined reset timezone |
 | Admin double-submit / insider abuse | idempotency key on admin commands, 4-eyes for large adjustments, audit trail |
 | Race between bet settlement and cancel | round state machine `UPDATE rounds SET state='settled' WHERE id=@id AND state='open'` |
+| Two tabs/sessions each acting on an in-memory copy of player state | act only on stored state under a conditional per-player hold; payout id = state version, consumed in the same write that removes the paid items |
+| Client abort cancels a wallet call or rollback mid-flight | never pass `HttpContext.RequestAborted` to wallet/payment calls; server-owned timeout; cancelled call or failed rollback = unknown outcome → paid value stays off the table, round flagged for reconciliation |
+| Currency or bet-ladder change while value is on the table | freeze bet + currency (or key state per currency); refuse currencies without an explicit ladder; every rung converts to ≥ 1 subunit |
+| Fraud guard refuses every action on a player's state | escape path (per-key state, admin settle) + player-visible message; never a permanent lockout |
+| Debug money/outcome routes | runtime guard (dev mode, demo sessions) on top of `#if DEBUG`; Debug build refuses stage/prod; CI asserts absence in Release |
+| Lazy migration of money state to a new field | single-version cutover + backup; no old binary beside or after it without a reverse script |
 
 ## IAP purchase flow (consumables)
 1. Client completes store purchase → sends receipt/purchase token + `Idempotency-Key` to backend.

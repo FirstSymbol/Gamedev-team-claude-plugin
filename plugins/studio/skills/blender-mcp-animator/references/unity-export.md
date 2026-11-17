@@ -62,6 +62,8 @@ editor, G-001; done by technical-artist with `studio:technical-artist` (fbx-axis
 count/names/lengths, bone count, bounds of the node that holds the mesh, forward direction (+Z), left
 at -X, node scale 1, root motion direction, no > 4 weights dropped (Unity warns), first/last frame
 equality on loops.
+- Byte-identical animated FBX: multi-action exports order curves by hash, so pin UIDs AND the bone
+  wrapper hash, and prove it with two separate Blender processes (`studio:blender-mcp` export-verify, G-212).
 
 ## Sources
 - https://docs.blender.org/api/current/bpy.ops.export_scene.html (FBX options incl. Apply Transform note; verify per version)
@@ -69,6 +71,6 @@ equality on loops.
 - https://docs.unity3d.com/Manual/FBXImporter-Model.html (Bake Axis Conversion)
 - https://docs.unity3d.com/Manual/class-AnimationClip.html (Loop Time, Bake Into Pose)
 - https://docs.unity3d.com/Manual/ConfiguringtheAvatar.html (Humanoid required bones, T-pose)
-- Pack lessons G-001, G-125
+- Pack lessons G-001, G-125, G-212
 - https://github.com/EL4CTEO/blender-skills (MIT; blender-export-pipelines unity.md, export_asset.py presets - axis/scale defaults confirmed by the 2026-11-15 probe)
 - https://github.com/scenario-labs/skills (MIT; dcc/blender/scenario-blender-export references/engines.md: Unity 6000.3 skeletal import measurements, 2026-10)

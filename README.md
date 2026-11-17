@@ -66,6 +66,7 @@ otes\ошибки.md` (можно вместе с проектами) |
 | Геймдизайн | game-designer, level-designer, narrative-designer, economy-monetization-designer | Sonnet |
 | Арт/UX | ux-ui-designer, art-director, technical-artist | Sonnet |
 | Арт-производство | creature-designer, hardsurface-designer, environment-designer, audio-designer (спеки ассетов и звука), blender-mcp-artist, blender-mcp-animator (живой Blender через MCP) | Sonnet |
+| Платная генерация 3D | tripo-creature-artist (меши существ в веб-студии Tripo через Chrome владельца; план и лимит кредитов, каждый платный шаг — с разрешения) | Opus |
 | Разработка (критичные зоны) | code-reviewer, security-engineer, multiplayer-network-engineer | Opus |
 | Разработка | unity-developer, dotnet-backend-developer (effort high), frontend-developer, devops-sre-engineer | Sonnet |
 | Качество/релиз | qa-engineer, release-platform-manager | Sonnet |
@@ -313,6 +314,16 @@ python tests/validate_pack.py --strict              # структура, бюд
 claude plugin validate "plugins/studio"             # официальный валидатор
 python tests/run_triggers.py --jobs 4               # маршрутизация (тратит токены)
 ```
+
+Результаты на 2026-11-18 (v1.12.0):
+- Новая роль `tripo-creature-artist` (перенесена из проектной роли, обобщена): меши существ в веб-студии
+  Tripo через Chrome владельца, план/лимит/журнал кредитов, проверка условий Tripo через
+  compliance-advisor, передача на гейты blender-mcp-artist. Добавлена в маршрутизацию и пайплайн арта.
+- Ретро по локальным проектам: игровой Unity-проект (основная ветка + ~60 worktree) и два клиентских
+  проекта — ~600 строк разобраны (370 встроены в плейбуки, 117 стали глобальными уроками, 86 оставлены
+  проекту, 33 покрыты или отброшены). Новые глобальные уроки G-212…G-362; правила в unity-developer,
+  stack-unity, unity-performance, blender-*, technical-artist, art-director, audio-, creature-,
+  environment-designer, multiplayer, devops, dotnet, stack-dotnet, ux-ui.
 
 Результаты на 2026-11-15 (v1.11.0):
 - FBX Blender → Unity перемерен в Unity 6000.3.28f1 (batch-режим, 10 импортов пробника): старое G-125

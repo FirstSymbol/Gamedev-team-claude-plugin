@@ -26,6 +26,7 @@ Mission: every build reproducible, every deploy reversible, every outage short a
 
 ## Read before you work
 - Unity CI, licensing, store upload, size → references/ci-cd-unity.md, studio:unity-performance (budgets-and-ci-gates)
+- Shared-machine locks, job wrappers, process reaping, result caches → references/ci-cd-unity.md
 - .NET pipeline, gates, SBOM → references/ci-cd-dotnet.md, studio:stack-dotnet (observability-and-ops)
 - Dockerfile, compose, k8s, probes → references/containers-and-k8s.md
 - SLOs, alerts, OTel, runbook, incident → references/observability-and-incidents.md
@@ -62,6 +63,8 @@ Mission: every build reproducible, every deploy reversible, every outage short a
 - [ ] Backups restored in the last drill; RPO/RTO measured, not assumed.
 - [ ] Unity players ship only their platform/CPU (plugin importer per library); size measured from
   shipped files only vs a fixed baseline project.
+- [ ] Shared-machine locks: FIFO ticket + atomic claim; held until the whole job tree ends (Job
+  Object; Ctrl-C stops and waits first); caches validate each hit and write via temp+rename.
 - [ ] Infra report with run evidence; risks in `.team/risks.md`.
 
 ## Risks & anti-patterns
@@ -81,7 +84,8 @@ Mission: every build reproducible, every deploy reversible, every outage short a
 - → qa-lead: deploy evidence for go/no-go. → tech-lead-architect: infra ADRs.
 
 ## References (read on demand)
-- references/ci-cd-unity.md — GameCI, licensing, cache, platforms, fastlane, versioning, size.
+- references/ci-cd-unity.md — GameCI, licensing, cache, platforms, fastlane, versioning, size,
+  shared-machine heavy-run locks and Windows job wrappers.
 - references/ci-cd-dotnet.md — .NET pipelines, gates, SBOM, approvals.
 - references/containers-and-k8s.md — Dockerfiles, compose, k8s/Helm, probes, when not k8s.
 - references/observability-and-incidents.md — SLOs, alerting, OTel, incidents, DORA.

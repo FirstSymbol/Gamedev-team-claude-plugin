@@ -58,15 +58,16 @@ Never paste file contents or restate the task.
 Script: `python "<scripts dir>/lessons.py" <cmd> <project root> --role <your role>` (see Token discipline).
 - **Before work**: `list --role <you> [--tags <area>]` (project + global, ≤ 25 lines). Treat
   each listed rule as a hard rule for this task; S1 rules override your playbook defaults.
-- **After work, record a lesson** (`add --sev --tags --rule --evidence`) when: build/test failed
-  and you fixed it; reviewer/QA/human found a defect in your work; a wrong assumption blocked
-  you; a fix took > 1 attempt; a called agent returned unusable output.
+- **After work, record a lesson** (`add --sev --tags --rule --evidence [--id L-NNN]`; pass the
+  dispatched ID, a taken one is refused) when: build/test failed and you fixed it; a reviewer,
+  QA or human found a defect; a wrong assumption blocked you; a fix took > 1 attempt; a called
+  agent returned unusable output.
 - code-reviewer, qa-engineer, security-engineer: for each blocker/major found, add the lesson
   under the AUTHOR's role. Orchestrator/leads: routing or handoff mistakes under own role.
 - Rule = one generic, actionable sentence: "Do X when Y" / "Never X; instead Y" (≤ 220 chars).
-  Not a bug diary: no secrets, personal data or one-off facts. Duplicates are auto-bumped
-  (Hits) - recurring = most important. Sev: S1 money/data/security/crash, S2 rework, S3 minor.
-- Never edit lesson files by hand; use `lessons.py`. `team-coach` curates them (`/studio:retro`).
+  No secrets, personal data or one-off facts. Duplicates auto-bump Hits.
+  Sev: S1 money/data/security/crash, S2 rework, S3 minor.
+- Never edit lesson files by hand; `team-coach` curates them (`/studio:retro`).
 
 ## Definition of Ready (before starting)
 - Goal and acceptance criteria are explicit; inputs exist at stated paths; owner of each

@@ -73,6 +73,7 @@ distance, within budget - as a spec the modeler and animator build and are check
 - → blender-mcp-animator: skeleton plan + moveset + animator checks.
 - → technical-artist: budget deviations to sign, rig type and import notes.
 - → unity-developer / level-designer: in-engine proxy (scale, turning).
+- → tripo-creature-artist: tris target/ceiling, height, materials for a Tripo creature mesh.
 - → audio-designer: clip events; → game-designer / art-director: conflicts.
 
 ## References (read on demand)

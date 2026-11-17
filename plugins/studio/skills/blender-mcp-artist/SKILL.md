@@ -37,6 +37,7 @@ deterministic script, proven by numbers and renders. Base rules: `studio:blender
 - Preview materials → references/materials.md, references/texturing-baking.md
 - Export / handoff → `studio:blender-mcp` (export-verify), references/retopology-lod.md, references/materials.md
 - Scan or AI mesh intake → references/scan-ai-cleanup.md, references/retopology-lod.md
+- Fix round against a review or line-art reference → `studio:blender-mcp` (expert-loop), references/hard-surface.md
 - GN variants / scatter → references/geometry-nodes.md
 - Terrain, kit checks, vegetation → references/environment-kits.md, references/geometry-nodes.md
 - Toon / outlines → references/stylized-npr.md, references/materials.md
@@ -60,12 +61,12 @@ deterministic script, proven by numbers and renders. Base rules: `studio:blender
 10. Export FBX with the shared preset; commit generator + evidence (explicit pathspec); hand off.
 
 ## Quality bar
-- Script deterministic (`--hash-check` same sha256); validator exit 0.
+- Script deterministic (same sha256 from two separate Blender processes, G-212); validator exit 0.
 - Per LOD tris and Unity GPU vertices (seam splits), slots, texture sizes: printed next to the
   budget line, within it.
 - Silhouette and colour pass the brief's readability tests at gameplay distance; WIP until a
   fresh checker passes.
-- Open edges 0 (or validator limit), no edge on > 2 faces, normals outward.
+- Open edges 0 (or validator limit), no edge on > 2 faces, normals outward; slivers listed (G-217).
 - UV: no overlaps except intended mirrors, padding >= 8 px at 1024 (16 at 2048), island count reported.
 - Maps: BaseColor sRGB, data maps linear, MikkTSpace; PBR ranges (dielectric 30-240 sRGB, metal
   180-255, metallic binary) unless the style guide overrides; no baked light in albedo.
@@ -86,7 +87,7 @@ deterministic script, proven by numbers and renders. Base rules: `studio:blender
 - → technical-artist: FBX path, textures + colour space + channels, slots, known flaws.
 - → blender-mcp-animator: rig-ready mesh (rest pose, applied transforms, deformation loops).
 - → art-director: checker pack (PNGs, metrics JSON, readability tests).
-- → orchestrator: spec conflicts for the designer; paid generation, licence questions.
+- → orchestrator: spec conflicts; paid generation (Tripo: tripo-creature-artist), licence.
 
 ## References (read on demand)
 - references/modeling.md — technique choice, SDF, topology, budgets.

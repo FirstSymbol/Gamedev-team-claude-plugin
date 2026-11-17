@@ -97,6 +97,22 @@ def all_ids(d):
     return ids
 
 
+def main_ids(root):
+    """IDs in .team/lessons/*.md on branch main (empty if no git/main)."""
+    base = os.path.abspath(root)
+
+    def git(*args):
+        r = subprocess.run(["git", "-C", base, *args], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+        return r.stdout if r.returncode == 0 else ""
+    ids = []
+    for path in git("ls-tree", "--name-only", "main", ".team/lessons/").split("\n"):
+        path = path.strip()
+        if path and is_role_file(os.path.basename(path)):
+            ids += [r[0] for r in rows(git("show", "main:" + path))]
+    return ids
+
+
 def next_id(d, prefix):
     return next_id_from(all_ids(d), prefix)
 
@@ -240,8 +256,20 @@ def cmd_add(a):
             write_rows(p, a.role, rs)
             print(f"DUPLICATE: bumped {r[0]} to x{r[6]}")
             return 0
-    lid = next_id(d, "G" if a.glob else "L")
-    tags = ",".join(t.strip().lower() for t in (a.tags or "").split(",") if t.strip()) or "-"
+    if a.id:
+        if a.glob or not re.match(r"L-\d+$", a.id):
+            print("ERROR: --id must look like L-NNN and cannot be used with --global")
+            return 1
+        taken = set(all_ids(d)) | set(main_ids(a.root))
+        if a.id in taken:
+            print(f"ERROR: {a.id} already exists on this branch or on main; ask the orchestrator for a free ID")
+            return 1
+        lid = a.id
+    else:
+        lid = next_id(d, "G" if a.glob else "L")
+        if not a.glob:
+            print("WARN: --id missing; auto-assigned ID may collide with parallel worktrees (use the dispatched ID)")
+    tags =",".join(t.strip().lower() for t in (a.tags or "").split(",") if t.strip()) or "-"
     rs.append([lid, datetime.date.today().isoformat(), a.sev, tags, rule,
                clean(a.evidence or "-"), "1"])
     write_rows(p, a.role, rs)
@@ -485,6 +513,7 @@ def main():
             s.add_argument("--tags")
             s.add_argument("--rule", required=True)
             s.add_argument("--evidence")
+            s.add_argument("--id", help="dispatched lesson ID L-NNN, used verbatim")
         if name in ("bump", "promote", "delete", "move"):
             s.add_argument("--id", required=True)
         if name == "delete":

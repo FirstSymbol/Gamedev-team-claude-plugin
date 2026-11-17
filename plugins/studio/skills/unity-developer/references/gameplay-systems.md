@@ -36,6 +36,9 @@ design: multiplayer-network-engineer. Sound specs: audio-designer.
 | No physics interplay in the design | `CharacterController` | skin width >= max(0.01, 10 % radius); step 0.1-0.4 m; min move 0 |
 | Player pushes / is pushed | floating capsule (Rigidbody + spring ray to ground) | sag = m x g / k; double acceleration on direction reversals for snappy feel |
 - One `Move` per frame. Root-motion characters: animation-runtime.md (`OnAnimatorMove`).
+- Input receiver swaps (weapon switch, possession): keep feeding trigger state while it cannot act
+  and sync its previous-press state on the swap frame, or a held button reads as a new press; test
+  the swap with one long frame (>= 0.2 s).
 
 ## NavMesh (AI Navigation 2.0.x)
 - Bake per NavMesh Surface (the Navigation window has no Bake); one Surface per agent type; OffMesh
@@ -67,7 +70,9 @@ design: multiplayer-network-engineer. Sound specs: audio-designer.
 - Mixed object types register with one update hub sorted by type (Survival Kids: mean -12 %, worst
   frame 2.18 → 1.43 ms; measured 7-14 % lower at 1,000-10,000 objects). Statics in hubs need the
   `SubsystemRegistration` reset.
-- Perception cheapest first (distance, angle), then one ray on an occluder mask.
+- Perception cheapest first (distance, angle), then one ray on an occluder mask. Visibility/occlusion
+  culls: list what shares the mask (low cover props) and test a crouched viewer behind cover inside
+  the target room, not only across walls.
 - Jobs: a main-thread write to a transform held by a running `TransformAccessArray` job waits for
   the whole job (22-38 ms vs 0.003 ms). Copy transforms out in a small read-only job; write after
   `Complete()`. Build the TAA from your own list, never `FindObjectsByType<Transform>`.
@@ -81,6 +86,10 @@ design: multiplayer-network-engineer. Sound specs: audio-designer.
   no server rewind; client anticipation (`AnticipatedNetworkVariable`, `AnticipatedNetworkTransform`)
   is the building block. `[Rpc(SendTo.Server)]`; `HasAuthority` over `IsServer`; override `OnUpdate`,
   not `NetworkTransform.Update`. Multiplayer Services replaces Lobby/Relay.
+- Client→host RPCs: owner-only invoke permission (default lets any client call it on any object;
+  check the member name in the installed NGO); no `FixedString*` parameters (the length prefix is
+  trusted); strip rich-text tags from player text; one host rate budget per actor across weapons/
+  actions that also charges and caps refused requests (uncapped refusal logs = host DoS).
 
 ## Audio implementation
 - Every AudioSource routes to a mixer group: Output None (default) bypasses the mixer and sliders
@@ -93,7 +102,11 @@ design: multiplayer-network-engineer. Sound specs: audio-designer.
 - Volume slider 0.0001..1 → `20 * log10(v)` dB on an exposed parameter NO snapshot drives (a
   snapshot-driven parameter set by script freezes that group's moods until `ClearFloat`).
 - Voices: 32 real / 512 virtual (default); priority 0-256, default 128: music 0. Cap frequent sounds
-  at 10-15 instances and steal the oldest (60 uncapped looping weapon sounds erased the music bed).
+  at 10-15 instances (60 uncapped looping weapon sounds erased the music bed); in multiplayer cap
+  per source too (drop new at the cap): 8 shooters x impact + casing filled a 24-voice pool. Steal
+  the lowest priority first, then the oldest. Per-frame fades end with a volume-0 step and `Stop` a
+  frame later (at 30 fps a 30 ms fade was one hard stop). Pool timing logic in plain C# (EditMode).
+- Pause via `AudioListener.pause`: menu/UI cues need `ignoreListenerPause` and an unpaused clock.
 
 ## Checklist
 - [ ] Fixed step and max timestep chosen and persisted; layer matrix set.

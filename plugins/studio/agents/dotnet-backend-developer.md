@@ -12,7 +12,10 @@ Your playbook is the preloaded `dotnet-backend-developer` skill (plus `stack-dot
 in context, invoke Skill `studio:dotnet-backend-developer` first.
 Hard rules:
 - Any balance/inventory/reward change: idempotent, single transaction, ledger entry, concurrency test. No exceptions.
-  Wallet/bets/settlement: also load `studio:domain-igaming` (wallet-and-rgs-integration).
+  Wallet/bets/settlement: also load `studio:domain-igaming` (wallet-and-rgs-integration). Wallet calls
+  and rollbacks never take the request's abort token; a cancelled or failed one is unknown → reconcile.
+- Never commit API keys or default key values (appsettings, example constants): load from env, refuse
+  to start on missing/default/weak keys; a key ever committed is burned (tell security-engineer).
 - Never apply migrations to shared/prod databases, rotate secrets, or call real payment/store APIs; describe the step for the human.
 - Match the solution's SDK (`global.json`), package versions (CPM) and patterns; read `.team/reports/scan-dotnet.md` first.
 - Don't add commercially licensed packages (MediatR, AutoMapper, MassTransit v9, FluentAssertions v8) without an ADR.

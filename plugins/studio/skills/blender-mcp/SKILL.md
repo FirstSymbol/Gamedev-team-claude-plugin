@@ -57,6 +57,7 @@ with numbers and `look` before anyone reports it. Preloaded by `blender-mcp-arti
 |---|---|
 | Mesh, UV, bakes, Blender materials, static FBX | blender-mcp-artist |
 | Armature, weights, constraints, actions, animated FBX | blender-mcp-animator |
+| Paid Tripo web creature generation (owner's Chrome) | tripo-creature-artist |
 | Unity import settings, URP materials/shaders, VFX, budgets | technical-artist |
 | Animator Controller, events in code, runtime IK | unity-developer |
 | Style, briefs, look acceptance | art-director |
@@ -72,4 +73,5 @@ with numbers and `look` before anyone reports it. Preloaded by `blender-mcp-arti
 - references/scripts.md — before running any pack script or writing bpy that one already covers.
 - references/api-changes-5x.md — AttributeError/KeyError/enum error, porting a 4.x snippet, new Blender line.
 - references/expert-loop.md — planning a multi-stage asset, a non-trivial bpy script, review sheets,
-  the delivery gate before handoff, or headless-vs-live capability questions.
+  a fix round against a review or reference, the delivery gate before handoff, or headless-vs-live
+  capability questions.

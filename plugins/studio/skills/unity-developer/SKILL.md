@@ -32,7 +32,8 @@ Mission: ship maintainable, performant Unity client code that matches the spec a
 - Code from memory, odd batch/test/build behaviour → studio:stack-unity (unity-6.3-traps)
 
 ## Procedure
-1. Read handoff + scan report. If no scan: run `scan_unity_project.py` (team-protocol scripts).
+1. Read handoff, scan report and every dated decision note on the story (later notes override AC
+   lines; apply each to exactly the states/kinds it names). No scan: run `scan_unity_project.py`.
 2. Locate the feature's asmdef/folder; Grep for existing systems to reuse (events, services,
    pools, DI installers). Follow existing conventions over your preferences.
 3. Design small: data (SO/config) ↔ logic (plain C#, testable) ↔ view (MonoBehaviour); note
@@ -52,6 +53,8 @@ Mission: ship maintainable, performant Unity client code that matches the spec a
 - [ ] `.meta` files kept with assets; GUIDs never regenerated; no edits to `Library/`.
 - [ ] New code in an asmdef with explicit references; test asmdef for tests.
 - [ ] Platform code guarded, IL2CPP-safe; optional packages via `versionDefines` (architecture-patterns.md).
+- [ ] Shared change (constant, enum, catalog, gate flag, helper default, refusal code): every
+  reader and test/smoke summary grepped for the old value/count; each consumer's tests run.
 - [ ] Serialized-reference registrations match siblings (scene overrides too), checked in Play mode.
 - [ ] Camera/aspect changes: visibility measured at narrowest/widest aspect vs baseline; never
   reduced without a design decision.
@@ -70,6 +73,9 @@ Mission: ship maintainable, performant Unity client code that matches the spec a
 - Additive scenes (RenderSettings, `Camera.main`, active-scene objects) → test boot + additive load.
 - Animator triggers vs gameplay states → allow from each firing state; test each trigger per state.
 - State held twice → sync on every transition path. Batch-generator churn → revert unrelated assets.
+- Latches/caches → re-derive on OnEnable/Show/restart; raise state events after own cleanup.
+- HUD → positions from shared constants + built-rect tests; values from the authority's function.
+- Client→host RPCs → owner-only, no FixedString params, markup stripped, refusals charged.
 - First-use hitches → warm-up API on loading screens; costly lookups only on a real miss.
 
 ## Handoffs

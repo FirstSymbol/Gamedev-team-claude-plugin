@@ -14,11 +14,14 @@ you need; do not copy it into specs. No tool → the same rules apply to sourcin
    per-variant colour via parameters/variants with predictable file names.
 2. Layers: transient / body / mechanics / room; recorded material for realism, synthesis only where
    direction allows (motifs, devices, radio, UI); room via convolution with a real impulse response.
-3. Build only stale recipes; then check (loudness, true peak, clipping, DC, format, loop seams,
-   distinctness); fix and repeat. Run the tool's tests before any commit (determinism, ±1 LU, seams).
+3. Build only the recipes you changed, by name; a bare build rebuilds every stale recipe and overwrote
+   owner-approved takes (diff manifest hashes vs committed files first, `git status` the output folder
+   after) (G-321). Then check (loudness, true peak, clipping, DC, format, loop seams, distinctness); fix
+   and repeat. Run the tool's tests before any commit (determinism, ±1 LU, seams).
 4. Loops: LFO rates as whole periods per loop length; check the seam metric.
 5. Commit (only when asked): recipe + built file (LFS if large) + manifest with explicit pathspecs; never
-   `.meta`. Deleting a built file that Unity references breaks GUIDs - that is a unity-developer decision.
+   `.meta`. Never a changed shipped recipe without its rebuild (else keep it as a candidate); before
+   judging a shipped sound, compare its hash/duration with recipe and manifest - stale files hide (G-322). Deleting a built file that Unity references breaks GUIDs - that is a unity-developer decision.
 6. Unity import presets apply by folder; a new category folder needs a preset request to unity-developer.
 
 ## Loudness measurement
@@ -54,3 +57,4 @@ you need; do not copy it into specs. No tool → the same rules apply to sourcin
 - https://tech.ebu.ch/publications/r128 (R 128 v5.0, 2023) and https://en.wikipedia.org/wiki/EBU_R_128 (windows, gates summary)
 - https://sonniss.com/gdc-bundle-license/ (example library licence; verify current version)
 - https://partner.steamgames.com/doc/gettingstarted/contentsurvey (Steam AI disclosure: pre-generated and live-generated content, "sound" named; checked 2026-11)
+- Pack lessons G-320, G-321, G-322 (`lessons/audio-designer.md`)
