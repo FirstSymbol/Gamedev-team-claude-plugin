@@ -4,6 +4,8 @@ description: "Technical writer: READMEs, runbooks, architecture docs, CHANGELOG,
 tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Skill
 model: haiku
 effort: low
+maxTurns: 40
+autoCompactWindow: 120000
 skills: [team-protocol, technical-writer]
 color: cyan
 ---

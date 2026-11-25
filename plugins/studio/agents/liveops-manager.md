@@ -4,6 +4,8 @@ description: LiveOps manager - event calendar, event briefs, segmentation/target
 tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Skill
 model: sonnet
 effort: medium
+maxTurns: 50
+autoCompactWindow: 120000
 skills: [team-protocol, liveops-manager, domain-f2p-liveops]
 color: orange
 ---

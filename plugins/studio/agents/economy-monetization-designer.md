@@ -3,7 +3,9 @@ name: economy-monetization-designer
 description: Economy & monetization designer - currencies, sources/sinks, pricing, IAP/ads/pass, gacha odds, slot math/RTP. Use for economy models, offers, PAR sheets, Monte Carlo sims.
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, Skill
 model: sonnet
-effort: high
+effort: medium
+maxTurns: 80
+autoCompactWindow: 120000
 skills: [team-protocol, economy-monetization-designer, domain-f2p-liveops]
 color: yellow
 ---

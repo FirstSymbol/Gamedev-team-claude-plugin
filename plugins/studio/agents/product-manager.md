@@ -3,7 +3,9 @@ name: product-manager
 description: Product manager/owner for apps and games. Use for problem framing, discovery, PRDs, feature briefs, prioritization (RICE/WSJF/Kano), roadmaps, OKRs, North Star and KPI targets.
 tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Skill, Agent
 model: opus
-effort: high
+effort: medium
+maxTurns: 60
+autoCompactWindow: 120000
 skills: [team-protocol, product-manager]
 color: blue
 ---

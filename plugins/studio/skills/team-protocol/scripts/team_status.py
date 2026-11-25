@@ -1,20 +1,42 @@
 #!/usr/bin/env python3
 """Compact summary of the .team/ blackboard (brief, open board rows, open risks, ADRs, handoffs, lessons).
 
-Usage: python team_status.py [project_root] [--init]
---init creates the .team/ skeleton (brief.md, status.md, risks.md, folders) if missing.
+Usage: python team_status.py [project_root] [--init] [--check]
+--init  creates the .team/ skeleton (HANDOFF.md, brief.md, status.md, risks.md, folders) if missing.
+--check only checks the working-doc limits (HANDOFF.md is a task board, not a session journal);
+        exit 1 on a violation (use in CI).
 """
 import os
 import re
 import subprocess
 import sys
 
+TEMPLATES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "templates")
 SKELETON = {
     "brief.md": "# Brief\nGoal: <one sentence>\nScope: <in>\nNon-goals: <out>\nConstraints: <tech/platform/time/budget/regulatory>\nStakeholders: <human owner>\nSuccess metrics: <KPIs>\n",
     "status.md": "# Status board\n| ID | Task | Owner | State | Artifact |\n|---|---|---|---|---|\n",
     "risks.md": "# Risk register\n| ID | Risk | P(1-5) | I(1-5) | Owner | Mitigation | State |\n|---|---|---|---|---|---|---|\n",
 }
-DIRS = ["decisions", "specs", "handoffs", "reports", "lessons"]
+DIRS = ["decisions", "specs", "handoffs", "reports", "lessons", "archive"]
+# Working docs stay small so every session/agent can read them cheaply; done items go to .team/archive/.
+LIMITS_KB = {"HANDOFF.md": 25, "status.md": 40, "risks.md": 85}
+SESSION_BLOCK = re.compile(r"^#{1,3}\s*Session\s+\d+", re.MULTILINE | re.IGNORECASE)
+
+
+def doc_violations(team):
+    bad = []
+    for fn, kb in LIMITS_KB.items():
+        p = os.path.join(team, fn)
+        if not os.path.exists(p):
+            continue
+        size = os.path.getsize(p)
+        if size > kb * 1024:
+            bad.append(f"{fn}: {size / 1024:.1f} KB > {kb} KB - move done items to .team/archive/")
+        if fn == "HANDOFF.md":
+            n = len(SESSION_BLOCK.findall(read(p)))
+            if n:
+                bad.append(f"{fn}: {n} 'Session N' block(s) - HANDOFF is a task board; update rows in place, archive old blocks")
+    return bad
 DONE = {"done", "closed", "cancelled", "canceled", "resolved", "accepted", "retired"}
 
 
@@ -73,16 +95,30 @@ def main():
         os.makedirs(team, exist_ok=True)
         for d in DIRS:
             os.makedirs(os.path.join(team, d), exist_ok=True)
-        for fn, body in SKELETON.items():
+        skeleton = dict(SKELETON)
+        skeleton["HANDOFF.md"] = read(os.path.join(TEMPLATES, "handoff-board.md"))
+        for fn, body in skeleton.items():
             fp = os.path.join(team, fn)
-            if not os.path.exists(fp):
+            if body and not os.path.exists(fp):
                 with open(fp, "w", encoding="utf-8") as f:
                     f.write(body)
         print(f"Initialized {team}")
     if not os.path.isdir(team):
         print(f"No .team/ in {root}. Run with --init to create it.")
         return 1
+    bad = doc_violations(team)
+    if "--check" in sys.argv:
+        for b in bad:
+            print("FAIL", b)
+        if not bad:
+            print("team docs OK")
+        return 1 if bad else 0
     out = [f"## Team status: {team}"]
+    start = re.search(r"\*\*START HERE[^*]*\*\*:?\s*(.+)", read(os.path.join(team, "HANDOFF.md")))
+    if start:
+        out.append("- HANDOFF start here: " + start.group(1).strip()[:500])
+    for b in bad:
+        out.append("- WARN " + b)
     brief = read(os.path.join(team, "brief.md")).strip().splitlines()
     if brief:
         out.append("- Brief: " + " | ".join(l.strip() for l in brief[1:7] if l.strip())[:600])

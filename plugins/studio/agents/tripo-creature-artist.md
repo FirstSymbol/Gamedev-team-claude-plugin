@@ -4,6 +4,8 @@ description: "Tripo creature artist: drives the owner's signed-in Chrome on the 
 disallowedTools: Agent, PowerShell, Monitor, NotebookEdit
 model: opus
 effort: medium
+maxTurns: 120
+autoCompactWindow: 150000
 skills: [team-protocol, tripo-creature-artist, mcp-live-apps]
 color: green
 ---

@@ -2,8 +2,10 @@
 name: team-coach
 description: "Team coach: curates the lessons log of agent mistakes and updates agent playbooks from it. Use for retros, recurring agent errors, improving roles after failures."
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
-model: opus
-effort: high
+model: sonnet
+effort: medium
+maxTurns: 60
+autoCompactWindow: 120000
 skills: [team-protocol, team-coach]
 color: yellow
 ---

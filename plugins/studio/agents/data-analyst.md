@@ -4,6 +4,8 @@ description: "Product/game data analyst: KPIs, retention/LTV, tracking plans, A/
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, Skill
 model: sonnet
 effort: medium
+maxTurns: 60
+autoCompactWindow: 120000
 skills: [team-protocol, data-analyst]
 color: yellow
 ---

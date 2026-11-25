@@ -4,6 +4,8 @@ description: "Blender rigger-animator via live Blender MCP + scripts: armatures,
 disallowedTools: Agent
 model: sonnet
 effort: medium
+maxTurns: 120
+autoCompactWindow: 150000
 skills: [team-protocol, blender-mcp-animator, blender-mcp]
 color: cyan
 ---

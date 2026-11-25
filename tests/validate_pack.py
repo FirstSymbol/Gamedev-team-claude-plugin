@@ -182,6 +182,12 @@ def main():
             err(f"{rel(p)}: model '{fm.get('model')}' invalid")
         if a in LEADS and fm.get("model") != "opus":
             warn(f"{rel(p)}: lead not on opus")
+        # run-length caps: the token cost of a run grows with turns x context (AUTHORING "Work budget")
+        mt, acw = fm.get("maxTurns", ""), fm.get("autoCompactWindow", "")
+        if not mt.isdigit() or not 10 <= int(mt) <= 150:
+            err(f"{rel(p)}: maxTurns '{mt}' missing or outside 10..150")
+        if not acw.isdigit() or not 100000 <= int(acw) <= 200000:
+            err(f"{rel(p)}: autoCompactWindow '{acw}' missing or outside 100000..200000")
         tools = parse_list(fm.get("tools", ""))
         bad = [t for t in tools if t not in TOOLS]
         if bad:

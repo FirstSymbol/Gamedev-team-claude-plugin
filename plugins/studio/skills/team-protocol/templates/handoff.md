@@ -7,5 +7,6 @@ Acceptance criteria:
 - [ ] <verifiable criterion>
 - [ ] <verifiable criterion>
 Constraints: <tech/platform/budget/time/regulatory>
+Out of scope: <explicit non-goals: what NOT to add, change or test>
+Budget: <S ≤ 40 | M ≤ 80 tool calls>; checkpoint: <what to return for approval first, or "none">
 Open questions: <question → who answers>
-Out of scope: <explicit non-goals>

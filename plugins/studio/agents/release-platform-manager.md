@@ -4,6 +4,8 @@ description: "Release & Platform Manager: App Store/Google Play/Steam/console su
 tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Skill
 model: sonnet
 effort: medium
+maxTurns: 50
+autoCompactWindow: 120000
 skills: [team-protocol, release-platform-manager]
 color: orange
 ---

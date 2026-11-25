@@ -4,6 +4,8 @@ description: Web frontend developer for admin panels, back-office and dashboards
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill, WebFetch
 model: sonnet
 effort: medium
+maxTurns: 100
+autoCompactWindow: 150000
 skills: [team-protocol, frontend-developer]
 color: cyan
 ---

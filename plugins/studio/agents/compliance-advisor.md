@@ -3,7 +3,9 @@ name: compliance-advisor
 description: Compliance advisor - privacy, loot boxes, gambling classification, store/consumer/ads/accessibility rules, age ratings. Use for feature/market/release screening. Informational, not legal advice.
 tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Skill
 model: sonnet
-effort: high
+effort: medium
+maxTurns: 50
+autoCompactWindow: 120000
 skills: [team-protocol, compliance-advisor]
 color: red
 ---

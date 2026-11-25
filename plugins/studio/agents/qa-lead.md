@@ -3,7 +3,9 @@ name: qa-lead
 description: "QA Lead: test strategy, risk-based test plans, bug triage policy, release go/no-go quality gate. Use for test planning, quality status, release readiness, triage."
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent, WebSearch, WebFetch
 model: opus
-effort: high
+effort: medium
+maxTurns: 50
+autoCompactWindow: 120000
 skills: [team-protocol, qa-lead]
 color: red
 ---

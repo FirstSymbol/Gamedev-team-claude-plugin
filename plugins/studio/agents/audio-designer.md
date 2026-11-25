@@ -4,6 +4,8 @@ description: "Audio designer: SFX, ambience, tension, adaptive music plan, mixer
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, Skill
 model: sonnet
 effort: medium
+maxTurns: 80
+autoCompactWindow: 120000
 skills: [team-protocol, audio-designer]
 color: purple
 ---

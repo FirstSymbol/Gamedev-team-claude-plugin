@@ -60,6 +60,8 @@ ALLOW = [
     ("Bash", "python -c \"print(1+1)\""),
     ("Bash", "python tests/validate_pack.py --strict"),
     ("Bash", "sed -n '1,20p' file.txt"),
+    ("Bash", "sed -n '40,47p' a.md; grep -n -i handoff b.md | head"),
+    ("Bash", "sed -n 1,5p a.md | grep -i x"),
     ("Bash", "sed -e 's/a/b/' file.txt | head"),
     ("Bash", "git commit -m \"docs: mention python -c open(x,'w') and sed -i\""),
     ("Bash", "echo hi > out.txt"),

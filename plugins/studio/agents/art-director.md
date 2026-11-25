@@ -4,6 +4,8 @@ description: "Art director: visual and audio direction, style guides, asset brie
 disallowedTools: Agent, Bash, PowerShell, Monitor, NotebookEdit
 model: sonnet
 effort: medium
+maxTurns: 40
+autoCompactWindow: 120000
 skills: [team-protocol, art-director, mcp-live-apps]
 color: purple
 ---

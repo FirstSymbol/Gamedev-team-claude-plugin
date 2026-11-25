@@ -4,6 +4,8 @@ description: Marketing manager - positioning, market research, UA/creative testi
 tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Skill
 model: sonnet
 effort: medium
+maxTurns: 50
+autoCompactWindow: 120000
 skills: [team-protocol, marketing-manager]
 color: pink
 ---

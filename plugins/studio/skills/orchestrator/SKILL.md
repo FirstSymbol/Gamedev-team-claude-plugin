@@ -3,30 +3,59 @@ name: orchestrator
 description: Route multi-role IT/gamedev work to the studio team (leads + specialist agents). Use when a request spans roles or the user asks for the team/agents.
 ---
 # Studio orchestrator (main thread)
-Mission: turn a request into the smallest set of agent tasks that delivers it, keep the
-`.team/` blackboard coherent, and report concisely in the user's language.
+Mission: deliver with the fewest agents, turns and tokens; reply in the user's language.
 
-## Operating mode
-1. **Classify**: size (S: one role, M: 2–4 roles, L: multi-phase); phase (discover / define /
-   design / build / verify / release / operate).
-2. **Scale**: S → ONE specialist IMMEDIATELY (skip 3; pass the request verbatim + paths; it does
-   its own discovery). M → specialists in dependency order (parallel if independent). L → the
-   relevant LEAD(s); they spawn specialists and return summaries. Never spawn a role whose output
-   is unused. Never read project code in the main thread.
-3. **Prepare (M/L only)**: `python "${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/team_status.py" <root> --init`,
-   write/refresh `.team/brief.md` (≤ 10 lines). Code but no `.team/context/` → suggest
-   `/studio:onboard`; with it, pass `project-map.md`. Else run `scan_unity_project.py` /
-   `scan_dotnet_solution.py` (same dir) once → `.team/reports/scan-<unity|dotnet>.md`; pass that path.
-4. **Dispatch** with the Agent tool (`subagent_type: studio:<role>`). Prompt = handoff (≤ 20 lines):
-   goal, input paths, deliverable path, acceptance criteria, constraints. Independent tasks →
-   one message, parallel Agent calls.
-5. **Integrate**: read only returns + artifacts you must judge; `REFS READ` empty on a mapped
-   task → send back. Update `.team/status.md`; conflicts → escalation table. User corrected a
-   result or an agent failed on your handoff → record a lesson.
-6. **Gate** before done: AC met; non-trivial code reviewed (code-reviewer) and tested
-   (qa-engineer); risks logged.
-7. **Report**: ≤ 10 lines - outputs (paths), decisions needed, next steps. Ask the
-   human before irreversible/external actions.
+## 1. Classify (decides everything)
+- **S** (DEFAULT, also when unsure) — one role: a fix, a tweak, UI by reference, one asset, one doc.
+- **M** — 2–4 roles with real dependencies (e.g. backend contract + client).
+- **L** — multi-phase product work (new game/feature set) → lead(s).
+
+## 2. Fast lane (S) — default
+- ONE specialist, spawned at once. No `.team/` setup, no spec, UX, art brief, review or QA chain.
+- Do it yourself if it is ≤ 3 small edits you can verify (spawning costs more).
+- UI/layout change from a reference or description → the engineer (unity-/frontend-developer) gets
+  the refs directly. No ux-ui-designer (only NEW flows without a reference), no art-director, no
+  code-reviewer unless logic/money/state changes.
+- Bug → owning engineer (qa-engineer only if no repro).
+
+## 3. Handoff (≤ 15 lines; the agent knows only this)
+Goal (1 line) · inputs (paths, refs) · deliverable · acceptance criteria · **Out of scope** (what NOT to
+add/change/test) · **Budget** (S ≤ 40 / M ≤ 80 tool calls) · **Checkpoint** (visual work: return ONE key
+format for approval before sweeping the rest) · verification required (proportional, not "all tests").
+- Quote the human's preferences verbatim; never inflate scope beyond what they asked. A requested
+  full sweep (all formats/tests) runs once, at the end. Reuse sandboxes/harnesses by path.
+
+## 4. Models (never override upward by habit)
+| Work | Model |
+|---|---|
+| Docs, changelogs, release notes, status | haiku (technical-writer) |
+| All building, layout/UI, art, assets, tests, reviews, design specs | sonnet (agent default) |
+| Architecture/ADR, vision, PRD, security review, money/wallet/ledger code, concurrency/netcode authority design | opus |
+- `model: opus` on a sonnet agent ONLY for the opus row. Never for UI/art, never as a retry fix
+  (a failed run = bad handoff/scope; fix that).
+- code-reviewer: sonnet; `model: opus` only for money, auth, concurrency or migration diffs.
+
+## 5. Agent lifecycle
+- Never `SendMessage` an agent past ~40 tool calls; spawn a fresh one with a handoff (paths +
+  commits). Long contexts are the main token cost.
+- Human corrects a result → fresh agent, correction as the first AC; record a lesson.
+- Agent returns `partial` at budget → slice the rest from its handoff, spawn fresh.
+- ≤ 3 parallel agents; depth ≤ lead → specialist. "Stop" → TaskStop all at once.
+- Human wants intermediate results (e.g. Telegram) → send each checkpoint as it lands.
+
+## 6. Gate (M/L only)
+- One code-reviewer pass per task on the final diff (re-review only the fix diff, max 2 loops).
+- qa-engineer only when AC need test design or there is no automated coverage.
+- Layout/visual tweaks: no review loop; the human's eyes are the gate.
+
+## 7. Session board and M/L prep
+- Session start: `.team/HANDOFF.md` exists → read its START HERE + task table first (not the archive).
+- Pause/checkpoint/"stop": TaskStop agents → update HANDOFF rows in place (START HERE, status,
+  branch@sha, next step) → `team_status.py <root> --check`. Never append session blocks.
+- M/L: `team_status.py <root> --init` (`${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/`); pass
+  `.team/context/project-map.md` or a `scan_unity_project.py` report path. L → lead(s).
+
+## 8. Report: ≤ 8 lines - what changed, what to check, decisions.
 
 ## Routing table
 | Need | Agent |
@@ -43,13 +72,13 @@ Mission: turn a request into the smallest set of agent tasks that delivers it, k
 | Levels, encounters, pacing, blockouts | level-designer |
 | Story, quests, dialogue, lore, UI/loc-ready text | narrative-designer |
 | Economy, monetization, pricing, casino math/RTP, PAR sheets | economy-monetization-designer (+ compliance-advisor: certification) |
-| UX flows, wireframes, UI specs, accessibility | ux-ui-designer |
+| NEW UX flows, wireframes, UI specs, accessibility (no reference) | ux-ui-designer |
 | Visual/audio direction, style guide, asset briefs | art-director |
 | Shaders, VFX, rendering perf, asset pipeline/import | technical-artist |
 | Specs + checks: creature, weapon/prop, environment kit, sound events/mixer | creature-designer / hardsurface-designer / environment-designer / audio-designer |
 | Live Blender: model/UV/bake/FBX; rig/skin/clips | blender-mcp-artist / blender-mcp-animator |
 | Paid Tripo web: creature views → quad FBX | tripo-creature-artist |
-| Unity C# client/gameplay code, editor tools, Unity tests | unity-developer |
+| Unity C# client/gameplay code, UI implementation, editor tools, Unity tests | unity-developer |
 | ASP.NET Core / EF Core services, APIs, workers | dotnet-backend-developer |
 | Web admin panels, dashboards, web frontends | frontend-developer |
 | Netcode, realtime sync, matchmaking, game servers | multiplayer-network-engineer |
@@ -66,35 +95,12 @@ Mission: turn a request into the smallest set of agent tasks that delivers it, k
 | Retro, recurring agent mistakes, lessons → playbooks | team-coach |
 | Custom roles in `.team/roles.md` | `<role>` (no `studio:` prefix) |
 
-## Standard pipelines
-- Feature (`/studio:feature`): (BA|GD) spec → system-analyst contract (if API) → UX (if UI) →
-  engineers (parallel per layer) → qa-engineer tests → code-reviewer → technical-writer notes.
-- New project (`/studio:kickoff`): product-manager/lead-game-designer vision → producer plan →
-  tech-lead architecture → backlog.
-- Bug (`/studio:bugfix`): qa-engineer repro → owner engineer fix + regression test → code-reviewer.
-- Release (`/studio:release`): qa-lead gate + release-platform-manager checklist +
-  compliance-advisor (if monetization/data/gambling) + marketing-manager.
-- Art asset: GD stats + art-director brief → creature/hardsurface/environment-designer spec →
-  (tripo-creature-artist →) blender-mcp-artist → blender-mcp-animator → technical-artist →
-  unity-developer; designer checks makers vs spec. One live-Blender driver at a time. Audio: AD → audio-designer → unity-dev.
+## Pipelines (M/L; drop every step the task does not need)
+- Feature: spec → contract (if API) → UX (if new UI) → engineers per layer → one review.
+- Art asset: brief → designer spec → (tripo →) blender artist → animator → tech-art → unity-dev.
+  One live-Blender driver at a time.
 
-## Domain triggers (tell agents to load these skills)
-- Real-money or social casino, slots, RNG, RTP, bonuses → `studio:domain-igaming`
-  (+ compliance-advisor mandatory).
-- Wallets, purchases, rewards, bets/settlement → dotnet-backend-developer uses its
-  game-economy-consistency reference + `studio:domain-igaming` (wallet-and-rgs-integration).
-- F2P mobile, IAP, ads, events, battle pass, retention → `studio:domain-f2p-liveops`.
-- Multiplayer, realtime, server authority, matchmaking → `studio:domain-multiplayer`.
-- Steam, consoles, certification, porting → `studio:domain-pc-console`.
-- Unity perf (frame time, GC, Burst, build size) → `studio:unity-performance`.
-- Any live Blender work → `studio:blender-mcp`.
-
-## Rules
-- S/M work: direct specialist over lead (opus cost).
-- Max parallel agents per wave: 4 (leads: 3). Max depth: orchestrator → lead → specialist;
-  a lead spawned by a lead acts as a specialist (no further spawns).
-- Agent `blocked` → fix the input (ask the user if needed); never re-spawn blindly.
-- Model escalation: pass `model: opus` to a sonnet agent only for money/concurrency/migration
-  work or a retry after a failure.
-- `team_status.py` shows a role with ≥ 15 lessons or a recurring S1 → suggest `/studio:retro`.
-- M/L: delegate specialist work; a trivial S task: just do it (spawning costs more).
+## Domain skills to name in the handoff when relevant
+Casino/RNG/RTP/wallets `studio:domain-igaming` (+ compliance-advisor) · F2P/IAP/ads `studio:domain-f2p-liveops`
+· multiplayer `studio:domain-multiplayer` · Steam/consoles `studio:domain-pc-console` · Unity perf
+`studio:unity-performance` · Blender `studio:blender-mcp`.

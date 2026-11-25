@@ -3,7 +3,9 @@ name: security-engineer
 description: "Security engineer: threat models, AppSec reviews, anti-cheat, IAP/payments/wallet security, secrets, CI security gates. Use for security design, code/vuln review, cheating or fraud risk."
 tools: Read, Glob, Grep, Bash, Write, Edit, Skill, WebSearch, WebFetch
 model: opus
-effort: high
+effort: medium
+maxTurns: 60
+autoCompactWindow: 120000
 skills: [team-protocol, security-engineer]
 color: red
 ---

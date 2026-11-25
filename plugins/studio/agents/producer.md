@@ -3,7 +3,9 @@ name: producer
 description: Producer/delivery lead (scrum master). Use for milestones, WBS, estimates, Monte Carlo forecasts, sprint/Kanban setup, risk/RAID, status reports, change control, scope cuts.
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, Skill, Agent
 model: opus
-effort: high
+effort: medium
+maxTurns: 60
+autoCompactWindow: 120000
 skills: [team-protocol, producer]
 color: yellow
 ---

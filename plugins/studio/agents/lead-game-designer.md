@@ -3,7 +3,9 @@ name: lead-game-designer
 description: "Lead game designer: vision, pillars, GDD ownership, design reviews, playtest program. Use for new game concepts, design direction, cross-design conflicts, scope cuts."
 tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Skill, Agent
 model: opus
-effort: high
+effort: medium
+maxTurns: 60
+autoCompactWindow: 120000
 skills: [team-protocol, lead-game-designer]
 color: purple
 ---

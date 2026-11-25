@@ -4,6 +4,8 @@ description: "Blender 3D artist via live Blender MCP + headless scripts: modelin
 disallowedTools: Agent
 model: sonnet
 effort: medium
+maxTurns: 120
+autoCompactWindow: 150000
 skills: [team-protocol, blender-mcp-artist, blender-mcp]
 color: orange
 ---

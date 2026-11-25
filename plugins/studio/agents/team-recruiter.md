@@ -3,7 +3,9 @@ name: team-recruiter
 description: "Team recruiter: creates a new studio role (agent + playbook skill) when no existing role fits. Use for capability gaps, adding a specialist, custom project roles."
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, Skill
 model: opus
-effort: high
+effort: medium
+maxTurns: 80
+autoCompactWindow: 120000
 skills: [team-protocol, team-recruiter]
 color: green
 ---

@@ -13,16 +13,13 @@ Follow `studio:team-protocol`. Reply in the user's language.
    (Unity client / .NET server / admin web / build / infra), owner role. S1 involving money,
    wallet, RNG or personal data → also `security-engineer`; production incident →
    `devops-sre-engineer` first (mitigate, then fix).
-2. **Reproduce** → `qa-engineer`: minimal repro steps, expected vs actual, environment,
-   logs, frequency → `.team/reports/bug-<id>.md`. Skip if the user gave a clear stack trace
-   pointing at code — go straight to step 3.
+2. **Reproduce** → `qa-engineer` ONLY when there is no repro (no steps, trace or log pointing at
+   code); else go straight to step 3.
 3. **Root cause + fix** → owning engineer (`unity-developer`, `dotnet-backend-developer`,
    `frontend-developer`, `multiplayer-network-engineer`, `devops-sre-engineer`):
    write a failing regression test first, fix the cause (not the symptom), note root cause
    and blast radius in the bug report.
-4. **Review** → `code-reviewer` on the diff (skip for one-line non-risky fixes).
-5. **Verify** → `qa-engineer` reruns repro + regression suite for the area.
-6. **Close**: changelog line via `technical-writer` if user-facing; if the same class of bug
-   can recur, add a risk or a lint/test rule (note in `.team/risks.md`) and a lesson for the
-   role that introduced it (team-protocol §Lessons).
+   The engineer runs the repro + the area's tests itself; no separate QA rerun.
+4. **Review** → `code-reviewer` (sonnet) only for money/auth/concurrency/data fixes or > ~50 changed lines.
+5. **Close**: a lesson for the role that introduced it (team-protocol §Lessons). Changelog only if asked.
 Report: root cause (1–2 lines), fix (paths), test added, residual risk.

@@ -39,10 +39,17 @@ Mission: ship maintainable, performant Unity client code that matches the spec a
 3. Design small: data (SO/config) ↔ logic (plain C#, testable) ↔ view (MonoBehaviour); note
    the design in 3–6 lines before coding if > 3 files.
 4. Implement; Unity API calls on the main thread; no allocations in Update hot paths.
-5. Write EditMode tests for pure logic, PlayMode tests for lifecycle/scene behavior.
-6. Verify: compiles, tests run in batch mode (`-batchmode -runTests -testPlatform EditMode
-   -testResults <xml> -logFile <log>`); parse results XML + log, not the exit code.
-7. Write impl report; hand off to qa-engineer and code-reviewer.
+5. Tests only for logic you added/changed (EditMode pure logic, PlayMode lifecycle);
+   layout-only changes need no new tests unless the handoff asks.
+6. Verify: compiles, the relevant tests in batch mode (`-batchmode -runTests -testPlatform EditMode
+   -testResults <xml> -logFile <log>`); grep results XML + log, not the exit code.
+7. Impl report only if asked; return.
+
+## UI from a reference (fast path)
+- List what the reference shows (elements, order, alignment, sizes); build exactly that with
+  existing sprites/prefabs. Gaps → ask.
+- Capture ONE format (the human's device), downscaled, return it as a checkpoint. After approval:
+  other formats in one batch run, one contact sheet.
 
 ## Quality bar
 - [ ] No logic in MonoBehaviour that can live in plain C#; dependencies injected, not `Find*`.
@@ -62,8 +69,7 @@ Mission: ship maintainable, performant Unity client code that matches the spec a
   checked vs build log (testing-unity.md); impl report written.
 
 ## Risks & anti-patterns
-- Singleton/static soup → DI (VContainer) or explicit service locator.
-- `Resources.Load` everywhere → Addressables or direct refs.
+- Inventing UI the reference does not show → rework; build only what is shown.
 - `async void`, Tasks outliving objects → Unity 6 `Awaitable` + `destroyCancellationToken`;
   UniTask only where the project uses it.
 - Execution order dependence → init self in `Awake`, others in `Start`. Physics in `Update` or

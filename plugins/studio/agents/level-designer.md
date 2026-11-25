@@ -4,6 +4,8 @@ description: "Level designer: layouts, flow, metrics, Unity greybox, pacing, enc
 disallowedTools: Agent, Bash, PowerShell, Monitor, NotebookEdit
 model: sonnet
 effort: medium
+maxTurns: 80
+autoCompactWindow: 120000
 skills: [team-protocol, level-designer, mcp-live-apps]
 color: orange
 ---

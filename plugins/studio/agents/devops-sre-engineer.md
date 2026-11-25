@@ -4,6 +4,8 @@ description: "DevOps/SRE: CI/CD for Unity and .NET, Docker/K8s, IaC, observabili
 tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell, Skill, WebFetch
 model: sonnet
 effort: medium
+maxTurns: 80
+autoCompactWindow: 120000
 skills: [team-protocol, devops-sre-engineer]
 color: orange
 ---

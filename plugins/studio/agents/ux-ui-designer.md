@@ -4,6 +4,8 @@ description: "UX/UI designer: user flows, ASCII wireframes, screen/component spe
 disallowedTools: Agent, Bash, PowerShell, Monitor, NotebookEdit
 model: sonnet
 effort: medium
+maxTurns: 50
+autoCompactWindow: 120000
 skills: [team-protocol, ux-ui-designer, mcp-live-apps]
 color: pink
 ---

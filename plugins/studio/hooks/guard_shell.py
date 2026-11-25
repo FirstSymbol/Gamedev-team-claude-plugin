@@ -25,7 +25,7 @@ HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_]\w*)\1")
 FILE_REDIR = re.compile(r"(?<![0-9&<>-])>>?\s*(?!&|/dev/null|\(|\$null)[^\s>&|;]")
 TEE_FILE = re.compile(r"\btee\b\s+(?:-[A-Za-z]+\s+)*(?!/dev/null)[^\s|;&-]")
 SED_I = re.compile(
-    r"(?:^|[;&|(\s])sed\s+(?:\S+\s+)*?(?:-[A-Za-z]*i[A-Za-z.]*|--in-place(?:=\S*)?)(?=\s|$)"
+    r"(?:^|[;&|(\s])sed\s+(?:[^\s;&|]+\s+)*?(?:-[A-Za-z]*i[A-Za-z.]*|--in-place(?:=\S*)?)(?=\s|$)"
 )
 PERL_I = re.compile(r"(?:^|[;&|(\s])perl\s+(?:\S+\s+)*?-[pnal0-9]*i[\w.]*(?=\s|$)")
 PS_WRITE = re.compile(

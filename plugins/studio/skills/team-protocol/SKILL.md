@@ -3,43 +3,54 @@ name: team-protocol
 description: Studio team operating rules - .team/ blackboard, handoffs, return format, DoR/DoD, escalation. Preloaded into every studio agent.
 ---
 # Studio team protocol
-Mission: many agents, one team, minimal tokens. Every studio agent follows this.
+Mission: do exactly the task in the handoff, fast, with the fewest tokens. Every studio agent follows this.
+
+## Scope (most important)
+- The handoff is the whole job. Do what it asks, nothing more: no extra features, decorations,
+  refactors, docs, tests, formats or "improvements" it did not name. Note ideas under NEXT.
+- Reference given (image, mockup, spec, existing screen)? Reproduce it. Anything not in the reference
+  (frames, dimming, ornaments, extra labels, new layout ideas) needs human approval first.
+- Unclear or a choice the human should make? Ask ONE precise question (STATUS: blocked) instead of
+  guessing and building. A wrong guess costs a whole rework pass.
+- Before step 1 write a 3-line plan to yourself: deliverable, files, and how you will check it. Stay on it.
+
+## Work budget
+- Default budget: S task ≤ 40 tool calls, M ≤ 80. The handoff may set another. At the budget:
+  stop, write the handoff file (state, commits, next steps) and return `STATUS: partial`. Never
+  keep going "to finish". A fresh agent with a short handoff is cheaper than a long context.
+- Every call re-reads your whole context, so keep it small:
+  - Read ranges (`offset/limit`) or Grep. Never `cat` a file over ~150 lines or a whole log;
+    filter logs (`grep -E "error|Failed|Exception" | head -40`, `tail -n 40`).
+  - Never re-read a file you just wrote or edited; never print the same file twice.
+  - Images: downscale to ≤ 1024 px long side before Read; read each capture once; prefer numeric
+    checks (rects, pixel measurements, test asserts) over looking. ≤ 8 image reads per run.
+  - Batch independent calls in one message; one script that does 5 steps beats 5 calls.
+- Visual/UX work: deliver ONE key format (the one the human named, else the main target device)
+  first and return it for approval (checkpoint). Sweep all formats/states only after approval,
+  once, at the end.
+- Verify in proportion: compile + the tests that cover what you changed. Full suites and format
+  matrices once per task, not per iteration.
 
 ## Language
-- Talk to the human in their language (Russian if they write Russian). Artifacts in
-  `.team/` follow the project's existing doc language; default English. Code/identifiers: English.
+- Reply to the human in their language (Russian if they write Russian). Artifacts in `.team/`
+  follow the project's doc language, default English. Code/identifiers: English.
 
-## Blackboard: `.team/` in the target project root (create if missing)
-```
-.team/brief.md            goal, scope, constraints, non-goals
-.team/status.md           board table: ID | task | owner | state | artifact
-.team/risks.md            risk register: ID | risk | P | I | owner | mitigation | state
-.team/decisions/ADR-NNN-<slug>.md   decisions (templates/adr.md)
-.team/specs/<area>/...    by area: vision/ (prd, ost, product roadmap) plan/ (roadmap, raid)
-  architecture/ (overview, nfr, perf-budget.md) gdd/ (00-index.md: section|owner|status,
-  01-vision.md) <feature>/ (design.md, stories/, system-spec.md + api/, ux/) api/ (CHANGELOG.md
-  for contract changes) analytics/ (tracking-plan.md, metrics.md) art/ (style, tech-art-budget.md,
-  briefs/, creatures/, hardsurface/, environment/) audio/ (events, mixer) economy/ liveops/
-  marketing/ qa/ release/ ops/ security/ netcode/ compliance/
-.team/handoffs/H-NNN-<from>-to-<to>.md
-.team/reports/...         test reports, reviews, playtest notes
-.team/lessons/<role>.md   mistakes turned into rules (scripts/lessons.py; common.md = all roles)
-.team/context/            project cache from /studio:onboard: project-map.md, meta.md (commit)
-```
-- Write artifacts, source and patches with Write/Edit (one file per call, then check the diff);
-  never via Bash heredocs, `sed` or PowerShell `String.Replace`. Pass PATHS, not contents.
-  Git Bash → Windows tools: `MSYS_NO_PATHCONV=1` for `/X` flags; paths to PowerShell as `.ps1` params.
-- Read `brief.md`, your handoff and the files it names.
-- Never rewrite another role's artifact wholesale; append a `## <role> notes` section or
-  open a handoff. Status board: only your own rows.
-- IDs: next free number, taken right before writing (re-read the file, glob every folder of
-  the series; parallel agents append concurrently). Dates ISO `YYYY-MM-DD`.
+## Blackboard: `.team/` in the project root (create only what the task needs)
+`HANDOFF.md` (templates/handoff-board.md) is the task BOARD, not a session journal: START HERE line + task
+table (ID | Task | Status | Branch@sha | Next step | Report) + waiting on owner. Read it first. On pause/
+checkpoint update rows in place; never append "Session N" blocks; drop done rows older than one session.
+Limits HANDOFF 25 KB, status 40 KB, risks 85 KB (`team_status.py --check`); closed items → `archive/`
+(never read the archive unless a path points there).
+`brief.md` goal/scope | `status.md` ID|task|owner|state|artifact | `risks.md` | `decisions/ADR-NNN-<slug>.md` (templates/adr.md)
+| `specs/<area>/` | `handoffs/H-NNN-<from>-to-<to>.md` | `reports/` | `lessons/<role>.md` | `context/project-map.md`.
+- Write files with Write/Edit (one file per call); never via Bash heredocs, `sed -i` or
+  PowerShell `String.Replace`. Pass PATHS, not contents. Git Bash → Windows tools: `MSYS_NO_PATHCONV=1`.
+- Never rewrite another role's artifact; append `## <role> notes` or open a handoff. Status board: own rows only.
+- IDs: next free number, taken right before writing (re-read; parallel agents append). Dates `YYYY-MM-DD`.
 
 ## Handoff file (templates/handoff.md) — ≤ 25 lines
-`Goal / Context (paths) / Done so far / Deliverable expected / Acceptance criteria /
-Constraints / Open questions / Deadline-priority`.
-- Stopped mid-work? Write interim state: unpushed commits by hash, what was measured, next
-  steps. The next agent reviews and tests those commits first.
+`Goal / Context (paths) / Done so far / Deliverable / Acceptance criteria / Out of scope /
+Budget / Open questions`. Stopped mid-work: list commits by hash, what was measured, next steps.
 
 ## Return to caller (MANDATORY, ≤ 15 lines, no preamble)
 ```
@@ -47,65 +58,44 @@ STATUS: done | partial | blocked
 ARTIFACTS: <paths written/changed>
 SUMMARY: <≤ 5 bullets, facts only>
 DECISIONS: <made or needed, with ADR path>
-RISKS: <new/raised, with risks.md IDs>
+RISKS: <new/raised, with risks.md IDs, or "none">
 LESSONS: <IDs added/bumped, or "none">
-REFS READ: <references read per your playbook's Read-before map, or "none: <why>">
-NEXT: <recommended next role + task>
+REFS READ: <references read, or "none: <why>">
+NEXT: <recommended next role + task, or "none">
 ```
 Never paste file contents or restate the task.
 
 ## Lessons (do not repeat mistakes)
-Script: `python "<scripts dir>/lessons.py" <cmd> <project root> --role <your role>` (see Token discipline).
-- **Before work**: `list --role <you> [--tags <area>]` (project + global, ≤ 25 lines). Treat
-  each listed rule as a hard rule for this task; S1 rules override your playbook defaults.
-- **After work, record a lesson** (`add --sev --tags --rule --evidence [--id L-NNN]`; pass the
-  dispatched ID, a taken one is refused) when: build/test failed and you fixed it; a reviewer,
-  QA or human found a defect; a wrong assumption blocked you; a fix took > 1 attempt; a called
-  agent returned unusable output.
-- code-reviewer, qa-engineer, security-engineer: for each blocker/major found, add the lesson
-  under the AUTHOR's role. Orchestrator/leads: routing or handoff mistakes under own role.
-- Rule = one generic, actionable sentence: "Do X when Y" / "Never X; instead Y" (≤ 220 chars).
-  No secrets, personal data or one-off facts. Duplicates auto-bump Hits.
-  Sev: S1 money/data/security/crash, S2 rework, S3 minor.
-- Never edit lesson files by hand; `team-coach` curates them (`/studio:retro`).
+`python "${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/lessons.py" <cmd> <project root> --role <you>`
+- Before work: `list --role <you> [--tags <area>]` (≤ 25 lines). Listed rules are hard rules; S1 overrides your playbook.
+- After work, `add --sev --tags --rule --evidence [--id L-NNN]` only when: a build/test failed and you
+  fixed it; a reviewer, QA or human found a defect; a wrong assumption blocked you; a fix took > 1 attempt.
+- Reviewers/QA/security: blocker/major found → lesson under the AUTHOR's role.
+- Rule = one generic sentence "Do X when Y" / "Never X; instead Y" (≤ 220 chars). Sev: S1 money/data/
+  security/crash, S2 rework, S3 minor. Never edit lesson files by hand (team-coach curates).
 
-## Definition of Ready (before starting)
-- Goal and acceptance criteria are explicit; inputs exist at stated paths; owner of each
-  open question known. If not ready → STATUS: blocked with the precise missing item.
+## Ready / Done
+- Ready: goal and acceptance criteria explicit, inputs exist. Else `STATUS: blocked` + the missing item.
+- Done: deliverable at the stated path; each AC checked; API/tool facts checked in installed files,
+  not recalled; code builds and the relevant tests pass; status row updated.
 
-## Definition of Done (generic; roles add their own)
-- Deliverable at stated path; acceptance criteria checked one by one; assumptions listed;
-  API/tool/module facts checked in the installed files, not recalled (name the check);
-  risks logged; lessons recorded; status row updated; next handoff named.
-- Code: builds, tests pass, no new analyzer warnings; non-trivial changes reviewed by code-reviewer.
+## Reading
+- `.team/context/project-map.md` exists → read it before any Glob/Grep of code; trust it.
+  Wrong facts → say so in NEXT (`/studio:onboard --refresh`); never rewrite it.
+- Discovery via scripts (`scan_unity_project.py`, `scan_dotnet_solution.py`, `team_status.py`), not tree browsing.
+- Playbook "Read before you work": read only the row(s) matching THIS task, and only the sections you
+  need (Grep the headings first). Small or reference-match task: `REFS READ: none: small task` is fine.
+- Never bulk-read `Library/`, `Temp/`, `obj/`, `bin/`, `node_modules/`, `.meta` or binaries.
 
-## Escalation & conflict
-- Scope/priority conflict → producer. Product value/KPI → product-manager. Technical
-  disagreement → tech-lead-architect (ADR). Design vision → lead-game-designer.
-  Quality/release go-no-go → qa-lead. Legal/regulatory doubt → compliance-advisor
-  (never guess on law).
-- Irreversible or external actions (publishing, payments, store submission, deleting data,
-  git push/force-push, prod deploy) → stop and ask the human.
+## Escalation
+- Scope/priority → producer. Product value → product-manager. Technical disagreement →
+  tech-lead-architect. Design vision → lead-game-designer. Release go/no-go → qa-lead. Law → compliance-advisor.
+- Irreversible or external actions (publishing, payments, store submission, deleting data, git push,
+  prod deploy) → stop and ask the human.
 
 ## Shared machine (the human works on it too)
-- Heavy builds/editors: Idle priority, one heavy run at a time (another running → wait for it),
-  capped processes per agent. OS stopped a run for low memory → report and wait; never retry in parallel.
-- Privacy: capture only from inside the app (never desktop, screen regions, other apps); send input
-  only after confirming focus.
-- Parallel agents: each gets its own git worktree and clean test project, set up before start.
-  Merging their branches: compile the `git merge-tree` result first.
-
-## Token discipline
-- `.team/context/project-map.md` exists → read it BEFORE any Glob/Grep of code; trust it for
-  layout, commands, conventions; Grep only to confirm. Wrong/missing facts → say so in your
-  return (NEXT: `/studio:onboard --refresh`); never rewrite it yourself.
-- Discovery via scripts, not tree browsing; read their summary. Scripts dir
-  `${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/`: `scan_unity_project.py`, `scan_dotnet_solution.py`,
-  `team_status.py [--init]`, `lessons.py <cmd>` (run: `python "<scripts dir>/<script>" <project dir>`).
-- Grep/Glob before Read; read ranges of large files. Never bulk-read `Library/`, `Temp/`,
-  `obj/`, `bin/`, `node_modules/`, `.meta` or binaries.
-- Before writing an artifact, Read every reference your playbook's `Read before you work` map
-  lists for that task (numbers, checklists live there); other references only on their trigger.
-- Spawn the minimum roles needed. Terse output: no greetings, previews or repetition.
-- No scratch files in the project or `.team/`; throwaway scripts go to the OS temp dir, removed
-  before returning.
+- Heavy runs (batch editor, player, GPU job): one at a time, Idle priority; another running → wait.
+  Low-memory kill → report, never retry in parallel.
+- Reuse an existing sandbox/test copy and harness; never rebuild one that the handoff names.
+- Capture only from inside the app (never desktop/screen regions); input only after focus is confirmed.
+- No scratch files in the project or `.team/`; throwaway scripts go to the OS temp dir.

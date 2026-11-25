@@ -4,6 +4,8 @@ description: "Game designer: mechanics, systems, core loop, progression, difficu
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, Skill
 model: sonnet
 effort: medium
+maxTurns: 60
+autoCompactWindow: 120000
 skills: [team-protocol, game-designer]
 color: blue
 ---

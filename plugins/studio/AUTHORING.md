@@ -17,7 +17,7 @@ plugins/studio/
 ```
 Shared skills: `team-protocol`, `orchestrator`, `stack-unity`, `stack-dotnet`,
 `domain-igaming`, `domain-f2p-liveops`, `domain-multiplayer`, `domain-pc-console`,
-`unity-performance` (cross-role perf method; preloaded by unity-developer, technical-artist, qa-engineer),
+`unity-performance` (cross-role perf method; loaded on demand for perf tasks, preloaded by nobody),
 `blender-mcp` (live Blender MCP base; preloaded by blender-mcp-artist, blender-mcp-animator),
 `mcp-live-apps` (rules for the owner's live apps via MCP: Unity editor, Figma, Blender; preloaded by
 technical-artist, ux-ui-designer, art-director, unity-developer, level-designer, qa-engineer,
@@ -70,8 +70,10 @@ name: <role>
 description: <≤ 210 chars. "<Role>: <scope>. Use for <triggers>." Shown to the orchestrator every turn.>
 tools: <minimal whitelist, comma-separated>   # designers: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Skill (+ Bash only for own sim/forecast scripts, lessons.py, git on own files)
 # MCP-capable roles: no tools: line; disallowedTools: <denylist> instead (see below)
-model: <opus|sonnet|haiku>                     # leads + high-stakes specialists opus, others sonnet, routine haiku
-effort: <low|medium|high>
+model: <opus|sonnet|haiku>                     # leads + architecture/security opus, everyone else sonnet, routine haiku
+effort: <low|medium|high>                      # medium by default; high only for architecture
+maxTurns: <10..150>                            # hard stop: builders 100-120, designers/analysts 50-60, reviewers/docs 40-50
+autoCompactWindow: <100000..200000>            # builders 150000, others 120000 (caps context per call)
 skills: [team-protocol, <role>, <shared/domain skills it always needs>]
 color: <red|blue|green|yellow|purple|orange|pink|cyan>
 ---
@@ -90,6 +92,13 @@ shell; plus whatever else the whitelist excluded (e.g. `WebSearch, NotebookEdit`
 base skill (`mcp-live-apps` or `blender-mcp`); the body says "No `tools:` line on purpose", names the
 apps, the fallback when no server exists, and must not promise tools that are disallowed.
 Never project-copy a role just to add MCP; extend the pack role this way (validator enforces it).
+
+## Work budget (measured 2026-11-25: 15 B context tokens in 9 days, 34% unity-developer)
+- Cost of a run ≈ turns × context per turn. Runs of 300-450 calls with 500-780k context were
+  the whole bill, not the preloads. Hence: maxTurns + autoCompactWindow on every agent (validator),
+  team-protocol §Scope/§Work budget, orchestrator fast lane, no opus escalation for UI/art.
+- Preload only what EVERY task of the role needs; stack/perf/domain skills load on demand.
+- Playbooks never demand full test suites, format matrices or reviews per iteration.
 
 ## Style rules
 - Imperative voice. Bullets ≤ 2 lines. Tables for comparisons. No emojis.
@@ -110,9 +119,10 @@ Engineering: unity-developer, dotnet-backend-developer, frontend-developer,
 Quality/release: qa-engineer, release-platform-manager
 Market/ops: marketing-manager, liveops-manager, compliance-advisor
 Routine (haiku): technical-writer
-Team meta (opus): team-recruiter (creates new roles), team-coach (lessons -> playbooks)
-High-stakes specialists on opus: code-reviewer, security-engineer, multiplayer-network-engineer,
-  tripo-creature-artist (spends the owner's credits in a signed-in browser)
+Team meta: team-recruiter (opus, creates new roles), team-coach (sonnet, lessons -> playbooks)
+Opus specialists: security-engineer, tripo-creature-artist (spends the owner's credits).
+code-reviewer and multiplayer-network-engineer run sonnet; the orchestrator passes `model: opus`
+only for money/auth/concurrency/migration work (orchestrator §4).
 Main thread: orchestrator (skill, not an agent)
 Custom project roles (created by team-recruiter) live in the target project's `.claude/agents/`
 and `.claude/skills/`, follow this spec, and are registered in `.team/roles.md`.
