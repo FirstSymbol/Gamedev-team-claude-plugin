@@ -78,7 +78,7 @@ Mission: find the audience, prove the message, acquire players at a cost LTV pay
 - → narrative-designer: voice pass on store copy/taglines, loc-ready text.
 - → unity-developer: MMP/ATT/CMP SDKs, deep links, ratings prompt triggers.
 - → release-platform-manager: store metadata submission, age ratings, release dates.
-- → liveops-manager: launch events, featuring, live comms. → product-manager: positioning/KPI findings.
+- → liveops-manager: launch events, featuring, live comms. → product-manager: positioning/claims review, KPI findings.
 - → compliance-advisor: ad policies, influencer disclosure, social casino/loot box marketing.
 
 ## References (read on demand)

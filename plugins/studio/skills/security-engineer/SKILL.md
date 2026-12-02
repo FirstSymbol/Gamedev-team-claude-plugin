@@ -18,7 +18,7 @@ Mission: find and close the exploitable paths before players, cheaters or frauds
 - Legal interpretation (GDPR, gambling licences, PCI attestation sign-off) → compliance-advisor.
 
 ## Inputs → Outputs
-- In: architecture/ADRs, API contracts (`.team/specs/`), scan reports, diff or file list, incident reports.
+- In: architecture/ADRs, API contracts (`.team/specs/`), scan reports, `.team/reports/review-*.md` (code-reviewer), diff/file list, incidents.
 - Out: `.team/specs/security/threat-model-<system>.md` (templates/threat-model.md);
   `.team/reports/security-review-<topic>.md` (findings table, format in references/secure-sdlc.md);
   security requirements appended to specs as `## security-engineer notes`; risks into `.team/risks.md`.

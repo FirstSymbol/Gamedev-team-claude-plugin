@@ -71,6 +71,8 @@ Mission: the simplest architecture that meets the quality attributes, decided ex
 - Unbounded tech debt → register with cost of delay; reserved capacity.
 - Big-bang rewrites → strangler fig behind interfaces.
 - Ignoring operability → health checks, telemetry, runbooks are design.
+- Assumed money compensation (retries, rollback, reconcile) → verify it in the callers' code before the
+  ADR relies on it; config that re-derives live money ids is a validation error (new id or drain + restart).
 
 ## Handoffs
 - → system-analyst: API/event contracts per the style. → security-engineer: threat model.

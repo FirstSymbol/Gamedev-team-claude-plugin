@@ -63,6 +63,7 @@ Mission: find the defects that matter before players do, and prove fixes with re
 - Retesting only the fix → run impacted-area regression.
 - Shared test data across tests/envs → create per test, unique IDs.
 - Perf scatter or jumping bisect → incremental GC; settle each row, confirm with it disabled.
+- Upper-bound-only assert or a harness proven at 2-4 peers → also assert the positive (count > 0) and run at max players.
 - Alloc test reads 0 on Mono → `ProfilerRecorder` "GC Allocated In Frame" + control allocation.
 
 ## Handoffs

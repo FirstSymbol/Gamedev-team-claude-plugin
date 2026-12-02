@@ -60,7 +60,8 @@ Mission: catch defects and risky design before merge with specific, prioritized,
 - Harsh or ambiguous tone → comment on code, not person; explain why; offer a fix.
 
 ## Handoffs
-- → dotnet-backend-developer / unity-developer / frontend-developer: findings to fix (report path).
+- → dotnet-backend-developer / unity-developer / frontend-developer / multiplayer-network-engineer /
+  devops-sre-engineer / technical-artist (editor/C# tools): findings to fix (report path).
 - → security-engineer: suspected vulnerability or auth/payment design concern.
 - → tech-lead-architect: design disagreement or cross-cutting change needing ADR.
 - → qa-engineer: risky areas needing extra test coverage.

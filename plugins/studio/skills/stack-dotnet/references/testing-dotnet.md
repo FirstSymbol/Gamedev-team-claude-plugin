@@ -104,6 +104,13 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime 
 - Load: k6 (JS scripts, thresholds) or NBomber (C#); define p95 latency + error-rate SLO per endpoint.
 - Determinism: inject `TimeProvider`, seedable RNG abstractions (except certified RNG — test distribution statistically).
 
+## Test pitfalls seen in practice
+- NUnit 4+: await `Assert.ThrowsAsync/CatchAsync` (unawaited = NUnit2059/CS4014 under warnings-as-errors); no async lambda in `Assert.Multiple`. (G-375)
+- Fake receivers: assert what arrived (header, content type, body), make other paths answer differently, mutation-check it. (G-376)
+- TTL/replay tests need a clock-expiring cache (Redis-like), not a lazily swept in-memory one. (G-377)
+- Build JSON with invariant culture when interpolating decimals. (G-374)
+- Before a package release run a full `-warnaserror` build from main: new advisories (NU1903) fail with no code change. (G-379)
+
 ## Sources
 - xUnit.net v3 what's new https://xunit.net/docs/getting-started/v3/whats-new
 - xUnit.net v3 and Microsoft Testing Platform https://xunit.net/docs/getting-started/v3/microsoft-testing-platform

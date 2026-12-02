@@ -68,7 +68,7 @@ otes\ошибки.md` (можно вместе с проектами) |
 | Арт-производство | creature-designer, hardsurface-designer, environment-designer, audio-designer (спеки ассетов и звука), blender-mcp-artist, blender-mcp-animator (живой Blender через MCP) | Sonnet |
 | Платная генерация 3D | tripo-creature-artist (меши существ в веб-студии Tripo через Chrome владельца; план и лимит кредитов, каждый платный шаг — с разрешения) | Opus |
 | Безопасность | security-engineer | Opus |
-| Разработка | unity-developer, dotnet-backend-developer, frontend-developer, multiplayer-network-engineer, devops-sre-engineer, code-reviewer | Sonnet |
+| Разработка | unity-developer (геймплей и системы), unity-ui-developer (экраны, HUD, меню по референсу), dotnet-backend-developer, frontend-developer, multiplayer-network-engineer, devops-sre-engineer, code-reviewer | Sonnet |
 | Качество/релиз | qa-engineer, release-platform-manager | Sonnet |
 | Рынок/операции | marketing-manager, liveops-manager, compliance-advisor | Sonnet |
 | Рутина | technical-writer | Haiku |
@@ -79,9 +79,17 @@ otes\ошибки.md` (можно вместе с проектами) |
 конкурентности и миграций. Для UI, арта и повторной попытки после неудачи Opus не включается:
 неудачный прогон означает плохую постановку задачи, и чинить нужно её.
 
-Иерархия: главный поток (оркестратор) → лиды → специалисты. Агенты могут вызывать других
-агентов на глубину до 3 уровней. Мелкие задачи оркестратор отдаёт сразу одному специалисту,
+Иерархия: главный поток (оркестратор) → лиды → специалисты, не глубже (специалисты агентов не
+вызывают). Не больше 3 агентов параллельно, в том числе в командах `/studio:release`, `kickoff`,
+`onboard` (там работа идёт волнами). Мелкие задачи оркестратор отдаёт сразу одному специалисту,
 без лида.
+
+Кто проверяет чью работу: код — code-reviewer (включая сетевой код, инфраструктуру и
+editor-инструменты техарта; безопасность — security-engineer); геймдизайн, уровни, нарратив и
+экономика — lead-game-designer (для задач M/L); арт — дизайнер, писавший спецификацию
+(creature-/hardsurface-/environment-designer), звук — audio-designer; визуальные правки по
+референсу — глаза человека. Роли без Bash не пишут уроки сами: они возвращают строку
+`LESSONS: pending …`, а записывает её вызывающий.
 
 Общие скиллы: `team-protocol` (правила команды, подгружается в каждого агента),
 `stack-unity`, `stack-dotnet`, `domain-igaming`, `domain-f2p-liveops`,
@@ -94,7 +102,7 @@ otes\ошибки.md` (можно вместе с проектами) |
 приложениями владельца через MCP: Unity-редактор, Figma, Blender; поиск серверов, проверка, что
 открыт именно этот проект, фокус окна, снимки только изнутри приложения, бэкап и проверка после
 записи, запасной вариант без сервера; подгружается в technical-artist, ux-ui-designer,
-art-director, unity-developer, level-designer, qa-engineer).
+art-director, unity-developer, unity-ui-developer, level-designer, qa-engineer).
 
 **MCP в ролях.** Роли, которым нужны живые приложения, не имеют строки `tools:` и наследуют
 MCP-инструменты сессии; лишнее запрещено через `disallowedTools`. Копировать роли в проект как
@@ -329,6 +337,30 @@ claude plugin validate "plugins/studio"             # официальный в�
 python tests/run_triggers.py --jobs 4               # маршрутизация (тратит токены)
 ```
 
+Результаты на 2026-12-02 (v1.14.0):
+- Ретро по пяти проектам: игровой Unity-проект, казино-экосистема и три клиентских проекта
+  (клиенты и шлюз) — 177 новых строк разобраны. Новые глобальные уроки G-368…G-419, около
+  130 подтверждений старых уроков. В плейбуки встроены правила по кошелькам и идемпотентности,
+  reconciler и staged publish (dotnet), тестовым ловушкам .NET (stack-dotnet), промптам
+  генерации картинок (art-director), замерам звука, FP-гейтам аниматора, рукам и лофтам
+  (blender-mcp-artist), компенсациям денег в ADR (tech-lead).
+- Новая роль `unity-ui-developer`, выделенная из unity-developer: у того было 8 жёстких правил
+  при лимите 6, SKILL.md упирался в 7 000 символов, а уроков было 43 при лимите 40. Экраны, HUD
+  и меню по референсу (uGUI / UI Toolkit), контрольный скриншот одного формата, Figma только
+  на чтение. Ей переданы `ui-implementation.md` и UI-уроки; unity-developer оставлен геймплей
+  и системы.
+- Аудит связей ролей, исправлен 21 дефект:
+  - `/release`, `/kickoff`, `/onboard` работают волнами не больше чем по 3 агента; пути
+    отчётов согласованы с ролями;
+  - роли без Bash возвращают уроки в `LESSONS: pending`;
+  - code-review для сетевого кода и devops;
+  - design review у lead-game-designer;
+  - маршруты для арт-, аудио-, шейдерных и live-config багов;
+  - пайплайны Level, Audio и Design в оркестраторе;
+  - разведены зоны ответственности: cost curves, приоритеты, sfx-list, экспорт FBX.
+- Валидатор проверяет лимит в 6 жёстких правил у агента; `lessons.py mark` принимает
+  повторяющийся ID внутри одной роли.
+
 Результаты на 2026-11-18 (v1.12.0):
 - Новая роль `tripo-creature-artist` (перенесена из проектной роли, обобщена): меши существ в веб-студии
   Tripo через Chrome владельца, план/лимит/журнал кредитов, проверка условий Tripo через
@@ -361,7 +393,7 @@ python tests/run_triggers.py --jobs 4               # маршрутизация
 - Из [arjun988/blender-skills](https://github.com/arjun988/blender-skills) (MIT) взяты только
   растительность и коллайдеры; остальное — неглубокие чек-листы.
 - Из [scenario-labs/skills](https://github.com/scenario-labs/skills) (MIT) — только знания, без кода:
-  Unity 6.3-семейство → unity-developer (gameplay, animation runtime, UI implementation), stack-unity
+  Unity 6.3-семейство → unity-developer (gameplay, animation runtime; UI с v1.14.0 — unity-ui-developer), stack-unity
   (web-platform, unity-6.3-traps, Unity CLI вместо устаревшего Unity MCP), technical-artist
   (shader-recipes-urp17, lighting-tiers), unity-performance (bound-and-hitch-attribution),
   level-designer (world-building-unity), ux-ui-designer (unity-ui-field-rules); Blender-семейство →

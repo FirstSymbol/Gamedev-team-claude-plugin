@@ -13,6 +13,7 @@ PLUGIN = os.path.join(ROOT, "plugins", "studio")
 ROSTER = """producer product-manager tech-lead-architect lead-game-designer qa-lead
 business-analyst system-analyst data-analyst game-designer level-designer narrative-designer
 economy-monetization-designer ux-ui-designer art-director technical-artist unity-developer
+unity-ui-developer
 dotnet-backend-developer frontend-developer multiplayer-network-engineer devops-sre-engineer
 security-engineer code-reviewer qa-engineer release-platform-manager marketing-manager
 liveops-manager compliance-advisor technical-writer team-recruiter team-coach
@@ -217,6 +218,9 @@ def main():
             err(f"{rel(p)}: does not preload team-protocol")
         if body.count("\n") > 32:
             warn(f"{rel(p)}: body {body.count(chr(10))} lines > 32")
+        hrm = re.search(r"^Hard rules:\n((?:- .*\n(?:  .*\n)*)+)", body, re.M)
+        if hrm and len(re.findall(r"^- ", hrm.group(1), re.M)) > 6:
+            warn(f"{rel(p)}: {len(re.findall(r'^- ', hrm.group(1), re.M))} hard rules > 6")
         if a not in ROSTER:
             err(f"{rel(p)}: agent not in roster")
         if orch and f"| {a}" not in orch and f" {a} " not in orch:

@@ -62,7 +62,7 @@ IL2CPP/AOT correctness, stripping and the build-size playbook: `studio:stack-uni
 |---|---|---|
 | Render thread long in `Camera.Render`/`RenderLoop`, many SetPass | SRP Batcher compatibility, fewer shader variants per scene | technical-artist; `studio:stack-unity` rendering-and-pipelines |
 | Many identical MeshRenderers | GPU Resident Drawer (Forward+/Deferred+, compute) or instancing | technical-artist + tech-lead-architect (pipeline ADR) |
-| `Canvas.SendWillRenderCanvases`, UI rebuilds | split dynamic canvases, no layout groups on dynamic UI | unity-developer; `studio:stack-unity` input-and-ui |
+| `Canvas.SendWillRenderCanvases`, UI rebuilds | split dynamic canvases, no layout groups on dynamic UI | unity-ui-developer; `studio:stack-unity` input-and-ui |
 | Culling cost high | layer cull distances, fewer cameras/render passes, occlusion | technical-artist |
 | `Gfx.WaitForPresent` with idle render thread | GPU-bound: not a CPU problem | technical-artist |
 

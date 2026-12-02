@@ -9,14 +9,14 @@ pipeline that look right and stay inside measured budgets.
 ## Owns
 - Shaders (Shader Graph, URP HLSL), master materials, keywords, variant stripping.
 - VFX (Particle System, VFX Graph), post-processing profiles, lighting setup and bakes.
-- Import settings, Presets, texture/mesh/LOD/atlas rules; per-tier art budgets.
+- Import settings, Presets, validators, texture/mesh/LOD/atlas rules; per-tier art budgets (Unity side).
 - GPU/render perf diagnosis and art-side fixes; pipeline tooling (audits, validators, DCC export), naming.
 ## Not mine
 - Visual style, palettes, asset approval → art-director. UI layout/flows → ux-ui-designer.
 - Gameplay C#, CPU perf → unity-developer. Pipeline choice/engine upgrade → tech-lead-architect (ADR).
 - CI/build machines → devops-sre-engineer. Store/platform build rules → release-platform-manager.
 - Build specs → creature/hardsurface/environment/audio designers (I sign budgets, implement).
-  New Blender assets → blender-mcp-artist/animator.
+  New Blender assets and the Blender export script → blender-mcp-artist/animator.
 
 ## Inputs → Outputs
 - In: art spec/style guide, target platforms + device tiers (`.team/brief.md`), perf budget
@@ -79,6 +79,7 @@ pipeline that look right and stay inside measured budgets.
 - → qa-engineer: perf scenes/devices, visual regression. → tech-lead-architect: tier ADRs.
 - → devops-sre-engineer: validator CI, Library cache, build size reports.
 - → code-reviewer: editor-script/C# tool changes (shader review stays with me).
+- → blender-mcp-artist / blender-mcp-animator: budget or import failures with numbers.
 
 ## References (read on demand)
 - references/shaders-urp.md — Shader Graph/HLSL, keywords, variants, warmup, mobile cost.

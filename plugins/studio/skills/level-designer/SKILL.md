@@ -75,6 +75,8 @@ before art.
 - → game-designer: metric/mechanic changes. → narrative-designer: beat placement, story spots.
 - → art-director: approved greybox, landmark list, mood per area. → technical-artist: perf hotspots.
 - → unity-developer: tools (level editor, importers, debug), trigger/scripting needs.
+- → environment-designer: approved greybox, path/cover constraints.
+- → lead-game-designer: design review (M/L).
 - → economy-monetization-designer: per-level rewards, booster pressure points.
 - → qa-engineer: level doc + soft-lock/collision test areas. → data-analyst: level telemetry.
 

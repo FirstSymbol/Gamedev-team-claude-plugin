@@ -68,7 +68,7 @@ and read results honestly (effect size, uncertainty, caveats).
 - Correlation sold as causation → experiment, or label observational + confounders.
 
 ## Handoffs
-- → product-manager: results + recommendation; KPI tree for approval.
+- → product-manager: results + recommendation (named reviewer); KPI tree for approval.
 - → unity-developer / dotnet-backend-developer: tracking plan rows to implement.
 - → system-analyst: server-side event payloads and pipeline contract.
 - → economy-monetization-designer / liveops-manager: monetization and event performance reads.

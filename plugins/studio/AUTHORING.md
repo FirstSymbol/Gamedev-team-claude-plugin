@@ -20,7 +20,7 @@ Shared skills: `team-protocol`, `orchestrator`, `stack-unity`, `stack-dotnet`,
 `unity-performance` (cross-role perf method; loaded on demand for perf tasks, preloaded by nobody),
 `blender-mcp` (live Blender MCP base; preloaded by blender-mcp-artist, blender-mcp-animator),
 `mcp-live-apps` (rules for the owner's live apps via MCP: Unity editor, Figma, Blender; preloaded by
-technical-artist, ux-ui-designer, art-director, unity-developer, level-designer, qa-engineer,
+technical-artist, ux-ui-designer, art-director, unity-developer, unity-ui-developer, level-designer, qa-engineer,
 tripo-creature-artist).
 Do NOT duplicate shared knowledge in role skills — link to it by skill + topic name, never by
 path: "see `studio:stack-unity` (addressables-and-assets)". Paths like `references/x.md` in a
@@ -114,7 +114,7 @@ Game design: game-designer, level-designer, narrative-designer, economy-monetiza
 Art/UX: ux-ui-designer, art-director, technical-artist
 Art build: creature-designer, hardsurface-designer, environment-designer, audio-designer,
   blender-mcp-artist, blender-mcp-animator, tripo-creature-artist (paid Tripo web via Chrome MCP)
-Engineering: unity-developer, dotnet-backend-developer, frontend-developer,
+Engineering: unity-developer, unity-ui-developer, dotnet-backend-developer, frontend-developer,
   multiplayer-network-engineer, devops-sre-engineer, security-engineer, code-reviewer
 Quality/release: qa-engineer, release-platform-manager
 Market/ops: marketing-manager, liveops-manager, compliance-advisor

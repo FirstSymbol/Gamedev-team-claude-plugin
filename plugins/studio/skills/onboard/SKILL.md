@@ -26,7 +26,9 @@ no installs, migrations or deploys. Only `.team/` is written, one file per Write
   CHANGELOG* (names only; do not read them here).
 - `git log --oneline -n 30` and `git rev-parse HEAD` (commit for the cache stamp).
 
-## 2. Analysis wave (one message, parallel; each agent: no spawning, read-only product)
+## 2. Analysis (2 waves of ≤ 3 parallel agents; each agent: no spawning, read-only product)
+Wave A: `tech-lead-architect`, `qa-engineer`, `producer`. Wave B: the design/product agent
+(last bullet; it reads the map and overview from wave A).
 - `tech-lead-architect` → `.team/context/project-map.md` from `templates/project-map.md`
   (≤ 150 lines), `.team/specs/architecture/overview.md` (C4 context/container, AS-IS),
   retroactive ADRs for decisions evident in code (`Status: accepted (retroactive)`), tech

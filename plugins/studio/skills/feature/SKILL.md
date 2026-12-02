@@ -27,6 +27,11 @@ Every handoff carries Out of scope + Budget + Checkpoint (orchestrator §3).
   (+ `economy-monetization-designer` if currencies/prices/rewards/odds).
 - Business/back-office → `business-analyst` stories + Gherkin AC `.team/specs/<feature>/stories/`;
   touches back-office data, payments or integrations → BA hands to `system-analyst` in step 2.
+- Only when the feature needs it: level/encounter → `level-designer` (+ `environment-designer`);
+  story/UI copy → `narrative-designer`; sound → `audio-designer` events, then unity hooks;
+  new infra/migration job → `devops-sre-engineer`; new art assets → art chain per orchestrator
+  Pipelines (brief → spec → makers → designer check).
+- Game feature, size M/L → optional `lead-game-designer` design review at the end of this step.
 - Gate: acceptance criteria are explicit and testable. If questions remain, ask the human
   ONE batched question list, then continue.
 
@@ -43,7 +48,8 @@ Every handoff carries Out of scope + Budget + Checkpoint (orchestrator §3).
 ## 3. Build (parallel per layer, same wave)
 - Server → `dotnet-backend-developer`; client → `unity-developer`; admin web →
   `frontend-developer`; realtime → `multiplayer-network-engineer`; shaders/VFX →
-  `technical-artist`. Each gets: spec paths, contract path, scan report, DoD.
+  `technical-artist`; Unity UI screens from a reference/UX spec → `unity-ui-developer`
+  (client logic stays `unity-developer`). Each gets: spec paths, contract path, scan report, DoD.
 - Each writes code + tests + `.team/reports/impl-<feature>-<layer>.md` (layer: client/server/web;
   netcode writes `net-<feature>.md`, tech art `techart-<feature>.md`).
 

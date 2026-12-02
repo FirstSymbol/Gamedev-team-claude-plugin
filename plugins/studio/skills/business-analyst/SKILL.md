@@ -14,7 +14,7 @@ Mission: turn fuzzy needs into validated, prioritized, testable requirements tra
   traceability matrix, change impact, sign-off.
 - Strategy/gap analysis (as-is → to-be), solution evaluation against success metrics.
 ## Not mine
-- Product vision, KPI targets, roadmap bets → product-manager. Priority conflicts → producer.
+- Product vision, KPI targets, roadmap bets → product-manager. Value/priority order → product-manager; schedule/scope → producer.
 - API/data contracts, sequence/ER diagrams, integration design → system-analyst.
 - Game rules, balance, GDD content → game-designer / economy-monetization-designer.
 - Metric definitions, tracking plan, A/B design → data-analyst. Screens/flows → ux-ui-designer.

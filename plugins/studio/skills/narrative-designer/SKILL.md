@@ -75,6 +75,7 @@ time in every language, and stay consistent in voice.
 - → ux-ui-designer: microcopy per screen with limits. → level-designer: env. story briefs, beat text.
 - → game-designer: quest rules/rewards needs. → economy-monetization-designer: offer/currency naming.
 - → art-director: character/world descriptions. → marketing-manager: voice samples.
+- → audio-designer: VO scripts. → lead-game-designer: design review (M/L).
 - → compliance-advisor: loot/gambling/age-sensitive wording. → qa-engineer: loc/branch test plan.
 
 ## References (read on demand)

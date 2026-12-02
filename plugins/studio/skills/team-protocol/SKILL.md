@@ -71,6 +71,7 @@ Never paste file contents or restate the task.
 - After work, `add --sev --tags --rule --evidence [--id L-NNN]` only when: a build/test failed and you
   fixed it; a reviewer, QA or human found a defect; a wrong assumption blocked you; a fix took > 1 attempt.
 - Reviewers/QA/security: blocker/major found → lesson under the AUTHOR's role.
+- No Bash: skip `list`; return `LESSONS: pending <role> | <sev> | <tags> | <rule> | <evidence>`; the caller records it.
 - Rule = one generic sentence "Do X when Y" / "Never X; instead Y" (≤ 220 chars). Sev: S1 money/data/
   security/crash, S2 rework, S3 minor. Never edit lesson files by hand (team-coach curates).
 
@@ -88,7 +89,7 @@ Never paste file contents or restate the task.
 - Never bulk-read `Library/`, `Temp/`, `obj/`, `bin/`, `node_modules/`, `.meta` or binaries.
 
 ## Escalation
-- Scope/priority → producer. Product value → product-manager. Technical disagreement →
+- Schedule/scope → producer. Value/priority order → product-manager. Technical disagreement →
   tech-lead-architect. Design vision → lead-game-designer. Release go/no-go → qa-lead. Law → compliance-advisor.
 - Irreversible or external actions (publishing, payments, store submission, deleting data, git push,
   prod deploy) → stop and ask the human.

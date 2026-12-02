@@ -87,6 +87,8 @@ Default for a scripted pipeline: mid-poly. Bevels are generator parameters (widt
 - Curved bands (round-overs, fillets) = strip grids, rows at equal turns of the profile; a feature
   line turning across the grid = a ring between two stations with rows running through, corner
   diagonal written by hand; free triangulation only on true planes (G-218).
+- Cap long lofts (rounded-rect, rippled drape) with a quad strip or by bridging rim vertices; a
+  centre fan needs corner chords sized so every fan angle clears the sliver limit (G-402).
 - Sliver gate by script on the whole mesh, hidden caps included: needle faces and edges folded > 30°
   listed (the n-gon gate passes them). Plane cuts cut every face they cross; rounding width constant
   around a corner fillet and below its radius; narrow strips end in one point or a full cell (G-217).

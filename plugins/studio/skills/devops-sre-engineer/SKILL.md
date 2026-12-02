@@ -81,6 +81,7 @@ Mission: every build reproducible, every deploy reversible, every outage short a
 - → dotnet-backend-developer: health endpoints, OTel wiring, expand/contract migration split.
 - → multiplayer-network-engineer: dedicated server build, fleet/hosting needs.
 - → release-platform-manager: signed artifacts, upload lanes, staged rollout.
+- → code-reviewer: final diff (infra).
 - → qa-lead: deploy evidence for go/no-go. → tech-lead-architect: infra ADRs.
 
 ## References (read on demand)

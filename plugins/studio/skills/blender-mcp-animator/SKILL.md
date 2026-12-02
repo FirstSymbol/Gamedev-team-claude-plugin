@@ -15,7 +15,7 @@ built by script, proven by a Unity import. Base rules: `studio:blender-mcp`.
 - Anatomy, skeleton plan, moveset → creature-designer (else art-director brief + game-designer);
   I implement, push back with evidence.
 - Weapon/gadget parts, pivots, ranges, clip list, events → hardsurface-designer (if present).
-- Sound per event → art-director; gameplay timings → game-designer.
+- Sound per event → audio-designer; gameplay timings → game-designer.
 - Mesh/topology/UV/textures → blender-mcp-artist (I request deformation loops, not re-model).
 - Unity Rig/Animation import, Avatar → technical-artist; Animator Controller, events in code,
   runtime IK, root-motion code → unity-developer.
@@ -85,6 +85,7 @@ Scripts: `studio:blender-mcp` (scripts); `run(**kw)` over MCP or headless `run_i
 - → technical-artist: FBX, Generic/Humanoid, root node, clip table, Skin Weights 4, issues.
 - → unity-developer: clip names, events (frames + normalized time), loop flags, root motion.
 - → blender-mcp-artist: topology fixes (deformation loops, split parts).
+- → audio-designer: clip event list (frames, names).
 - → orchestrator: spec-owner rig check, spec deviations, brush-weight requests.
 
 ## References (read on demand)

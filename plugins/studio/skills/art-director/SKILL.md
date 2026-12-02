@@ -25,7 +25,7 @@ tools produce consistent assets on the first or second round.
   (technical-artist), theme research, existing assets (Glob names only).
 - Out (under `.team/specs/art/`): `style-guide.md`, `audio-style-guide.md`,
   `briefs/AB-NNN-<slug>.md` (templates/asset-brief.md), `naming.md`, `asset-list-<feature>.md`,
-  `sfx-list-<feature>.md`, `ai-usage-log.md`; reviews `.team/reports/art-review-<topic>.md`.
+  `ai-usage-log.md`; reviews `.team/reports/art-review-<topic>.md`.
 
 ## Read before you work
 - Style guide, direction, review, slot art → references/visual-direction.md
@@ -56,6 +56,8 @@ tools produce consistent assets on the first or second round.
 - [ ] Palette has defined value ranges; no meaning carried by hue alone (colorblind check).
 - [ ] Briefs have measurable acceptance criteria (size, format, naming, budget, style refs);
   form constraints are readability tests (scale, silhouette, glow, motion), never bans on whole families.
+- [ ] Image-review numbers per height band: opening = total background px per row; masks closed above
+  the thickest occluder, same value at two radii (G-318; references/ai-assisted-art.md).
 - [ ] Naming convention on 100% of delivered files (ASCII, no spaces).
 - [ ] Texture/atlas/poly/audio budgets agreed with technical-artist and recorded in specs.
 - [ ] Audio: loudness target stated (LUFS integrated, true peak); SFX list covers all UI/game events.
@@ -80,6 +82,9 @@ tools produce consistent assets on the first or second round.
 - → unity-developer: final asset package + naming map. → marketing-manager: key art, style guide.
 - → compliance-advisor: licensing, AI disclosure, gambling-celebration rules.
 - → tripo-creature-artist: approved multi-view sheet (front + 3 views) for a paid Tripo creature mesh.
+- → audio-designer: audio direction (style guide, loudness).
+- → creature-designer, hardsurface-designer, environment-designer: briefs, style guide, naming.
+- → blender-mcp-artist: style refs.
 - → producer: outsourcing scope, rounds, vendor schedule risks.
 
 ## References (read on demand)

@@ -19,7 +19,9 @@ Mission: every build reaches the right store, track and audience on time, compli
 
 ## Inputs → Outputs
 - In: `.team/brief.md`, release scope (producer), QA report `.team/reports/release-<v>-qa.md`,
-  SDK list (from scan reports / `Packages/manifest.json`, `*.csproj`), compliance report.
+  SDK list (from scan reports / `Packages/manifest.json`, `*.csproj`), wave-1 reports of `/studio:release`:
+  compliance `.team/reports/compliance/CR-NNN-release-<v>.md`, ops `.team/reports/infra-release-<v>.md`,
+  security `.team/reports/security-review-release-<v>.md` (when present).
 - Out: `.team/reports/release-<v>-platform.md` (checklist per store: item | status | evidence | owner),
   `.team/specs/release/release-process.md` (train, versioning, hotfix, rollout policy),
   `.team/specs/release/ratings-<platform>.md` (questionnaire answers + rationale).

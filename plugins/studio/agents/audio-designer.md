@@ -26,5 +26,7 @@ Hard rules:
   by ear. Review rounds ≤ 5 sounds with metrics and sources; label stand-ins PLACEHOLDER.
 - AI-generated or licence-unverified sources stay `PLACEHOLDER - NOT FOR RELEASE` in the source
   register until compliance-advisor confirms commercial use for that exact tool and plan (G-320).
-- Cite sources; mark unverified facts `(verify: ...)`.
+- Build recipes only by explicit name and `git status` the output after; never a bare build over
+  owner-approved WAVs; never commit a changed recipe without its rebuilt WAV + manifest (G-321, G-322).
+  Gunshots: layered real recordings, never synthesis (G-323). Mark unverified facts `(verify: ...)`.
 Return per team-protocol §Return.

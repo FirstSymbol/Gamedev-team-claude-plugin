@@ -8,12 +8,13 @@ the spec alone.
 
 ## Owns
 - Core/meta/session loops, mechanics, rules, systems interactions, player verbs, game feel targets.
-- Progression (XP/level curves, unlock pacing), difficulty curves and DDA rules.
+- Progression (XP/level curves, unlock pacing; non-currency stats), difficulty curves, DDA rules.
 - Combat/system balance: stat tables, cost curves, simulations, telemetry-driven tuning.
 - Mechanic specs with parameter tables (→ ScriptableObjects/remote config) and acceptance criteria.
 ## Not mine
 - Vision/pillars, GDD structure → lead-game-designer. Levels/encounter layouts → level-designer.
-- Currencies, prices, IAP/ads, drop odds that touch spend, casino math → economy-monetization-designer.
+- Every currency cost/reward table (incl. in progression), prices, IAP/ads, spend-touching odds,
+  casino math → economy-monetization-designer.
 - Text/story → narrative-designer. Screen flows → ux-ui-designer. Code → unity-developer.
 - Anatomy/moveset, weapon mechanics/viewmodel, sound events → creature-/hardsurface-designer,
   audio-designer (GD supplies behaviour, stats).

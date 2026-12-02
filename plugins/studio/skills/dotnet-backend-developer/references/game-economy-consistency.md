@@ -123,6 +123,15 @@ round: Created → BetPlaced (debit, ref=roundId) → OutcomeDrawn (server RNG, 
   via queue/outbox; re-running the job is safe.
 - Expiring currencies/bonus wagering requirements: separate wallet/sub-balance with its own ledger kind.
 
+## Adapter outcomes, reconcilers, staged publish
+- Idempotency key = hash of everything identifying the call (kind, round, ordered ids, each length-prefixed), never of a list that can be empty (two empty-action calls of different rounds collided); test exactly that pair. (G-368)
+- Refuse a mutating wallet call without our action id AND the provider tx id; never count money calls by optional ids; every Applied outcome needs an answered 2xx per action seen by the transport, not the adapter's claim. (G-373)
+- A "nothing applied" rejection after an earlier attempt of the same call timed out or got 5xx is Unknown, not a no-op: the caller rolls back. (G-372)
+- Settle/close of a round left RollbackFailed/Pending is never answered "accepted": persist the owed close first (write fails → answer Uncertain), report delayed, let a leased, bounded reconciler resend the same rollback ids, then pay. (G-370)
+- Reconciler claims work with an atomic find-and-modify returning the fresh document and acts only on it. Before its first deploy the owner marks rounds already settled by hand (e.g. attempts at max), else it acts on the backlog in minutes and may refund twice. (G-371)
+- An operation that moves a live pointer (publish, rollback): reconcile every pin/override referencing the old state and re-validate an old version before it can go live again, pins included. (G-369)
+- Gating data by a recipient flag: grep every reader of the field; gate push, bot, scheduled report and persisted text alike. (G-380)
+
 ## Verification and testing
 - Invariant tests: for random sequences of ops, `sum(ledger) == balance`, balance never < 0 (property-based: FsCheck/CsCheck).
 - Concurrency integration test (Testcontainers Postgres): 50 parallel debits on balance for 10 → exactly 10 succeed.

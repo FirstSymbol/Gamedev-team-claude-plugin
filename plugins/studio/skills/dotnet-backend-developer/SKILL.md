@@ -50,7 +50,10 @@ Mission: ship correct, secure, observable .NET services whose money and state ne
 - [ ] Balances/inventory changed only via ledger entries in one transaction; no read-modify-write races.
 - [ ] Player money state acted on from storage under a per-player hold, never a session/tab copy;
   payout id = state version consumed in the same write. A cancelled wallet call or failed
-  rollback = unknown: paid value stays off the table, reconcile (game-economy-consistency.md).
+  rollback = unknown: paid value stays off the table, reconcile.
+- [ ] Wallet adapters/reconcilers (game-economy-consistency.md "Adapter outcomes"): key from every
+  identifying fact (never an empty list); Applied only with transport evidence; late "nothing
+  applied" after a timeout = Unknown; owed closes persisted before answering.
 - [ ] Debug money/outcome routes refused at runtime outside dev (not `#if DEBUG` alone); CI asserts
   they are absent from Release.
 - [ ] AuthZ checks resource ownership server-side; IDs from token, never trusted from body.
@@ -76,8 +79,6 @@ Mission: ship correct, secure, observable .NET services whose money and state ne
 - Over-architecture → vertical slices in one project until pain proves a split.
 - Deleting an entity a background job writes for → orphan rows; take the job's per-entity lock or
   re-check existence per batch.
-- Repo-wide rename by content grep only → census every form first (rename checklist), grep to zero;
-  changelog says "the previous id".
 
 ## Handoffs
 - → code-reviewer: changed files + impl report. → qa-engineer: impl report + test data setup.

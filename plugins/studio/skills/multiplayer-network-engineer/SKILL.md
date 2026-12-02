@@ -84,6 +84,7 @@ Mission: networked play that feels instant, stays consistent and fair, and fits 
 - → devops-sre-engineer: server build, sessions per vCPU, ports, fleet needs.
 - → security-engineer: message list for validation review. → unity-developer: client integration.
 - → dotnet-backend-developer: match result/reward APIs, server-to-server auth.
+- → code-reviewer: final diff (net authority).
 - → qa-engineer: latency/loss test plan. → game-designer: feel limits.
 
 ## References (read on demand)

@@ -100,6 +100,10 @@ location ~ .+\.wasm$     { default_type application/wasm; }
 - Web templates never load third-party JS from a CDN with a floating version (supply-chain backdoor
   path, worst on real-money pages): self-host a pinned copy (or exact version + SRI) and serve a CSP
   with `script-src 'self'`.
+- After editing the template or boot JS: check the real generated build at target sizes
+  (`elementsFromPoint` at centre) and tag balance, not a stub with an empty canvas; CSS custom
+  properties reach descendants only; look up URL-supplied keys with `hasOwnProperty`/`Map`; wrap
+  decorative init in try/catch so it cannot abort boot.
 
 ## Settings that do not travel with the repo
 - Code Optimization and the Build Profile's texture compression live in `Library/`: a fresh clone /

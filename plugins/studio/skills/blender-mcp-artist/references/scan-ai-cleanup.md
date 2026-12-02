@@ -58,6 +58,9 @@ game` → `make_lods.py --cleanup` → `sculpt_ops.py remesh=<size>` (garbage to
   front-only features get copied to the back (G-221).
 - Script-built part fitted to an import (lid, cover): fix the fit on the new part (tabs, skirts), never
   fill the import; accept on an assembled ortho render, 0 px gap, open edges 0 (G-222).
+- Hands: gate by finger COUNT (exactly 5, none extra) with palm and back close-ups, not only
+  separation/stretch; before warping a hand check holes and per-digit connectivity in 4-side
+  close-ups, else fall back to the last intact revision (G-406).
 - Generation costs the human's credit: explicit go each time.
 
 ## Done for a scan/AI asset

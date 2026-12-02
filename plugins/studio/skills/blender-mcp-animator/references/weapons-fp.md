@@ -54,6 +54,11 @@ CTRL_Hand_IK_L/R, CTRL_Pole_L/R, CTRL_Weapon    (use_deform=False)
 - No vertex closer to `Camera` than near clip + 0.01 m on any frame (print min distance).
 - ADS end frame: sight socket projected within 1 px of screen centre at 1920×1080 and the spec FOV.
 - Clip frames, loop flags, events and durations match the spec; part ranges never exceeded.
+- On-screen gate (G-405): on every key the held item and contact point project inside the camera
+  frustum; hand/item screen cells, item side-on angle, strike travel in px and a clear contact ray
+  are asserted numerically; a pose auto-search includes every screen gate in its cost (else it fixes
+  collisions and breaks readability). Depth/overlap/reach pass for off-screen actions.
+- After an optimizer rewrites curves compare per-key angular steps old vs new per bone (G-393).
 
 ## Sources
 - https://xandev133.github.io/2024/10/19/rigging-fps-arms.html (camera as exported bone, combined arms+gun rig)

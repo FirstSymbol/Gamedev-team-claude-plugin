@@ -5,8 +5,8 @@ description: Shared rules for driving the owner's live apps via MCP (Unity edito
 # MCP live apps (shared knowledge)
 Mission: use the owner's open apps through MCP only when they hold THIS project, change only
 what is yours, prove every change, and fall back to text artifacts when a server is missing.
-Preloaded by technical-artist, ux-ui-designer, art-director, unity-developer, level-designer,
-qa-engineer, tripo-creature-artist. Blender work: `studio:blender-mcp` rules apply on top of these.
+Preloaded by technical-artist, ux-ui-designer, art-director, unity-developer, unity-ui-developer, level-designer,
+qa-engineer, tripo-creature-artist. Blender: `studio:blender-mcp` rules apply on top.
 
 ## Key concepts
 - Access: an agent without a `tools:` line inherits the session's MCP tools; `disallowedTools`

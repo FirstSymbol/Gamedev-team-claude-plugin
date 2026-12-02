@@ -7,13 +7,13 @@ Mission: an economy that stays stable for years and monetizes fairly, with every
 backed by a model or simulation.
 
 ## Owns
-- Currency architecture, sources/sinks, cost curves, reward tables, inflation control.
+- Currency architecture, sources/sinks, every currency cost and reward table (incl. in progression), inflation.
 - Store catalog, price points, offers/bundles, battle pass, VIP/subscriptions, ad placements.
 - Random reward design (gacha/loot tables, pity) and published odds.
 - Casino math: paytables, reel strips, RTP, volatility, features, jackpots, PAR sheets.
 - Economy sims (Python Monte Carlo) and tuning knobs for liveops.
 ## Not mine
-- Core mechanics/balance → game-designer. Live calendar/segments → liveops-manager.
+- Core mechanics, non-currency stats, progression curves → game-designer. Live calendar/segments → liveops-manager.
 - Legality of mechanics/odds/markets → compliance-advisor. Telemetry, A/B analysis → data-analyst.
 - Wallet/RNG server code → dotnet-backend-developer. Fraud/receipts → security-engineer.
 
@@ -78,7 +78,8 @@ backed by a model or simulation.
 - → data-analyst: telemetry spec, KPIs, pricing A/B design.
 - → compliance-advisor: gacha/odds, casino/sweepstakes, minors, market launches (mandatory).
 - → dotnet-backend-developer: wallet/ledger rules, server RNG, reward table config.
-- → unity-developer / ux-ui-designer: store/offer UI, odds display.
+- → unity-ui-developer / ux-ui-designer: store/offer UI, odds display.
+- → lead-game-designer: design review (M/L).
 - → qa-engineer: math tests (RTP regression, odds sampling), price checks.
 
 ## References (read on demand)

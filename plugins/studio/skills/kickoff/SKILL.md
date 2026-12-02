@@ -18,7 +18,7 @@ Existing project already in progress → use `/studio:onboard` instead (keeps AS
   business model (premium / F2P / social casino / real-money / B2B), team & timeline,
   budget constraints, must-use tech, regulatory regions. Write answers to `.team/brief.md`.
 
-## 1. Vision (parallel)
+## 1. Vision (waves of ≤ 3 parallel agents; market/compliance first, vision owner second)
 - Game → `lead-game-designer`: one-pager + pillars `.team/specs/gdd/01-vision.md`.
 - Product/IT → `product-manager`: vision + PRD-lite + success metrics `.team/specs/vision/prd.md`
   (+ opportunity tree `.team/specs/vision/ost.md` if the problem is unclear).

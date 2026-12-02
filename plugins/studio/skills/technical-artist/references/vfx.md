@@ -148,7 +148,9 @@
 - Full-screen overlay vs a reference: gate where and how the darkness is built (edge-mid vs corner
   p90, clear-zone outline, zone ahead of a growth front, darkening derived from the pattern's own
   density), measured the same way on the reference; total coverage alone passes a vignette with
-  stickers (G-244).
+  stickers (G-244). Dense fractal detail (branches, cracks): bake an offline data mask (thickness
+  relative to radius inside, absolute px outside, min drawn width, ink-density channel) and drive
+  levels by thresholds within the GPU budget; preview on CPU first (G-305).
 - Linear project: CPU previews model the exact sRGB transfer (linear toe, not pow 2.2); a spec's
   perceptual overlay alpha a is output as 1-(1-a)^2.2 under `#ifndef UNITY_COLORSPACE_GAMMA`; verify
   luma on a grey-128 frame (G-245).

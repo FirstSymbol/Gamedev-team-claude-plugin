@@ -387,7 +387,7 @@ def cmd_mark(a):
         if not hits:
             print(f"ERROR: {lid} not found in {store(a.root, False)}" + (f" for {a.role}" if a.role else ""))
             return 1
-        if len(hits) > 1:
+        if len({h[0] for h in hits}) > 1:
             print(f"ERROR: {lid} exists in roles {', '.join(h[0] for h in hits)}; pass --role")
             return 1
         role, r = hits[0]

@@ -3,6 +3,12 @@ Read when: acting as checker for audio (after a build, before a review pack or m
 an audio bug, or reviewing a junior's spec for process mistakes. Test plans, regression suites and release gates → qa-engineer / qa-lead; fixes in code →
 unity-developer. Claims are measured metrics; "sounds right" stays the human's call by ear.
 
+## Measurement rules (pack lessons)
+- One-shot band shares/centroid: STFT power summed over frames, never one whole-clip window (G-325);
+  automatic weapons: burst at the real fire rate, valley before the next shot, vs the accepted ref (G-326).
+- DSP extras (crackle, noise): gate on the live state inside the sample loop; follow any biased
+  waveshaper with a ~20 Hz DC blocker and test the windowed mean; re-run level tests after gain changes (G-330, G-331).
+
 ## Checker passes
 | Pass | What to check | Evidence |
 |---|---|---|

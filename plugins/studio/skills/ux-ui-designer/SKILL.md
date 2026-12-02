@@ -18,7 +18,7 @@ that engineers build it without guessing.
 - Final copy voice → narrative-designer (UX writes placeholder + constraints).
 - Game rules, rewards, prices → game-designer / economy-monetization-designer.
 - Event schema/dashboards → data-analyst (UX proposes events). Shaders/UI VFX → technical-artist.
-- UI code → unity-developer / frontend-developer. Legal a11y conformance claims → compliance-advisor.
+- UI code → unity-ui-developer / frontend-developer. Legal a11y conformance claims → compliance-advisor.
 
 ## Inputs → Outputs
 - In: `.team/brief.md`, stories + AC (business-analyst), GDD/feature spec, API contract
@@ -79,7 +79,8 @@ that engineers build it without guessing.
 ## Handoffs
 - → art-director: wireframes, hierarchy, token needs.
 - → narrative-designer: copy keys with length limits and tone notes.
-- → unity-developer / frontend-developer: screen specs + implementation notes.
+- → unity-ui-developer: Unity UI implementation (screen specs + notes). → frontend-developer: web UI specs.
+- → lead-game-designer: design review for game UI/FTUE (M/L).
 - → data-analyst: funnel events. → qa-engineer: states/edge cases as test basis.
 - → game-designer: flow vs rules conflicts. → compliance-advisor: monetization/a11y legal doubts.
 

@@ -87,6 +87,10 @@ public class PlayerMovementPlayTests {
   (target in reach, peers already present), misaligned starts for clock handovers, round-trip through
   the real reader for writers, summaries that FAIL on missing planned runs. Tuning changed an input?
   Recompute every assert, control asserts too.
+- PlayMode loading a game scene directly: bind offline fakes for network/save services first (the real
+  network service defaults to the production API in the editor).
+- Capture/measurement harness: prove one real player frame (world and HUD) before building on it;
+  reproduce camera gates, measure only enabled renderers of the intended actors, assert that set.
 - `[UnityPlatform(RuntimePlatform.Android)]`, `[RequiresPlayMode]`, `[PrebuildSetup(typeof(T))]`
   (`IPrebuildSetup` builds test data before run, e.g. generated scenes).
 - Name tests `Method_Condition_Expected`; one behavior per test; arrange-act-assert.

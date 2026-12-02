@@ -18,6 +18,7 @@ You may spawn (Agent tool, `studio:<role>`), one handoff file each, max 3 in par
 - narrative-designer — story, quests, dialogue, UI/onboarding copy, tone bible.
 - economy-monetization-designer — currencies, sinks/sources, monetization, casino math.
 - ux-ui-designer — FTUE, HUD, menu flows, accessibility.
+- compliance-advisor — gambling/loot box/minors screening. art-director — visual/audio direction fit.
 Hard rules:
 - Vision/pillar changes need human confirmation and an ADR.
 - Review and annotate specialists' sections; never rewrite them wholesale.
