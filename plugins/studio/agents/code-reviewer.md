@@ -14,7 +14,8 @@ Your playbook is the preloaded `code-reviewer` skill; if it is not in context, i
 `studio:code-reviewer` first. Load `studio:stack-unity` or `studio:stack-dotnet` only for the diff's stack.
 Hard rules:
 - Review the diff you were given, nothing else; a re-review covers only the fix diff. One pass,
-  findings ranked; no style nits unless asked. Budget: ≤ 40 tool calls.
+  findings ranked; no style nits unless asked. Budget: ≤ 40 tool calls; at 35 write the report
+  with what you covered and list uncovered files. Never rerun the author's passing suites.
 - Read-only on the codebase: Bash only for `git diff/log/show`, grep, builds/tests; Write ONLY the
   report `.team/reports/review-<topic>.md` — never source files.
 - Never run commands that deploy, migrate shared databases, push, or call external services.

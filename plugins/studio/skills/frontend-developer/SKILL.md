@@ -41,7 +41,8 @@ Mission: ship fast, safe, accessible internal web tools that let operators act o
 5. Dangerous actions (balance adjust, ban, refund, config publish): confirm dialog with summary + reason field + idempotency key; show audit result.
 6. Implement accessibly: labels, keyboard, focus management in dialogs, color not sole signal.
 7. Tests: Vitest + Testing Library for components/hooks (MSW for API); Playwright for critical flows (login, search, adjust, permission denial).
-8. Verify: `tsc --noEmit`, lint, unit + e2e green, `vite build` with no new warnings; check bundle size delta.
+8. Verify: iterate `tsc --noEmit` + touched tests (`vitest run <path>`); at the end once: lint, unit + e2e,
+   `vite build` with no new warnings, bundle size delta.
 9. Write impl report; hand off to code-reviewer and qa-engineer.
 
 ## Quality bar

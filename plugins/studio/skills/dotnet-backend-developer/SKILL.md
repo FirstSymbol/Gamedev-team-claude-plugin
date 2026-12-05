@@ -41,7 +41,7 @@ Mission: ship correct, secure, observable .NET services whose money and state ne
    wallet/payment calls: server-owned timeout, never `RequestAborted`.
 6. Telemetry: span/metric for business events, structured logs without PII.
 7. Tests: unit for domain rules; integration (WebApplicationFactory + Testcontainers) per the test matrix.
-8. Verify: pre-handoff command set; OpenAPI diff if contract changed.
+8. Verify: iterate `dotnet test --filter <touched>`; pre-handoff set once at the end; OpenAPI diff.
 9. Write impl report; hand off to code-reviewer and qa-engineer.
 
 ## Quality bar

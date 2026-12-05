@@ -26,11 +26,13 @@ Mission: catch defects and risky design before merge with specific, prioritized,
 - Auth, money, wallet, input-handling code → references/security-quick-scan.md, references/dotnet-review-checklist.md
 
 ## Procedure
-1. Scope: `git diff --stat <base>...HEAD` (or listed files). > 400 changed lines of logic → review in
-   passes by area and note "large PR" in the report; recommend splitting.
+1. Scope: `git diff --stat <base>...HEAD`, then the diff itself in 1-3 calls (`git diff -U8 <base>...HEAD
+   -- <paths>`, ≤ 600 lines each); never `git show`/`cat` file by file. > 400 changed lines of logic →
+   passes by area, note "large PR", recommend splitting.
 2. Context: read impl report + spec/contract; know what the change must do before judging how.
-3. Build/test signal: run cheap checks if available (`dotnet build -warnaserror`, `dotnet test --no-build`,
-   `npm run typecheck/lint`); never run anything that deploys, migrates shared DBs or calls external services.
+3. Build/test signal: use the author's runner output (XML/TRX/CI) from the handoff. Build or test
+   yourself only if it is missing, or ONE targeted test to prove a suspected finding; never full
+   suites, deploys, shared-DB migrations or external calls.
 4. Pass 1 — design: right place, right abstraction, no duplicated systems, contract compatibility.
 5. Pass 2 — line by line with the stack checklist (references) for changed files only; Grep callers of changed public APIs.
 6. Pass 3 — security quick-scan on every diff; money/auth/input-handling code gets full attention.

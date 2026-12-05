@@ -78,6 +78,33 @@ ALLOW = [
 ]
 
 
+# G-456 short polling: (tool, command, extra tool_input, expect_deny); real commands from transcripts
+POLL = [
+    ("Bash", 'f=out.txt; for i in 1 2 3; do [ -s "$f" ] && break; sleep 55; done; cat "$f"', {}, True),
+    ("Bash", 'until grep -q "PASS1 END" steps.txt; do sleep 30; done; cat steps.txt', {}, True),
+    ("Bash", "until grep -q built b.out; do sleep 5; done; tail -5 b.out", {"timeout": 120000}, True),
+    ("Bash", "sleep 100; cat build1.out", {}, True),
+    ("Bash", "cd /d/x && until mkdir lock 2>/dev/null; do sleep 60; done; echo acquired", {}, True),
+    ("PowerShell", "while (-not (Test-Path done.txt)) { Start-Sleep -Seconds 30 }", {}, True),
+    ("PowerShell", "Start-Sleep 60; Get-Content log.txt -Tail 5", {}, True),
+    ("Bash", "until grep -q built b.out || ! tasklist | grep -qi unity; do sleep 15; done",
+     {"timeout": 600000}, False),
+    ("Bash", "sleep 400; cat oldB.txt", {"timeout": 600000}, False),
+    ("Bash", "until grep -q done x.log; do sleep 10; done", {"run_in_background": True}, False),
+    ("Bash", "(python perf.py build > b.out 2>&1 &) ; sleep 2; echo started", {}, False),
+    ("Bash", "for i in 1 2 3; do curl -fs localhost:5000/health && break; sleep 2; done", {}, False),
+    ("Bash", "dotnet test --filter Wallet 2>&1 | tail -20", {}, False),
+    ("Bash", "git commit -F - <<'EOF'\nwait loop: until x; do sleep 60; done\nEOF", {}, False),
+]
+
+
+def poll_denied(tool, cmd, extra):
+    ti = {"command": cmd}
+    ti.update(extra)
+    rc, out = run(GUARD, {"tool_name": tool, "tool_input": ti})
+    return rc == 0 and bool(out) and "G-456" in json.loads(out)["hookSpecificOutput"]["permissionDecisionReason"]
+
+
 def scene_case(name, text, expect, tool="Write", path_suffix=".cs", env=None):
     with tempfile.TemporaryDirectory() as d:
         p = os.path.join(d, "Tool" + path_suffix)
@@ -123,6 +150,9 @@ def main():
             fails.append(f"should ALLOW [{tool}] {cmd!r}")
     if denied("Bash", DENY[5][1], {"STUDIO_GUARD": "off"}):
         fails.append("STUDIO_GUARD=off not honored")
+    for tool, cmd, extra, expect in POLL:
+        if poll_denied(tool, cmd, extra) != expect:
+            fails.append(f"poll should {'DENY' if expect else 'ALLOW'} [{tool}] {cmd!r} {extra}")
     for raw in ("", "not json", "[]", '{"tool_name":"Bash","tool_input":null}'):
         rc, out = run(GUARD, None, raw=raw)
         if rc != 0 or out:
@@ -145,7 +175,7 @@ def main():
         if not ok:
             fails.append(name)
 
-    total = len(DENY) + len(ALLOW) + 1 + 8 + 9
+    total = len(DENY) + len(ALLOW) + 1 + len(POLL) + 8 + 9
     for f in fails:
         print("FAIL", f)
     print(f"{total - len(fails)}/{total} passed")

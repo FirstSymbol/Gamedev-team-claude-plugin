@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""PreToolUse guard for Bash/PowerShell (lesson G-006). Stdlib only, fail-open.
+"""PreToolUse guard for Bash/PowerShell (lessons G-006, G-456). Stdlib only, fail-open.
+
+G-456: denies short sleep-polling (sleep >= 5 s in a loop, or a bare sleep >= 20 s) unless the
+call sets timeout >= 300000 or runs in the background; one long wait call beats many short ones.
+
 
 Denies only clear cases of writing/patching files through the shell:
   - heredoc into cat/tee that writes a file; PowerShell here-string into Set-Content/Out-File/...
@@ -113,16 +117,52 @@ def check_bash_like(cmd, is_ps):
     return None
 
 
+POLL_REASON = (
+    "Studio guard (G-456): short sleep-polling re-reads your whole context on every call. Wait in ONE "
+    "call: run the build/test in the foreground with timeout 600000, or loop "
+    "`until <done marker> || ! <process alive>; do sleep 15; done` with timeout 600000 "
+    "(team-protocol: Long runs and tests). Set STUDIO_GUARD=off to bypass."
+)
+SLEEP_S = re.compile(r"(?:^|[;&|(\s])sleep\s+(\d+)", re.I)
+PS_SLEEP_S = re.compile(r"\bStart-Sleep\b(?:\s+-s(?:econds)?)?\s+(\d+)", re.I)
+LOOP = re.compile(r"(?:^|[;&|(\s])(?:until|while|for|foreach)\b|\bdo\s*\{", re.I)
+LONG_WAIT_MS = 300000
+
+
+def check_poll(cmd, tool_input):
+    """Short polling: a sleep >= 5 s inside a loop, or a bare sleep >= 20 s, in a call whose
+    timeout is under 5 min (default 2 min). Background launches are fine."""
+    if tool_input.get("run_in_background"):
+        return False
+    try:
+        timeout = int(tool_input.get("timeout") or 0)
+    except (TypeError, ValueError):
+        timeout = 0
+    if timeout >= LONG_WAIT_MS:
+        return False
+    kept, _ = split_heredocs(cmd)
+    secs = [int(s) for s in SLEEP_S.findall(kept) + PS_SLEEP_S.findall(kept)]
+    if not secs:
+        return False
+    return (bool(LOOP.search(kept)) and max(secs) >= 5) or max(secs) >= 20
+
+
 def decide(payload):
     if os.environ.get("STUDIO_GUARD", "").lower() == "off":
         return None
     tool = payload.get("tool_name")
     if tool not in ("Bash", "PowerShell"):
         return None
-    cmd = (payload.get("tool_input") or {}).get("command")
+    tool_input = payload.get("tool_input") or {}
+    cmd = tool_input.get("command")
     if not isinstance(cmd, str) or not cmd.strip():
         return None
-    return check_bash_like(cmd, tool == "PowerShell")
+    why = check_bash_like(cmd, tool == "PowerShell")
+    if why:
+        return f"{REASON} (matched: {why})"
+    if check_poll(cmd, tool_input):
+        return POLL_REASON
+    return None
 
 
 def main():
@@ -134,7 +174,7 @@ def main():
                 "hookSpecificOutput": {
                     "hookEventName": "PreToolUse",
                     "permissionDecision": "deny",
-                    "permissionDecisionReason": f"{REASON} (matched: {why})",
+                    "permissionDecisionReason": why,
                 }
             }))
     except Exception:

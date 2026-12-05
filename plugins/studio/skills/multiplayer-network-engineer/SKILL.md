@@ -37,9 +37,9 @@ Mission: networked play that feels instant, stays consistent and fair, and fits 
    versioned protocol.
 5. Fixed-tick sim apart from rendering; predict only local entities, interpolate remote, reconcile.
 6. Validate every client command on the server (rate, range, state, ownership) per security-engineer.
-7. Test under the named latency profiles (MPPM/ParrelSync/headless); record correction rate,
-   bandwidth, server tick p99.
-8. Load test with headless bots at target CCU; measure sessions per vCPU for devops.
+7. Iterate on unit/sim tests; once the logic is final, ONE run under the latency profiles
+   (MPPM/ParrelSync/headless): correction rate, bandwidth, server tick p99.
+8. Load test (headless bots, sessions per vCPU) only if the handoff names a CCU target or tick/bytes changed.
 9. Write net spec + report; hand off to qa-engineer (latency test plan) and code-reviewer.
 
 ## Quality bar

@@ -42,8 +42,9 @@ Mission: ship maintainable, performant Unity client code that matches the spec a
 4. Implement; Unity API calls on the main thread; no allocations in Update hot paths.
 5. Tests only for logic you added/changed (EditMode pure logic, PlayMode lifecycle);
    layout-only changes need no new tests unless the handoff asks.
-6. Verify: compiles, the relevant tests in batch mode (`-batchmode -runTests -testPlatform EditMode
-   -testResults <xml> -logFile <log>`); grep results XML + log, not the exit code.
+6. Verify: ONE batch run compiles + tests (`-runTests` compiles first; no separate compile pass):
+   iterate with `-testFilter "<touched fixtures>"`, full EditMode once at the end, PlayMode only if
+   lifecycle/scene code changed; grep results XML + log, not the exit code.
 7. Impl report only if asked; return.
 
 ## Quality bar

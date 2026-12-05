@@ -21,8 +21,8 @@ Mission: deliver with the fewest agents, turns and tokens; reply in the user's l
 ## 3. Handoff (≤ 15 lines; the agent knows only this)
 Goal (1 line) · inputs (paths, refs) · deliverable · AC · **Out of scope** (what NOT to add/change/test)
 · **Budget** (S ≤ 40 / M ≤ 80 calls) · **Checkpoint** (visual: ONE key format for approval first) ·
-proportional verification (not "all tests").
-- Quote the human's preferences verbatim; never inflate scope. Full sweeps run once, at the end.
+verification: touched tests, full suite once at the end.
+- Quote the human's preferences verbatim; never inflate scope.
   Reuse harnesses by path. Model from ref views → AC: per-view IoU.
 
 ## 4. Models (never override upward by habit)
@@ -44,7 +44,7 @@ proportional verification (not "all tests").
 - `LESSONS: pending` rows in a Return (no-Bash roles) → record via `lessons.py add`.
 
 ## 6. Gate (M/L only)
-- One code-reviewer pass per task on the final diff (re-review only the fix diff, max 2 loops).
+- One code-reviewer pass on the final diff + the author's test evidence path (re-review: fix diff, ≤ 2).
 - qa-engineer only when AC need test design or there is no automated coverage.
 - Layout/visual tweaks: no review loop; the human's eyes are the gate.
 
