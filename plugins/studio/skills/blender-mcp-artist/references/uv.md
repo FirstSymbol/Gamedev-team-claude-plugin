@@ -27,6 +27,9 @@ print(len(ob.data.uv_layers), "uv layers")
 - Read operator properties first: `bpy.ops.uv.smart_project.get_rna_type().properties.keys()` -
   signatures change across 4.x/5.x (pack options, angle units).
 - A stale `uv_layers[...]` reference after an edit-mode round trip silently drops writes: re-fetch.
+- `smart_project` under `temp_override` without a real edit-mode selection can silently leave every face
+  on the unit square (bake comes out smeared): after any unwrap assert the summed UV area is < 1 and
+  islands > 1 before baking.
 - Mark seams by script (`edge.use_seam = True` by angle/material boundary), then
   `bpy.ops.uv.unwrap(method="ANGLE_BASED"|"CONFORMAL"|"MINIMUM_STRETCH")` (default CONFORMAL; Blender
   API bpy.ops.uv, current).

@@ -1,0 +1,3 @@
+Source: generated locally, no download. Run tests/rig_bench/study/gen_mpfb.py inside Blender with the MPFB2 add-on and the Rigify add-on enabled (see that script header).
+License: MakeHuman model output CC0 1.0; the MPFB add-on (GPL-3.0-or-later) is not shipped, see MPFB_LICENSE.txt.
+Restore: mpfb_male_rigify.blend (about 2 MB) is committed; regenerate it with the script above only if it is missing.

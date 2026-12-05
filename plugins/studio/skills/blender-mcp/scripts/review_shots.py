@@ -32,6 +32,48 @@ def _bounds(obs):
     return (lo + hi) / 2, max((hi - lo).length / 2, 1e-3)
 
 
+def _load_px(p):
+    im = bpy.data.images.load(p, check_existing=False)
+    a = np.empty(im.size[0] * im.size[1] * 4, dtype=np.float32)
+    im.pixels.foreach_get(a)
+    bpy.data.images.remove(im)
+    return a
+
+
+def _wire_overlay(sc, obs, wires, shaded_path, strength=0.85):
+    """Render a FLAT mask (white mesh, black edge strips) and darken the shaded image by it,
+    so edges come out as thin flat dark lines with correct occlusion, like the viewport overlay."""
+    sh, r = sc.display.shading, sc.render
+    keep = (sh.light, sh.show_cavity, sh.show_object_outline, r.filepath)
+    cols = {o: tuple(o.color) for o in obs}
+    mask = os.path.splitext(shaded_path)[0] + "_mask.png"
+    try:
+        sh.light, sh.show_cavity, sh.show_object_outline = "FLAT", False, False
+        for o in obs:
+            o.color = (1, 1, 1, 1)
+        for w in wires:
+            w.hide_render = False
+        r.filepath = mask
+        bpy.ops.render.render(write_still=True)
+    finally:
+        sh.light, sh.show_cavity, sh.show_object_outline, r.filepath = keep
+        for o, c in cols.items():
+            o.color = c
+        for w in wires:
+            w.hide_render = True
+    a, m = _load_px(shaded_path), _load_px(mask)
+    a, m = a.reshape(-1, 4), m.reshape(-1, 4)
+    luma = m[:, :3].mean(axis=1, keepdims=True)
+    on_mesh = np.abs(a[:, :3] - a[0, :3]).sum(axis=1, keepdims=True) > 1e-3  # background stays clean
+    a[:, :3] *= 1.0 - strength * (1.0 - luma) * on_mesh
+    im = bpy.data.images.load(shaded_path, check_existing=False)
+    im.pixels.foreach_set(a.ravel())
+    im.filepath_raw, im.file_format = shaded_path, "PNG"
+    im.save()
+    bpy.data.images.remove(im)
+    os.remove(mask)
+
+
 def run(objects=None, out="", views=None, mode="solid", res=512, **_):
     bx.object_mode()
     obs = bx.objects(objects, types=("MESH", "CURVE", "FONT", "SURFACE", "CURVES", "VOLUME"))
@@ -63,17 +105,24 @@ def run(objects=None, out="", views=None, mode="solid", res=512, **_):
         sh.show_cavity = mode in ("solid", "wire")
         sh.show_object_outline = True
         sh.color_type = {"random": "RANDOM", "material": "MATERIAL", "wire": "OBJECT"}.get(mode, "SINGLE")
+        wires = []
         if mode == "wire":
-            wire_t = _bounds(obs)[1] * 0.006
+            # Wire = 2 passes: shaded render + FLAT mask (white mesh, black edge strips), multiplied.
+            # Never show the Wireframe-modifier strips themselves under studio light: lit, offset tubes
+            # read as a rope "fishing net", not polygons (owner feedback 2026-12-05).
+            wire_t = _bounds(obs)[1] * 0.002
             for o in obs:
                 if o.type != "MESH":
                     continue
                 w = o.copy()
                 w.data = o.data
-                w.modifiers.new("QA_Wire", "WIREFRAME").thickness = wire_t
+                m = w.modifiers.new("QA_Wire", "WIREFRAME")
+                m.thickness, m.offset, m.use_even_offset = wire_t, 0.0, True
                 w.color = (0, 0, 0, 1)
+                w.hide_render = True
                 sc.collection.objects.link(w)
                 temp.append(w)
+                wires.append(w)
                 o.color = (0.8, 0.8, 0.8, 1)
 
         cam_data = bpy.data.cameras.new("QA_Cam")
@@ -95,6 +144,8 @@ def run(objects=None, out="", views=None, mode="solid", res=512, **_):
             p = os.path.splitext(out)[0] + f"_{v}.png"
             r.filepath = p
             bpy.ops.render.render(write_still=True)
+            if wires:
+                _wire_overlay(sc, obs, wires, p)
             paths.append(p)
 
         # tile into a contact sheet

@@ -22,8 +22,8 @@ Mission: deliver with the fewest agents, turns and tokens; reply in the user's l
 Goal (1 line) · inputs (paths, refs) · deliverable · AC · **Out of scope** (what NOT to add/change/test)
 · **Budget** (S ≤ 40 / M ≤ 80 calls) · **Checkpoint** (visual: ONE key format for approval first) ·
 proportional verification (not "all tests").
-- Quote the human's preferences verbatim; never inflate scope. A requested full sweep runs once, at
-  the end. Reuse sandboxes/harnesses by path.
+- Quote the human's preferences verbatim; never inflate scope. Full sweeps run once, at the end.
+  Reuse harnesses by path. Model from ref views → AC: per-view IoU.
 
 ## 4. Models (never override upward by habit)
 | Work | Model |
@@ -102,6 +102,6 @@ proportional verification (not "all tests").
   one live-Blender driver at a time. Level: greybox → environment kit/dressing → makers → both check.
 - Audio: direction → audio-designer events → unity-dev hooks → audio check. Design: spec → lead-game-designer review.
 
-## Domain skills (name in handoffs)
+## Domain skills
 `studio:domain-igaming` (casino/RNG/wallets) · `studio:domain-f2p-liveops` · `studio:domain-multiplayer` ·
 `studio:domain-pc-console` · `studio:unity-performance` · `studio:blender-mcp`.

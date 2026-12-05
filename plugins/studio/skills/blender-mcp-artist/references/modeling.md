@@ -9,6 +9,19 @@ Read when: starting or restructuring an asset, or when two review rounds did not
 | Thin cloth, flaps, sleeves | closed "thick sheet" (>= ~3.4 cm thick, 2 fold harmonics, noisy edge) | sdf helpers |
 | Roots, hyphae, cables, rods | curve path + tube sweep (too thin for voxels) | growth/tube helpers |
 | Concept-matching hero shapes | image-to-3D generation as a base, then cleanup (iteration-pitfalls.md) | only with the human's go (paid) |
+Build it the way a modeller would, not from vertex formulas:
+- Box/hard-surface parts, panels, bolts, handles, holes → `polymodel.py` chains (select by normal/
+  region/loop → inset → extrude → bevel → bridge / loop cut), recipes in `studio:blender-mcp`
+  references/editmode-cookbook.md.
+- Lathe, shells, arrays/chains, boolean cuts, rocks, retopo, multires, bends, scatter → modifier/GN
+  stacks from references/modifier-cookbook.md (each snippet tested on the installed Blender).
+- Organic masses → SDF below (all parts present: features are not created later), then
+  `silhouette_fit.py` to pull proportions to the ortho refs (rims move, interior detail rides along), then, if the refs have
+  shaded views, `shade_refine.py` for the relief (sockets, brow, nose, mouth: shape-from-shading, see face-sculpt-recipes 5b),
+  then relief the silhouettes cannot show (sockets, rims, brow, nose, mouth, ear cups) with
+  `face_features.py --auto` (recipes: `studio:blender-mcp` references/face-sculpt-recipes.md) or
+  `sculpt_brush.py` strokes, checked with `ref_compare.py --shaded` incl. the 3/4 view. Unsure of a modifier/node/op
+  name → run `api_index.py`; never recall 4.x names.
 Production evidence: faceted lofts for organic cloth hit a ceiling (5 review rounds, still "block-out");
 the SDF approach produced continuous organic forms. Switch technique at round 2, not after 5.
 
@@ -28,8 +41,11 @@ the SDF approach produced continuous organic forms. Switch technique at round 2,
 ## Sculpt route (agents: procedural ops, not brushes)
 - Sculpt Mode operators (incl. `mesh_filter`) crash Blender in background mode: never enter Sculpt
   Mode headless. Use `sculpt_ops.py --ops remesh=0.02 symmetrize=+X multires=3 inflate=0.002
-  detail=0.01,0.05 smooth=3 apply` (`studio:blender-mcp` scripts) + SDF/GN, then `look`; brush
-  strokes (`sculpt.brush_stroke`) need a 3D View override and are fragile - hand brushwork to the human.
+  detail=0.01,0.05 smooth=3 apply` (`studio:blender-mcp` scripts) + SDF/GN, then `look`.
+- Brush work: default is `sculpt_brush.py` (numpy brushes along stroke paths: draw/clay/crease/inflate/
+  pinch/smooth/flatten/grab, `--symmetry X`, `--mask-group`; deterministic, headless-safe, on a dense
+  mesh; spec in blender-mcp `references/scripts.md`). `sculpt.brush_stroke` stays fragile (needs a 3D
+  View override): do not use it; hand real brushwork to the human.
 - Voxel remesh 0.02 m for a 2 m figure while big forms change; a 2 m figure at 0.005 is already
   millions of polys. Remesh destroys UVs, vertex groups and multires: before UV/rig only.
 - `symmetrize` mirrors across the object's LOCAL axis: centre the origin on the symmetry plane first.
@@ -51,6 +67,19 @@ the SDF approach produced continuous organic forms. Switch technique at round 2,
 - Bake source: >= ~1 high face per target texel over the region (2k map on a 1 m prop ≈ 2-4 M faces);
   Decimate collapse 0.2-0.4 on the high before baking keeps normals and cuts memory; chamfer high
   edges 0.5-2 mm so normals capture them.
+
+## Hero organic for games (sculpt kept -> loop retopo -> normal bake)
+Never decimate the sculpt to the budget: relief (sockets, rims, brow, lips) crumbles into facets (G-427). Order:
+1. Sculpt the high (any density, `High`), check front + 3/4 shaded vs the refs (`ref_compare.py --shaded`); save it, keep it.
+2. Low: `loop_retopo.py --objects High --budget <tris/2> --features ... --name Candidate` (eyes, mouth; `ac_pass` true: >= 2
+   loops per feature, 0 poles in the zones, quads >= 90 %, X symmetric). If QuadriFlow fails on a head-sized mesh try
+   `--voxel 0.004` after scaling the High x3 (or x10) and scale back; the voxel must stay below the thinnest part (ears).
+3. UV the low (smart project / seams, margin >= 8 px at 2k), then measure the High-low gap (max nearest distance, Candidate -> High).
+4. Bake tangent-space normals High -> Low: `bake_maps.py --maps normal --res 2048 --margin-px 16 --extrusion <2 x gap>`,
+   max ray distance ~2 x extrusion, OpenGL (green +Y). Check the map is not flat (std of rgb > 0.02) and not a smear.
+5. Self-check: decode the map with the low's tangents vs the High normals at sample points; report mean deg (target < 5)
+   and % > 15 deg; look at the front/3-4 render WITH the map. Deliver low + `normal.png` (+ the kept High).
+AC: silhouette IoU >= 0.95 per view; relief visible in the shaded front/3-4; low <= budget, quads >= 90 %, UV unwrapped.
 
 ## Topology for games
 - Export mesh: tris/quads only (no n-gons > 4), manifold where closed, outward normals, applied

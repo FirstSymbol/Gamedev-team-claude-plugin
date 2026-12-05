@@ -17,6 +17,7 @@ deformation-friendly topology. Treat any auto result on a rigged mesh as a draft
 ## Scripted reduction (`studio:blender-mcp` scripts)
 | Call | Use | Notes |
 |---|---|---|
+| `loop_retopo.py --budget N --features f.json` (or `--auto-features front.png --dims dims.json`) | deforming heads/faces: concentric loops around eyes/mouth, poles outside zones, X-symmetric | measure feature centres from the front ortho view; radius ≈ 1.7× lid/lip outline; prefer `--auto-features`; open `--preview`; hand off only with `ac_pass: true` (≥ 2 loops/feature, 0 zone poles; `ac_fails` says what to change). Front-facing features only; ears/limb joints still by hand (bridge rings with polymodel) |
 | `auto_retopo.py --method quadriflow --tris N` | static organics, scans, draft for rigged | voxel-remeshes first (manifold input), targets N/2 quads, loses UVs, shrinkwraps back; result `<src>_low` |
 | `auto_retopo.py --method decimate --tris N` | background props, AI meshes, LODs | keeps UVs/shape, triangles |
 | `auto_retopo.py --method planar` | boolean/CAD hard-surface | dissolves flats, keeps seam/sharp/material/UV borders |
@@ -53,6 +54,15 @@ deformation-friendly topology. Treat any auto result on a rigged mesh as a draft
   centre line. Each ring-count reduction costs ~4 poles: give counts as ranges, not exact targets.
   Studio meshes: 99.9 % quads, 0-4 valence-6+ poles (each justified), poles ~2 % head / ~5 % body.
 - Loops close on themselves; a spiral around eyes or lips = rebuild.
+- Process hygiene (G-429): every QuadriFlow/`loop_retopo` try is its own process under `timeout 180`
+  (a good run ~40 s), one voxel per run, log to a file, absolute output paths; after 2 hangs on one
+  High stop sweeping and report. Never scale a head x10 for QuadriFlow.
+- Eye/feature rings (G-431): cap the ring count by the inner radius, close the centre with a quad
+  patch (aspect <= 3); after any ring-layout change compare the feature's relief with the previous
+  version (a fan or grid centre turned eyeballs into dimples).
+- Never front-ray snap verts during relax or on overhangs (lids, brows, ears: the mesh folds); build
+  concentric loops with poles, not a box lattice; force x = 0 on the midline set after every
+  relax/shrinkwrap step before the mirror weld, or the seam opens (G-432).
 - Judge the subdivided or final surface, not the cage: a snapped cage shrinks inside when subdivided
   (87 % of its surface inside the sculpt); Shrinkwrap offset fixes convex areas and worsens cavities.
   Fit target: mean error <= 0.3 % of size with 40-60 % of the surface inside. Never re-shrinkwrap

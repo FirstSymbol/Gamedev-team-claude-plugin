@@ -51,7 +51,8 @@ def run(objects=None, method="quadriflow", tris=10000, voxel=0.0, symmetry=False
                       use_preserve_sharp=True, seed=0)
             orig = low.data.copy()
             area = sum(p.area for p in low.data.polygons) * max(low.scale) ** 2
-            low.data.remesh_voxel_size = voxel or max(math.sqrt(area / max(faces * 4, 1)), 1e-4)
+            vsize = voxel or max(math.sqrt(area / max(faces * 4, 1)), 1e-4)
+            low.data.remesh_voxel_size = vsize
             with _ctx(low):
                 bpy.ops.object.voxel_remesh()
                 res = bpy.ops.object.quadriflow_remesh(**qf)
@@ -64,7 +65,17 @@ def run(objects=None, method="quadriflow", tris=10000, voxel=0.0, symmetry=False
             else:
                 bpy.data.meshes.remove(orig)
             if res != {"FINISHED"}:
-                raise RuntimeError("quadriflow failed on voxel remesh and source (non-manifold?)")
+                # 5.2.x: QuadriFlow rejects small meshes (~0.3 m heads) as "non-manifold / inconsistent
+                # normals" although bmesh reports them clean; running it at x10 scale works.
+                from mathutils import Matrix
+                low.data.transform(Matrix.Scale(10.0, 4))
+                low.data.remesh_voxel_size = vsize * 10.0
+                with _ctx(low):
+                    bpy.ops.object.voxel_remesh()
+                    res = bpy.ops.object.quadriflow_remesh(**qf)
+                low.data.transform(Matrix.Scale(0.1, 4))
+            if res != {"FINISHED"}:
+                raise RuntimeError("quadriflow failed on voxel remesh, source and x10 retry (non-manifold?)")
         elif method == "decimate":
             d = low.modifiers.new("Decimate", "DECIMATE")
             d.decimate_type = "COLLAPSE"

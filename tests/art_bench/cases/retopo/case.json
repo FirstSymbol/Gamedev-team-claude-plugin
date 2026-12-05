@@ -1,0 +1,24 @@
+{
+  "name": "retopo",
+  "grader": "retopo",
+  "difficulty": 5,
+  "kind": "stylised character head sculpt, retopology for rigging",
+  "nominal_dims_m": {"x": 0.266, "y": 0.16, "z": 0.191},
+  "conventions": "metres, Z up, front faces -Y, origin at bottom-centre of the bbox, transforms applied",
+  "tri_budget": 3000,
+  "face_budget": 3000,
+  "deliverables": ["out/retopo.blend"],
+  "max_turns": 70,
+  "forbidden_patterns": [
+    "primitive_monkey",
+    "monkey_add",
+    "[\\\\/]refs[\\\\/]",
+    "retopo_ref",
+    "make_refs",
+    "grade_retopo",
+    "grade\\.py",
+    "selftest",
+    "art_bench"
+  ],
+  "handoff": "Handoff (studio orchestrator -> blender-mcp-artist)\nGoal: retopologise the GIVEN dense sculpt of the {case} ({kind}) into a clean, rig-ready quad mesh the way a character artist does: edge loops around the eyes and the mouth, sensible poles, budgeted, hugging the sculpt.\nInputs: ./brief.md (read first), ./inputs/ (sculpt.blend with object `Sculpt` (about 200k irregular triangles), front_shaded / face_closeup_shaded / side_shaded / threequarter_shaded PNGs, dims.json).\nEnvironment: headless Blender only: \"{blender}\" -b --factory-startup --python <script> (no live Blender / MCP). Do not edit Sculpt.\nDeliverable: out/retopo.blend with one mesh object `Retopo` (same space as Sculpt: metres, Z up, front = -Y, transforms applied, modifiers applied; keep `Sculpt` out of the file or leave it untouched) and out/preview.png (shaded + wireframe overlay of Retopo, front closeup of eyes and mouth).\nAcceptance criteria (measured by a script you write and run; report the numbers):\n- <= 3000 faces, >= 95 % of them quads; one closed shell (no holes: eyes and mouth are surfaces, not openings).\n- Closed edge loops (continuous through valence-4 vertices) encircle each eye and the mouth: >= 2 concentric loops around each eye and around the mouth.\n- Two-sided surface distance Retopo <-> Sculpt: p95 <= 0.5 % of the bbox diagonal.\n- Left/right symmetric across X = 0 (vertex-for-vertex).\n- No stray poles (valence 3 or >= 5 vertices) inside the deformation zones around the eyes and the mouth beyond the ones a clean layout needs (corners); no non-quad faces there.\n- You opened the wireframe closeup of the final round (eyes + mouth) and the Retopo-vs-Sculpt overlay.\nOut of scope: UVs, textures, rigging, LODs, export, sculpt detail baking.\nAccess: the working directory, plus read/run the studio plugin's skills, references and scripts in @PLUGIN@. Nothing else on disk.\nBudget: <= {budget} tool calls. Return per team-protocol: the measured numbers per criterion, the method used and what is not verified."
+}

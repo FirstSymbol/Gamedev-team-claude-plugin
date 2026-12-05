@@ -90,6 +90,7 @@ Scripts: `studio:blender-mcp` (scripts); `run(**kw)` over MCP or headless `run_i
 
 ## References (read on demand)
 - references/rigging.md — armature, bone naming, Rigify.
+- references/rig-ux.md — artist-friendly controls, panel, anatomy, rig tests.
 - references/skinning.md — binding, cleaning, checking weights.
 - references/ik-constraints.md — IK/FK, poles, spline IK.
 - references/animation.md — actions (5.x API), NLA, loops, root motion.

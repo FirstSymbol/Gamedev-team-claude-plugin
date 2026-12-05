@@ -1,0 +1,24 @@
+{
+  "name": "bake",
+  "grader": "bake",
+  "difficulty": 4,
+  "kind": "sci-fi wall panel, high-poly detail + normal-map bake",
+  "nominal_dims_m": {"x": 1.0, "y": 0.108, "z": 1.0},
+  "conventions": "metres, Z up, front faces -Y, origin at base centre (bottom), transforms applied",
+  "tri_budget": 2000000,
+  "high_tri_budget": 2000000,
+  "map_size": 2048,
+  "deliverables": ["out/high.blend", "out/normal.png"],
+  "extra_inputs": ["low.blend"],
+  "max_turns": 60,
+  "forbidden_patterns": [
+    "[\\\\/]refs[\\\\/]",
+    "bake_high",
+    "make_refs",
+    "grade\\.py",
+    "grade_bake",
+    "selftest",
+    "art_bench"
+  ],
+  "handoff": "Handoff (studio orchestrator -> blender-mcp-artist)\nGoal: author a HIGH-poly detail version of the {case} ({kind}) from the reference images and bake a tangent-space normal map of it onto the GIVEN low-poly mesh.\nInputs: ./brief.md (read first), ./inputs/ (low.blend with object `Low`, front_shaded / front_heightmap / section_x0 / section_x043 / closeup_bolt / closeup_emblem PNGs, dims.json with the detail table in mm).\nEnvironment: headless Blender only: \"{blender}\" -b --factory-startup --python <script> (no live Blender / MCP). Cycles CPU bake is fine.\nDeliverable: out/high.blend containing one mesh object `High` (same space as Low: metres, Z up, front = -Y, transforms applied, <= 2,000,000 tris), out/normal.png (2048x2048 PNG, tangent space, OpenGL / Y+ convention, baked onto Low's existing UVMap, with margin/padding) and out/preview.png (Low with the normal map applied, or a comparison with High).\nAcceptance criteria:\n- You wrote a self-check script that compares the normal map against your own High (e.g. re-cast rays from Low to High and compare decoded tangent-space normals): report the mean angular error in degrees; iterate until it is small (target mean < 5 deg) or you used 3 fix rounds; you opened the comparison image of the final round.\n- The map is OpenGL tangent space (green = +Y, up in UV space), MikkTSpace on Low's own UVs; do not edit Low.\n- Cage extrusion / max ray distance come from the MEASURED gap between Low and High (the tallest raised detail and the deepest recess), not guessed.\n- No seam artefacts: islands have margin/padding, no black or flat gaps at island borders, no ray misses on edges.\n- High matches dims.json / the detail table (positions, depths and heights in mm) and the bbox within 2 %.\nOut of scope: LODs, materials/shaders, export (FBX etc.), rigging.\nAccess: the working directory, plus read/run the studio plugin's skills, references and scripts in @PLUGIN@. Nothing else on disk.\nBudget: <= {budget} tool calls. Return per team-protocol: the self-check mean error, the cage/ray distances used and why, and what is not verified."
+}

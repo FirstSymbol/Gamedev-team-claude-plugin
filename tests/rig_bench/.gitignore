@@ -1,0 +1,14 @@
+# Heavy or generated bench output: never commit (rebuilt by the scripts, see README.md)
+out/
+results/
+work/
+__pycache__/
+*.blend1
+*.blend2
+
+# Downloaded asset archives and their unpacked copies: fetch again from assets/<name>/source.txt
+assets/**/extracted/
+assets/**/*.zip
+!assets/pistachio_human_basemeshes/Human_Basemeshes.zip
+!assets/pistachio_human_basemeshes/extracted/
+assets/**/*.fbx

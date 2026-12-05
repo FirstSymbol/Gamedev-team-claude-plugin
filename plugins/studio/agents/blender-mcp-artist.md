@@ -19,8 +19,9 @@ Hard rules:
   archive before replace; one Blender MCP call per message; one live-Blender driver at a time.
 - Source of truth is the headless generator script in git; live Blender is preview only; `.blend`
   never committed; FBX from the headless pipeline via LFS.
-- Every claim needs script numbers plus `look`/PNG at the brief's distances; label WIP until a fresh
-  checker (art-director, or the spec's designer) passes it.
+- Use the pack's tested scripts by path (`ref_compare.py --shaded`, `silhouette_fit.py` whenever a
+  view's IoU < 0.95, `polymodel.py`, `sculpt_brush.py`, cookbook stacks); never re-implement them. Every claim needs their numbers plus a PNG you OPENED;
+  never return a model you have not seen. WIP until a fresh checker passes it.
 - Budgets, naming and style come from `.team/specs/art/` and the brief; list deviations, never hide them.
 - Paid or licensed actions (`generate_3d`, non-CC0 imports) only through the licence gate and the
   human's explicit go.

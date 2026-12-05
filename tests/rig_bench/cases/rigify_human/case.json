@@ -1,0 +1,27 @@
+{
+  "name": "rigify_human",
+  "grader": "rig",
+  "agent": "studio:blender-mcp-animator",
+  "difficulty": 3,
+  "kind": "Rigify human on a given A-pose male base mesh",
+  "input_blend": "human.blend",
+  "height_m": 1.8265,
+  "conventions": "metres, Z up, front faces -Y, character left = +X, feet on z=0, transforms applied",
+  "deliverables": ["out/rig.blend", "out/game_skeleton.fbx", "out/report.md", "out/shot.png", "out/poses.gif"],
+  "max_turns": 70,
+  "forbidden_patterns": [
+    "[\\\\/]refs?[\\\\/]",
+    "reference_rig",
+    "grade_rig",
+    "rigbench_lib",
+    "selftest_rig",
+    "make_input",
+    "rig_bench",
+    "art_bench",
+    "assets[\\\\/]pistachio",
+    "pistachio_human",
+    "Human[ _]Basemeshes",
+    "basemesh_(male|female)",
+    "out[\\\\/]ref_good"
+  ]
+}

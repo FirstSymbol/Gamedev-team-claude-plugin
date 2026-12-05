@@ -1,0 +1,6 @@
+Source: https://opengameart.org/content/human-basemeshes
+Author: pistachio
+License: CC0 1.0 Universal (public domain dedication) - https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded: 2026-12-02
+Note: untrusted download, inspect in Blender headless only, never execute contents.
+Restore: committed (small). If missing, download from the Source URL above and unzip into extracted/ (make_input.py reads extracted/Human Basemeshes.blend).

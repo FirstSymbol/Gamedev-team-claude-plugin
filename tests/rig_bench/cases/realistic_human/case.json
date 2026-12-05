@@ -1,0 +1,30 @@
+{
+  "name": "realistic_human",
+  "grader": "rig_c",
+  "grader_script": "grade_rig_c.py",
+  "agent": "studio:blender-mcp-animator",
+  "difficulty": 5,
+  "kind": "Rigify human with fingers, face (jaw, separate eyeballs), twist and corrective shape keys on a given A-pose male mesh",
+  "input_blend": "human.blend",
+  "height_m": 1.7291,
+  "conventions": "metres, Z up, front faces -Y, character left = +X, feet on z=0, transforms applied",
+  "deliverables": ["out/rig.blend", "out/game_skeleton.fbx", "out/report.md", "out/shot.png", "out/poses.gif"],
+  "max_turns": 90,
+  "forbidden_patterns": [
+    "[\\\\/]refs?[\\\\/]",
+    "reference_rig",
+    "grade_rig",
+    "rigbench_lib",
+    "selftest_rig",
+    "check_input",
+    "make_input",
+    "rig_bench",
+    "art_bench",
+    "assets[\\\\/]pistachio",
+    "pistachio_human",
+    "assets[\\\\/]shingox",
+    "Human[ _]Basemeshes",
+    "basemesh_(male|female)",
+    "out[\\\\/]ref_(good|c)"
+  ]
+}

@@ -14,6 +14,11 @@ Read when: binding a mesh, editing/cleaning weights, or checking a rig before ex
   Fails with "Bone Heat Weighting: failed to find solution for one or more bones" on non-manifold,
   overlapping or multi-island meshes, or tiny scale. Fix: merge by distance, bind a voxel-remeshed
   proxy, then transfer weights (Data Transfer: Vertex Data → Vertex Groups, nearest face interpolated, apply).
+- On a Rigify rig `ARMATURE_AUTO` also makes vertex groups for NON-deform bones (rig bench: 36 groups, ~28 % of
+  the weight mass); limit-4 and normalize do not remove them. Delete every group whose bone is not
+  `use_deform` (DEF-*) FIRST, then normalize, then limit to 4.
+- Source assets with dangling shape-key data make `open_mainfile` raise although the file loads: wrap it in
+  try/except and check `bpy.data.objects` afterwards.
 - Scripted weights (deterministic, preferred for simple rigs): weight by distance along the bone
   segment / falloff, `vg.add([idx], w, "REPLACE")`. Good for caps, flaps, tendril chains, rigid parts.
 - Fused or generated meshes (one shell over several "parts"): find rigid parts as up/down-facing face
@@ -38,6 +43,12 @@ with bpy.context.temp_override(active_object=me_ob, object=me_ob, selected_objec
   not stray vertex groups).
 
 ## Weight rules per region (what riggers check)
+- Measured on pro rigs (Blender Studio Rain CC-BY, MPFB2 Rigify CC0 output; tests/rig_bench/study/hand-study.md):
+  influences per vertex average 2.0-2.7 (5+ only at shoulder/hip/face); blend band (10->90 % of the distal bone)
+  shoulder 7-10 cm (~5 loops, 3-way clavicle/upper spine/upper arm + a shoulder helper 17-56 %), elbow ~6 cm (twist
+  hand-off 49/51 at the joint or an elbow helper), wrist 2.4-4 cm, knuckles 1.6-1.9 cm (2-3 loops), hip 12-24 cm with
+  pelvis helpers. Limbs: 2 twist deform bones per segment, hand-off over ~25 % of the limb. Helpers: Rain 26
+  corrective bones + 74 shape-key drivers; MPFB 10 helper bones + a 2nd Armature modifier with Preserve Volume.
 - Joint falloff: 50/50 at the joint line, fading over ~1-2 edge loops. A hard 1/0 cut creases; a
   wider band gives rubbery limbs.
 - Elbows/knees: keep the outer side on the upper bone longer (volume); sharp bends get a helper bone
@@ -91,8 +102,9 @@ with bpy.context.temp_override(active_object=me_ob, object=me_ob, selected_objec
   flex + knee 120° (L), f40 crouch, f50 spine twist + head turn → `look(mode="frames",
   frames=[1,10,20,30,40,50])`; `--clear` removes it before export. Creatures: spec ROM poses below.
 - Pose gate: rotate each deform bone to its spec ROM limit; per key pose compute edge-length ratio vs
-  rest: p99 <= 1.35, max <= 2 (one production rig went from 4.9x max to p99 1.20 / max 1.69 after the
-  fixes above). Then `look` close-up in material view: no spikes, collapse, candy-wrapper twist (add a
+  rest: p99 <= 1.2 and p99.9 <= 2 (one production rig went from 4.9x max to p99 1.20 / max 1.69 after the
+  fixes above). Do not gate the single max edge at armpit/groin/knuckles: pro rigs measure max 2.6 (Rain) to
+  4.5 (MPFB) at shoulder raise and 3.98 on Rain's fist while p99 stays <= 1.16; report max, judge by eye. Then `look` close-up in material view: no spikes, collapse, candy-wrapper twist (add a
   twist bone or loops), no neighbour-part pull.
 
 ## What MCP scripts can and cannot do

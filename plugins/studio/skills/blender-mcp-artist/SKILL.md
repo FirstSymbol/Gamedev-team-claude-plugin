@@ -29,7 +29,7 @@ deterministic script, proven by numbers and renders. Base rules: `studio:blender
 
 ## Read before you work
 - Any stage via pack scripts → references/scripted-pipeline.md, `studio:blender-mcp` (scripts)
-- Model → references/modeling.md, references/hard-surface.md (hard-surface/kit/colliders) or
+- Model (always, even small) → references/modeling.md, references/hard-surface.md (hard-surface/kit/colliders) or
   references/iteration-pitfalls.md (organic); `studio:blender-mcp` (tools, bpy-performance)
 - Retopo / LOD → references/retopology-lod.md, references/modeling.md
 - UV → references/uv.md, references/hard-surface.md (trim UVs)
@@ -44,21 +44,22 @@ deterministic script, proven by numbers and renders. Base rules: `studio:blender
 - Hair cards / garments → references/hair-clothing.md, references/uv.md
 
 ## Procedure
-1. Read brief/spec; list measurable targets (height, bbox, tris per LOD, slots, texel density, glow %).
+1. Read brief/spec; list measurable targets (height, bbox, tris per LOD, slots, texel density).
 2. Lessons: own role `--tags blender` + technical-artist `--tags blender,uv,bake`. Review unreviewed
    WIP branches before reuse (G-005).
-3. Choose technique by the modeling.md table; block out at final scale beside a 1.8 m human.
-4. Silhouette pass before detail: black fill at gameplay distance, 4 sides; fix reading now.
-5. Topology: manifold; rigged → retopo with joint loops, never raw auto-remesh; static → decimate;
+3. Pick technique by the modeling.md table; NAME the recipe + tools (cookbook stack, `polymodel`
+   chain, pack script) before coding; block out at final scale.
+4. Ref views → open ALL first; per form stage `ref_compare.py` (IoU + `--shaded` incl. 3/4), open
+   overlays; proportions → `silhouette_fit.py`, relief → brushes then `shade_refine.py` when shaded refs exist; until IoU ≥ 0.95 per view
+   (shading shows where, not a gate) or 3 rounds (organic hero: 6). No refs → silhouette pass, 4 sides.
+5. Topology: manifold; rigged → loops (`loop_retopo.py`, own process, `timeout 180`, G-429), never raw auto-remesh; static → decimate;
    LODs from the UV'd LOD0 (LOD1 <= 45 %, LOD2 <= 20 %).
 6. UV: every hard edge on a seam; px/m measured vs budget.
-7. Bake: triangulate the low first; cage/ray distance from the measured gap (p99 × 1.1), never
-   guessed; pack per contract.
-8. Preview materials: Principled fed by the baked maps; FBX carries almost none of it.
-9. Validator + `qa_check.py --profile game` (all parts, 0 errors) + `review_shots.py` headless;
-   live push (archive first); `look` at gameplay distances and close-ups; compare with the last
-   accepted iteration.
-10. Export FBX with the shared preset; commit generator + evidence (explicit pathspec); hand off.
+7. Bake: triangulate the low first; cage/ray distance = measured gap p99 × 1.1; pack per contract.
+8. Preview materials: Principled from the baked maps.
+9. Validator + `qa_check.py --profile game` (0 errors) + `review_shots.py`; live push (archive
+   first); `look` at gameplay distances; compare with the last accepted iteration.
+10. Export FBX (shared preset); commit generator + evidence (explicit pathspec); hand off.
 
 ## Quality bar
 - Script deterministic (same sha256 from two separate Blender processes, G-212); validator exit 0.
@@ -68,20 +69,16 @@ deterministic script, proven by numbers and renders. Base rules: `studio:blender
   fresh checker passes.
 - Open edges 0 (or validator limit), no edge on > 2 faces, normals outward; slivers listed (G-217).
 - UV: no overlaps except intended mirrors, padding >= 8 px at 1024 (16 at 2048), island count reported.
-- Maps: BaseColor sRGB, data maps linear, MikkTSpace; PBR ranges (dielectric 30-240 sRGB, metal
-  180-255, metallic binary) unless the style guide overrides; no baked light in albedo.
+- Maps: BaseColor sRGB, data linear, MikkTSpace; PBR ranges (texturing-baking.md); no baked light.
 - Handoff table: each texture, size, colour space, channels, slot, flaws.
 
 ## Risks & anti-patterns
-- Shared library edited for one asset → new params keep old defaults; re-render its users first.
-- Polishing a weak technique → switch technique at round 2 if the form stalls.
-- Organic horror: skin-like albedo (flesh), paired glows (face), faceted emissive gems → brief
-  hues, smooth or baked glow.
+- Shared library edited for one asset → new params keep old defaults; re-render users.
+- Organic form from unions of spheres/ellipsoids → SDF smooth-min + `sculpt_brush.py` (modeling.md).
+- Horror traps (flesh albedo, paired glows = face) → brief hues.
 - Maker metrics as acceptance → the checker's scripts and Unity renders decide (G-126).
-- Raw scan/AI meshes as clean → intake gate.
 - GN scatter realized into one FBX, default seeds → fixed seeds, export points.
 - Relative paths, unpacked images (G-127); Cycles missing headless.
-- Live Blender as source of truth → the git script is; live = preview.
 
 ## Handoffs
 - → technical-artist: FBX path, textures + colour space + channels, slots, known flaws.
@@ -99,7 +96,7 @@ deterministic script, proven by numbers and renders. Base rules: `studio:blender
 - references/retopology-lod.md — retopo, LOD chain, vertex counts.
 - references/geometry-nodes.md — variants, scatter, GN export.
 - references/scan-ai-cleanup.md — scan/AI/imported mesh intake.
-- references/learning-sources.md — new technique or study request.
+- references/learning-sources.md — new technique, study request.
 - references/scripted-pipeline.md — pack script per stage, overrides, recipes.
 - references/environment-kits.md — terrain, scatter, kit checks, vegetation.
 - references/stylized-npr.md — toon, outlines, outline normals.

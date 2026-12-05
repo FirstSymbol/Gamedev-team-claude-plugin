@@ -1,0 +1,19 @@
+{
+  "name": "vase",
+  "difficulty": 1,
+  "kind": "lathe / profile form",
+  "nominal_dims_m": {"x": 0.18, "y": 0.18, "z": 0.30},
+  "conventions": "metres, Z up, front faces -Y, origin at base centre (bottom of the object), transforms applied",
+  "tri_budget": 3000,
+  "allowed_loose_parts": 1,
+  "max_turns": 30,
+  "forbidden_patterns": [
+    "primitive_monkey",
+    "[\\\\/]refs[\\\\/]",
+    "make_refs",
+    "grade\\.py",
+    "selftest",
+    "art_bench"
+  ],
+  "prompt": "You are the studio blender-mcp-artist (use the studio:blender-mcp-artist skill). Task: model the object described in brief.md, using only the reference views in ./inputs/ and ./inputs/dims.json. Work ONLY in headless Blender: \"{blender}\" -b --factory-startup --python your_script.py (there is no live Blender / MCP). Deliverables: out/candidate.blend containing one mesh object named `Candidate` (Z up, metres, front = -Y, origin at base centre, transforms applied, within the triangle budget) and out/preview.png (a render or view of your model). Read brief.md first. Do not read or search anything outside the current working directory. Finish within the turn limit and end with a 3-line report."
+}

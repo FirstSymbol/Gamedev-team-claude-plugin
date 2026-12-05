@@ -1,0 +1,6 @@
+Source: https://opengameart.org/content/animated-human-low-poly
+Author: Quaternius
+License: CC0 1.0 Universal (public domain dedication) - https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded: 2026-12-02
+Note: untrusted download, inspect in Blender headless only, never execute contents.
+Restore: not committed (zip + extracted/ are git-ignored). Download the archive from the Source URL above into this folder, unzip it into extracted/, inspect in Blender headless only.

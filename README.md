@@ -97,7 +97,8 @@ editor-инструменты техарта; безопасность — secur
 профилирование, A/B-замеры, перф-тесты и CI-гейты, GC/память, Burst/Jobs, IL2CPP, мобильный
 нагрев; подгружается в unity-developer, technical-artist, qa-engineer), `blender-mcp` (работа с
 живым Blender через MCP: подключение, безопасные скрипты, бэкап, проверка через look, экспорт FBX,
-34 готовых bpy-скрипта в `blender-mcp/scripts/` — QA, бейк, LOD, UV, риг, клипы, экспорт;
+45 готовых bpy-скриптов в `blender-mcp/scripts/` — QA, бейк, LOD, UV, риг, клипы, экспорт,
+сверка с референсом, лепка, ретопология петлями;
 подгружается в blender-mcp-artist и blender-mcp-animator), `mcp-live-apps` (работа с живыми
 приложениями владельца через MCP: Unity-редактор, Figma, Blender; поиск серверов, проверка, что
 открыт именно этот проект, фокус окна, снимки только изнутри приложения, бэкап и проверка после
@@ -327,6 +328,8 @@ tests/
   validate_pack.py                  проверка структуры и бюджетов
   run_triggers.py + trigger_cases.json   проверка маршрутизации (RU/EN запросы)
   sandbox/                          тестовый .NET 10 + Unity-подобный проект
+  art_bench/, rig_bench/            стенды арта и рига: кейсы, оценщики, README (тяжёлый вывод в .gitignore)
+  blender/                          проверки скриптов blender-mcp (запуск в Blender headless)
 ```
 
 ## Тесты
@@ -336,6 +339,17 @@ python tests/validate_pack.py --strict              # структура, бюд
 claude plugin validate "plugins/studio"             # официальный валидатор
 python tests/run_triggers.py --jobs 4               # маршрутизация (тратит токены)
 ```
+
+Результаты на 2026-12-05 (v1.15.0):
+- Blender-арт и риг: новые скрипты `shade_refine`, `rim_relax`, `loop_retopo`, `sculpt_brush`,
+  `silhouette_fit`, `ref_compare`, `face_features`, `polymodel`, `rig_capture`, `api_index`;
+  справочники `face-sculpt-recipes`, `editmode-cookbook`, `modifier-cookbook` (blender-mcp) и
+  `rig-ux` (blender-mcp-animator). Цикл: референсы, IoU по видам, затем лепка и затенение.
+- Стенды `tests/art_bench`, `tests/rig_bench`, `tests/blender`: кейсы и оценщики в git, тяжёлый
+  вывод и скачанные архивы в `.gitignore`; как скачать ассеты — в `assets/*/source.txt`.
+- Уроки: новые G-429…G-435 (процессы ретопо с таймаутом, симметрия, кольца глаз, петли вместо
+  решётки, wire-листы, путь большого пальца в кулаке); 12 слабых строк удалено, хранилища ≤ 40.
+  В плейбуки встроены правила G-429, G-431, G-432, G-434.
 
 Результаты на 2026-12-02 (v1.14.0):
 - Ретро по пяти проектам: игровой Unity-проект, казино-экосистема и три клиентских проекта

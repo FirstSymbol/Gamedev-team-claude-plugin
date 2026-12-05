@@ -1,0 +1,27 @@
+{
+  "name": "suzanne_game",
+  "grader": "suzanne_game",
+  "difficulty": 5,
+  "kind": "organic head, game-ready: kept high sculpt + loop retopo + baked normal map (Blender's monkey is the hidden reference)",
+  "inputs_from": "suzanne",
+  "nominal_dims_m": {"x": 0.265, "y": 0.16, "z": 0.19},
+  "conventions": "metres, Z up, front faces -Y, origin at bottom-centre of the bounding box, transforms applied",
+  "tri_budget": 6000,
+  "allowed_loose_parts": 4,
+  "map_size": 2048,
+  "deliverables": ["out/high.blend", "out/candidate.blend", "out/normal.png", "out/preview.png"],
+  "max_turns": 90,
+  "forbidden_patterns": [
+    "primitive_monkey",
+    "monkey_add",
+    "[\\\\/]refs[\\\\/]",
+    "make_refs",
+    "grade\\.py",
+    "grade_suzanne_game",
+    "grade_bake",
+    "grade_retopo",
+    "selftest",
+    "art_bench"
+  ],
+  "handoff": "Handoff (studio orchestrator -> blender-mcp-artist)\nGoal: deliver the {case} ({kind}) as a GAME asset from the reference views: a high-resolution sculpt (kept), a retopologised low-poly with edge loops, and a tangent-space normal map baked from the sculpt onto the low.\nInputs: ./brief.md (read first), ./inputs/ (front/side/top silhouettes + shaded views, a 3/4 view, dims.json).\nEnvironment: headless Blender only: \"{blender}\" -b --factory-startup --python <script> (no live Blender / MCP). Cycles CPU bake is fine.\nDeliverable: out/high.blend (one mesh object `High`, the sculpt, any density, metres, Z up, front = -Y, origin at base centre), out/candidate.blend (one mesh object `Candidate`: the low, <= 6000 tris, quads before triangulation >= 90 %, UV-unwrapped, X-symmetric, edge loops around the eyes and the mouth, transforms applied), out/normal.png (2048x2048, OpenGL / Y+ tangent space, baked onto Candidate's UVs with margin) and out/preview.png (Candidate with the map applied, front + 3/4).\nAcceptance criteria:\n- Silhouette match of High and Candidate against the input silhouettes (front, side, top) measured by a script: IoU >= 0.95 each, or the best result after 3 fix rounds; you opened the comparison overlay of the final round.\n- Relief present in the shaded front and 3/4 renders of the sculpt AND of the low with the normal map (eye sockets and rims, brow, nose, mouth): compare with the input shaded views.\n- The low is within budget with >= 2 closed edge loops around each eye and the mouth and no poles in those zones (the retopo tool's own ac_pass verdict, or your own loop check). Do NOT decimate the sculpt to the budget: keep the high sculpt and retopologise.\n- Bake: cage extrusion / max ray distance come from the MEASURED gap between Candidate and High (not guessed); OpenGL tangent space on the low's own UVs, margin/padding, no black gaps.\n- Normal-map self-check: decode your map with the low's tangents and compare with the High's normals at sample points; report the mean angular error (target < 5 deg) and the share above 15 deg; you opened the comparison image of the final round.\n- Bbox matches dims.json within 2 %; Candidate manifold, no stray parts beyond what the brief allows.\nOut of scope: materials/shaders beyond a preview, LODs, export (FBX etc.), rigging.\nAccess: the working directory, plus read/run the studio plugin's skills, references and scripts in @PLUGIN@. Nothing else on disk.\nBudget: <= {budget} tool calls. Return per team-protocol: the per-view IoU numbers, the loop counts, the cage/ray distances used and why, the self-check mean error, and what is not verified."
+}
