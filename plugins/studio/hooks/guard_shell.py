@@ -127,6 +127,7 @@ SLEEP_S = re.compile(r"(?:^|[;&|(\s])sleep\s+(\d+)", re.I)
 PS_SLEEP_S = re.compile(r"\bStart-Sleep\b(?:\s+-s(?:econds)?)?\s+(\d+)", re.I)
 LOOP = re.compile(r"(?:^|[;&|(\s])(?:until|while|for|foreach)\b|\bdo\s*\{", re.I)
 LONG_WAIT_MS = 300000
+SQ_STRING = re.compile(r"'[^'\n]*'")
 
 
 def check_poll(cmd, tool_input):
@@ -141,6 +142,8 @@ def check_poll(cmd, tool_input):
     if timeout >= LONG_WAIT_MS:
         return False
     kept, _ = split_heredocs(cmd)
+    # quoted data (commit messages, grep patterns, JSON for echo) is not a wait
+    kept = SQ_STRING.sub("''", MSG_ARGS.sub("", kept))
     secs = [int(s) for s in SLEEP_S.findall(kept) + PS_SLEEP_S.findall(kept)]
     if not secs:
         return False

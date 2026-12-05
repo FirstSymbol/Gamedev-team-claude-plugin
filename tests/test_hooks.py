@@ -95,6 +95,9 @@ POLL = [
     ("Bash", "for i in 1 2 3; do curl -fs localhost:5000/health && break; sleep 2; done", {}, False),
     ("Bash", "dotnet test --filter Wallet 2>&1 | tail -20", {}, False),
     ("Bash", "git commit -F - <<'EOF'\nwait loop: until x; do sleep 60; done\nEOF", {}, False),
+    ("Bash", "echo '{\"command\":\"until grep -q d x; do sleep 30; done\"}' | python hooks/guard_shell.py", {}, False),
+    ("Bash", "git commit -m \"docs: never until x; do sleep 60; done\"", {}, False),
+    ("Bash", "grep -rn 'sleep 30' tools/ | head", {}, False),
 ]
 
 
