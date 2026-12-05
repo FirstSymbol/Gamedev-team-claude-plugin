@@ -118,6 +118,19 @@ AC: silhouette IoU >= 0.95 per view; relief visible in the shaded front/3-4; low
 - Big soft volumes (G-442): ONE analytic displacement field (zero slope at the rim, weighted by depth,
   not by vertex normal) or single-dab grab domes; never stacked grabs or draw pads.
 
+## Mech / multi-part machine blockout as data (G-447)
+- One design script writes the blockout AND `joints.json` (parts, parent, pivot, axes min/max, actuator
+  pairs, show poses); never hand-place pivots. Build `.R` from `.L` by script, record the mirror delta.
+- Collision sweep before approval: FK each joint through its range (+ show poses) and run a BVH overlap
+  test per part pair; report `0 of N poses collide`. Fix by moving pivots or limits in the script.
+- Later phases (detail, materials, rig) keep part names and pivots; rebuild from scripts, no hand edits.
+
+## MakeHuman / MPFB targets (G-449)
+- Before sculpting or analytic-field shaping an organic body, inspect the installed base-mesh add-on
+  zip (MPFB/MakeHuman) for morph targets that already give the form; drive them by script (set, then
+  apply), log the values, check against the proportion table before retopo or rigging.
+- Relax over a sculpted dome: never pin a pole vertex in the relax weight (G-448).
+
 ## Sources
 - https://iquilezles.org/articles/smin/ (polynomial smooth minimum)
 - https://arxiv.org/abs/2204.06396 (Surface Nets meshing)

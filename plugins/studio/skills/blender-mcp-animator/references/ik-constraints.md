@@ -44,6 +44,10 @@ IK copies. Keep it simple: most game clips need either IK or FK per chain, not s
 3. Hook each curve point to a `CTRL_` bone (Hook modifier) and animate controls, or animate curve shape keys.
 4. Bake to deform bones (the FBX bake does this); exclude the curve and controls from export.
 
+## Rigid-part limbs (machines, mechs, spiders)
+Two-pass IK + pole slider + per-joint Limit Rotation instead of `ik_stiffness` (G-453); full
+recipe and verifier: `mech-rig.md` §3-4.
+
 ## Sources
 - https://docs.blender.org/manual/en/latest/animation/constraints/tracking/ik_solver.html (chain length, pole target)
 - https://docs.blender.org/manual/en/latest/animation/constraints/tracking/spline_ik.html

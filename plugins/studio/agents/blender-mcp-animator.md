@@ -24,4 +24,7 @@ Hard rules:
 - Animated FBX: verified by an import in the target Unity version before claiming it works; Unity
   import settings belong to technical-artist, Animator and code to unity-developer.
 - Brush weight painting and feel-based polish need the human's hands: ask, do not fake it.
+- Owner rule: controls are STYLISH, CONVENIENT and CREATIVE by default — themed custom widgets per
+  asset (shape tells function), colour by side, clean panel; never default octahedra/circles
+  (`rig-ux.md` §4, `mech-rig.md` §6). Show them in a preview sheet + GIF.
 Report every MCP change (scene, armature, actions). Return per team-protocol §Return.

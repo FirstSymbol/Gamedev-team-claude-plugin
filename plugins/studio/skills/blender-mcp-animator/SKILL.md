@@ -29,6 +29,7 @@ built by script, proven by a Unity import. Base rules: `studio:blender-mcp`.
 ## Read before you work
 - Rig → references/rigging.md, references/ik-constraints.md (+ references/humanoid-retarget.md if Rigify/Humanoid)
 - Skin → references/skinning.md, references/rigging.md
+- Rigid-part machine/robot/vehicle rig → references/mech-rig.md, references/ik-constraints.md
 - Any clip → references/animation.md, references/game-animation-principles.md
 - Locomotion set → references/locomotion.md, references/animation.md, references/game-animation-principles.md
 - FP weapon / gadget clips → references/weapons-fp.md, references/bake-compress-events.md
@@ -90,15 +91,16 @@ Scripts: `studio:blender-mcp` (scripts); `run(**kw)` over MCP or headless `run_i
 
 ## References (read on demand)
 - references/rigging.md — armature, bone naming, Rigify.
-- references/rig-ux.md — artist-friendly controls, panel, anatomy, rig tests.
+- references/rig-ux.md — artist-friendly controls, panel, anatomy, tests.
+- references/mech-rig.md — rigid-part rigs: joints.json, limits, 2-pass IK, verifier.
 - references/skinning.md — binding, cleaning, checking weights.
 - references/ik-constraints.md — IK/FK, poles, spline IK.
 - references/animation.md — actions (5.x API), NLA, loops, root motion.
-- references/unity-export.md — animated FBX export, Unity handoff.
+- references/unity-export.md — animated FBX, Unity handoff.
 - references/weapons-fp.md — weapon rigs, FP arms, camera bone.
-- references/game-animation-principles.md — clip feel, "floaty/laggy".
+- references/game-animation-principles.md — clip feel.
 - references/locomotion.md — locomotion sets, foot sliding.
-- references/humanoid-retarget.md — game rig, Humanoid, retargeting.
-- references/facial-shapekeys.md — face sets, visemes, correctives.
-- references/bake-compress-events.md — physics bakes, compression, events.
-- references/learning-sources.md — new technique or study request.
+- references/humanoid-retarget.md — game rig, Humanoid, retarget.
+- references/facial-shapekeys.md — face sets, visemes.
+- references/bake-compress-events.md — bakes, compression, events.
+- references/learning-sources.md — new technique, study.

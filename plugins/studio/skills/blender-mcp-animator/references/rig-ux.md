@@ -63,6 +63,13 @@ shared mesh data does not leak colours; `bone.color` = armature-data level). `ar
   rotation-only controls are circles, translation controls are boxes/arrows.
 - Size by script: build widgets at unit size, then `custom_shape_scale_xyz` from bone length/limb thickness
   so a re-fit does not need new meshes.
+- OWNER RULE (2026-12, "controls must be stylish and convenient, be creative"): the
+  table above is the baseline for legibility, not the final look. Every rig gets a themed widget set that
+  fits the asset, while the function stays readable. Mech: HUD language (hex clamp foot, targeting-diamond
+  pole, compass root, scope-reticle head aim, chevron gimbal, bracket glyphs, tick marks). Creature:
+  organic arcs, claw or paw outlines. Weapon: sight rings, trigger bars. Colour by side (L cyan, R magenta,
+  centre amber, FK muted). Consistent line weights. Sized to read at default zoom. The owner judges the
+  style on the preview sheet; plain default circles or octahedra are a fail.
 
 ## 5. Bone collections (replace layers since 4.0) [T][D]
 API: `arm.collections.new(name, parent=)`, `coll.assign(bone)`, `coll.is_visible`, `coll.is_solo`,
@@ -262,6 +269,9 @@ Decision: Rigify by default for human/quadruped; hand-built for everything else;
 | Humanoid | 15 mandatory mapped, Avatar valid in Unity | tech-artist probe |
 | Panel | screenshot shows panel + bone collections | rig_capture.py, 1600x900 |
 Always open the renders: numbers have passed on broken arms (skinning.md).
+Rigid-part machines (no skin weights): replace Weights/Volume/Candy-wrapper rows with the joint-limit,
+locked-axis-leak, actuator-stroke and collision-in-demo rows of `mech-rig.md` §8; widget preview in
+`-b` via bevelled curve tubes (§7). Colour-by-meaning and HUD widgets: `mech-rig.md` §6 (G-454).
 
 ## 12. Evidence capture (rig_capture.py) [T]
 `blender-mcp/scripts/rig_capture.py` runs a separate GUI Blender (isolated config, no splash) and writes a

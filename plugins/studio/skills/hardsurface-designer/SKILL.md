@@ -47,7 +47,8 @@ in metres, within budget - as a spec the modeler and animator build and are chec
 4. Form gate: all-view blockout; approve silhouette and proportions before secondary forms and greebles.
 5. Viewmodel: FOVs, hip/ADS frames, aspect checks, near-clip margin, seen map, world model.
 6. Sockets and interaction points (name, parent, position, axis); attachment overrides; prop volumes.
-7. Part breakdown: rigid parts separate, pivots on real axes, one bone each; freeze the static idle
+7. Part breakdown: rigid parts separate, pivots on real axes, one bone each (multi-leg machine: ship
+   `joints.json` + collision sweep, animator `mech-rig.md`); freeze the static idle
    pose, then the FP clip set with frames and events.
 8. Budgets: tris per LOD, slots, texel, colliders, per-part bakes; overruns = named, signed deviations.
 9. Numeric acceptance checks for artist and animator; art-director + game-designer review; freeze.
