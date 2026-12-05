@@ -106,6 +106,10 @@ with bpy.context.temp_override(active_object=me_ob, object=me_ob, selected_objec
   fixes above). Do not gate the single max edge at armpit/groin/knuckles: pro rigs measure max 2.6 (Rain) to
   4.5 (MPFB) at shoulder raise and 3.98 on Rain's fist while p99 stays <= 1.16; report max, judge by eye. Then `look` close-up in material view: no spikes, collapse, candy-wrapper twist (add a
   twist bone or loops), no neighbour-part pull.
+- Heat weights with one jaw bone: no jaw or eyelid verdict until lip weights are split by geodesic
+  distance from the upper/lower lip rims and the jaw is masked off the upper face (or add lid and lip
+  bones) (G-444). Bind welded genital geometry rigidly to the pelvis with a soft base falloff before
+  judging the groin: heat weights split it across both thighs and fake a topology fault (G-445).
 
 ## What MCP scripts can and cannot do
 | Scriptable | Needs the human by hand (or accept scripted approximations) |

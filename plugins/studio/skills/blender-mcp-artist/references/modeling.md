@@ -109,6 +109,15 @@ AC: silhouette IoU >= 0.95 per view; relief visible in the shaded front/3-4; low
   higher by on-screen calc (signed by art-director + technical-artist).
 - Over budget → cut in this order: hidden faces, interior loops, small details into the normal map, LOD bias.
 
+## Animation-ready by default and creature pitfalls (owner rule, asked or not)
+- Every model (G-436): deform loops at joints, or rigid parts with pivots at joints and overlapping
+  joint ends; clean rest pose; named parts + a joint list in the handoff. Rigid multi-part bakes use
+  exploded joined copies and copy the closed mesh's normals onto split parts (G-441).
+- Creatures from photos (G-440): key knee and foot points explicitly, never IK from free segment
+  lengths; key every horn/spike in BOTH lateral and dorsal views (end-on tube = eye disc).
+- Big soft volumes (G-442): ONE analytic displacement field (zero slope at the rim, weighted by depth,
+  not by vertex normal) or single-dab grab domes; never stacked grabs or draw pads.
+
 ## Sources
 - https://iquilezles.org/articles/smin/ (polynomial smooth minimum)
 - https://arxiv.org/abs/2204.06396 (Surface Nets meshing)

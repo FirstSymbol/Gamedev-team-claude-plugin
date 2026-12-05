@@ -94,6 +94,11 @@ Read when: before any bake, texture write, channel packing or texture handoff.
   gave 17-18 % fractional metallic at any sample count: bake first, then threshold. Procedural
   channels bake via Emission with >= 30 samples; validate by rebuilding the material from the maps.
 - Judge the bake on the low under a raking light next to the high (same views); it must read alike.
+- Audit the WHOLE normal map for texels with blue < 0.5 (black render dots = rays hit a surface nearer
+  than the cage), print the owning faces, retake only those from shorter cages (1.5/0.7/0.3 mm). Pick
+  extrusion from the zone's max gap after emulating rays at 2-3 values (1.5 mm: 8 miss; 3 mm: 0) (G-438).
+- `bake_maps.run`: bake into a folder on the .blend's drive (relpath crashes across drives), explicit
+  extrusion = max(gap p99 x 1.1, 1.5 mm), then copy the map out (G-439).
 
 ## Surface story: wear, grime, decals (`smart_material.py`, `decal.py`)
 | Layer (inside → out) | Mask (physical cause) | Look |

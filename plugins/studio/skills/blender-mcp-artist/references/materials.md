@@ -28,6 +28,9 @@ print([s.identifier for s in bsdf.inputs][:12])                       # socket n
 - Emission: `Emission Color` + `Emission Strength`; EEVEE bloom/glare is preview only.
 - `material.diffuse_color` affects Solid view only; `look(shading="material")` shows the nodes.
 - A "basic material" helper must not overwrite an upgraded material: check a custom-property flag.
+- Preview materials need shader nodes: `diffuse_color` alone renders white in Cycles. Never rebuild an
+  image path via `os.path.basename` of a blend-relative `//x.png` (empty on Windows, pink texture): set
+  it from the known name and check the normal map rendered as emission is blue (G-439).
 
 ## Scripted preview materials (`build_pbr_material.py`, `studio:blender-mcp` scripts)
 - `--name M_X --textures //textures --objects SM_X`: detects maps by filename suffix (Substance,

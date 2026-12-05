@@ -124,6 +124,12 @@ deformation-friendly topology. Treat any auto result on a rigged mesh as a draft
 - LODs made from the high poly instead of LOD0 → different UVs, textures do not match.
 - Auto-remesh as final topology for a character → joints crease and collapse in poses.
 - Counting Blender vertices against the budget → Unity counts more.
+- Welded part shades crumpled or leaves light "ears" in the normal map → find valence-2 doublets and
+  compressed edge clusters first (a cage fold the subdiv High inherits; map blur only hides it), join
+  them, subdivide the part plus 1 body ring, pair the pentagon ring into quads (nested again for a
+  dense core), re-project on the High; take the midline set and mirror map before projecting (G-437).
+- Never test BMVert/BMFace wrappers in a set built before `bmesh.ops.subdivide_edges`; match by exact
+  coordinate (G-443).
 
 ## Sources
 - https://docs.blender.org/manual/en/latest/modeling/meshes/retopology.html (voxel/Quadriflow limits, retopology overlay, Poly Build; 5.3, 2026)

@@ -71,14 +71,15 @@ deterministic script, proven by numbers and renders. Base rules: `studio:blender
 - UV: no overlaps except intended mirrors, padding >= 8 px at 1024 (16 at 2048), island count reported.
 - Maps: BaseColor sRGB, data linear, MikkTSpace; PBR ranges (texturing-baking.md); no baked light.
 - Handoff table: each texture, size, colour space, channels, slot, flaws.
+- Animation-ready always (G-436): joint loops or pivoted rigid parts, rest pose, named parts + joints.
 
 ## Risks & anti-patterns
 - Shared library edited for one asset → new params keep old defaults; re-render users.
 - Organic form from unions of spheres/ellipsoids → SDF smooth-min + `sculpt_brush.py` (modeling.md).
 - Horror traps (flesh albedo, paired glows = face) → brief hues.
 - Maker metrics as acceptance → the checker's scripts and Unity renders decide (G-126).
-- GN scatter realized into one FBX, default seeds → fixed seeds, export points.
-- Relative paths, unpacked images (G-127); Cycles missing headless.
+- GN scatter into one FBX, default seeds → fixed seeds, export points.
+- Relative/`basename` paths, unpacked images, node-less previews (G-127, G-439); no headless Cycles.
 
 ## Handoffs
 - → technical-artist: FBX path, textures + colour space + channels, slots, known flaws.

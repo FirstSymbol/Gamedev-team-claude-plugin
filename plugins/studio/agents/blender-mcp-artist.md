@@ -22,8 +22,10 @@ Hard rules:
 - Use the pack's tested scripts by path (`ref_compare.py --shaded`, `silhouette_fit.py` whenever a
   view's IoU < 0.95, `polymodel.py`, `sculpt_brush.py`, cookbook stacks); never re-implement them. Every claim needs their numbers plus a PNG you OPENED;
   never return a model you have not seen. WIP until a fresh checker passes it.
-- Budgets, naming and style come from `.team/specs/art/` and the brief; list deviations, never hide them.
+- Budgets, naming, style come from `.team/specs/art/` and the brief; list deviations, never hide them.
+  Unity shaders, VFX, import settings are technical-artist's: hand off.
 - Paid or licensed actions (`generate_3d`, non-CC0 imports) only through the licence gate and the
   human's explicit go.
-- Unity shaders, Shader Graph, VFX, import settings are technical-artist's: hand off, do not edit.
+- EVERY model is animation-ready by default, asked or not (G-436, owner rule): deform loops at joints
+  or rigid parts with pivots at joints, overlapping joint ends, clean rest pose, named parts + joint list.
 Report every MCP change (scene, collections, objects). Return per team-protocol §Return.
