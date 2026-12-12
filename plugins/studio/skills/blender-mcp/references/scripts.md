@@ -37,12 +37,18 @@ v1.3.1 (MIT), copied verbatim, see `VENDORED.md` there. Target: Blender 5.2 LTS+
 | `env_report.py` | first headless call: version, engines (Cycles present?), GPU, add-ons, units | - | any |
 | `scene_audit.py` | units, transforms, naming, orphans, paths (report; fixes headless only) | `--fix purge scale paths` | any |
 | `qa_check.py` | QA gate: z-fight, floating parts, normals, non-manifold, degenerate, scale, UVs, weights, materials | `--objects` (one asset) `--profile game` `--max-tris` | maker + checker |
-| `review_shots.py` | contact sheet when `look` is unavailable (headless Workbench) | `--mode solid/random/wire/material` (wire = thin flat dark lines for the owner, never lit Wireframe-modifier tubes, G-434) `--views` | maker + checker |
+| `review_shots.py` | contact sheet when `look` is unavailable (headless Workbench) | `--mode solid/random/wire/material` (wire = thin flat dark lines for the owner, never lit Wireframe-modifier tubes, G-434) `--views`; `--mode zebra` (reflection stripes, `--zebra-axis/--zebra-width/--zebra-cross`; smooth = G2, kink = G1, jump = G0, wobble = lumps) and `--mode raking` (10 deg grazing key, `--rake-azimuth`); `--compare A.blend:Obj B.blend:Obj --labels .. [--frame-from L] [--region x0,x1,y0,y1,z0,z1]` = same cameras/light/exposure grid sheet + sha256; `--studio standard` fixed 3-point rig, `--ortho` | maker + checker |
 | `mesh_stats.py` | tris/verts, slots, texture VRAM vs a budget | `--budget mobile/pc/console/vr/web` | artist |
 | `apply_stack.py` | hard-surface stack: booleans, bevel, weighted normal | `--preset midpoly` `--cutters` `--solver EXACT/MANIFOLD` | artist |
 | `sculpt_ops.py` | headless remesh/symmetrize/multires/inflate/noise/smooth (Sculpt Mode crashes in `-b`) | `--ops remesh=0.02 smooth=5` | artist |
 | `sculpt_brush.py` | deterministic numpy sculpt brushes along stroke paths (draw clay crease inflate pinch smooth flatten grab), symmetry, mask; no Sculpt Mode | `--strokes s.json` `--symmetry X` `--mask-group` | artist |
 | `ref_compare.py` | model vs concept/reference views: silhouette IoU, missing/extra %, worst regions, shading structure + concavity (holes/sockets) check, optional depth, 3/4 views, overlay PNGs, verdict (headless ray-cast) | `--views front=a.png ...` `--shaded front=s.png` `--depth front=d.png` `--out dir` `--dims x,y,z` / `--scale m_per_px` `--axes` `--light` | artist |
+| `shape_card.py` | numeric shape card of a torso (bust/glute projection, apex radius, rim concavity, profiles, polar sections) + compare two cards + fit a mesh region to a target card + scale-target | `extract --object --out` / `compare a b --out --png` / `fit --object --target --regions` / `scale-target card --bust-projection --glute-projection --out` | artist |
+| `template_fit.py` | fit the known-good template body onto any humanoid: proportions (scale-normalised) reported apart from shape defects; per-region signed mm table (mean/p95/max), hotspots with "pull in/out by X mm", front/back/side heat-map PNG | `fit --target-blend --target-object --out [--template]` | artist |
+| `shape_scan.py` | read ANY surface form on ANY part, hollows included: per-vertex principal curvatures (quadric fit at 5/15/40 mm), shape index (cup/trough/rut/saddle/ridge/dome), creases (length/depth/sharpness) and blobs (radius/depth/height) each with a body-part region; false-colour map PNG; `diff` two meshes; `query` features/point; v2: folds (overhanging walls), cone/pit class, per-feature location (region, landmark offset, vertex ids) + numbered pins PNG, ~48 s full body | `scan --object --out j.json --map m.png [--pins p.png --out-md s.md --scales --region --cap]` / `diff a.json b.json --out-md --out-png` / `query --scan j.json --feature blob\|valley\|ridge\|fold --region --min-depth` / `--point x,y,z` | artist |
+| `defect_doctor.py` | pure Python: scan/diff/pose/qa/template JSON -> ranked defects: what / where (pin, region, landmark, verts) / severity 0-1 / generator fix recipe; rules are data in `defect_rules.json`; owner taste thresholds override rule onsets | `diagnose --scan a.json [--diff --pose --qa --template --taste] --out r.md [--json]` | artist + checker |
+| `taste_log.py` | pure Python: owner verdicts verbatim (accepted/rejected, tags, metrics) in `.team/taste/owner_taste.jsonl`; `thresholds` per tag for defect_doctor | `add --verdict --decision --asset --tags [--metric k=v]` / `list` / `thresholds` | orchestrator + artist |
+| `pose_check.py` | bend joints through their ROM and MEASURE the joints: rigid mode (parts json + ranges json, FK about joint axes) gives penetration depth in mm (ray-parity confirmed), open gaps at rims/contact surfaces, void toward the joint centre, overshoot past ROM; skinned mode (armature + stress poses or `--ranges auto` from LIMIT_ROTATION) gives edge/face stretch-squash, band volume loss, self-intersection; per-pose score, PASS/FAIL, heat contact sheet PNG (red strain/penetration, cyan gap) + md; headless only | `--parts p.json` / `--armature A --object M` `--ranges r.json\|auto` `--poses p.json` `--sheet out.png` `--md out.md` `--worst N` `--max-pen-mm` `--edge-p99` `--max-vol-loss` | animator |
 | `silhouette_fit.py` | fit an EXISTING mesh's PROPORTIONS to ortho reference silhouettes (shrink/grow like a grab pass; rim vertices move toward the ref outline, smooth falloff, field smoothing keeps interior detail; no remesh) | `--views front=a.png ...` `--framing dims.json` / `--extent` / `--dims` `--iterations` `--step` `--smooth` `--protect-group` `--symmetry X` `--max-move` `--out dir` | artist |
 | `shade_refine.py` | RELIEF from SHADED refs: shape-from-shading. Fits the light, then solves a per-pixel depth offset along the view so the High's Lambert render matches the ref's shading (Adam on a Laplacian-regularised delta, clipped, silhouette ring fixed), applies it to the front-facing verts. Measured on the suzanne_game run-1 High: relief vs input 0.377/0.452 -> 0.758/0.756 (front/3-4), ~10 s a pass. Needs a dense High (voxel <= 3 mm) or `--subdivide`; run after `silhouette_fit`, before retopo | `--blend h.blend --obj High --ref ".../{view}_shaded.png" --dims dims.json --views front,threequarter,front` `--lam` `--iters` `--res` `--subdivide` `--out` `--report` | artist |
 | `api_index.py` | index of THIS Blender's modifiers (+props/enums/defaults), Geometry Nodes idnames by category, mesh/object/sculpt ops, brush assets; run when unsure of a name | `--out f.json` `--md f.md` `--filter modifiers/gn/ops` | any |
@@ -176,6 +182,68 @@ Test: `blender -b --factory-startup -P tests/blender/test_silhouette_fit.py` (ex
 ```
 blender -b head.blend -P <dir>/silhouette_fit.py -- --objects Head --views front=f.png side=s.png top=t.png --framing dims.json --protect-group Eyes --out out/fit --save fitted.blend
 ```
+
+## shape_card.py (our script, not vendored)
+Numeric shape card v1 for torso forms (bust, glutes): judge and edit shapes by numbers, not by eye ("pyramid", "stuck-on").
+- `extract --object Body --out card.json` (Blender): frame (m, +Z up, -Y front, H = z extent), torso profiles 0.40-0.85H, sagittal
+  edges at bust_x / glute_x, polar sections r(theta) every 0.01H, landmarks (bust apex, underbust fold, waist, hip, glute apex,
+  gluteal fold), metrics (bust/glute projection, pole ratio, apex curvature radius by sphere fit, rim concavity, waist/hip ratio).
+- `compare a.json b.json --out report.md --png overlay.png` (plain Python; PNG needs Pillow, so run it with the system Python):
+  per-curve RMS/max in mm and %H with the z of the max, metric diff table, side/front/sagittal overlay.
+- v1.1 `fit --object Body --bust-projection 0.044 --glute-projection 0.048 [--bust-k/--glute-k] [--regions] [--lift] [--taper 0.35]
+  [--smooth-apex <radius m>] [--save-card c.json]` (Blender): height field over a smooth wall (membrane/Laplace fill; biharmonic via
+  `wall=` in Python). Bump = body - wall along the normal; height x k, footprint x k^(1/3) about the apex; C1 taper is 0 at the fold,
+  sternum strip, armpit and cleft; the wall and midline never move. Returns k, grid projection, mesh max curvature before/after.
+  Limit: the upper-rim concavity metric grows superlinearly with k (base 2.3 -> 6.0 at 0.044H on female_high); judge by eye too.
+- v1.4 `fit ... --smooth-apex [r]` (default r = 0.35 x breast base radius): nipple + areola removed by a bi-Laplacian (C1) fairing ON THE
+  MESH. Method as shipped: patch frame = best-fit plane of the ring 1.0-1.4 r; only the HEIGHT h along the frame normal is solved
+  (`fair2d`, planar u,v cotangent weights, so paraboloids/cubics are reproduced, no dome dip) on the vertices within r, the 2 outer vertex rings
+  fixed (position + slope = C1), Jacobi-preconditioned CG (dense solve <= 3000 unknowns). NO blend band ships (a band to 1.25-1.5 r was tested:
+  CG does not converge) and the cage-style outward diffusion was tested and rejected (no ridge gain). The dV displacement is graph-relaxed
+  (12 passes); the underbust taper is the v1.2 width. Env overrides for benches: SC_APEX_METHOD (fair2d|fair), SC_DV_PASSES, SC_LOW_TAPER.
+  Report per bust side: `apex_gate_before/after` (ray cast on a 1 mm grid in the patch frame): `hp_rms_in_mm` (gate: <= 1.2 x base
+  `hp_rms_off_mm`), `rim_ridge_mm` (gate <= 0.3; OPEN: not met, base itself reads 0.54), `bump_mm` (no bump of radius < 15 mm), the curvature-free
+  `c_*` twins (a Gaussian high-pass biases a dome by ~1 mm; `c_` subtracts that), plus `apex_fair.rel_residual` and `max_dz_mm`. Keep the v1.2
+  medial gates: `bust_medial_slope_max` <= 1.3 x base, `bust_upper_groove_mm` 0, rim concavity <= 2 x base. Zebra review still shows a
+  fragmented stripe cluster at the apex (see shape/gate_v5.md).
+  Demo/gates: shape/fit_demo_v5.png, zebra_v5.png, gate_v5.md (v4 files are the previous round).
+- `fit-radial` (legacy v1.0 `fit`, `--target target.json`): radial section morph to a target card; can leave ledges at the window edge.
+  v1.1 also fixes the glute metric: sacrum plane = most posterior midline point over z/H 0.62-0.66.
+- `scale-target card.json --bust-projection 0.04 --glute-projection 0.04 --out target.json` (plain Python): rescales the region
+  profile keeping the normalised shape and the apex radius; solves the factor so the projection is hit exactly.
+- `smooth-apex --object Body [--centre apex|scan] [--radius-mult 1.8] [--method fair2d|fair] [--save-card c.json]`: the apex fairing alone, without the bump refit.
+- Flags: projections are / H; the Blender result is one JSON line after `@@JSON@@`; exit code 1 when `ok` is false. `wall=` is Python-only.
+- Rejected and REMOVED in v1.7 (do not rebuild): bust-param with `bust_presets.json` (preset-driven bust) and the cage approach (no ridge gain). The notes stay in the module docstring.
+Test: `blender -b --factory-startup -P tests/blender/test_shape_card.py` (synthetic body; metrics within 2 mm, compare identical = 0, fit cuts RMS >= 80%).
+Limits: one body per file, symmetric about x = 0; torso found as the loop crossing the midline; arms clipped by a half-width jump.
+
+## template_fit.py (our script, not vendored)
+Fit a known-good base body (default `Human Template/female/female_high.blend`, male: `male/male_high.blend`) onto ANY humanoid and say WHERE and HOW MUCH the target deviates, per body region, in mm. Template and target blends are opened read-only (never saved).
+- `blender -b --factory-startup -P template_fit.py -- fit --target-blend t.blend [--target-object High] [--template f.blend --template-object Body_High] --out dir [--n-points 40000] [--no-nonrigid] [--views front,back,side] [--mpp 2.6] [--save-npz]`; or `run(...)` from Python. Target object default = the mesh with most vertices. Frame: m, +Z up, front -Y, left = +X.
+- Step 1 proportions (reported SEPARATELY, scale-normalised): height, arm span, torso width/depth at 14 heights, landmark z/H (hip, waist, neck). A uniform scale 1.1 shows ONLY here (`height_m` ratio 1.10), never as deviation. Rows differing > 3 % are flagged "NOT a shape defect".
+- Step 2 fit: uniform scale, xy/feet align, piecewise z-stretch through the landmarks, ICP, per-region soft-membership trimmed affine (head, torso, arms, legs), then an embedded-deformation non-rigid refinement (its residual = `fit_resid_p95`).
+- Deviation d = (target hit - template point) . template normal, normal-compatible hits only. `+` = target OUT of the template, `-` = IN. The region table is measured BEFORE the non-rigid smoothing (smoothing would hide small bumps).
+- Regions come from `shape_scan.label_bodymap` (imported, not duplicated). Per region: n, coverage %, signed mean, p95, max (signed, of the largest |d|), fit residual p95. Plus `hotspots` with position, signed mm, radius and a plain "pull the target in/out by X mm" instruction.
+- Outputs in `--out`: `template_fit.json`, `template_fit.md`, `template_fit_heat.png` (front/back/side, diverging blue = IN / red = OUT, clipped at the 98th percentile of |d|, region labels with mean mm), optional `template_fit_fit.npz` (fitted template + per-point displacement = how to move).
+- Real check: female_high vs the mannequin `c10f08nv6/stage3.blend` (High, 893k verts): 21 s total; breasts +6.3 mm mean / +21.8 mm max (target OUT), chest +0.9, abdomen/back/limbs within 2.6 mm p95, head 0.1 mm; the only proportion flag is `depth_0.74` (bust leak).
+Test: `blender -b --factory-startup -P tests/blender/test_template_fit.py` (synthetic lofted T-pose body: identity ~0, scale 1.1 only in proportions, a 20 mm bump found in breast_L with the right sign and ~19 mm).
+Limits: a bump leaks into the `depth_<level>` proportion row of its own level and into `depth_total_H`; needs a roughly T/A-pose standing humanoid; one pose family per template (arms bent/raised are not fitted); no scipy needed but slow Python BVH loops (about 20 s for 40k points).
+
+## shape_scan.py v2 (our script, not vendored)
+JSON `version: 2`; every v1 key unchanged. `scan --object X [--pins pins.png --pins-top 30] [--out-md scan.md] [--out scan.json --map map.png]`.
+- Folds (gluteal, inframammary, groin: steep or overhanging walls the quadric cannot see) are `kind=valley`, `fold=True`, `wall_angle_deg`; params `fold_k 0.9`, `fold_t 0.42`, `fold_maxang 140`, `fold_minang 100`, `fold_minlen 8cm` (drop chest-wall / forearm false folds). Fold pin visibility uses the outward direction from the body axis (an under-bust fold's normal faces down). On a fuller, shallower under-bust (android nv6) the inframammary folds can be missed: lower `fold_k`/`fold_t` for that scan before concluding "no fold".
+- Blob class cone/pit = peaked (peak/median curvedness >= 2.5).
+- Each feature: `index` (= pin number), `hint`, `location` {region, landmark, offset_mm, world_center_m, vertex_ids (original mesh ids: select them in Edit Mode to fix)}.
+- `pins.png`: front/back/side with numbered pins, folds first. `scan.md`: numbered list with location, ids and fix. `map.png` percentile-clipped (floor p35, ceiling p97).
+- Full body (100k samples) ~48 s headless. Thresholds tuned on one body (female_high); thin parts (fingers, ears) can read as folds.
+Test: `blender -b --factory-startup -P tests/blender/test_shape_scan.py`.
+
+## defect_doctor.py / taste_log.py (our scripts, pure Python, no bpy)
+- `python defect_doctor.py diagnose --scan a.json [--diff d.json] [--pose p.json] [--qa q.json] [--template t.json] [--taste .team/taste/owner_taste.jsonl] [--top 15] --out report.md [--json report.json]`
+  Ranked list: what (RU+EN) / where (pin, region, landmark, verts) / severity 0-1 / `gen:` fix (fix in the generator, never post-clean the finished mesh). Rules = data in `defect_rules.json`. Features deeper than 40 mm are listed as suspect scan artifacts, not ranked.
+- `python taste_log.py add --verdict "<owner words verbatim>" --decision accepted|rejected --asset A --tags t1,t2 [--metric depth_max_mm=1.8]`; `list | thresholds | seed-handoff [--root DIR]`. `thresholds`: midpoint between the largest accepted and the smallest rejected value per tag (bigger = worse), conflicts flagged; diagnose uses them and quotes past rejections.
+- Loop: shape_scan / pose_check / qa_check / template_fit -> diagnose -> fix the top items in the generator -> re-run. Log every owner verdict with taste_log.
+Tests: `python -m pytest tests/test_defect_doctor.py tests/test_taste_log.py`.
 
 ## Pack rules override script defaults
 - Unity FBX: the script presets `unity` (static) / `unity_skeletal` match our measured axis/scale

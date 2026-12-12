@@ -44,6 +44,7 @@ deterministic script, proven by numbers and renders. Base rules: `studio:blender
 - Hair cards / garments → references/hair-clothing.md, references/uv.md
 
 ## Procedure
+0. Short prompt, no spec/refs → references/creative-brief.md: brief.md, 3 directions, pick, links[].
 1. Read brief/spec; list measurable targets (height, bbox, tris per LOD, slots, texel density).
 2. Lessons: own role `--tags blender` + technical-artist `--tags blender,uv,bake`. Review unreviewed
    WIP branches before reuse (G-005).
@@ -59,6 +60,8 @@ deterministic script, proven by numbers and renders. Base rules: `studio:blender
 8. Preview materials: Principled from the baked maps.
 9. Validator + `qa_check.py --profile game` (0 errors) + `review_shots.py`; live push (archive
    first); `look` at gameplay distances; compare with the last accepted iteration.
+9b. Self-review before ANY owner checkpoint (creative-brief.md §Humanoid; scripts.md): `shape_scan --pins`
+   → `template_fit` → `defect_doctor diagnose` → fix in the GENERATOR → re-run; never post-clean a mesh.
 10. Export FBX (shared preset); commit generator + evidence (explicit pathspec); hand off.
 
 ## Quality bar
@@ -71,6 +74,7 @@ deterministic script, proven by numbers and renders. Base rules: `studio:blender
 - UV: no overlaps except intended mirrors, padding >= 8 px at 1024 (16 at 2048), island count reported.
 - Maps: BaseColor sRGB, data linear, MikkTSpace; PBR ranges (texturing-baking.md); no baked light.
 - Handoff table: each texture, size, colour space, channels, slot, flaws.
+- Beauty check (creative-brief.md §5) on Cycles studio renders; added design labelled `proposed`.
 - Animation-ready always (G-436): joint loops or pivoted rigid parts, rest pose, named parts + joints.
 
 ## Risks & anti-patterns
@@ -90,15 +94,16 @@ deterministic script, proven by numbers and renders. Base rules: `studio:blender
 ## References (read on demand)
 - references/modeling.md — technique choice, SDF, topology, budgets.
 - references/hard-surface.md — weapons, props, kits, bevels, trims.
-- references/uv.md — unwrap, packing, texel density, UV2.
-- references/texturing-baking.md — bakes, channel packing, PBR ranges.
-- references/materials.md — Blender materials; what reaches Unity.
+- references/uv.md — unwrap, packing, texel density.
+- references/texturing-baking.md — bakes, channel packing, PBR.
+- references/materials.md — materials; what reaches Unity.
 - references/iteration-pitfalls.md — organic iteration, stalled reviews.
-- references/retopology-lod.md — retopo, LOD chain, vertex counts.
+- references/retopology-lod.md — retopo, LOD chain.
 - references/geometry-nodes.md — variants, scatter, GN export.
-- references/scan-ai-cleanup.md — scan/AI/imported mesh intake.
-- references/learning-sources.md — new technique, study request.
-- references/scripted-pipeline.md — pack script per stage, overrides, recipes.
-- references/environment-kits.md — terrain, scatter, kit checks, vegetation.
-- references/stylized-npr.md — toon, outlines, outline normals.
-- references/hair-clothing.md — hair cards, garments, poke checks.
+- references/scan-ai-cleanup.md — scan/AI mesh intake.
+- references/creative-brief.md — short prompt → brief; humanoid shape gates + self-review loop.
+- references/learning-sources.md — new technique, study.
+- references/scripted-pipeline.md — pack script per stage.
+- references/environment-kits.md — terrain, kit checks, vegetation.
+- references/stylized-npr.md — toon, outlines.
+- references/hair-clothing.md — hair cards, garments.

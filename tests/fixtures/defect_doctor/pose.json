@@ -1,0 +1,6 @@
+{"ok": false, "mode": "rigid", "verdict": "FAIL", "n_poses": 3, "n_fail": 1,
+ "thresholds": {"max_pen_mm": 2.0, "max_gap_open_mm": 3.0, "max_vol_loss": 10.0, "edge_p99": 2.0},
+ "joints": [
+  {"joint": "knee_L", "poses": 3, "worst_score": 3.0, "worst_pose": "squat", "fails": ["pen"], "verdict": "FAIL", "pen_inc_mm": 9.0, "gap_open_mm": 0.0, "vol_loss_pct": 20.0},
+  {"joint": "elbow_R", "poses": 3, "worst_score": 0.1, "worst_pose": "bend", "fails": [], "verdict": "OK", "pen_inc_mm": 0.2, "gap_open_mm": 0.1, "vol_loss_pct": 1.0}
+ ]}

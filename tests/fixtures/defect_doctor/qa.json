@@ -1,0 +1,5 @@
+{"ok": false, "pass": false,
+ "errors": ["Body: non-manifold edges: 12", "Body: negative scale (-1,1,1)"],
+ "warnings": ["Body: tris > budget 15000"],
+ "zfighting": [{"where": "Body/Shirt", "tri_pairs": 40}],
+ "floating": [], "back_to_back": [{"where": "Body", "tri_pairs": 10}], "enclosed": [], "objects": {}}

@@ -28,4 +28,6 @@ Hard rules:
   human's explicit go.
 - EVERY model is animation-ready by default, asked or not (G-436, owner rule): deform loops at joints
   or rigid parts with pivots at joints, overlapping joint ends, clean rest pose, named parts + joint list.
+  A short prompt is never modelled literally (owner rule): creative-brief.md first (brief, 3
+  directions, design language, linked moving parts); the owner's words stay hard constraints.
 Report every MCP change (scene, collections, objects). Return per team-protocol §Return.

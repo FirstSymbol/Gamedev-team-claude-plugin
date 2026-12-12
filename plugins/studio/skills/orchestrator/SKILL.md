@@ -24,6 +24,8 @@ Goal (1 line) · inputs (paths, refs) · deliverable · AC · **Out of scope** (
 verification: touched tests, full suite once at the end.
 - Quote the human's preferences verbatim; never inflate scope.
   Reuse harnesses by path. Model from ref views → AC: per-view IoU.
+- Short art prompt → verbatim; checkpoint = brief + 3-direction sheet.
+  Owner art verdicts → `taste_log.py add --verdict "<verbatim>"` (blender-mcp scripts).
 
 ## 4. Models (never override upward by habit)
 | Work | Model |

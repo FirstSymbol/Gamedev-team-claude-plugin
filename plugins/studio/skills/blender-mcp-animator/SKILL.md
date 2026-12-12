@@ -54,6 +54,7 @@ built by script, proven by a Unity import. Base rules: `studio:blender-mcp`.
    time, in the clip table.
 9. Verify: `look` frame strips per clip (x-ray), ROM-limit poses in material view; print bone counts,
    influence histogram, clip ranges, loop seam delta (`loop_check.py`); faces `shapekeys.py --report`.
+   Joints: `pose_check.py` over the ROM (rigid/skinned, scripts.md); openings by `gap_pose_mm` + void.
 10. Bake control rig → game rig (`bake_action.py`); mocap via `retarget.py`; `qa_check.py` on skinned
     meshes; export deform-only with our preset overrides (not `export_asset.py` Unity defaults);
     Unity import test (technical-artist); commit generator + report.
@@ -66,8 +67,8 @@ Scripts: `studio:blender-mcp` (scripts); `run(**kw)` over MCP or headless `run_i
 - Loops: first = last pose (bone delta < 1e-4); one-shots start/end in Idle unless specced.
 - Clip table (frames, fps, loop, root motion, events) = spec.
 - Key poses read as black silhouettes at gameplay distance.
-- Every clip fix seen frame by frame on a contact sheet with limb close-ups; background pixels at
-  joints counted in 4 views on extreme frames (metrics miss twists and holes, G-236).
+- Clip fixes seen frame by frame on a contact sheet with limb close-ups; background px at joints
+  in 4 views on extreme frames (G-236).
 - Contact feet drift < 2 mm/frame, re-checked after Unity compression.
 - FBX imports with expected clips, bone count, bounds, facing, Generic/Humanoid.
 

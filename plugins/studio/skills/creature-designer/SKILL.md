@@ -85,6 +85,7 @@ distance, within budget - as a spec the modeler and animator build and are check
 - references/horror-creatures.md — horror: uncanny, exposure pacing, sound/light cues.
 - references/unity-rig-plan.md — skeleton/export sections, animator handoff.
 - references/humanoid-characters.md — player bodies, heads tall, gear, FP arms.
+- references/body-shape-atlas.md (+ body-shape-targets.json) — sourced body-shape bands for shape_card gates.
 - references/checker-method.md — spec gate, acceptance checks, defect codes, worked example.
 - references/learning-sources.md — deeper study, citable free sources.
 - templates/creature-spec.md — writing or reviewing a Creature spec.

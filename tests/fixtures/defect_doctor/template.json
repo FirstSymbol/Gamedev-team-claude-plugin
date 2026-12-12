@@ -1,0 +1,1 @@
+{"regions": {"abdomen": {"mean_mm": 8.0, "p95_mm": 15.0, "max_mm": 22.0}, "head": {"mean_mm": 0.5, "p95_mm": 1.0, "max_mm": 2.0}, "hand_L": {"mean_mm": -9.0, "p95_mm": 14.0, "max_mm": 20.0}}}

@@ -21,6 +21,9 @@ Written by the design script, read by the builder, the verifier and the UI. Sche
   cylinder_parent, rod_parent, anchors, stroke), `show_poses`, `stats`, `checks`.
 - Limits live ONLY here; the builder asserts `min <= 0 <= max` (rest inside range) and the verifier
   reads the same file, so a limit change cannot drift between rig and test.
+- `links[]` = dependent parts (caps, sliding plates, segmented columns, twist sleeves, gears) from
+  the artist (`blender-mcp-artist` creative-brief.md §4): each row = one driver or constraint
+  (`gain * driver angle + offset`, clamped); the verifier checks every row in every pose.
 - Mirror deviation recorded in `checks` (1e-7 m): build `.R` from `.L` by script.
 
 ## 2. Bone layers
