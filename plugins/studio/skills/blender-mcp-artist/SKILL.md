@@ -50,7 +50,8 @@ deterministic script, proven by numbers and renders. Base rules: `studio:blender
    WIP branches before reuse (G-005).
 3. Pick technique by the modeling.md table; NAME the recipe + tools (cookbook stack, `polymodel`
    chain, pack script) before coding; block out at final scale.
-4. Ref views → open ALL first; per form stage `ref_compare.py` (IoU + `--shaded` incl. 3/4), open
+4. Ref views → open ALL first; measured build → references/reference-to-model.md (ref_measure → plan.py →
+   build → verify.py, one call per round, stall rule); per form stage `ref_compare.py` (IoU + `--shaded` incl. 3/4), open
    overlays; proportions → `silhouette_fit.py`, relief → brushes then `shade_refine.py` when shaded refs exist; until IoU ≥ 0.95 per view
    (shading shows where, not a gate) or 3 rounds (organic hero: 6). No refs → silhouette pass, 4 sides.
 5. Topology: manifold; rigged → loops (`loop_retopo.py`, own process, `timeout 180`, G-429), never raw auto-remesh; static → decimate;
@@ -98,6 +99,7 @@ deterministic script, proven by numbers and renders. Base rules: `studio:blender
 - references/texturing-baking.md — bakes, channel packing, PBR.
 - references/materials.md — materials; what reaches Unity.
 - references/iteration-pitfalls.md — organic iteration, stalled reviews.
+- references/reference-to-model.md — refs → measures → plan → build → verify loop.
 - references/retopology-lod.md — retopo, LOD chain.
 - references/geometry-nodes.md — variants, scatter, GN export.
 - references/scan-ai-cleanup.md — scan/AI mesh intake.
