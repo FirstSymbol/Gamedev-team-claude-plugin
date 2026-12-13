@@ -164,6 +164,25 @@ def trace(edge, min_len=8, eps=1.0):
     return out
 
 
+def thin(m, max_iter=40):
+    """Zhang-Suen thinning of a bool stroke mask to its 1 px centre line (vectorised numpy)."""
+    m = np.pad(m.astype(np.uint8), 1)
+    for _ in range(max_iter):
+        changed = False
+        for step in (0, 1):
+            P = [np.roll(np.roll(m, -dy, 0), -dx, 1) for dy, dx in ((-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1))]   # P2..P9
+            B = sum(P)
+            A = sum(((P[i] == 0) & (P[(i + 1) % 8] == 1)).astype(np.uint8) for i in range(8))
+            c1 = (P[0] * P[2] * P[4] == 0) & (P[2] * P[4] * P[6] == 0) if step == 0 else (P[0] * P[2] * P[6] == 0) & (P[0] * P[4] * P[6] == 0)
+            rm = (m == 1) & (B >= 2) & (B <= 6) & (A == 1) & c1
+            if rm.any():
+                m[rm] = 0
+                changed = True
+        if not changed:
+            break
+    return m[1:-1, 1:-1].astype(bool)
+
+
 def densify(poly, step):
     poly = np.asarray(poly, float)
     out = [poly[0]]
@@ -733,7 +752,8 @@ def lines(bundle, objects, out_dir, anchor="bbox", origin_mm=None, views=None, s
                         d = np.array([(p[i, 0] + du - pp[0]) / f, (p[i, 1] + dv - pp[1]) / f, 1.0]) @ R
                         d /= np.linalg.norm(d)
                         h = model.bvh.ray_cast(tuple(C), tuple(d))
-                        if h[0] is not None and abs(float(np.dot(h[1], d))) >= 0.39:
+                        # grazing limit adapts to the depth error: 0.7 px of centre-line noise * (px footprint at that depth) / |n.ray| must stay <= 8 mm (cap 0.39, floor 0.15)
+                        if h[0] is not None and abs(float(np.dot(h[1], d))) >= min(0.39, max(0.15, 0.7 * h[3] / (f * 0.008))):
                             ok[i], loc[i] = True, tuple(h[0])
                             break
                     if ok[i]:
@@ -746,7 +766,7 @@ def lines(bundle, objects, out_dir, anchor="bbox", origin_mm=None, views=None, s
                 back.append(np.c_[f * Xc[:, 0] / Xc[:, 2] + pp[0], f * Xc[:, 1] / Xc[:, 2] + pp[1]].tolist())
         ob, nc = make_curves("PRJ_lines_persp", splines)
         res["views"]["persp"] = {"lines": len(b["persp_polys"]), "curves": nc, "hit_pct": round(100.0 * nh / max(nt, 1), 1), "object": ob.name,
-                                 "curve_points_m": [np.array(s)[:: max(1, len(s) // 4)].round(4).tolist() for s in splines[:40]]}
+                                 "curve_points_m": [np.array(s)[:: max(1, len(s) // 12)].round(4).tolist() for s in splines[:40]]}
         draw["persp"] = {"src": b["persp_polys"], "back": back}
     else:
         O = anchor_origin(model, anchor, origin_mm)
@@ -842,7 +862,8 @@ def make_bundle(pack, out_dir, source="seams", lines_png=None, camera_image=None
     b = {"ppmm": pack["ppmm"], "dims_mm": [bi.get("width_mm"), bi.get("depth_mm"), bi.get("height_mm")], "views": meta, "lines": lines_d, "source": source}
     if camera_image:
         g = np.asarray(Image.open(camera_image).convert("L"))
-        e = load_lines_png(lines_img) if lines_img else grad_edges(g, None, rel=0.3, floor=8.0)
+        # a drawn stroke is a 2-6 px band: trace its centre line (thinned), not a walk over the band (that sat up to 1.5 px off the true edge)
+        e = thin(load_lines_png(lines_img)) if lines_img else grad_edges(g, None, rel=0.3, floor=8.0)
         b["persp_polys"] = [p.tolist() for p in trace(e, 10, 1.0)]
         b["persp_image"] = camera_image
     np.savez_compressed(os.path.join(out_dir, "bundle.npz"), **arrs)

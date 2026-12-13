@@ -148,7 +148,8 @@ def main():
         check("freeform" in prims(c), "suzanne has freeform parts")
         check("lathe" not in prims(c), "suzanne is not a lathe")
         check(len(c["parts"]) >= 3, f"suzanne split into parts ({len(c['parts'])})")
-        check(len(c["parts"]) <= 8, f"suzanne <= 8 parts ({len(c['parts'])})")
+        check(len(c["parts"]) <= 10, f"suzanne <= 10 parts ({len(c['parts'])})")
+        check(any(p_["name"] == "muzzle" for p_ in c["parts"]), "suzanne muzzle found")
         nm = [p["name"] for p in c["parts"]]
         check("ear_L" in nm and "ear_R" in nm, f"suzanne ears found as ear_L / ear_R ({nm})")
         e = {p["name"]: p for p in c["parts"] if p["name"] in ("ear_L", "ear_R")}
@@ -182,6 +183,31 @@ def main():
         check(any(p["prim"]["type"] == "sweep" for p in c["parts"] if isinstance(p["prim"], dict)), "limbs reported as bend-aware sweeps")
     else:
         print("SKIP body")
+
+    HT = "C:/Users/first/OneDrive/Desktop/Human Template/"
+    cases = [("male T-pose", HT + "male/male_high.blend", "Body_High", "male"),
+             ("A-pose", HT + "references/rig-study/human-base-meshes/human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend",
+              "GEO-body_female_realistic", "apose")]
+    for label, path, obn, sub in cases:
+        if not os.path.exists(path):
+            print("SKIP", label)
+            continue
+        bpy.ops.wm.open_mainfile(filepath=path)
+        r, dt = run(obn, sub)
+        c = r["card"]
+        check(len(c["parts"]) == 18, f"{label}: 18 parts ({len(c['parts'])})")
+        check(dt <= 30, f"{label}: card <= 30 s ({dt:.1f})")
+        byname = {p["name"]: p for p in c["parts"]}
+        worst = 0.0
+        for s in ("upper_arm", "forearm", "hand", "thigh", "shin", "foot"):
+            if f"{s}_L" in byname and f"{s}_R" in byname:
+                a, b = (byname[f"{s}_{x}"]["sections"]["length_mm"] for x in "LR")
+                worst = max(worst, abs(a - b) / max(a, b))
+        check(worst <= 0.05, f"{label}: max L/R length diff {worst * 100:.1f} % <= 5 %")
+        pr = c.get("proportions") or {}
+        check(6.5 <= pr.get("head_heights", 0) <= 8.5, f"{label}: head heights {pr.get('head_heights')}")
+        check(0.85 <= pr.get("arm_span_over_height", 0) <= 1.1, f"{label}: arm span / H {pr.get('arm_span_over_height')}")
+        check(0.38 <= pr.get("leg_len_over_height", 0) <= 0.55, f"{label}: leg / H {pr.get('leg_len_over_height')}")
 
     print("FAILS:", len(FAILS))
     for f in FAILS:

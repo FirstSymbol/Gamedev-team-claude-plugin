@@ -81,6 +81,42 @@ def test_pure_verify():
     check(vf.next_state(st2, dict(pm), {}, reset=True)[0] == 1, "--reset restarts at round 1")
 
 
+def test_section_inner():
+    """A synthetic half-section drawing (cup: outer r 40, h 100, wall 5, floor 10, ppmm 4) -> inner_mm depth 90 +-3 mm."""
+    import shutil
+    py = shutil.which("python") or shutil.which("python3")
+    if not py:
+        print("SKIP section test (no system python with numpy+PIL: Blender's own python has no PIL)")
+        return
+    d = os.path.join(tempfile.gettempdir(), "plan_section_test")
+    os.makedirs(d, exist_ok=True)
+    ppmm, R, H, wall, floor = 4.0, 40.0, 100.0, 5.0, 10.0
+    code = f"""
+import json, sys
+import numpy as np
+from PIL import Image
+sys.path.insert(0, {SD!r})
+import plan as pl
+d, ppmm, pad, R, H, wall, floor = {d!r}, {ppmm}, 20, {R}, {H}, {wall}, {floor}
+W, Hp = int(2 * R * ppmm) + 2 * pad, int(H * ppmm) + 2 * pad
+yy, xx = np.mgrid[0:Hp, 0:W]
+x = (xx + 0.5 - W / 2) / ppmm
+z = (Hp - pad - (yy + 0.5)) / ppmm
+inside = (np.abs(x) <= R) & (z >= 0) & (z <= H)
+cavity = (np.abs(x) < R - wall) & (z > floor)
+Image.fromarray(((inside & ~cavity) * 255).astype(np.uint8)).save(d + '/section_mask.png')
+json.dump({{'ppmm': ppmm}}, open(d + '/ref_pack.json', 'w'))
+plan = {{'parts': [{{'id': 'body', 'prim': 'lathe', 'h_mm': H, 'rmax_mm': R, 'profile_mm': [[R, 0], [R, H]]}}]}}
+print('@@MI@@' + json.dumps(pl.measure_inner(d, plan)))
+"""
+    o = subprocess.run([py, "-I", "-c", code], capture_output=True, text=True, timeout=120)
+    line = [x for x in o.stdout.splitlines() if x.startswith("@@MI@@")]
+    mi = json.loads(line[-1][6:]) if line else {"error": (o.stderr or "no output")[-200:]}
+    check("error" not in mi and abs(mi.get("depth_mm", 0) - 90.0) <= 3.0, f"section view gives inner_mm depth 90 +-3 mm ({mi.get('depth_mm', mi.get('error'))})")
+    check("error" not in mi and abs(mi.get("wall_mm", 0) - wall) <= 1.0 and abs(mi.get("floor_z_mm", 0) - floor) <= 1.5 and mi["base_underside"]["flat"],
+          f"section view gives wall {wall} +-1, floor z {floor} +-1.5, flat base ({mi.get('wall_mm')}, {mi.get('floor_z_mm')})")
+
+
 def run_blender(args):
     cmd = [bpy.app.binary_path, "-b", "--factory-startup"] + args
     return subprocess.run(cmd, capture_output=True, text=True, timeout=300)
@@ -120,6 +156,7 @@ def test_integration():
 def main():
     test_plan_check()
     test_pure_verify()
+    test_section_inner()
     test_integration()
     print("FAILS:", len(FAILS))
     for f in FAILS:

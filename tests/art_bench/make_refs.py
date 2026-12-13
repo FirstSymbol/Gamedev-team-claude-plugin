@@ -15,9 +15,40 @@ import artbench_lib as L
 IMG = 768
 
 
+def render_section(g, center, extent, corners):
+    """Half-section drawing (opt-in, --section): the object cut by the plane y = centre y, seen from -Y like `front`
+    (image right = +X, up = +Z, same extent/framing). A pixel is solid when a +Y ray from the cut plane first exits material
+    (hits a back face). Returns a bool mask, True = cut material (the black area of a technical section drawing)."""
+    from mathutils import Vector
+    d = Vector((0, 1, 0))
+    right, up = Vector((1, 0, 0)), Vector((0, 0, 1))
+    c = Vector(center)
+    us = [(Vector(p) - c).dot(right) for p in corners]
+    vs = [(Vector(p) - c).dot(up) for p in corners]
+    i0, i1 = max(0, int((min(us) / extent + 0.5) * IMG) - 2), min(IMG, int((max(us) / extent + 0.5) * IMG) + 3)
+    j0, j1 = max(0, int((0.5 - max(vs) / extent) * IMG) - 2), min(IMG, int((0.5 - min(vs) / extent) * IMG) + 3)
+    mask = np.zeros((IMG, IMG), bool)
+    for j in range(j0, j1):
+        v = (0.5 - (j + 0.5) / IMG) * extent
+        for i in range(i0, i1):
+            u = ((i + 0.5) / IMG - 0.5) * extent
+            loc, nor, _idx, _dist = g.bvh.ray_cast(c + right * u + up * v, d, extent * 4.0)
+            if loc is not None and nor.dot(d) > 0:
+                mask[j, i] = True
+    return mask
+
+
 def main():
     args = L.script_args()
-    names = args[args.index("--cases") + 1:] if "--cases" in args else L.case_names()
+    section = "--section" in args  # opt-in extra views (section + bottom); default outputs unchanged
+    if "--cases" in args:
+        names = []
+        for a in args[args.index("--cases") + 1:]:
+            if a.startswith("--"):
+                break
+            names.append(a)
+    else:
+        names = L.case_names()
     os.makedirs(os.path.join(L.OUT_DIR, "refs"), exist_ok=True)
     for name in names:
         ob = L.build_reference(name)
@@ -44,6 +75,15 @@ def main():
                 sil = np.where(mask[..., None], 0.0, 1.0) * np.ones((1, 1, 3), np.float32)
                 L.save_png(sil.astype(np.float32), os.path.join(d_out, f"{vn}_silhouette.png"))
             L.save_png(L.shade(mask, nrm, d, up), os.path.join(d_out, f"{vn}_shaded.png"))
+        if section:
+            sm = render_section(g, center, extent, corners)
+            L.save_png((np.where(sm[..., None], 0.0, 1.0) * np.ones((1, 1, 3), np.float32)).astype(np.float32),
+                       os.path.join(d_out, "section_silhouette.png"))
+            bd, bup = (0, 0, 1), (0, -1, 0)  # camera at -Z looking +Z (underside)
+            mask, nrm, _ = L.cast_view(g.bvh, center, bd, bup, extent, IMG, corners=corners, normals=True)
+            L.save_png(L.shade(mask, nrm, bd, bup), os.path.join(d_out, "bottom_shaded.png"))
+            L.save_png((np.where(mask[..., None], 0.0, 1.0) * np.ones((1, 1, 3), np.float32)).astype(np.float32),
+                       os.path.join(d_out, "bottom_silhouette.png"))
         dims = {
             "case": name, "units": "metres",
             "conventions": "Z up, front faces -Y, +X is the object's right when seen from the front",
@@ -63,6 +103,10 @@ def main():
                 "threequarter": "perspective-free shaded view from front-right-above (camera at -Y, +X, +Z); not to scale",
             },
         }
+        if section:
+            dims["orthographic_views"]["section"] = ("half-section: object cut by the plane y = bbox_center y, seen from -Y like front "
+                                                     "(image right = +X, up = +Z, same extent); black = cut material, white = air or beyond the cut")
+            dims["orthographic_views"]["bottom"] = "camera at -Z looking +Z (underside); image up = -Y, image right = +X"
         with open(os.path.join(d_out, "dims.json"), "w", encoding="utf-8") as f:
             json.dump(dims, f, indent=2)
     print("make_refs done")

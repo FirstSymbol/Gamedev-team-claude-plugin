@@ -169,9 +169,30 @@ LIMB_CUTS = {"arm": [("hand", 0.245), ("forearm", 0.575), ("upper_arm", 1.0)],
              "head": [("head", 0.68), ("neck", 1.0)]}
 
 
+def chin_z(P, lo, hi):
+    """Chin underside height (absolute z) from the sagittal front profile of the head: scanning down from 0.93 H, the first slice whose
+    front-most y (front = -Y) retreats > 0.02 H behind the face front (jaw -> throat).  None when no clear step."""
+    H = float(hi[2] - lo[2])
+    cx = 0.5 * float(lo[0] + hi[0])
+    m = (np.abs(P[:, 0] - cx) < 0.03 * H) & (P[:, 2] > lo[2] + 0.78 * H)
+    if m.sum() < 50:
+        return None
+    Q = P[m]
+    zb = np.floor((Q[:, 2] - lo[2]) / (0.005 * H)).astype(int)
+    fy = {b: float(Q[zb == b, 1].min()) for b in np.unique(zb)}
+    top = int(0.93 * 200)
+    face = min(v for b, v in fy.items() if b >= top - 20)
+    for b in range(top, int(0.78 * 200), -1):
+        if b in fy and fy[b] > face + 0.02 * H:
+            return float(lo[2] + (b + 1) * 0.005 * H)
+    return None
+
+
 def humanoid_segments(V, T, tris, lo, hi, div=130, debug=False):
     size = hi - lo
     H = float(size[2])
+    P0 = V[np.unique(T[tris])]
+    zchin = chin_z(P0, lo, hi)
     g = build_graph(V, T, tris, div)
     nc, cpos, adj, s, vmap = g["nc"], g["cpos"], g["adj"], g["s"], g["vmap"]
     if nc < 300:
@@ -180,6 +201,7 @@ def humanoid_segments(V, T, tris, lo, hi, div=130, debug=False):
     root = int(np.argmin(np.linalg.norm(cpos - cpos.mean(0), axis=1)))
     dr = dijkstra_multi(adj, root, nc)
     dm = np.where(np.isfinite(dr), dr, -1.0)
+    dm0 = dm.copy()
     tips, dts = [], []
     for _ in range(7):
         t = int(np.argmax(dm))
@@ -198,7 +220,9 @@ def humanoid_segments(V, T, tris, lo, hi, div=130, debug=False):
     zr = (pts[:, 2] - lo[2]) / H
     xr = (pts[:, 0] - cx) / H
     if debug:
-        print("tips zr", np.round(zr, 2).tolist(), "xr", np.round(xr, 2).tolist())
+        print("tips d01..", [[round(float(dts[a][tips[b]]) / H, 2) for b in range(len(tips))] for a in range(len(tips))])
+        print("tips xyz", np.round((pts - lo) / H, 3).tolist(), "droot", [round(float(dm0[t]) / H, 3) for t in tips])
+        print("tips zr",np.round(zr, 2).tolist(), "xr", np.round(xr, 2).tolist())
     ih = [i for i in range(len(tips)) if zr[i] > 0.78 and abs(xr[i]) < 0.12]
     if not ih:
         return None
@@ -207,9 +231,10 @@ def humanoid_segments(V, T, tris, lo, hi, div=130, debug=False):
     hands = [i for i in range(len(tips)) if zr[i] >= 0.2 and abs(xr[i]) > 0.07 and i != ih]
     if len(feet) < 2 or len(hands) < 2:
         return None
-    feet = sorted(feet, key=lambda i: pts[i, 0])
     hands = sorted(hands, key=lambda i: pts[i, 0])
-    feet = [feet[0], feet[-1]]
+    fl = [i for i in feet if pts[i, 0] <= cx] or feet
+    fr = [i for i in feet if pts[i, 0] >= cx] or feet
+    feet = [min(fl, key=lambda i: (round(zr[i] / 0.03), pts[i, 0])), min(fr, key=lambda i: (round(zr[i] / 0.03), -pts[i, 0]))]  # per side the LOWEST tip: no calf/heel spur as a foot
     hands = [hands[0], hands[-1]]
     if pts[feet[0], 0] > cx or pts[feet[1], 0] < cx or pts[hands[0], 0] > cx or pts[hands[1], 0] < cx:
         return None
@@ -257,7 +282,7 @@ def humanoid_segments(V, T, tris, lo, hi, div=130, debug=False):
         L = float(sd[cells][np.isfinite(sd[cells])].max())
         limbs.append(dict(kind=kind, sfx=sfx, k=k, sd=sd, L=L, J=Jd))
     for lim in limbs:
-        lo_f, hi_f = {"arm": (0.22, 0.7), "leg": (0.3, 0.9), "head": (0.08, 0.32)}[lim["kind"]]
+        lo_f, hi_f = {"arm": (0.22, 0.7), "leg": (0.3, 0.62), "head": (0.08, 0.32)}[lim["kind"]]
         if debug:
             print("limb length/H", lim["kind"], lim["sfx"], round(lim["L"] / H, 3))
         if not lo_f * H <= lim["L"] <= hi_f * H:
@@ -301,6 +326,12 @@ def humanoid_segments(V, T, tris, lo, hi, div=130, debug=False):
             if b > a:
                 f = (a + int(np.argmin(Pl[a:b + 1])) + 0.5) / nbl
             cuts.append(f)
+        if lim["kind"] == "head" and zchin is not None:     # head = crown -> chin measured on the mesh, not a fixed fraction
+            band_ = np.abs(cpos[cells, 2] - zchin) < 0.012 * H     # tfrac is geodesic: take it where the cells really sit at chin height
+            f_ = float(np.median(tfrac[band_])) if band_.sum() >= 5 else (float(hi[2]) - zchin) / lim["L"]
+            cuts = [float(np.clip(f_, 0.5, 0.9))]
+        if debug:
+            print("cuts", lim["kind"], lim["sfx"], np.round(cuts, 3).tolist(), "Lm/H", round(lim["L"] / H, 3), "Pl", Pl.astype(int).tolist())
         parent = {"head": ids_tr[2], "arm": ids_tr[2], "leg": ids_tr[0]}[lim["kind"]]
         names = [nm for nm, _ in spec][::-1]
         edges_f = [1.0 + 1e-9] + cuts[::-1] + [-1e-9]

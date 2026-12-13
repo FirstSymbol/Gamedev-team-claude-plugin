@@ -212,7 +212,8 @@ def init(spec, card=None, tri_budget=3000, style=None, spec_path=None, name=None
             oq.append(f"inner shell not measured ({mi['error']}): if the object is hollow add parts[0].inner_mm.profile_mm from a section/top view")
         else:
             parts[0]["inner_mm"] = mi
-            parts[0]["method"] += f"; hollow: inner profile from the top shaded view (mouth r {mi['mouth_r_mm']}, depth {mi['depth_mm']} mm)"
+            parts[0]["method"] += (f"; hollow: inner profile from the {mi['source']['view']} view (mouth r {mi['mouth_r_mm']}, depth {mi['depth_mm']} mm"
+                                   + (f", wall {mi['wall_mm']} mm, floor z {mi['floor_z_mm']} mm, base underside {'flat' if mi['base_underside']['flat'] else 'recessed ' + str(mi['base_underside']['recess_mm']) + ' mm'}" if "wall_mm" in mi else "") + ")")
     sm = bi.get("seams_mm", {})
     for v, s in sm.items():
         if s.get("vertical") or s.get("horizontal"):
@@ -294,7 +295,99 @@ def _shade_model(par, alpha):
     return amb + max(0.0, a * math.cos(al) - b * math.sin(al)), amb + max(0.0, a * math.cos(al) + b * math.sin(al))
 
 
+def measure_inner_section(pack_dir, plan, part_id="body"):
+    """Inner shell of a hollow lathe from a SECTION drawing of the reference pack (section_mask.png: cut material = white, framed like
+    `front`: bbox bottom = z 0, bbox centre column = axis; made by ref_intake from a human-supplied half-section view).  Never the hidden mesh.
+    The cavity is the air region of the cut that cannot reach the outside inside the bbox rows; its per-row radius is the inner wall + floor.
+    Returns inner_mm = {"profile_mm":[[0,zc],..,[r_mouth,Z]] (centre -> mouth, plan_build format), mouth_r_mm, wall_mm (median horizontal),
+    wall_min_mm, floor_z_mm (cavity bottom above the base), depth_mm, outer_profile_mm (fine outer cut edge), base_underside{..}, source}
+    or {"error": why}."""
+    try:
+        import numpy as np
+        from PIL import Image
+    except ImportError:
+        return {"error": "numpy/PIL missing"}
+    mp, pj = os.path.join(pack_dir, "section_mask.png"), os.path.join(pack_dir, "ref_pack.json")
+    if not (os.path.exists(mp) and os.path.exists(pj)):
+        return {"error": f"no section_mask.png/ref_pack.json in {pack_dir}"}
+    ppmm = float(_load(pj)["ppmm"])
+    m = np.asarray(Image.open(mp).convert("L")) > 127
+    ys, xs = np.nonzero(m)
+    if len(ys) == 0:
+        return {"error": "empty section mask"}
+    y0, y1, x0, x1 = int(ys.min()), int(ys.max()), int(xs.min()), int(xs.max())
+    cx = 0.5 * (x0 + x1 + 1)
+    Hh = y1 - y0 + 1
+    sub = m[y0:y1 + 1]
+    air = ~sub
+    lab = np.zeros(sub.shape, bool)           # flood fill (4-conn, rows inside the bbox only) from the axis column: the cavity
+    ax = int(cx)
+    seeds = [(r, ax) for r in range(Hh) if air[r, ax]]
+    if not seeds:
+        return {"error": "no air on the axis in the section: solid object, nothing to hollow"}
+    stack = [seeds[-1]]                       # lowest air pixel on the axis (floor of the pit); the bbox rows keep the outside air out
+    lab[stack[0]] = True
+    W = sub.shape[1]
+    while stack:
+        r, c = stack.pop()
+        for rr, cc in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)):
+            if 0 <= rr < Hh and 0 <= cc < W and air[rr, cc] and not lab[rr, cc]:
+                lab[rr, cc] = True
+                stack.append((rr, cc))
+    rows = np.nonzero(lab.any(axis=1))[0]
+    if len(rows) < 3:
+        return {"error": "cavity too small in the section"}
+    z_of = lambda r: (Hh - (r + 0.5)) / ppmm                  # row centre -> z above the base
+    rin, rout, zs = [], [], []
+    for r in range(int(rows.min()), int(rows.max()) + 1):
+        c = np.nonzero(lab[r])[0]
+        s = np.nonzero(sub[r])[0]
+        if len(c) == 0 or len(s) == 0:
+            continue
+        ri = 0.5 * ((c.max() + 1 - cx) + (cx - c.min())) / ppmm        # half-width of the air run -> inner radius
+        ro = 0.5 * ((s.max() + 1 - cx) + (cx - s.min())) / ppmm        # outer cut edge
+        zs.append(z_of(r)); rin.append(ri); rout.append(ro)
+    zc = min(zs)
+    mouth_r = rin[int(np.argmax(zs))]
+    pts = [[0.0, _f(zc, 1)]] + [[_f(r, 1), _f(z, 1)] for z, r in sorted(zip(zs, rin))]
+    Z = _f(Hh / ppmm, 1)
+    pts = rdp(pts, 0.6)
+    if pts[-1][1] < Z - 0.5:
+        pts.append([pts[-1][0], Z])
+    pts[-1][1] = Z
+    wall = [o - i for o, i in zip(rout, rin)]
+    # outer cut edge, whole height, fine (the front silhouette stations are 10 mm apart): bottom row -> top row
+    outer = []
+    for r in range(Hh - 1, -1, -1):
+        s = np.nonzero(sub[r])[0]
+        if len(s):
+            outer.append([_f(0.5 * ((s.max() + 1 - cx) + (cx - s.min())) / ppmm, 1), _f(z_of(r), 1)])
+    outer = rdp(outer, 0.6)
+    # base underside: lowest solid pixel per column, relative to the baseline
+    zb = []
+    for c in range(x0, x1 + 1):
+        col = np.nonzero(sub[:, c])[0]
+        if len(col):
+            zb.append((abs(c + 0.5 - cx) / ppmm, (Hh - 1 - col.max()) / ppmm))
+    foot = max((r_ for r_, z in zb if z < 1.0), default=0.0)      # outermost radius that touches the ground
+    recess = float(max((z for r_, z in zb if r_ <= foot), default=0.0))   # underside inside the foot: how far it is lifted (a belly overhang beyond the foot is not the base)
+    base = dict(flat=bool(recess < 1.0), recess_mm=_f(recess, 1), foot_r_mm=_f(foot, 1))
+    out = dict(mouth_r_mm=_f(mouth_r, 1), wall_mm=_f(float(np.median(wall)), 1), wall_min_mm=_f(min(wall), 1), floor_z_mm=_f(zc, 1),
+               depth_mm=_f(Z - zc, 1), profile_mm=pts, outer_profile_mm=outer, base_underside=base,
+               source=dict(view="section", method="cavity flood fill of the section mask, per-row radius, RDP 0.6 mm", cavity_rows=int(len(rows))))
+    return out
+
+
 def measure_inner(pack_dir, plan, part_id="body"):
+    """Inner shell of a hollow lathe: the SECTION view of the pack when present (exact), else the TOP shaded view (estimate)."""
+    if pack_dir and os.path.exists(os.path.join(pack_dir, "section_mask.png")):
+        r = measure_inner_section(pack_dir, plan, part_id)
+        if "error" not in r:
+            return r
+    return _measure_inner_top(pack_dir, plan, part_id)
+
+
+def _measure_inner_top(pack_dir, plan, part_id="body"):
     """Inner shell of a hollow lathe, from the TOP shaded view of the reference pack only (never the hidden mesh).
     Flat-shaded top views show constant-colour rings; the outer rings have known tilts (front profile) -> fit a Lambert+ambient light ->
     invert it for the inner wall / floor rings.  Returns inner_mm = {"profile_mm":[[0,zc],[r_floor,zf],[r_mouth,Z]], mouth_r_mm, floor_r_mm,

@@ -179,8 +179,8 @@ def test_perspective():
     if not ok:
         return
     r = res(out)["views"]["persp"]
-    # >= 65 %, not 90: the 3 px stroke is traced as two outlines 1.5 px off the true edge and rays grazing the box faces (|n.ray| < 0.4) are rejected on purpose (they cost up to 13 mm)
-    check("lines perspective: >= 65 % of rays hit the box", r["hit_pct"] >= 65, r["hit_pct"])
+    # limit 65 % + 3 points margin: the stroke centre line is traced and rays grazing a face beyond an adaptive |n.ray| limit (depth error > 8 mm) are rejected on purpose
+    check("lines perspective: >= 68 % of rays hit the box (limit 65 + margin 3)", r["hit_pct"] >= 65 + 3, r["hit_pct"])
     pts = np.array([p for c in r["curve_points_m"] for p in c])
     segs = [(np.array(a, float), np.array(b, float)) for a, b in vis]
 
@@ -197,6 +197,105 @@ def test_perspective():
     check("lines perspective: check PNG written", os.path.exists(r.get("check_png", "")))
 
 
+HIT_LIMIT, HIT_MARGIN = 65.0, 3.0   # every perspective case must clear the limit by >= 3 points
+
+
+def _mt(O, D, tris):
+    """Moller-Trumbore: nearest hit distance of rays O + t D (D: n x 3) against tris (m x 3 x 3); inf = no hit."""
+    e1, e2 = tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]
+    best = np.full(len(D), np.inf)
+    for k in range(len(tris)):
+        h = np.cross(D, e2[k])
+        a = h @ e1[k]
+        ok = np.abs(a) > 1e-12
+        f = np.where(ok, 1.0 / np.where(ok, a, 1.0), 0.0)
+        s = O - tris[k, 0]
+        u = f * (h @ s)
+        q = np.cross(s, e1[k])
+        v = f * (D * q).sum(1)
+        t = f * (q @ e2[k])
+        hit = ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-6)
+        best = np.where(hit, np.minimum(best, t), best)
+    return best
+
+
+def persp_case(name, verts, faces, loops, eye, target, F, W=1600, H=1200, stroke=3):
+    """Synthetic perspective case: mesh + 3D line loops (closed flag, pts) -> drawn strokes of the visible parts -> `lines` -> numbers vs the true lines."""
+    from PIL import Image, ImageDraw
+    pp = (W / 2, H / 2)
+    R, t = cm.look_at(eye, target)
+    C = np.asarray(eye, float)
+    V = np.array(verts, float)
+    tris = np.array([[V[f[0]], V[f[i]], V[f[i + 1]]] for f in faces for i in range(1, len(f) - 1)])
+    truth, img = [], Image.new("RGB", (W, H), "white")
+    d = ImageDraw.Draw(img)
+    for pts in loops:
+        P = np.asarray(pts, float)
+        Q = np.concatenate([np.linspace(P[i], P[i + 1], 80, endpoint=False) for i in range(len(P) - 1)] + [P[-1:]])
+        D = Q - C
+        dist = np.linalg.norm(D, axis=1)
+        vis = _mt(C, D / dist[:, None], tris) > dist - 2e-3     # nothing nearer than the point itself
+        run = []
+        for q, o in list(zip(Q, vis)) + [(None, False)]:
+            if o:
+                run.append(q)
+            elif len(run) >= 2:
+                px = cm.project(np.array(run), R, t, F, pp)
+                d.line([tuple(p) for p in px], fill="black", width=stroke)
+                truth += run
+                run = []
+            else:
+                run = []
+    truth = np.array(truth)
+    os.makedirs(OUT, exist_ok=True)
+    img_p, cam_p, mesh_p, blend_p = (os.path.join(OUT, f"{name}{s}") for s in (".png", "_cam.json", "_mesh.json", ".blend"))
+    img.save(img_p)
+    json.dump({"f_px": F, "principal_point": list(pp), "R_w2c": R.tolist(), "t": np.asarray(t).reshape(3).tolist()}, open(cam_p, "w"))
+    json.dump({"verts": V.tolist(), "faces": [list(map(int, f)) for f in faces]}, open(mesh_p, "w"))
+    check(f"{name}: make blend", blender(["--factory-startup", "-P", HELP, "--", "mesh", blend_p, mesh_p]))
+    out = os.path.join(OUT, f"lines_{name}")
+    ok = run_cli(["lines", "--camera", cam_p, "--image", img_p, "--lines-img", img_p, "--blend", blend_p, "--objects", "Obj", "--out", out], f"lines_{name}")
+    check(f"{name}: runs", ok)
+    if not ok:
+        return
+    r = res(out)["views"]["persp"]
+    check(f"{name}: hit {r['hit_pct']} % >= {HIT_LIMIT + HIT_MARGIN} (limit {HIT_LIMIT} + margin {HIT_MARGIN})", r["hit_pct"] >= HIT_LIMIT + HIT_MARGIN, r["hit_pct"])
+    pts = np.array([p for c in r["curve_points_m"] for p in c])
+    dd = np.array([np.linalg.norm(truth - p, axis=1).min() for p in pts]) * 1000
+    check(f"{name}: p95 <= 10 mm vs the true lines", len(pts) >= 20 and np.percentile(dd, 95) <= 10, f"n={len(pts)} hit={r['hit_pct']} p50={np.median(dd):.1f} p95={np.percentile(dd, 95):.1f} max={dd.max():.1f} mm")
+    check(f"{name}: check PNG written", os.path.exists(r.get("check_png", "")), r.get("check_png", ""))
+
+
+def test_perspective_cases():
+    th = np.linspace(0, 2 * math.pi, 97)[:-1]
+    n = len(th)
+    verts = [(0.4 * math.cos(a), 0.4 * math.sin(a), z) for z in (0.0, 1.0) for a in th] + [(0, 0, 0), (0, 0, 1)]
+    faces = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [(2 * n, (i + 1) % n, i) for i in range(n)] + [(2 * n + 1, n + i, n + (i + 1) % n) for i in range(n)]
+    ring = lambda z: [(0.4 * math.cos(a), 0.4 * math.sin(a), z) for a in np.linspace(0, 2 * math.pi, 361)]
+    # (a) cylinder r 0.4 x 1 m: groove ring at z 0.5 + top and bottom rims; camera high 3/4, f 1500
+    persp_case("persp_cyl", verts, faces, [ring(0.5), ring(1.0), ring(0.0)], (2.5, -3.0, 2.0), (0, 0, 0.5), 1500.0)
+    # (b) L prism (1.2 x 1.2 m legs 0.5 wide, 0.8 m high): low 3/4 camera (below the top), f 1100
+    L = [(0, 0), (1.2, 0), (1.2, 0.5), (0.5, 0.5), (0.5, 1.2), (0, 1.2)]
+    vs, ix = [], {}
+
+    def vid(p):
+        if p not in ix:
+            ix[p] = len(vs)
+            vs.append(p)
+        return ix[p]
+
+    fs = []
+    for i in range(6):
+        a, b = L[i], L[(i + 1) % 6]
+        fs.append([vid((a[0], a[1], 0.0)), vid((b[0], b[1], 0.0)), vid((b[0], b[1], 0.8)), vid((a[0], a[1], 0.8))])
+    for z, flip in ((0.0, True), (0.8, False)):
+        for rect in (((0, 0), (1.2, 0), (1.2, 0.5), (0, 0.5)), ((0, 0.5), (0.5, 0.5), (0.5, 1.2), (0, 1.2))):
+            q = [vid((x, y, z)) for x, y in rect]
+            fs.append(q[::-1] if flip else q)
+    loops = [[(x, y, z) for x, y in L + [L[0]]] for z in (0.0, 0.8)] + [[(x, y, 0.0), (x, y, 0.8)] for x, y in L]
+    persp_case("persp_lprism", vs, fs, loops, (2.7, 2.5, 0.35), (0.5, 0.5, 0.4), 1100.0)
+
+
 def main():
     if not os.path.exists(BLENDER) and not shutil.which("blender"):
         print("SKIP (no Blender)")
@@ -207,6 +306,7 @@ def main():
     test_hull()
     test_lines(pack)
     test_perspective()
+    test_perspective_cases()
     print("timings_s:", TIMES)
     print("FAILS:", FAILS if FAILS else "none")
     return 1 if FAILS else 0

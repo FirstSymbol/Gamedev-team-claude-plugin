@@ -15,8 +15,9 @@ Tool details: blender-mcp references/scripts.md (ref_measure, ref_project, model
 8. Stop rules: PASS and a fresh checker agrees = done; 2 stalled rounds = rethink the plan (profile, part split), do not
    polish; 4 rounds = hand back with the open list.
 9. Fix the bbox item first when listed: contours are not judged until the bbox matches.
-10. Silhouettes pass but the grade is low -> suspect hidden interior (hollow, floors, lips). Front/side/top cannot recover
-    it (vase stalled at 0.795): ask for a section/bottom view or a wall/base spec instead of polishing.
+10. Hollow or recessed object (vase, cup, housing), or silhouettes pass but the grade is low -> front/side/top cannot
+    recover the interior (vase stalled at 0.795). Ask for a section/bottom view (or a wall/base spec) up front, add it to
+    the pack as `section=...`; plan.py measures inner_mm from it (vase 0.987 in 1 round). Do not polish without it.
 11. Organic/humanoid: `model_card.py card` names the parts (18 humanoid parts, sections, proportions) — compare its
     proportions with the spec before detailing.
 12. shell_cut / pose_check stay separate tools; verify calls pose_check only with `--pose`.

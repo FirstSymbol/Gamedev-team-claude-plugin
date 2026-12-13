@@ -133,6 +133,8 @@ def build(plan, drop=(), tweak=None, segments=None, clear=True):
             name = "Candidate" if len(parts) == 1 else pid
             prof = p["profile_mm"]
             im = p.get("inner_mm")
+            if im and im.get("outer_profile_mm"):  # section view: the fine outer cut edge replaces the 10 mm front stations
+                prof = [tuple(q) for q in im["outer_profile_mm"]]
             if im and im.get("profile_mm"):  # measured inner profile [[r, z]..] centre/floor -> mouth: outer stations, then the mouth ring, wall and floor down to the axis
                 prof = [tuple(q) for q in prof] + [tuple(q) for q in reversed(im["profile_mm"])]
             elif im:  # {"wall_mm": t, "floor_z_mm": z}: constant-wall open-top shell

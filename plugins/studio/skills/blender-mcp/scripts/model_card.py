@@ -967,6 +967,64 @@ def lateral_appendages(V, T, tris, lab, info, frac=0.72, min_tris=0.015):
     return lab, [info[int(u)] for u in used]
 
 
+def face_features(V, T, tris, lab, info, min_tris=0.012):
+    """Generic head/face parts by concavity: eye sockets (L/R, +X = L) = the strongest concave patches on the upper front half, off-centre;
+    muzzle = the low central front block.  Front = -Y.  Segments get info['tag']; returns (lab, info) renumbered densely."""
+    Tl = T[tris]
+    P = V[Tl]
+    c = P.mean(1)
+    lo_, hi_ = c.min(0), c.max(0)
+    mid, ext = (lo_ + hi_) / 2, np.maximum(hi_ - lo_, 1e-9)
+    n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+    vid, inv = np.unique(Tl, return_inverse=True)
+    inv = inv.reshape(-1, 3)
+    vn = np.zeros((len(vid), 3))
+    for k in range(3):
+        np.add.at(vn, inv[:, k], n)
+    vn /= np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-12)
+    vp = V[vid]
+    acc, cnt = np.zeros_like(vp), np.zeros(len(vid))
+    for a, b in ((0, 1), (1, 2), (2, 0)):
+        for i, j in ((a, b), (b, a)):
+            np.add.at(acc, inv[:, i], vp[inv[:, j]])
+            np.add.at(cnt, inv[:, i], 1)
+    hv = ((acc / cnt[:, None] - vp) * vn).sum(1)        # > 0: neighbours lie outside the surface = concave
+    for _ in range(3):                                   # smooth over the edge graph
+        sm, sc = hv.copy(), np.ones(len(vid))
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            for i, j in ((a, b), (b, a)):
+                np.add.at(sm, inv[:, i], hv[inv[:, j]])
+                np.add.at(sc, inv[:, i], 1)
+        hv = sm / sc
+    ht = hv[inv].mean(1)
+    xr, yr, zr = (c[:, 0] - mid[0]) / ext[0], (c[:, 1] - mid[1]) / ext[1], (c[:, 2] - lo_[2]) / ext[2]
+    lab = np.array(lab)
+    info = list(info)
+    t1, t2 = body_seg.tri_pairs(Tl)
+    zone = (yr < -0.05) & (zr > 0.4) & (np.abs(xr) > 0.06) & (np.abs(xr) < 0.42)
+    thr = np.percentile(ht[zone], 88) if zone.sum() > 50 else np.inf
+    cand = zone & (ht > max(thr, 1e-9))
+    for s, tag in ((1, "eye_socket_L"), (-1, "eye_socket_R")):
+        m = cand & (s * xr > 0)
+        if m.sum() < min_tris * len(tris):
+            continue
+        ok = m[t1] & m[t2]
+        comp = body_seg.components(len(tris), t1[ok], t2[ok])
+        comp = np.where(m, comp, -1)
+        cs = np.bincount(comp[m])
+        keep = comp == int(np.argmax(cs))
+        if keep.sum() >= min_tris * len(tris):
+            lab[keep] = len(info)
+            info.append(dict(info[0], role=None, parent=None, tag=tag))
+    mz = (yr < -0.22) & (zr < 0.5) & (np.abs(xr) < 0.25) & ~np.isin(lab, [i for i, d in enumerate(info) if d.get("tag")])
+    if mz.sum() >= 0.03 * len(tris) and not any(d.get("tag") == "muzzle" for d in info):
+        lab[mz] = len(info)
+        info.append(dict(info[0], role=None, parent=None, tag="muzzle"))
+    used = np.unique(lab)
+    remap = {int(u): k for k, u in enumerate(used)}
+    return np.array([remap[int(x)] for x in lab]), [info[int(u)] for u in used]
+
+
 def organic_role(p, par, ext):
     """Name of a generic organic segment from its place in the parent shell + convex appendage test; None = fall back to position words.
     ear: reaches the shell's lateral extreme, is off-centre and flat  (-> ear_L / ear_R);  core: the biggest, central segment;
@@ -1086,6 +1144,7 @@ def build_card(objs, name=None, qa=True, deep=False, qa_names=None, max_tris=150
             if r is not None:
                 rl = body_seg.keep_largest(T[tris], body_seg.smooth_tri_labels(T[tris], np.asarray(r[0]), 4))
                 rl, inf2 = lateral_appendages(V, T, tris, rl, r[1])
+                rl, inf2 = face_features(V, T, tris, rl, inf2)
                 sub = ("segment", rl, np.arange(len(inf2)), inf2)
         if sub is None:
             continue
@@ -1105,6 +1164,7 @@ def build_card(objs, name=None, qa=True, deep=False, qa_names=None, max_tris=150
             humanoid = humanoid or hn is not None
             for g, ci in ids.items():
                 parts[ci]["seg_role"] = hn.get(g) if hn else None
+                parts[ci]["org_tag"] = info[g].get("tag")
                 par = info[g]["parent"]
                 parts[ci]["seg_parent"] = ids.get(par) if par is not None else None
     lap("split")
@@ -1118,7 +1178,7 @@ def build_card(objs, name=None, qa=True, deep=False, qa_names=None, max_tris=150
         if not p["seg_role"] and p["kind"] == "segment" and p["parent"] is not None:
             par_ = parts[p["parent"]]
             sibs = par_["children"]
-            org = "core" if i == max(sibs, key=lambda c: parts[c]["area"]) else organic_role(p, par_, ext)
+            org = p.get("org_tag") or ("core" if i == max(sibs, key=lambda c: parts[c]["area"]) else organic_role(p, par_, ext))
         if p["seg_role"]:
             base = p["seg_role"]
         elif org:
@@ -1272,7 +1332,7 @@ def build_card(objs, name=None, qa=True, deep=False, qa_names=None, max_tris=150
         fmt = lambda k: byn[k]["sections"]["length_mm"] if k in byn and "sections" in byn[k] else None
         arm = [fmt(k + "_L") for k in ("upper_arm", "forearm", "hand")]
         leg = [fmt(k + "_L") for k in ("thigh", "shin", "foot")]
-        proportions = dict(height_mm=_r(Hh, 1), arm_span_over_height=_r(float(size[0]) * MM / Hh, 3),
+        proportions = dict(height_mm=_r(Hh, 1), arm_span_over_height=_r((2 * sum(arm) + byn["chest"]["bbox_mm"]["size"][0] if float(size[0]) * MM < 0.85 * Hh and all(arm) and "chest" in byn else float(size[0]) * MM) / Hh, 3),  # A / mild pose: arm chain + shoulder width, not the bbox
                            head_heights=_r(Hh / hd["bbox_mm"]["size"][2], 2) if hd else None,
                            head_plus_neck_over_height=_r((byn["head"]["bbox_mm"]["size"][2] + byn["neck"]["bbox_mm"]["size"][2]) / Hh, 3) if hd and "neck" in byn else None,
                            arm_len_over_height=_r(sum(arm) / Hh, 3) if all(arm) else None,

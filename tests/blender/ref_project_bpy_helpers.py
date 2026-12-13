@@ -34,4 +34,14 @@ elif mode == "box":
     me.update()
     ob = bpy.data.objects.new("Box", me)
     bpy.context.scene.collection.objects.link(ob)
+elif mode == "mesh":
+    # mesh: object "Obj" from a JSON {"verts": [[x,y,z]...], "faces": [[i...]...]} (argv[-1]); the perspective cases of test_ref_project
+    import json
+    d = json.load(open(sys.argv[sys.argv.index("--") + 3], encoding="utf-8"))
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    me = bpy.data.meshes.new("Obj")
+    me.from_pydata([tuple(v) for v in d["verts"]], [], [tuple(f) for f in d["faces"]])
+    me.update()
+    ob = bpy.data.objects.new("Obj", me)
+    bpy.context.scene.collection.objects.link(ob)
 bpy.ops.wm.save_as_mainfile(filepath=out)
