@@ -72,6 +72,7 @@ with numbers and `look` before anyone reports it. Preloaded by `blender-mcp-arti
 - references/bpy-performance.md — script loops over >10k verts/loops/keys, nears the time limit,
   builds meshes/F-curves in bulk, or reads modifier/Geometry Nodes results.
 - references/scripts.md — before running any pack script or writing bpy that one already covers.
+- references/design-sketch.md — no approved blueprint yet: spec → blueprint, variants, ROM/knee study.
 - references/modifier-cookbook.md — before modelling any form by script (lathe, mirror, shell, chain,
   boolean cuts, rock, retopo, multires, bend, scatter, cleanup): form -> stack -> tested snippet.
 - references/editmode-cookbook.md — box/poly modelling with `polymodel.py` (inset, extrude, bevel,

@@ -1,0 +1,20 @@
+{
+  "cases": [
+    {
+      "id": "style",
+      "role": "studio:art-director",
+      "request": "visual style for a small island exploration game: cozy by day, eerie at night"
+    },
+    {
+      "id": "creature",
+      "role": "studio:creature-designer",
+      "request": "a mechanical scout predator for a dark sci-fi shooter, it must look cool and be animatable"
+    },
+    {
+      "id": "anim",
+      "role": "studio:blender-mcp-animator",
+      "request": "idle and attack animation for a huge, tired stone golem boss"
+    }
+  ],
+  "models": ["haiku", "sonnet", "opus"]
+}

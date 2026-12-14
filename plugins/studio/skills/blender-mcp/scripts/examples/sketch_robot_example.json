@@ -1,0 +1,53 @@
+{
+  "title": "KINTSUGI AUTOMATON - ceramic maiden, gold-mended joints",
+  "idea": "A porcelain-and-gunmetal android whose joints are mended with visible gold; the mechanism reads as a repair, not a machine.",
+  "zones": {
+    "head": {"material": "ceramic"},
+    "chest": {"material": "ceramic"},
+    "abdomen": {"material": "ceramic"},
+    "upper_arm.*": {"material": "ceramic"},
+    "thigh.*": {"material": "ceramic"},
+    "neck": {"material": "gunmetal"},
+    "pelvis": {"material": "gunmetal"},
+    "forearm.*": {"material": "gunmetal"},
+    "shin.*": {"material": "gunmetal"},
+    "hand.*": {"material": "gold"},
+    "foot.*": {"material": "gold"}
+  },
+  "materials": {
+    "ceramic": {"rgb": "#e6e1d6", "why": "Large calm shell panels: they read as the body at distance and carry the silhouette."},
+    "gunmetal": {"rgb": "#4b5663", "why": "Load-bearing links (neck, pelvis, forearm, shin) that take impact and hide cable runs."},
+    "gold": {"rgb": "#d9a93a", "accent": true, "why": "Accent on contact points (hands and feet) so the player sees where the character touches the world."}
+  },
+  "joints": [
+    {"name": "neck", "type": "ball", "dof": "3", "rom": "0..60", "visible_core": false, "why": "Look and tilt; short travel keeps the neck column readable."},
+    {"name": "spine", "type": "ball", "dof": "3", "rom": "0..20", "why": "Small ball under the rib shell lets the chest lean without a second visible joint."},
+    {"name": "waist", "type": "drum", "dof": "2", "rom": "0..40", "visible_core": true, "why": "Twist and bend on one rotating drum, exposed so the torso split is understood."},
+    {"name": "shoulder.L", "type": "ball", "dof": "3", "rom": "0..170", "visible_core": true, "why": "Full arm sweep; the visible ball explains the range."},
+    {"name": "shoulder.R", "type": "ball", "dof": "3", "rom": "0..170", "visible_core": true, "why": "Mirror of the left shoulder."},
+    {"name": "elbow.L", "type": "hinge", "dof": "1", "rom": "0..145", "visible_core": false, "why": "Single-axis bend, a bar hinge is the honest form."},
+    {"name": "elbow.R", "type": "hinge", "dof": "1", "rom": "0..145", "visible_core": false, "why": "Mirror of the left elbow."},
+    {"name": "wrist.L", "type": "ball", "dof": "2", "rom": "0..80", "visible_core": false, "why": "Hand aim; the gold hand starts exactly at the joint."},
+    {"name": "wrist.R", "type": "ball", "dof": "2", "rom": "0..80", "visible_core": false, "why": "Mirror of the left wrist."},
+    {"name": "hip.L", "type": "ball", "dof": "3", "rom": "0..120", "visible_core": true, "why": "Leg swing and turn-out; hidden ball would break the pelvis line."},
+    {"name": "hip.R", "type": "ball", "dof": "3", "rom": "0..120", "visible_core": true, "why": "Mirror of the left hip."},
+    {"name": "knee.L", "type": "hinge", "dof": "1", "rom": "0..140", "visible_core": true, "why": "Single-axis bend; the open gap shows the pin."},
+    {"name": "knee.R", "type": "hinge", "dof": "1", "rom": "0..140", "visible_core": true, "why": "Mirror of the left knee."},
+    {"name": "ankle.L", "type": "ball", "dof": "2", "rom": "0..50", "visible_core": false, "why": "Foot pitch and roll; the gold foot starts at the joint."},
+    {"name": "ankle.R", "type": "ball", "dof": "2", "rom": "0..50", "visible_core": false, "why": "Mirror of the left ankle."}
+  ],
+  "seams": [
+    {"between": ["chest", "abdomen"], "style": "line", "why": "Panel line where the rib shell meets the waist section."},
+    {"between": ["abdomen", "pelvis"], "style": "gap", "why": "Open waist gap: the torso twists here, so the gap shows the drum."},
+    {"between": ["upper_arm.L", "forearm.L"], "style": "gap", "why": "Elbow gap shows the hinge pin."},
+    {"between": ["upper_arm.R", "forearm.R"], "style": "gap", "why": "Elbow gap shows the hinge pin."},
+    {"between": ["forearm.L", "hand.L"], "style": "kintsugi", "why": "Gold mend at the wrist ties the accent hand to the arm."},
+    {"between": ["forearm.R", "hand.R"], "style": "kintsugi", "why": "Gold mend at the wrist ties the accent hand to the arm."},
+    {"between": ["thigh.L", "shin.L"], "style": "gap", "why": "Knee gap shows the hinge pin."},
+    {"between": ["thigh.R", "shin.R"], "style": "gap", "why": "Knee gap shows the hinge pin."},
+    {"between": ["shin.L", "foot.L"], "style": "kintsugi", "why": "Gold mend at the ankle ties the accent foot to the leg."},
+    {"between": ["shin.R", "foot.R"], "style": "kintsugi", "why": "Gold mend at the ankle ties the accent foot to the leg."}
+  ],
+  "signature": {"where": "chest", "what": "Chest plate carries the one gold sunburst medallion, the character's emblem (marked on the sheet; not a joint)."},
+  "smooth_anatomy": true
+}

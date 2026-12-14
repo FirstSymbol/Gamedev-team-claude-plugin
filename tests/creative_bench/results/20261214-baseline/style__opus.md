@@ -1,0 +1,31 @@
+# Directions
+
+## A Tidepool Gouache - a picture-book island where night is the same page with the lamp turned off
+- References (3 real works/artists, what to take from each): Tove Jansson's ink-and-gouache book illustrations (soft rounded forms, and the way a friendly page turns uneasy with black negative space); Hiroshige, "One Hundred Famous Views of Edo" (flat colour fields, graphic water and spray, bold diagonal framing); Arnold Boecklin, "Isle of the Dead" (night silhouette: dark cypress mass on a pale cliff over still water).
+- Shape language: day = circles and soft ovals (bulbous rocks, round huts, puffy trees; corner radius >= 30% of shape height); night = the same meshes, but a vertex-shader "lean" stretches tall silhouettes +15% height and tilts them 5-8 deg towards the player, so trees read as figures. Rule: no new geometry at night, only deformation and value.
+- Palette (5 hex + area %): Sand cream #F2E3C6 30% / Sea teal #4FA3A5 25% / Moss green #7FA35B 20% / Terracotta roof #D9774B 10% / Ink #1E2433 15%. Night remap via LUT: everything collapses into #1E2433..#3B4A6B (85%), with one surviving warm (#F2B45A lantern) at <= 5% of the frame.
+- Materials / rendering recipe: unlit-ish toon, 2 value bands + paper-grain overlay (tiling 512 px, 8% opacity); hand-painted albedo, no normal maps; outlines only on the silhouette (2 px at 1080p, ink colour); fog as flat colour cards. Night: fog density x3, bands drop to 1 + rim from moonlight in white only (no coloured rim).
+- Motion personality: day = bouncy, squash 10%, idle loops 2-3 s, grass sways in sync like a breathing page; night = the sway goes out of sync and slows to 6-8 s, with occasional single-frame holds (stop-motion stutter).
+- Signature detail: at dusk the paper grain overlay "soaks" in from screen edges like ink bleeding into wet paper, 20 s transition.
+- Risk: night readability; at 85% dark-blue the paths vanish. Mitigation: walkable paths keep >= 25% value contrast to their surroundings in grayscale at night (test on phone at 50% brightness).
+
+## B Lantern Diorama - a tilt-shift toy island by day, a pool of lamplight in a dark sea at night
+- References (3 real works/artists, what to take from each): John Atkinson Grimshaw's moonlit harbour paintings (wet reflections, gas-lamp warmth against cold blue-green night); Edward Hopper, "Nighthawks" (isolated pools of light, emptiness around them); Carl Larsson's watercolour interiors of his home (day domesticity: painted wood, patterned textiles, clutter that says "someone lives here").
+- Shape language: chunky bevelled blocks, toy proportions (doors 1.3x player height, props oversized 1.5x); squares and rounded rectangles by day; at night the only readable shapes are the lit cones; everything outside a light radius drops to silhouette.
+- Palette (5 hex + area %): Bleached wood #E8D8B8 30% / Meadow #9CC46A 25% / Shallow aqua #7FD1C8 20% / Barn red #B8463C 10% / Deep harbour #1B2A34 15%. Night: #0F1A22..#1B2A34 at 80%, lamp amber #FFB347 10%, moon-reflection off-white #DCE6E0 10%.
+- Materials / rendering recipe: semi-matte PBR (roughness 0.6-0.8), baked AO, painted wood grain at 256 px/m; strong depth-of-field tilt-shift by day (blur starts 30% from screen top/bottom); night = real-time point lights only (max 6 on mobile), screen-space reflections on wet surfaces, DoF off (the dark does the framing).
+- Motion personality: day = toy-like, quick, wind-up mechanical (cranes, boats bob on fixed 1.5 s cycles); night = mechanisms stop, only flames, water and something unseen move; camera drifts 0.5 deg/s.
+- Signature detail: the player carries a lantern whose light radius (6 m) is the safe zone; at night unlit props outside it are subtly swapped to slightly wrong versions (open door that was closed, chair turned).
+- Risk: lighting cost and mobile perf (6 dynamic lights + SSR); tilt-shift is widely used, so originality must come from the night swaps. Needs technical-artist budget sign-off before style target.
+
+## C Faded Postcard - a sun-bleached holiday postcard by day that develops into a cyanotype negative at night
+- References (3 real works/artists, what to take from each): Photochrom hand-tinted travel prints of the 1890s (slightly off-register, pastel-tinted photographic realism); Anna Atkins, cyanotype botanical plates (Prussian-blue monochrome, white ghostly silhouettes of plants); Winslow Homer's Bahamas watercolours (bright light, loose wet edges, turquoise water against white sand).
+- Shape language: naturalistic proportions, but every edge simplified to watercolour blobs; day = horizontal, open, wide horizons (60% of frame sky/sea); night = vertical white plant silhouettes rise in the foreground, horizon dropped to bottom third.
+- Palette (5 hex + area %): Bleached sky #CFE3E8 35% / Pastel turquoise #6CC3C0 20% / Sun sand #EBD7A8 20% / Faded coral #E39A86 15% / Sepia shadow #5A4636 10%. Night: two-tone cyanotype, Prussian #1F3F73 75% / paper white #F4F1E8 25%, nothing else.
+- Materials / rendering recipe: watercolour post-process (edge darkening 1 px, pigment granulation noise, colour misregistration offset 1-2 px by day); textures painted in 4-5 flat tints, no specular. Night: full-screen gradient-map to 2 tones, inverted values for vegetation (plants glow white); no dynamic lights at all, cheap on mobile.
+- Motion personality: day = lazy, heat-shimmer, slow 4 s loops, film-grain flicker at 12 fps; night = everything is still except silhouettes that drift a few cm when off-camera-centre (seen in peripheral vision only).
+- Signature detail: dusk is a "developing" wipe: the cyanotype blue spreads from the shadows outward over 15 s, like a print exposing in the sun.
+- Risk: 2-tone night removes hue cues; all interactables need shape + value cues (icons, white outline 2 px) and colourblind check is easy but monotony over long night sessions is likely; cap night length or add one accent.
+
+# Pick
+A, Tidepool Gouache. It delivers both halves from one asset set (night is deformation + LUT, not new art), which halves production cost, is cheap on any platform, and its signature ink-bleed dusk is ownable. Next step: one style-target frame shown at day and night with the grayscale path-readability test before any production.
