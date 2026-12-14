@@ -77,6 +77,9 @@ Kinds that look rich and stay riggable (pick 6-12 per character, not all):
 | Fans / vents / lights | open with a pose value or a custom prop | driver on a custom property |
 Artist owns: separate named parts, pivots at the true axis, overlap so no gap at the full range,
 the `links[]` rows with gain and range, and a collision sweep that poses links too (modeling.md G-447).
+Plates over a 2-axis chain (neck, tail, spine): TELESCOPE them (each plate under the next, one
+direction), never alternate two layers; gap = (overlap + plate half-height·sin(max bend))·sin(side
+range). A mech-horse neck went 224 → 5 colliding poses in 4 builds before this rule.
 Animator owns: drivers/constraints from `links[]` (mech-rig.md).
 
 ## 5. Beauty check (before showing the owner; fix the worst first)
@@ -121,6 +124,10 @@ renders → rig) · `Out of scope`.
   shoulders, elbows, wrists, waist, hips, knees, ankles, finger knuckles as the owner allows), each a
   ball or drum seated in a socket with a 2-4 mm gap; dependent parts stay subtle (knee/elbow double
   joint, sliding seam plates, waist ring).
+- Face (feminine): a landmark-driven subdiv cage (small nose, full lips, soft small chin, high
+  cheekbones, almond eyes), judged on 3+ close-up renders; SDF blobs read masculine (owner: "the
+  face looks like a man's"). Brow ridges displaced on a level-2 cage vanish on glossy white: make
+  brows a slim arched pipe relief (r ≈ 1.7 mm, sunk ≈ 1 mm) on the rigid skull part.
 - Level 1 lessons (run 4): a joint drawn as a 4 mm cut reads as a seam line, not a joint: widen the
   gap to 10-20 mm and show the ball/drum core in it (flush to the shell surface, k ≈ 0.98; inset
   cores render as black hairlines), shell rims rounded into the socket. Nipple-scale bumps survive
