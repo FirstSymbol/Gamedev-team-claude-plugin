@@ -16,10 +16,14 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "plugins", "studio", "skills", "blender-mcp", "scripts"))
 import ref_compare as rc  # noqa: E402
 import silhouette_fit as sf  # noqa: E402
+sys.path.insert(0, HERE)
+import _testpaths as tp  # noqa: E402
 
 INP = os.path.join(ROOT, "tests", "art_bench", "out", "inputs", "suzanne")
 REF = os.path.join(ROOT, "tests", "art_bench", "out", "refs", "suzanne.blend")
-DEMO = "C:/Users/first/AppData/Local/Temp/claude/a1203fbd1c1adff6/d37f3d9d-fa23-4200-8a7c-364c08438ec3/scratchpad/silfit_demo.png"
+if not (os.path.isdir(INP) and os.path.isfile(REF)):
+    tp.skip("art_bench inputs missing: build them with tests/art_bench/make_refs.py first")
+DEMO = os.environ.get("SILFIT_DEMO") or os.path.join(tp.scratch("silhouette_fit"), "silfit_demo.png")
 TMP = tempfile.mkdtemp(prefix="silfit_")
 FAILS = []
 AXES = "front=-Y,side=+X,top=+Z"

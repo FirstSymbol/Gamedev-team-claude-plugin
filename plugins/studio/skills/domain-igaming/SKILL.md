@@ -1,6 +1,6 @@
 ---
 name: domain-igaming
-description: Shared iGaming knowledge - RMG vs social/sweepstakes casino, RNG/GLI certification, jurisdictions, responsible gambling, wallets/ledgers, RGS rounds.
+description: "Use for iGaming/casino work: RMG vs social vs sweepstakes, RNG/GLI-19 certification, jurisdictions, responsible gambling, wallets/ledgers, RGS rounds."
 ---
 # iGaming domain (shared knowledge)
 Mission: one source of casino-domain truth for designers, engineers, QA, compliance and producer.
@@ -18,6 +18,8 @@ Everything legal here is informational, dated, and "needs human legal review" be
 - Classify the product before writing any spec; record it in an ADR and in `.team/brief.md`.
 
 ## Rules that always apply
+- GLI-19 v4.0 is the current edition; section numbers below are v3.0 (v4.0 equivalents: edition
+  map in references/rng-and-game-certification.md).
 - **Server decides, client displays**: outcomes, balances, jackpots and bonus state are generated
   and stored server-side (GLI-19 §2.6.5(g)); the Unity client never contains outcome logic,
   reel strips with weights, or RNG seeds. Applies to social casino too (anti-cheat, fairness).
@@ -56,8 +58,8 @@ Everything legal here is informational, dated, and "needs human legal review" be
   sweepstakes US legal pressure, Apple/Google gambling rules, geo-restriction, ratings.
 - references/jurisdictions.md — target-market questions: UKGC, MGA, Curacao, Gibraltar, IoM,
   Ontario, US states, Sweden, Germany; licence types and technical rules.
-- references/rng-and-game-certification.md — RNG design/testing, GLI-11/GLI-19, test labs, game
-  certification workflow, change control, game rules, recall, interrupted games.
+- references/rng-and-game-certification.md — RNG design/testing, GLI-11/GLI-19 (v3.0→v4.0 map),
+  test labs, certification workflow, change control, game rules, recall, interrupted games.
 - references/responsible-gambling-and-aml.md — limits, reality checks, self-exclusion (GAMSTOP etc.),
   KYC/age verification, AML basics, UK stake/bonus rules, marketing restrictions.
 - references/wallet-and-rgs-integration.md — wallet/ledger design, idempotency, reconciliation,

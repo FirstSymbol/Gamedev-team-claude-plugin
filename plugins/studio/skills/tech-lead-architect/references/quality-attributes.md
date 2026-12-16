@@ -5,7 +5,7 @@
 |---|---|---|
 | Functional suitability | completeness, correctness, appropriateness | payout = paytable for 100% of spins (math tests) |
 | Performance efficiency | time behaviour, resource utilization, capacity | API p95 < 200 ms, p99 < 500 ms at peak; client 60 fps on min-spec, < 1.5 GB RAM mobile |
-| Compatibility | co-existence, interoperability | N-2 client versions served; OS/device matrix |
+| Compatibility | co-existence, interoperability | client support window served (`studio:system-analyst` api-contracts); OS/device matrix |
 | Interaction capability (ex-usability) | recognizability, learnability, operability, user error protection, engagement, inclusivity, user assistance, self-descriptiveness | FTUE ≤ 3 min; colorblind-safe; subtitles; remappable input |
 | Reliability | faultlessness, availability, fault tolerance, recoverability | 99.9% monthly API availability; RPO ≤ 5 min, RTO ≤ 1 h; crash-free sessions ≥ 99.5% |
 | Security | confidentiality, integrity, non-repudiation, accountability, authenticity, resistance | all currency ops audited; OWASP ASVS L2; tokens ≤ 15 min |
@@ -37,7 +37,7 @@
 | Redundancy | ≥ 2 instances per service across AZs; managed DB with standby/failover |
 | Health checks | `/health/live` (process) vs `/health/ready` (dependencies); LB uses ready |
 | Timeouts everywhere | per-call timeouts < caller timeout; no infinite waits |
-| Retries with backoff + jitter | only idempotent ops; cap attempts (2-3); `AddStandardResilienceHandler()` |
+| Retries with backoff + jitter | only idempotent ops; cap attempts (2-3); the standard handler retries POST by default → rules per call (money: no auto-retry, timeout = Unknown): see `studio:stack-dotnet` (aspnetcore-apis, Outbound HTTP resilience) |
 | Circuit breaker / bulkhead | isolate flaky dependencies (ad network, analytics, store validation) |
 | Graceful degradation | serve cached config/catalog; queue non-critical writes; disable features via flags |
 | Kill switches | remote flags to disable store, events, specific games/slots without a client release |

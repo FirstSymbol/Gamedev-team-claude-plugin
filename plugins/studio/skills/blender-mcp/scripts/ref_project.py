@@ -45,7 +45,6 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-BLENDER_DEFAULT = "D:/General/Launchers/steamapps/common/Blender/blender.exe"
 SIDE = {"front": (-1, 1), "back": (1, 1), "side": (1, 0), "right": (1, 0), "left": (-1, 0), "top": (1, 2), "bottom": (-1, 2)}
 HULL_NOTE = "visual hull = max envelope: concavities/holes/sockets are missing (ref_compare docstring); use contours / ref_compare --shaded to find them"
 AXN = {"front": ("x", "z"), "back": ("x", "z"), "side": ("y", "z"), "left": ("y", "z"), "right": ("y", "z"), "top": ("x", "y"), "bottom": ("x", "y")}
@@ -1044,7 +1043,8 @@ def main(argv=None):
     lp = ri.kv_list(a.lines) if a.lines else None
     make_bundle(pack, bdir, a.source, lp, a.image if a.camera else None, a.lines_img, a.use.split(",") if a.use else None)
     t1 = time.perf_counter()
-    exe = os.environ.get("BLENDER_EXE") or (BLENDER_DEFAULT if os.path.exists(BLENDER_DEFAULT) else shutil.which("blender"))
+    import run_in_blender as rib
+    exe = rib.find_blender()
     if not exe:
         raise SystemExit("Blender not found: set BLENDER_EXE")
     fw = ["--bundle", bdir, "--out", a.out, "--res", str(a.res), "--smooth", str(a.smooth), "--anchor", a.anchor, "--angle", str(a.angle), "--stride", str(a.stride),

@@ -14,13 +14,16 @@ The spec says WHAT; armature building, weights, constraints and FBX settings are
   breaks retargeting and foot contact.
 
 ## Bone budgets per platform (starting proposals; technical-artist signs tech-art-budget.md)
-| Class | PC / console deform bones | Mobile / Switch-class deform bones |
-|---|---|---|
-| Boss / hero creature | ≤ 64 | ≤ 40 |
-| Elite | ≤ 40 | ≤ 30 |
-| Grunt / humanoid enemy | ≤ 50-70 (Humanoid + fingers) | ≤ 30 (grouped fingers, no twist) |
-| Minion / swarm unit (20+ on screen) | ≤ 20 or none | ≤ 12 or none (vertex animation) |
-| FP arms | ≤ 40 (fingers kept) | ≤ 30 |
+Deform bones per tier; higher tiers never get fewer bones than lower ones. Humanoid columns include
+fingers: the full Humanoid map is 22 body + 30 finger bones = 52 (derived from the avatar bone list).
+| Tier | Generic PC/console | Generic mobile/Switch | Humanoid PC/console | Humanoid mobile/Switch |
+|---|---|---|---|---|
+| Boss / hero | ≤ 64 | ≤ 40 | ≤ 70 (full fingers + twist/face extras) | ≤ 40 (grouped fingers, few twists) |
+| Elite | ≤ 48 | ≤ 32 | ≤ 60 (full fingers + twist) | ≤ 34 (grouped fingers) |
+| Grunt / common enemy | ≤ 40 | ≤ 24 | ≤ 52 (full fingers, no twist) | ≤ 30 (grouped fingers, no twist) |
+| Minion / swarm (20+ on screen) | ≤ 20 or none | ≤ 12 or none (vertex animation) | ≤ 22 (no fingers) | ≤ 18 (no fingers, no toes) or Generic |
+| FP arms (Generic) | ≤ 40 (fingers kept) | ≤ 30 | - | - |
+- Grouped fingers: index separate, other three grouped, thumb kept (≈ 4-6 bones per hand instead of 15).
 - Unity guidance (legacy 5.5 manual): typical desktop rigs 15-60 bones, not far above 30 on desktop,
   below 30 on mobile. The current manual drops these numbers; it says 15 extra bones on a 30-bone rig
   cost ~50 % more Generic solve work. Technical-artist confirms the numbers for the target device.
@@ -95,6 +98,7 @@ The spec says WHAT; armature building, weights, constraints and FBX settings are
 
 ## Sources
 - https://docs.unity3d.com/550/Documentation/Manual/ModelingOptimizedCharacters.html (legacy: 15-60 bones desktop, < 30 mobile, 2-3 materials)
+- https://docs.unity3d.com/Manual/ConfiguringtheAvatar.html (Humanoid bone map: 15 required, optional body and 3 bones per finger)
 - https://developer.apple.com/documentation/arkit/arfaceanchor/blendshapelocation (52 names, counted 2026-11)
 - https://docs.unity.com/en-us/engine/current/manual/analysis/graphics-performance-profiling/lod/mesh-lod/mesh-lod-introduction (skinned Mesh LOD deforms LOD0)
 - https://docs.unity.com/en-us/engine/current/manual/assets-and-media/asset-types/models/creating-dccassets/modeling-optimized-characters (one SMR, 4 influences, +50 % solve)

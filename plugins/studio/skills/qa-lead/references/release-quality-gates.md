@@ -8,6 +8,8 @@
 | S3 Major | Feature degraded, workaround exists; noticeable perf drop | wrong reward animation; 10% FPS drop on mid tier; localisation overflow in shop |
 | S4 Minor | Cosmetic, low-visibility text, polish | z-fighting in menu; typo in settings |
 Severity is objective impact; do not inflate to get attention, do not deflate to ship.
+Write bugs as S1-S4 with the name ("S1 Blocker", "S3 Major"), never the bare word: QA "S3 Major"
+≠ review "major" (blocks merge). Mapping: `studio:team-protocol` (Severity map).
 
 ## Priority (urgency, set at triage by producer/PM with QA)
 | | P1 fix now (hotfix/this build) | P2 this release | P3 next release | P4 backlog |
@@ -72,7 +74,7 @@ Studio defaults (Unity games tend to run below app medians because of native/GPU
 | Battery/thermal | no throttling in 30 min session on reference device | | n/a |
 | Backend | p95 latency <= agreed SLO at 2x peak load; error rate < 0.1% | | |
 Gate rule: regression > 10% vs last release on any budget metric = S2 until explained.
-Perf details: `studio:unity-developer` (performance), technical-artist for rendering.
+Perf details: `studio:unity-performance` (method, budgets), technical-artist for rendering.
 
 ## Regression scope selection
 1. Start from the change set: diff of code/config/content since last release + touched asmdefs/services.
@@ -87,7 +89,7 @@ Perf details: `studio:unity-developer` (performance), technical-artist for rende
 |---|---|
 | Engine/SDK/target API upgrade | full regression, full device matrix, perf + soak |
 | New feature behind flag | feature tests + smoke with flag on and off |
-| Backend contract change | contract tests + client compatibility matrix (N, N-1 min supported client) |
+| Backend contract change | contract tests + client compatibility matrix over the supported window (`studio:system-analyst` (api-contracts, Client support window)) |
 | Content/config only | schema validation + targeted checks |
 | Hotfix | confirmation + smoke + impacted area |
 

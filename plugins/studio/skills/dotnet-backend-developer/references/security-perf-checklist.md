@@ -25,6 +25,8 @@ Run before handing off any endpoint/worker. Each item is checkable in code or co
 - [ ] Pagination caps (`limit` ≤ 100–200), date range caps, export jobs async.
 - [ ] Business-flow abuse (API6): bonus/referral/promo endpoints have per-account + per-device + per-IP caps and velocity checks; flagged to security-engineer.
 - [ ] Timeouts on every outbound call (resilience handler default total 30 s — tighten for game paths, e.g. 2–5 s).
+- [ ] Retries per `studio:stack-dotnet` (aspnetcore-apis, Outbound HTTP resilience): unsafe methods
+  `DisableForUnsafeHttpMethods()` unless the provider honours our idempotency key; money calls never retried.
 - [ ] SignalR: message size limit, per-connection rate limit, auth required on hub.
 
 ## Secrets and data protection
@@ -72,6 +74,12 @@ Test matrix (per feature):
 Commands (all green before the impl report):
 - `dotnet build -warnaserror`; `dotnet test`; `dotnet ef migrations has-pending-model-changes`.
 - Contract changed → OpenAPI diff against the previous spec; list breaking changes in the report.
+- Re-run restore/build after the LAST edit, comments included: `--` inside an XML comment in a
+  .props/.csproj makes the file invalid and NuGet drops it silently (NU1015). (G-205)
+- Lock file per build variant: on every central version bump refresh each
+  (`dotnet restore --force-evaluate` per variant), then verify all with `--locked-mode`. (G-204)
+- Before review/landing: `git merge-tree` against the CURRENT main tip, build the merged result, rerun
+  the structural checks; never land a merge that needs a later commit to build. (G-385)
 
 ## Sources
 - OWASP API Security Top 10 2023 https://owasp.org/API-Security/editions/2023/en/0x11-t10/

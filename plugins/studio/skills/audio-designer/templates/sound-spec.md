@@ -14,7 +14,7 @@ Tool check items, listening notes for the human (what to listen for), placeholde
 ## 6. Open questions
 | ID | Question | Owner | State |
 
-## Example rows (approach patterns; targets are examples - art-director sets real ones)
+## Example rows (approach patterns; targets are examples - the audio bible sets real ones)
 | Event | Approach | Example target | Notes |
 |---|---|---|---|
 | Own shot, close × 6 | recorded crack + small-room shot + pitched boom + synth thump + mag event; EQ, transient, saturation, real IR | -16 LUFS | far shot separate (e.g. -22); class-specific metric window |

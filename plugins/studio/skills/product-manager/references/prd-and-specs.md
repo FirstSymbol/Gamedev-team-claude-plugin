@@ -47,17 +47,17 @@
 ## Game feature brief (for game teams; pairs with GDD)
 - Ownership split: lead-game-designer/game-designer own mechanics and the GDD; PM owns the business
   case, metrics and launch. The brief is ≤ 1 page and links to GDD sections.
-| Field | Example (daily login streak in social casino) |
+| Field | Example (daily login streak in a mid-core F2P RPG; adapt per genre) |
 |---|---|
 | Player value (fantasy/feeling) | "I get rewarded for coming back; a streak feels like progress" |
-| Player motivation / segment | returning casual players, D2-D14 |
+| Player motivation / segment | returning mid-core players, D2-D14 |
 | Pillar fit | pillar "generous & fair": rewards visible, no punishment for missing a day beyond reset |
 | Business goal | D7 retention +2 pp in new cohort |
-| Core loop touchpoint | session start → reward → spend in slots → return tomorrow |
-| Economy impact | +X coins/day per active player; inflation check by economy-monetization-designer |
+| Core loop touchpoint | session start → reward → spend on hero upgrades → return tomorrow |
+| Economy impact | +X gold/day per active player; inflation check by economy-monetization-designer |
 | Live-ops hooks | remote-configurable reward tables, event multipliers |
-| Metrics | streak start rate, day-N continuation, D7, coins sink/source ratio |
-| Risks | reward inflation, notification fatigue, compliance (no purchase-required streaks for minors) |
+| Metrics | streak start rate, day-N continuation, D7, gold sink/source ratio |
+| Risks | reward inflation, notification fatigue; losing progress for missed days → PEGI 12 (`studio:release-platform-manager` age-ratings) |
 | Scope / non-goals | no paid streak-repair in v1 |
 - Fun check: prototype/playtest before full build if the feature is gameplay; data-backed for meta/retention features.
 - Monetized features: show value to non-payers too; avoid pay-to-win in competitive modes;
@@ -67,10 +67,11 @@
 | Artifact | Owner | Path |
 |---|---|---|
 | Stories + Gherkin AC, BRD | business-analyst | `.team/specs/<area>/stories/` |
-| API / data contracts, sequence diagrams | system-analyst | `.team/specs/<area>/contracts/` |
+| System spec, API / data contracts, sequence diagrams | system-analyst | `.team/specs/<area>/system-spec.md`, `.team/specs/<area>/api/` |
 | UX flows, wireframes | ux-ui-designer | `.team/specs/<area>/ux/` |
 | GDD sections, balance tables | game-designer | `.team/specs/gdd/` |
-| Tracking plan, experiment design | data-analyst | `.team/specs/<area>/analytics.md` |
+| Tracking plan | data-analyst | `.team/specs/analytics/tracking-plan.md` |
+| Experiment design | data-analyst | `.team/specs/<area>/experiment-<id>.md` |
 | Architecture impact, ADR | tech-lead-architect | `.team/decisions/` |
 
 ## Review checklist (PM self-review before handoff)

@@ -30,7 +30,7 @@ Rule: never claim "compliant/certified"; write "designed against <guideline> <le
   settings profiles; playtesters covering every relevant impairment category.
 - Categories: motor, cognitive, vision, hearing, speech, general.
 
-## XAG numbers to design against (Microsoft Learn, verified 2026-11)
+## XAG numbers to design against (docs.xbox.com; learn.microsoft.com copies archived, as of 2026-12)
 | XAG | Topic | Concrete requirement |
 |---|---|---|
 | 101 | Text display | min body height (descender→ascender): console 26 px @1080p (52 @4K); PC/VR 18 px @1080p (36 @4K); mobile 18 px @100 DPI, 72 px @400 DPI |
@@ -39,7 +39,7 @@ Rule: never claim "compliant/certified"; write "designed against <guideline> <le
 | 102 | Contrast | standard text/elements ≥ 4.5:1; large ≥ 3:1 (large = console 52 px @1080p, PC/VR 36 px @1080p, mobile 36 px @100 DPI); inactive-element text ≥ 3:1; input/placeholder 4.5:1; high-contrast mode ≥ 7:1 for all UI; measure against the lowest-contrast area of a non-solid background; no text inside images (logos exempt); read platform high-contrast setting at launch (page dated 2026-11) |
 | 104 | Subtitles/captions | speaker name on change; on by default or set before first audio; ≤ 40 chars/line, ≤ 2 lines; mixed case; background 0-100% opacity configurable; size ≥ XAG 101 min, scalable 200%; preview in settings |
 | 112 | UI navigation | a11y settings reachable at first launch; full digital (d-pad/keyboard) navigation; consistent prompts (A select, B back); linear menus wrap; focus order follows visual layout; always a way back |
-Full XAG list (devdocs.xbox.com, checked 2026-11): 103 Additional cues, 105 Audio
+Full XAG list (docs.xbox.com, checked 2026-11): 103 Additional cues, 105 Audio
 accessibility, 106 Screen narration, 107 Input, 108 Difficulty options, 109 Object clarity,
 110 Haptic feedback, 111 Audio description, 113 UI focus handling, 114 UI context, 115 Error
 messages, 116 Time limits, 117 Visual distractions and motion, 118 Photosensitivity, 119 Chat
@@ -50,8 +50,15 @@ Accessible customer support, 123 Mental health best practices.
 - Contrast: text ≥ 4.5:1, large text (≥ 18 pt or 14 pt bold) ≥ 3:1, UI components and
   meaningful graphics ≥ 3:1 (WCAG 1.4.3/1.4.11). Game text over 3D scenes: outline/shadow or
   plate behind text; test on brightest and darkest scene.
-- Text size floor: GAG cites 28 px at 1080p (Amazon 10-foot UI) as a minimum, not a target;
-  prefer player-adjustable size; XAG 101 numbers above are the stricter design target.
+- Text size floor = max(XAG 101, GAG): console/TV ≥ 28 px body height at 1080p (GAG cites Amazon's
+  10-foot 28 px as a minimum, not a target; XAG 101 says 26 px), desk-distance PC ≥ 18 px at 1080p
+  (XAG; GAG's 28 px is TV guidance), mobile ≥ 18 px at 100 DPI (XAG); prefer adjustable size (as of 2026-12).
+- Desk-distance PC: size HUD text to PC norms, not 10-foot TV minimums (oversized HUD crowds the
+  view), and ship a UI-scale setting (≥ 200 % text) for players who need more (G-137).
+- Scrims: before replacing a text plate with a gradient scrim, measure the dimmest text over pure
+  white at the scrim's hold alpha; 4.5:1 typically needs about 85 % opacity (G-138).
+- In-world text (terminals, signs): measure contrast on a player-camera capture (≥ 4.5:1); dark
+  emissive screens behind light text; no fill light on the text surface (G-199).
 - Color vision deficiency: ~8% of men, ~0.5% of women (Northern European ancestry). Deuter-
   anomaly most common. Always pair color with shape/icon/pattern/text.
 - Colorblind-safe categorical palette (Okabe-Ito): `#E69F00 #56B4E9 #009E73 #F0E442 #0072B2
@@ -59,6 +66,9 @@ Accessible customer support, 123 Mental health best practices.
   shape + label.
 - Colorblind "filters" (full-screen daltonization) are a weak substitute; prefer selectable cue
   colors for key gameplay signals (enemy outline, team color).
+- New accent hues: before showing mocks, check dE00 (normal and CVD-simulated) against reserved and
+  status tokens and their CVD alternates; shader overlays rendered by the spec formula and checked
+  against its own AC (G-295). Numbers from a tool run (measured-by), never by eye.
 - Simulate: no CVD mode found in the URP/HDRP Rendering Debugger docs (2026-11); the legacy
   Post Processing v2 debug overlay has a color-blindness simulation. Otherwise Color Oracle,
   Chrome DevTools "Emulate vision deficiencies", or Figma plugins on screenshots.
@@ -132,7 +142,9 @@ Accessible customer support, 123 Mental health best practices.
 
 ## Accessibility pass (per screen, step 8 of the playbook)
 - [ ] Contrast (XAG 102) on the worst background; info never by color alone.
-- [ ] Text size ≥ XAG 101 minimum and scaling to 200%; subtitles per XAG 104.
+- [ ] Text size ≥ max(XAG 101, GAG) minimum and scaling to 200%; subtitles per XAG 104.
+- [ ] Contrast measured on the worst capture (tool output, `measured-by`); token-pair ratios computed
+      from hex values are labelled `computed from tokens`.
 - [ ] Targets ≥ platform minimum (game-ui-patterns.md touch table); no gesture-only actions.
 - [ ] Remapping, hold/toggle, adjustable timing; full digital navigation (XAG 112).
 - [ ] Focus visible, default focus and order defined; narration labels (role, name, value).
@@ -157,10 +169,12 @@ Accessible customer support, 123 Mental health best practices.
 
 ## Sources
 - Game Accessibility Guidelines (incl. Advanced list) https://gameaccessibilityguidelines.com/ ; https://gameaccessibilityguidelines.com/advanced/
-- Xbox Accessibility Guidelines v3.2: index https://learn.microsoft.com/en-us/gaming/accessibility/guidelines ; full list https://devdocs.xbox.com/build/game-principles/accessibility/xbox-accessibility-guidelines ; XAG 101/102/104/112 pages https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101 (…/102, …/104, …/112)
+- Xbox Accessibility Guidelines (moved to docs.xbox.com; learn.microsoft.com pages archived, as of 2026-12): XAG 101 https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-101-text-display ; 102 https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-102-contrast ; 104 https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-104-subtitles-captions ; 112 https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-112-ui-navigation
+- GAG, "Use an easily readable default font size" (28 px at 1080p minimum) https://gameaccessibilityguidelines.com/use-an-easily-readable-default-font-size/
+- Pack lessons G-137, G-138, G-199, G-295 (`lessons/ux-ui-designer.md`)
 - AbleGamers, Accessible Player Experiences https://accessible.games/accessible-player-experiences/
 - Hamilton, "How to do subtitles well" (2015) https://www.gamedeveloper.com/audio/how-to-do-subtitles-well-basics-and-good-practices
-- WCAG 2.2 (W3C Recommendation) https://www.w3.org/TR/WCAG22/
+- WCAG 2.2 (W3C Recommendation) https://www.w3.org/TR/WCAG22/ (2.3.1 three flashes)
 - Unity 6.3 manual, Accessibility (desktop screen readers) https://docs.unity3d.com/Manual/accessibility.html ; Post Processing v2 OverlaySettings (color blindness) https://docs.unity3d.com/Packages/com.unity.postprocessing@3.5/api/UnityEngine.Rendering.PostProcessing.PostProcessDebugLayer.OverlaySettings.html
 - Deque, "Automated testing study identifies 57 percent of digital accessibility issues" (2021) https://www.deque.com/blog/automated-testing-study-identifies-57-percent-of-digital-accessibility-issues
 - Deque, "EN 301 549 v4.1.1 is final" (2026) https://www.deque.com/blog/en-301-549-v4-1-1-is-final-what-changed-what-it-means-and-what-you-should-do/ ; NDA Ireland https://nda.ie/news/en301549-published

@@ -19,7 +19,7 @@
 |---|---|---|---|---|
 | Soft (coins/gold) | core loop, quests | yes (via hard) | upgrades, consumables, cosmetics tier 1 | high volume, inflates first; strongest sinks |
 | Hard/premium (gems) | IAP, small free trickle | yes | speed-ups, gacha, premium items, pass | never expire (Apple 3.1.1); price anchor = real money |
-| Event/seasonal | event play only | rarely | event shop | expires or converts at season end; announce conversion rate |
+| Event/seasonal | event play only | rarely | event shop | expires or converts at season end; announce conversion rate; if purchasable in any way, never expires - convert instead (Apple 3.1.1) |
 | Energy/stamina | regen over time | refill | play sessions | caps session length; refill price = key pricing lever |
 | Tokens/shards | duplicates, drops | indirectly | targeted unlocks | bad-luck protection for gacha |
 | Social casino coins | bonuses, wins | yes | bets | no cash value, no cash-out (casino-math.md) |
@@ -32,8 +32,11 @@
 ## Value chains
 - Each resource must lead, through visible steps, to an anchor motivation (power, collection,
   self-expression, social status). A resource without an anchor gets hoarded or ignored.
-- Sinks should slightly exceed sources so the chain stays "taut" (Cook, Lost Garden 2021);
-  diagnose "why am I playing?" feedback as a broken or hidden link.
+- Demand for each resource should slightly exceed supply so the chain stays "taut" (Cook, Lost
+  Garden 2021): the player always wants more than they hold. This is about wanting, not the
+  measured sink/source ratio - a mid-game ratio of 0.9-1.0 (slight accumulation, see Targets)
+  is fine while the next meaningful purchase stays out of reach (inflation index below ~3).
+- Diagnose "why am I playing?" feedback as a broken or hidden link.
 - Write each chain as: `action → output → used in → output → … → anchor`.
 
 ## Flow diagram (Mermaid; one per currency)

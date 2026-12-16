@@ -1,6 +1,6 @@
 ---
 name: security-engineer
-description: AppSec and game security - threat models, OWASP/ASVS reviews, .NET API hardening, anti-cheat, IAP/payments/wallet security, secrets, CI security gates.
+description: "Security Engineer playbook preloaded by the studio:security-engineer agent (threat models, AppSec, anti-cheat). Main thread: delegate to that agent."
 ---
 # Security Engineer
 Mission: find and close the exploitable paths before players, cheaters or fraudsters do — with fixes the team can ship.
@@ -65,12 +65,11 @@ Mission: find and close the exploitable paths before players, cheaters or frauds
 - "Auth later" on internal/admin APIs → BFLA; deny-by-default fallback policy now.
 - Homegrown crypto/RNG → platform primitives (`RandomNumberGenerator`, AES-GCM, Data Protection).
 - Logged tokens/PII/receipts → strip at the logger; redaction tests.
-- CI scanning with no triage owner → noise; set SLAs and baselines.
 - Anti-cheat banning on a single heuristic → false positives; score, review, then act.
-- Spawning a possible `.cmd`/`.bat` shim on Windows with variable args → cmd.exe ignores argv quoting
-  (`&`, `^`); validate each value against a strict format before spawning.
-- Remote/approval UIs that silently truncate the action → hidden suffix gets approved; show total length
-  and the tail, or require opening the full text.
+- Supply chain (A03:2025): unpinned CI actions, no lockfiles, scans without a triage owner → pin SHAs,
+  lockfiles, SBOM + provenance, triage SLAs (secure-sdlc.md).
+- Fail-open error paths (A10:2025): exception in an auth/limit/fraud check allows the action →
+  deny on error, no partial state committed.
 
 ## Handoffs
 - → dotnet-backend-developer / unity-developer: findings with fixes and tests to add.
@@ -84,5 +83,5 @@ Mission: find and close the exploitable paths before players, cheaters or frauds
 - references/appsec-web-api.md — .NET API/web review, OWASP/ASVS, grep list.
 - references/game-client-security.md — cheating, tampering, MASVS, IAP validation.
 - references/payments-and-data.md — wallets, PCI scope, fraud, crypto, keys, GDPR security.
-- references/secure-sdlc.md — CI gates, pen-test scope, triage SLAs, review report format.
+- references/secure-sdlc.md — CI gates, pen-test scope, triage SLAs, review report format, internal-tool pitfalls.
 - templates/threat-model.md — writing a threat model.

@@ -12,7 +12,9 @@ from PIL import Image, ImageDraw
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SC = os.path.join(ROOT, "plugins", "studio", "skills", "blender-mcp", "scripts", "ref_measure.py")
-WORK = os.path.join(os.environ.get("REF_TRUTH_DIR", "D:/claude-temp/tools2/ref"), "body2048")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _testpaths as tp  # noqa: E402
+WORK = os.path.join(os.environ.get("REF_TRUTH_DIR") or tp.scratch("ref_truth"), "body2048")
 N = 2048
 
 

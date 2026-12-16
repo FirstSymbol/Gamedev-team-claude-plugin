@@ -23,7 +23,7 @@
    race (fast taps), timing (slow network via throttling), memory (low-RAM device).
 If not reproducible: file anyway with all evidence, label `cannot-reproduce`, frequency 1/N.
 
-## Severity guide (studio scale; full matrix in studio:qa-lead gates reference)
+## Severity guide (studio scale; full matrix in studio:qa-lead gates reference; cross-role mapping in `studio:team-protocol` Severity map)
 | Sev | Rule of thumb |
 |---|---|
 | S1 | crash/hang on common path, data/save/progress loss, money/currency/items wrong, security/PII, store/cert/legal fail |

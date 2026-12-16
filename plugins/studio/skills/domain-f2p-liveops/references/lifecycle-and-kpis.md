@@ -14,11 +14,8 @@
 | ROAS Dn | cohort revenue to Dn / cohort spend | net of store fee and ad-network share |
 | Payback day | first day ROAS >= 100% | business sets target window (e.g. 180-365 d) |
 | Crash-free sessions | 1 - crashed sessions / sessions | Firebase Crashlytics / Unity Cloud Diagnostics; gate > 99.5% |
-- Store fee (checked 2026-11): Apple 30% standard, 15% Small Business Program (< USD 1M proceeds)
-  and subscriptions after year 1. Google Play legacy markets: 15% on first USD 1M/yr, 30% above,
-  15% subscriptions; EEA/UK/US (from 2026-06-30) and AU/JP (from 2026-09-30): 20% (new installs)
-  or 25% (existing installs) + 5% Play Billing fee on IAP, subscriptions 10% + 5% (lower tiers in
-  Play Games Level Up). Model net revenue per storefront.
+- Net revenue: apply the store fee table in iap-and-refunds.md (store fees) per storefront,
+  region rollout date and new vs existing install cohort.
 - Day boundaries: compute in UTC or player-local consistently; document which.
 
 ## Benchmarks (cite with year; refresh every report cycle)
@@ -56,19 +53,20 @@
   (verify against your genre data / GameAnalytics genre tables).
 
 ## Soft-launch gates by genre (practitioner targets)
-Compiled from vendor/practitioner guides 2025-2026 - not standards; the one practitioner guide
-cited (Android casual/puzzle) uses D1 28-32% peer band (stop < 25%), D7 stop-scale < 8%, D30
-stop-scale < 3%, and no payer-conversion floor. Set both a **kill/fix
-threshold** (below = stop and fix) and a **scale target**; tie the final gate to LTV/CPI.
-| Genre | D1 | D7 | D30 | Payer conv (cum. D30) | Primary revenue |
-|---|---|---|---|---|---|
-| Hyper-casual | 35%+ | 8-10% | n/a | n/a | ads; CPI < ~$0.30 in prototype tests |
-| Hybrid-casual | 35-40% | 10-15% | 3-5% | 1-2% | ads + IAP |
-| Casual puzzle / match-3 | 40%+ | 15-20% | 6-10% | 2-4% | IAP + rewarded ads |
-| Midcore (RPG, strategy) | 35-45% | 15-20% | 8-12% | 3-6% | IAP |
-| Social casino | 35-40% | 15-20% | 8-10% | 3-5% | IAP, high ARPPU |
-(verify: rows other than casual/puzzle are unsourced practitioner targets - check GameAnalytics
-genre tables / Sensor Tower or AppMagic comparables before adopting as a gate.)
+Not standards. Every gate has a **kill/fix threshold** (below = stop and fix) and a separate
+**scale target** (at or above = spend more); the final gate is LTV/CPI (decision rules below).
+Default to the sourced row; genre rows are aspirational scale targets only.
+| Row | Kill / fix if below | Scale target | Payer conv (cum. D30) | Primary revenue |
+|---|---|---|---|---|
+| **Default gate** - casual/puzzle, Android (soft-launch guide 2025, sourced) | D1 25%; D7 8%; D30 3% | D1 28-32% (peer band); D7 >= 8%; D30 >= 3% | no floor in source | IAP + ads |
+| Hyper-casual (aspirational) | default gate | D1 35%+; D7 8-10% | n/a | ads; CPI < ~$0.30 in prototype tests |
+| Hybrid-casual (aspirational) | default gate | D1 35-40%; D7 10-15%; D30 3-5% | 1-2% | ads + IAP |
+| Casual puzzle / match-3 (aspirational) | default gate | D1 40%+; D7 15-20%; D30 6-10% | 2-4% | IAP + rewarded ads |
+| Midcore RPG/strategy (aspirational) | default gate | D1 35-45%; D7 15-20%; D30 8-12% | 3-6% | IAP |
+| Social casino (aspirational) | default gate | D1 35-40%; D7 15-20%; D30 8-10% | 3-5% | IAP, high ARPPU |
+- Aspirational rows = top-decile ambitions on paid traffic, unsourced; their D7 sits above the
+  GameAnalytics 2026 top 10% (11-12%). Never use them as kill lines (verify: genre comparables
+  in GameAnalytics genre tables / Sensor Tower / AppMagic before adopting as a scale gate).
 
 ### Decision rules
 - Fix retention before monetization: no pricing work rescues D1 < ~30%.
@@ -130,8 +128,6 @@ genre tables / Sensor Tower or AppMagic comparables before adopting as a gate.)
 - Adjust Gaming App Insights Report 2026 (summary): https://gamedevreports.substack.com/p/adjust-gaming-app-insights-report
 - Liftoff & Singular Casual Games 2025 (summary): https://gamedevreports.substack.com/p/liftoff-and-singular-casual-games
 - Liftoff, What is a good ROAS? 2026 benchmarks: https://liftoff.ai/?p=35616
-- Google Play Console Help, service fees: https://support.google.com/googleplay/android-developer/answer/112622
-- Apple App Store Small Business Program: https://developer.apple.com/app-store/small-business-program/
 - Play Console Help, testing requirements for new personal developer accounts: https://support.google.com/googleplay/android-developer/answer/14151465
 - AppsFlyer State of Gaming App Marketing 2024: https://gamesbeat.com/appsflyer-state-of-gaming-report-user-acquisition/
 - GameRefinery Live Events Tracker: https://gamerefinery.com/how-to-build-better-live-events-with-the-gamerefinery-live-events-tracker

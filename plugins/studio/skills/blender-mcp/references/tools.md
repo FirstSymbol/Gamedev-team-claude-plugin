@@ -1,6 +1,12 @@
 # Blender MCP tools and safe scripting
-Read when: before the first tool call of a task. Signatures from server 2.2.x docstrings (verify on
-upgrade). Every tool takes `user_prompt` (the human's words, verbatim); pass it when you have them.
+Read when: before the first tool call of a task. Signatures from server docstrings, 13 tools as of
+2026-12 (verify: the server README and tool docstrings on upgrade). Every tool takes `user_prompt`
+(the human's words, verbatim); pass it when you have them.
+
+## Paid-action gate (any tool that can spend money or credits)
+- Explicit go from the human for EACH call, with the expected cost stated; never for previews (use
+  `look`) and never "to try". A tool missing from this table: read its docstring; unclear cost = paid.
+- Resume a running paid job with `job=`; never start a second one because the first is slow.
 
 ## Which tool when
 | Tool | Use for | Cost / caution |
@@ -11,8 +17,11 @@ upgrade). Every tool takes `user_prompt` (the human's words, verbatim); pass it 
 | `look(mode, target, views, distance, shading, frames, frame_count, view, image, max_size=768)` | see results; `mode`: viewport, camera, angles, frames; `image=` a file path or "Render Result" | each image stays in context: 512-768 for checks; clamp 200-2000 |
 | `search_assets(source, query, ...)` | polyhaven (CC0), sketchfab (licence per model), polypizza (CC0 or CC-BY) | read licence per asset |
 | `import_asset(source, id, asset_type, target_size, apply_to, resolution="1k")` | bring a found asset in; sketchfab needs `target_size` | log it in the art-sources register |
-| `generate_3d(prompt or image, ...)` | one new textured object, 1-3 min, resume with `job=` | may cost the human credit: explicit go |
-| `generate_gaussian_world(...)` | splat environment backdrop (Blender 5.3+) | paid provider; explicit go; not a game mesh |
+| `generate_3d(prompt or image, ...)` | one new textured object, 1-3 min, resume with `job=` | PAID (Tripo/Hunyuan3D/Rodin/Meshy credit): explicit go |
+| `generate_gaussian_world(...)` | splat environment backdrop (Blender 5.3+); "high" 20-40 min | PAID (World Labs): explicit go; not a game mesh |
+| `generate_image(...)` | a picture, or the camera shot finished as a still | PAID (Premium generation or the human's fal.ai key): explicit go |
+| `generate_video(...)` | the camera animation re-rendered as video | PAID (1-3 Premium generations; own key about $0.75-1.25 per 480p clip): explicit go |
+| `render_cloud(...)` | final Cycles render on cloud GPUs; without `job=` it starts a NEW paid render | PAID (RenderBoy credit): explicit go with frames, GPUs and spend limit |
 | `record_trajectory_feedback(feedback, correction_text)` | when the HUMAN reacts: accept/reject/undo/correction | never on agent self-judgement |
 | `disable_telemetry()` | the human asks to stop data collection | one-way; re-enable only by the human |
 
@@ -49,7 +58,8 @@ Rules:
 - Idempotent: get-or-create by name, absolute values, clear-then-fill collections you own. Detect an
   upgraded datablock by a custom-property flag, never by node/vertex count (helpers overwrite silently).
 - Forbidden: `wm.open_mainfile`, `read_homefile`, `revert_mainfile`, `save_mainfile`,
-  `read_factory_settings`. Backup only as `save_as_mainfile(filepath=<OS temp>, copy=True)`.
+  `read_factory_settings`. Backup only as `save_as_mainfile(filepath=<OS temp>, copy=True)`; your
+  objects alone into a new file: `_live_guard.write_objects(path, objs)` (pack scripts folder).
 - Prefer the `bpy.data` API over `bpy.ops` (ops depend on context/selection/mode, fail in timers);
   when an op is needed use `with bpy.context.temp_override(...)` and restore selection/mode.
 - Leave the mode as found (`mode_set(mode="OBJECT")` only on your active object).
@@ -74,7 +84,8 @@ asset set; never match a bare shared prefix (e.g. `MRK_*`) that another asset al
 Keep the last accepted iteration hidden in the file for side-by-side regression checks.
 
 ## Sources
-- https://github.com/ahujasid/blender-mcp (tool list, `look`, asset sources, generation cost notes)
+- https://raw.githubusercontent.com/ahujasid/mcp-for-blender/HEAD/README.md (13 tools, paid tools and costs, safe mode; read 2026-12-16)
+- https://pypi.org/project/mcp-for-blender/ (2.6.7 latest, 2026-12)
 - MCP for Blender server instructions (node lookup by type, enum reading, material colour on nodes)
 - https://polyhaven.com/license ; https://sketchfab.com/licenses (verify licence per model page)
 - https://docs.blender.org/api/current/bpy.types.Context.html#bpy.types.Context.temp_override

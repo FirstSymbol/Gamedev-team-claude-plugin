@@ -32,7 +32,11 @@
 | Android emulator network settings / developer options | Android | coarse latency profiles |
 | LiteNetLib built-in `SimulateLatency`/`SimulatePacketLoss` | LiteNetLib | debug builds of custom .NET stack |
 - Simulate on both directions; asymmetric loss (upload worse) is common on mobile.
-- Never leave simulators enabled in release builds (compile out with `#if DEVELOPMENT_BUILD`).
+- Never leave simulators enabled in release builds; compile them out. Before Unity 6.6: `#if DEVELOPMENT_BUILD`.
+  Unity 6.6+: `DEVELOPMENT_BUILD` is deprecated (analyzer UAC0009, removal planned for 6.8) → gate on
+  `UNITY_ENABLE_CHECKS` (Managed Code Variant Checked/Debug; default variant is Release) inside
+  `#if UNITY_6000_6_OR_NEWER`. `Debug.isDebugBuild` is a runtime check only: it does not strip code
+  (as of 2026-12; verify: Unity discussions "UNITY_64 and DEVELOPMENT_BUILD deprecation"; version table → `studio:stack-unity`).
 
 ## Multi-instance in the editor
 - Multiplayer Play Mode (Unity 6+; MPPM 3.0 needs 6.3+): main editor + up to 3 virtual players (+ up to 4 local builds), tags
@@ -55,7 +59,7 @@ public IEnumerator LateJoiner_ReceivesDoorState() {
 Must-have scenarios:
 - [ ] Late join gets full state; reconnect within window restores the same player.
 - [ ] Duplicate and out-of-order packets do not double-apply commands (idempotency/seq).
-- [ ] Prediction: with 150 ms RTT, local movement has zero correction in steady state (same sim both sides).
+- [ ] Prediction: under the Typical and Bad profiles, local movement has zero correction in steady state (same sim both sides).
 - [ ] Reconciliation: forced server correction converges within N ticks without visible snap > threshold.
 - [ ] Invalid commands (speed, range, cooldown, not owner) are rejected and counted.
 - [ ] Host/session-owner leaves (listen/DA): defined behavior (migration or clean end).
@@ -71,14 +75,15 @@ Must-have scenarios:
 ## Harness and smoke evidence (field rules)
 - Each drill logs its precondition (offset, target in reach); events whose precondition failed are
   printed as harness misses, never counted for or against the AC. Keep a negative-control log
-  that must fail the gate.
+  that must fail the gate. (G-252)
 - Summary checkers: grep the emitting code for every asserted marker (absence guards too) and
-  build fixtures from real log lines; match exceptions by the `<Type>Exception:` line start.
-- Run a new regression test on the old code first; it must go red, else it proves nothing.
+  build fixtures from real log lines; match exceptions by the `<Type>Exception:` line start. (G-253)
+- Run a new regression test on the old code first; it must go red, else it proves nothing. (G-252)
 - Harness sessions: latch the end reason from the phase-change event (not a one-frame phase poll),
-  exit with a final code, stop at once on a host reject, bound retries by one total deadline.
+  exit with a final code, stop at once on a host reject, bound retries by one total deadline. (G-254)
+- Harness drill steps are ordered by the shared session clock, never process start or local arrival. (G-113)
 - Before a gate run: dry-run every leg's argument guards, check summaries for stub markers; classify
-  a red leg by its first failing stage (damage dealt, wall hits), not downstream result lines.
+  a red leg by its first failing stage (damage dealt, wall hits), not downstream result lines. (G-267)
 
 ## Desync detection (lockstep/rollback and shared-sim stacks)
 - Hash critical state every N ticks (e.g. FNV-1a/xxHash over positions, HP, RNG state in fixed order);
@@ -111,3 +116,4 @@ Must-have scenarios:
 - Unity Transport API: SimulatorUtility.Parameters https://docs.unity3d.com/Packages/com.unity.transport@6.7/api/Unity.Networking.Transport.Utilities.SimulatorUtility.Parameters.html
 - NGO API: NetcodeIntegrationTest https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@3.2/api/Unity.Netcode.TestHelpers.Runtime.NetcodeIntegrationTest.html
 - Unity docs: Multiplayer Play Mode 3.0 https://docs.unity3d.com/Packages/com.unity.multiplayer.playmode@3.0/manual/index.html
+- Unity: UNITY_64 and DEVELOPMENT_BUILD deprecation, Managed Code Variants (6.6) https://discussions.unity.com/t/unity-64-and-development-build-deprecation-and-managed-code-variants/1721546

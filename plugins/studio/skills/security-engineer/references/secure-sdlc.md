@@ -86,7 +86,8 @@ gitleaks dir --redact .                      # working tree (e.g. Unity Streamin
 ## Vulnerability triage and SLAs
 1. Validate (reproduce / reachability: is the vulnerable code path used? is the package in the shipped artifact?).
 2. Score: CVSS v4.0 base → adjust with exploitability (CISA KEV listed? EPSS high?) and business impact.
-3. Assign owner + due date by severity; track in the issue tracker with label `security`.
+3. Assign owner + due date by severity; track in the issue tracker with label `security`. Studio
+   scale: Critical/High → S1/S2 per `studio:team-protocol` (Severity map).
 | Severity | Remediation SLA (internet-facing) | Reference points |
 |---|---|---|
 | Critical (or KEV-listed) | 7 days (KEV: ≤ 14 days max) | CISA BOD 22-01: KEV CVEs ≤ 2 weeks for federal agencies |
@@ -115,6 +116,13 @@ verification test that proves the fix. Retest → close/downgrade with evidence;
 | Release | gates green, SBOM, pen-test for major changes | devops-sre-engineer, security-engineer |
 | Operate | monitoring, incident runbook, vuln intake (`security.txt`, bug bounty) | devops-sre-engineer |
 - Maturity references: OWASP SAMM for program assessment; NIST SSDF (SP 800-218) for practice list.
+
+## Tooling and automation pitfalls (field rules for internal tools, bots, remote-approval flows)
+- Windows: an exe that may be a `.cmd`/`.bat` shim runs through cmd.exe, which ignores argv/list
+  quoting for `&`, `|`, `^`, `%`; validate each variable argument against a strict format (e.g.
+  canonical UUID) before spawning, or call the real exe.
+- Remote/approval UIs (chat bots, mobile approve buttons) that truncate the action text let a hidden
+  suffix get approved: show total length and the tail, or require opening the full text.
 
 ## Sources
 - GitHub Docs: CodeQL code scanning https://docs.github.com/code-security/code-scanning/introduction-to-code-scanning/about-code-scanning-with-codeql

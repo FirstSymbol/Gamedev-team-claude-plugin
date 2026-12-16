@@ -1,12 +1,18 @@
 # Mechanical / rigid-part rigs: joints.json to a verified, animator-ready rig
 Read when: rigging a machine, robot, vehicle, turret, mech or any asset made of rigid parts (no skin
-weights) that an animator will pose by hand. Worked example (owner: "superb rig", 2026-12): a
-4-m, 8-legged mechanical spider, 112 parts, 59 joints, 26 piston actuators, 337 bones. Its scripts
-live outside the pack (project folder `MechSpider/gen/`: `rig_spider.py` builder, `rig_verify.py`
-torture test, `rig_render.py` headless widget preview, `spider_rig_ui.py` N-panel, `RIG_GUIDE.md`);
-read them by Grep outline + ranges only, they are 100-730 lines each. Rules: G-436, G-441, G-453, G-454.
+weights) that an animator will pose by hand. Proven on a large multi-legged walker (112 parts,
+59 joints, 26 actuators, 337 bones). The project's own builder, verifier, preview and panel scripts
+are written per asset in the project's Blender tools folder from this recipe (none ships in the pack).
+Rules: G-436, G-441, G-453, G-454.
 
-## 0. Phase flow (each phase = separate agent + checkpoint, owner approves between)
+## Scale to the asset
+| Asset | What applies |
+|---|---|
+| 1-3 rigid parts (door, lever, turret, chest lid) | §1 joints.json (or the spec table), §2 DEF + one CTRL each, §3 limits, `rig_check.py` + a pose strip; no phases, panel, widget sheet or GIF |
+| Machine / vehicle with chains, actuators, links | everything below; widgets + sheet + GIF when an animator will pose it |
+| Character or creature handed to animators | everything below + rig-ux.md |
+
+## 0. Phase flow (big rigs: each phase = separate agent + checkpoint, owner approves between)
 1. Design: blockout as data (`joints.json`) + FK/BVH collision sweep (artist `modeling.md`, G-447).
    Checkpoint: contact sheet + sweep result `0 of N poses collide`.
 2. Detail + materials + renders on the SAME part names; never move a pivot. Checkpoint: renders.
@@ -113,9 +119,9 @@ Measure the PARTS (matrix_world of mesh objects), not the bones. Pose torture, t
 normal behaviour with measured examples, demo clip, rebuild + verify commands, last check numbers),
 widget sheet PNG, demo GIF, `verify.json`. Guide language = the owner's.
 
-## Spider-specific (do not copy blindly)
-Leg frame and segment names (Hip, Coxa, Femur, Tibia, Tarsus, Foot), 8-leg tetrapod gait numbers
-(48 frames, stride 0.34 m, lift 0.15 m), mouth parts, abdomen gimbal with twin actuators, POLE_GAIN 0.6.
+## Example values from the multi-legged walker (do not copy blindly)
+Segment names (Hip, Coxa, Femur, Tibia, Tarsus, Foot), 8-leg tetrapod gait (48 frames, stride
+0.34 m, lift 0.15 m), mouth parts, abdomen gimbal with twin actuators, POLE_GAIN 0.6.
 Reuse the structure, replace the vocabulary.
 
 ## Sources
@@ -124,4 +130,4 @@ Reuse the structure, replace the vocabulary.
 - https://docs.blender.org/manual/en/latest/animation/constraints/tracking/damped_track.html
 - https://docs.blender.org/manual/en/latest/animation/constraints/tracking/ik_solver.html
 - https://docs.blender.org/manual/en/latest/animation/drivers/index.html
-- Worked example: owner's MechSpider project (`gen/rig_spider.py`, `gen/rig_verify.py`), verified 2026-12-05.
+- In-house walker rig build and verifier run, 2026-12-05 (lessons G-441, G-453, G-454).

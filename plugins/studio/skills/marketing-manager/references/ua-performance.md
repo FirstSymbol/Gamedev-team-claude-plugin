@@ -14,9 +14,8 @@
 - Start with 1-2 channels in soft launch; add channels only when the first is profitable at scale.
 
 ## Unit economics (write the math into `ua-plan.md`)
-- `ROAS_Dn = net cohort revenue to Dn / spend` (net of store fee, ad-network share, VAT; Google Play
-  switched EEA/UK/US to a 10-25% service fee + 5% Play Billing fee from 2026-06-30, AU/JP from
-  2026-09-30; legacy 15%/30% elsewhere; Apple 15%/30%).
+- `ROAS_Dn = net cohort revenue to Dn / spend` (net of store fee, ad-network share, VAT; current
+  Apple/Google/Steam fee rates: see `studio:domain-f2p-liveops` (iap-and-refunds, store fees)).
 - `max CPI = predicted net LTV(payback window) / target ROAS multiple` (e.g. 1.0 = break-even
   at window end; 1.2-1.5 if overhead must be covered).
 - Required early ROAS from your curve: `ROAS_D7 target = ROAS_target(Dwindow) / (LTV_window / LTV_D7)`.

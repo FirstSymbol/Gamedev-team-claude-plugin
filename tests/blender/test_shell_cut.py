@@ -1,7 +1,7 @@
 """Headless test for shell_cut.py (exact iso split + clean rim + cap on the cut surface).
 Run: "<blender>" -b --factory-startup -P tests/blender/test_shell_cut.py   (or run_in_blender.py with BLENDER_EXE)
-Env: SHELL_CUT_NPZ = body_dec.npz for the real-thigh test (c) (default D:/claude-temp/mech_android/nv6/body_dec.npz; skipped if absent)
-     SHELL_CUT_OUT = scratch dir (default D:/claude-temp/shell_cut)
+Env: SHELL_CUT_NPZ = a dense body skin .npz (keys v, f) for the real-thigh test (c); unset or absent -> skipped
+     SHELL_CUT_OUT = scratch dir (default $STUDIO_SCRATCH/shell_cut, else the OS temp dir)
 """
 import math
 import os
@@ -13,9 +13,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "plugins", "studio", "skills", "blender-mcp", "scripts"))
 import shell_cut as sc  # noqa: E402
+sys.path.insert(0, HERE)
+import _testpaths as tp  # noqa: E402
 
-OUT = os.environ.get("SHELL_CUT_OUT", "D:/claude-temp/shell_cut")
-NPZ = os.environ.get("SHELL_CUT_NPZ", "D:/claude-temp/mech_android/nv6/body_dec.npz")
+OUT = os.environ.get("SHELL_CUT_OUT") or tp.scratch("shell_cut")
+NPZ = os.environ.get("SHELL_CUT_NPZ", "")
 os.makedirs(OUT, exist_ok=True)
 FAILS = []
 TURN_MAX, DEV_MAX_MM, CAP_ERR, QMIN = 25.0, 0.25, 1e-4, 0.0005  # QMIN: no zero-area triangle; p05 >= 0.1 guards the bulk (zipper slivers stay rare)
@@ -131,7 +133,20 @@ def main():
         res = sc.shell_cut(Vb, Fb, cyl, spacing=0.002, verbose=True)
         judge("thigh", res, 2)
     else:
-        print("SKIP (c): %s missing" % NPZ)
+        print("SKIP (c): SHELL_CUT_NPZ unset or missing")
+    # (d) run(out=...) writes ONLY the parts to a new .blend; the session path is never re-pointed
+    import bpy
+    np.savez(os.path.join(OUT, "tube.npz"), v=V, f=F)
+    before = bpy.data.filepath
+    part_blend = os.path.join(OUT, "parts_only.blend")
+    if os.path.exists(part_blend):
+        os.remove(part_blend)
+    sc.run(npz=os.path.join(OUT, "tube.npz"), surface="plane:0,0,0,0,0,1", out=part_blend, spacing=0.003, verbose=False)
+    check(os.path.exists(part_blend) and bpy.data.filepath == before, "run(out=): parts .blend written, session path unchanged")
+    with bpy.data.libraries.load(part_blend) as (src, _dst):
+        names = list(src.objects)
+    check(sorted(names) == ["SC_neg", "SC_pos"] or (len(names) == 2 and all(n.startswith("SC_") for n in names)),
+          "run(out=): file holds just the 2 SC_ parts (%s)" % names)
     print("FAILS: %d" % len(FAILS))
     for f in FAILS:
         print("  -", f)

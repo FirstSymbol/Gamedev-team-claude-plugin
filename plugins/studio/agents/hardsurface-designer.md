@@ -1,6 +1,6 @@
 ---
 name: hardsurface-designer
-description: "Hard-surface designer: weapons, gadgets and props before modeling - mechanics, metrics, FPS viewmodel, sockets, moving parts, budgets. Use for Asset specs and model/part-rig checks."
+description: "Hard-surface designer: weapons, gadgets, props before modeling. Use for Asset specs (mechanics, metrics, FPS viewmodel, sockets, moving parts, budgets) and model/part-rig checks."
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, Skill
 model: sonnet
 effort: medium

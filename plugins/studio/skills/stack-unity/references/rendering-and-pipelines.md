@@ -29,17 +29,18 @@ Deep shader/VFX/import work belongs to technical-artist (studio:technical-artist
    CPU setup cost per draw, not draw count. Shader must keep all material props in
    `CBUFFER_START(UnityPerMaterial)`; a `MaterialPropertyBlock` makes that renderer incompatible.
 3. **Static batching**: static non-moving meshes sharing a material; costs memory (combined copies).
+   6.7+: off by default in new URP projects and incompatible with Surface Cache GI.
 4. **GPU instancing**: many identical mesh+material objects; opt out of SRP Batcher for them;
    or `Graphics.RenderMeshInstanced` / `RenderMeshIndirect` for procedural crowds/grass.
-5. Dynamic batching: deprecated in 6.5 - don't rely on it.
+5. Dynamic batching: deprecated in 6.5, removed in 6.6 - don't rely on it.
 - Per-object variation without breaking batching: separate materials, texture arrays + index,
   `Renderer.SetShaderUserValue` (6.3, 32-bit per renderer), not `MaterialPropertyBlock` in SRP.
 - `renderer.material` instantiates a material copy (breaks batching, leaks) - use `sharedMaterial`.
 - Verify with Frame Debugger ("why this draw call can't be batched" reason) and Rendering Profiler counters.
 
 ## Render Graph (URP 17+)
-- Unity 6 URP builds frames through Render Graph; Compatibility Mode (non-RG) removed in 6.4
-  for custom passes; URP and HDRP share one Render Graph API/compiler (6.3).
+- Unity 6 URP builds frames through Render Graph; Compatibility Mode (non-RG) is hidden behind
+  `URP_COMPATIBILITY_MODE` in 6.3 and removed in 6.4; URP and HDRP share one Render Graph API/compiler (6.3).
 - Custom effect = `ScriptableRendererFeature` + `ScriptableRenderPass.RecordRenderGraph(RenderGraph, ContextContainer)`;
   declare texture reads/writes so the graph can cull passes and merge native render passes
   (vital for tile-based mobile GPUs).
@@ -55,6 +56,9 @@ Deep shader/VFX/import work belongs to technical-artist (studio:technical-artist
 | Realtime | high (shadows!) | main directional light, few key lights |
 - Dynamic objects get indirect light from Light Probes or **Adaptive Probe Volumes** (APV,
   URP+HDRP in Unity 6; per-pixel, no manual probe placement; supports lighting scenarios).
+- 6.7+: Surface Cache GI (URP, realtime indirect diffuse, no bake) replaces Enlighten Realtime GI
+  (deprecated); baked occlusion culling deprecated → GPU occlusion culling (details: version-gates.md;
+  tier choice: technical-artist lighting-tiers).
 - Baking: GPU Lightmapper default (6.3), xAtlas packer default for new scenes; set texel density
   per scene; bake on a build machine for consistency; `LightingData.asset` → LFS, don't merge.
 - Reflection probes: baked, low resolution on mobile (64-128), box projection indoors.
@@ -64,7 +68,8 @@ Deep shader/VFX/import work belongs to technical-artist (studio:technical-artist
 
 ## Frame cost knobs (URP asset / camera)
 - Render Scale + upscaler (STP in Unity 6: needs SM 5.0 compute, no OpenGL ES, forces TAA;
-  FSR/DLSS where supported) - cheapest way to recover GPU time on fill-bound devices.
+  FSR/DLSS where supported; 6.7+: Upscaler Priority list, first supported one wins) - cheapest way
+  to recover GPU time on fill-bound devices.
 - HDR, MSAA (4x on tile-based mobile is relatively cheap; costly on desktop deferred),
   Depth Texture / Opaque Texture (each adds copies - enable only if a shader needs them).
 - Post-processing: mobile-safe = tonemapping, color grading (LUT), light bloom (Kawase/Dual
@@ -83,6 +88,9 @@ Deep shader/VFX/import work belongs to technical-artist (studio:technical-artist
 - Unity Manual 6.3: GPU Resident Drawer https://docs.unity3d.com/6000.3/Documentation/Manual/urp/gpu-resident-drawer.html
 - Unity Manual: SRP Batcher compatibility https://docs.unity3d.com/Manual/SRPBatcher-Incompatible.html
 - Unity Manual 6.4: Upgrade guide (Compatibility Mode removal) https://docs.unity3d.com/Manual/UpgradeGuideUnity64.html
+- Unity forum: Planned breaking changes in Unity 6.4 (URP_COMPATIBILITY_MODE in 6.3) https://discussions.unity.com/t/planned-breaking-changes-in-unity-6-4/1682100
+- Unity Manual 6.7: New in Unity 6.7 (Surface Cache GI, static batching, upscalers) https://docs.unity.com/en-us/engine/6000.7/manual/whats-new/unity67
+- Unity Manual: Upgrade to Unity 6.6 (dynamic batching removed) https://docs.unity.com/en-us/engine/6000.7/manual/upgrade-guides/upgrade-guide-unity66
 - Unity Manual 6.3: What's new https://docs.unity.com/en-us/engine/current/manual/whats-new/unity63
 - Unity Manual 6.1: What's new in URP (Deferred+) https://docs.unity3d.com/6000.1/Documentation/Manual/urp/whats-new/urp-whats-new.html
 - Unity e-book: Introduction to the Universal Render Pipeline for advanced creators (Unity 6 ed.) https://unity.com/resources/introduction-to-urp-advanced-creators-unity-6

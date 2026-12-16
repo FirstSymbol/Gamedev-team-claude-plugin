@@ -39,6 +39,9 @@
 | GameDiscoverCo (newsletter + Plus) | Steam/console trend analysis, wishlist data | paid tier for data |
 | Meta Ad Library, Google Ads Transparency Center | competitors' live ads | free; creative research |
 - All third-party numbers are estimates: cross-check two sources; report ranges, not points.
+- Steam competitor prices: fetch in USD with an explicit region from the appdetails API
+  (`store.steampowered.com/api/appdetails?appids=<id>&cc=us&filters=price_overview`), never from
+  the store page (shows your regional price); record currency, region and date (G-076).
 - Steam sales from reviews: "reviews x multiplier" (Boxleiter-style) estimates vary widely by
   price, genre and year (verify the current multiplier from GameDiscoverCo/Gamalytic data).
 

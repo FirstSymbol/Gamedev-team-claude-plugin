@@ -12,7 +12,8 @@
 | Retrospective | ≤ 3 h; improve quality/effectiveness; pick improvements, may add to next Sprint Backlog |
 | Artifacts → commitment | Product Backlog → Product Goal; Sprint Backlog → Sprint Goal; Increment → Definition of Done |
 - Shorter sprints scale timeboxes down proportionally (2-week sprint: planning ≤ 4 h, review ≤ 2 h, retro ≤ 1.5 h).
-- Refinement is ongoing (not an event); keep ~10% of capacity for it.
+- Refinement is ongoing (not an event); ~10% of capacity is a rule of thumb from the 2017 Scrum
+  Guide (the 2020 guide dropped the number) - size it from your own data.
 - Game teams (Keith): 2-3-week sprints; "releases" of 2-4 sprints toward a milestone; a playable
   build every sprint; reviews are playtests, not slide decks.
 
@@ -96,6 +97,7 @@
 
 ## Sources
 - Ken Schwaber & Jeff Sutherland, "The Scrum Guide", Nov 2020 https://scrumguides.org/scrum-guide.html
+- Scrum Guide 2017 ("refinement usually consumes no more than 10% of the capacity") https://scrumguides.org/docs/scrumguide/v2017/2017-Scrum-Guide-US.pdf
 - Daniel Vacanti & John Coleman, "The Kanban Guide", May 2025 https://kanbanguides.org/the-kanban-guide/
 - ProKanban, "The Kanban Pocket Guide, Ch. 6: Basic Metrics of Flow" https://prokanban.org/blog/the-kanban-pocket-guide-chapter-6-the-basic-metrics-of-flow
 - Clinton Keith, "Agile Game Development: Build, Play, Repeat", 2nd ed., 2020.

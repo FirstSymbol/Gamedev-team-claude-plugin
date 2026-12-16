@@ -16,7 +16,8 @@
   up to 30 days total (unlimited pauses). Google Play: staged rollout by % with halt/resume.
 
 ## Mobile/client constraints
-- Old clients live for months: server must accept N-1 and N-2 client protocol versions.
+- Old clients live for months: the server accepts every protocol version in the client support
+  window (`studio:system-analyst` (api-contracts, Client support window)).
 - `min_supported_version` from remote config → force-update screen; bump only after the new
   version reaches most users.
 - Kill switches (server flags) for every new client feature that touches economy, payments or netcode.

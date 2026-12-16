@@ -1,4 +1,4 @@
-# Mobile stores: Apple App Store and Google Play (checked 2026-11)
+# Mobile stores: Apple App Store and Google Play (checked 2026-12)
 Policy text changes several times a year - re-read the live guideline before each submission.
 
 ## Apple App Store Review Guidelines - sections games hit most
@@ -8,7 +8,8 @@ Policy text changes several times a year - re-read the live guideline before eac
 | 3.1.1 In-App Purchase | unlocking features/currency/levels "must use in-app purchase"; no license keys, QR, crypto unlocks | soft/hard currency, battle pass, ad removal = IAP |
 | 3.1.1 loot boxes | randomized paid items "must disclose the odds of receiving each type of item to customers prior to purchase" | odds screen reachable from the purchase point |
 | 3.1.1(a) / 3.1.3 / US storefront | outside the US, no buttons/links/calls to action to non-IAP purchasing; the US storefront is exempt (buttons, external links allowed; guidelines 2026-10-16) | web shop links: US yes; elsewhere only via entitlements (EU, JP, KR...); US link-out commission post-appeal (verify: Apple developer news, at submission) |
-| 4.3 Spam | no multiple bundle IDs of the same app; no clones | reskinned slot apps at risk |
+| 2.5.19 Hidden features | no hidden, dormant or undocumented features (incl. hidden via obfuscation) → removal and account termination (live text checked 2026-12-16) | remote-config/flag-gated modes and events: describe them in reviewer notes |
+| 4.3 Spam | no multiple bundle IDs of the same app; no clones | reskinned apps at risk |
 | 4.7 Mini apps/games | HTML5 mini games allowed, developer responsible for content | in-app mini-game hubs |
 | 5.1.1 Data collection | privacy policy link in metadata and in-app; consent; **account deletion in-app if account creation exists** | guest + linked accounts need delete flow |
 | 5.1.2 Data use / ATT | tracking requires App Tracking Transparency permission; can't gate features/rewards on enabling tracking or push | no "allow tracking for 100 coins" |
@@ -26,6 +27,8 @@ Policy text changes several times a year - re-read the live guideline before eac
 |---|---|
 | 2024-05-01 | privacy manifest: approved reasons for required-reason APIs, incl. third-party SDKs (Unity, ads, analytics SDKs ship their own manifests - keep SDKs current) |
 | 2026-01-31 | new age rating questionnaire answered for every app (tiers 4+, 9+, 13+, 16+, 18+) |
+| 2027-01-12 | new descriptors answered for every app (asked on each update from 2026-11-16): **Shared Location** (no global minimum; Brazil A16) and **Dating and Relationships** (real people or a romantic/sexual virtual companion → 18+; Brazil A18) (as of 2026-12; verify: developer.apple.com/news/?id=yxkh08us) |
+| Age signals | Declared Age Range API (iOS/iPadOS/macOS 26+, worldwide) + PermissionKit Significant Change API; Texas accounts since 2026-06 → laws: `studio:compliance-advisor` (privacy, US app-store age assurance) |
 | 2026-04-28 | uploads built with Xcode 26 / iOS 26 SDK or later |
 | 2026-09-09 | iOS/iPadOS uploads must target iOS 13 or later |
 | EU | DSA trader status required to distribute/update in the EU |
@@ -61,6 +64,8 @@ Unity: set Xcode version on build agents per year; set Player Settings > Target 
 | 16 KB page size | apps targeting Android 15+ must support 16 KB pages on 64-bit devices; from 2027-02-01 non-compliant updates cannot be released (Unity: use a 16 KB-ready editor version, check native plugins/SDKs) |
 | Account deletion | apps with account creation must offer in-app deletion and a web deletion link in Data safety |
 | New personal developer accounts | created after 2023-11-13: closed test with >= 12 opted-in testers for 14 continuous days before production access |
+| **Trader status declaration** | every active developer account (any country) declares trader / non-trader in Play Console by **2027-02-01**; new accounts at creation. Missing it may bring update blocks and global removal from Play. From 2027-03-01 trader contact details (individual traders: phone + address) show to users everywhere; EEA/UK also show "Offered by" + a compliance self-certification (as of 2026-12; verify: support.google.com/googleplay/android-developer/answer/17594752) |
+| Age signals | Play Age Signals API (parent-shared or adult-shared age range; global rollout during 2026, optional to integrate) + Restrict Minor Access in Play Console → laws: `studio:compliance-advisor` (privacy) |
 
 ### Policies games hit most (Play Policy Center)
 | Policy | Key points |
@@ -91,7 +96,11 @@ Unity: set Xcode version on build agents per year; set Player Settings > Target 
 - [ ] Version/build numbers incremented; built from release tag; symbols (dSYM / native symbols) uploaded.
 - [ ] Target API / Xcode SDK / privacy manifest requirements met (dated check).
 - [ ] Privacy labels + Data safety updated for SDK changes; privacy policy URL live.
-- [ ] Age rating questionnaire (Apple) and IARC (Play) answers match content (age-ratings.md).
+- [ ] Age rating questionnaire (Apple, incl. Shared Location + Dating descriptors due 2027-01-12) and
+      IARC (Play) answers match content; PEGI re-rating of live titles checked (age-ratings.md).
+- [ ] Play trader/non-trader declaration done (due 2027-02-01); trader contact data correct before
+      it goes public on 2027-03-01. Human submits it in Play Console (legal identity data).
+- [ ] Mixed audience in age-assurance states (TX now; AL/CA/UT/LA 2027): age signal APIs wired.
 - [ ] IAP products created, priced, approved; restore purchases works; receipt validation server-side.
 - [ ] Odds disclosure for paid random items; ATT prompt flow; account deletion flow.
 - [ ] Reviewer notes: demo account, how to reach gated content, geo/age gating explanation.
@@ -111,3 +120,7 @@ Unity: set Xcode version on build agents per year; set Player Settings > Target 
 - Android Developers, Support 16 KB page sizes https://developer.android.com/guide/practices/page-sizes
 - Apple App Review (review times) https://developer.apple.com/distribute/app-review/
 - Play Console Help, Families policy requirements https://support.google.com/googleplay/android-developer/answer/9893335
+- Play Console Help, Trader status declaration (deadline 2027-02-01, checked 2026-12-16) https://support.google.com/googleplay/android-developer/answer/17594752
+- Apple Developer News, New age rating descriptors (2026-11, checked 2026-12-16) https://developer.apple.com/news/?id=yxkh08us
+- Apple, Age assurance developer Q&A (Declared Age Range) https://developer.apple.com/support/age-assurance/
+- Android Developers Blog, Play Age Signals API global (2026-07-29) https://android-developers.googleblog.com/2026/07/google-play-age-signals-api-safer-experiences.html

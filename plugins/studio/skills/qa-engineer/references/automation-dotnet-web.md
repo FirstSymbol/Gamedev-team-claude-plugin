@@ -12,26 +12,10 @@ tests/
   load/                         k6 scripts (JS) or NBomber (C#)
 ```
 
-## xUnit v3 integration tests with WebApplicationFactory + Testcontainers
+## xUnit v3 scenario tests on WebApplicationFactory + Testcontainers
+The `ApiFactory` fixture (containers, migrations, test auth, `FakeTimeProvider`, packages, Testcontainers
+4.10 builder rule) lives in `studio:stack-dotnet` (testing-dotnet); expose its `FakeTimeProvider` as `f.Time`.
 ```csharp
-public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime {
-    readonly PostgreSqlContainer _pg = new PostgreSqlBuilder("postgres:17-alpine").Build();
-    readonly RedisContainer _redis = new RedisBuilder("redis:7-alpine").Build();
-    public FakeTimeProvider Time { get; } = new(new DateTimeOffset(2026, 3, 1, 23, 59, 0, TimeSpan.Zero));
-
-    protected override void ConfigureWebHost(IWebHostBuilder b) {
-        b.UseSetting("ConnectionStrings:Db", _pg.GetConnectionString());
-        b.UseSetting("ConnectionStrings:Redis", _redis.GetConnectionString());
-        b.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(Time));   // control "server UTC day"
-    }
-    public async ValueTask InitializeAsync() {
-        await Task.WhenAll(_pg.StartAsync(), _redis.StartAsync());
-        using var scope = Services.CreateScope();
-        await scope.ServiceProvider.GetRequiredService<GameDb>().Database.MigrateAsync();
-    }
-    public override async ValueTask DisposeAsync() { await _pg.DisposeAsync(); await _redis.DisposeAsync(); await base.DisposeAsync(); }
-}
-
 public sealed class DailyBonusApiTests(ApiFactory f) : IClassFixture<ApiFactory> {
     [Fact]
     public async Task Claim_twice_same_day_is_rejected_and_balance_credited_once() {
@@ -41,16 +25,15 @@ public sealed class DailyBonusApiTests(ApiFactory f) : IClassFixture<ApiFactory>
         var first = await client.PostAsync($"/v1/players/{player.Id}/daily-bonus/claim", null, ct);
         var second = await client.PostAsync($"/v1/players/{player.Id}/daily-bonus/claim", null, ct);
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
+        var problem = await second.Content.ReadFromJsonAsync<JsonElement>(ct);
+        Assert.Equal("bonus.already_claimed", problem.GetProperty("code").GetString()); // code, not bare status
         Assert.Equal(100, (await TestData.BalanceAsync(client, player.Id, ct)));
     }
 }
 ```
-- Testcontainers 4.10+: image (with tag) goes in the builder constructor; parameterless builder ctors are `[Obsolete]`.
-- Packages: `Testcontainers.PostgreSql`, `Testcontainers.Redis`, `Microsoft.AspNetCore.Mvc.Testing`,
-  `Microsoft.Extensions.TimeProvider.Testing` (`FakeTimeProvider`). Docker required on CI agents.
-- One container per test class/collection (or assembly fixture `[assembly: AssemblyFixture(typeof(...))]`,
-  xUnit v3); isolate by unique player IDs, not by recreating DBs. Respawn library to reset tables if needed.
+- Assert the ProblemDetails `code` from the API's error catalog; the status (409 or 422 for business
+  rules) is chosen per API — see `studio:dotnet-backend-developer` (api-design-and-errors).
+- Isolate by unique player IDs, not by recreating DBs; one container per class/collection/assembly.
 - Advance time with `f.Time.Advance(TimeSpan.FromMinutes(1))` to cross UTC midnight deterministically.
 - Auth: replace JWT handler in `ConfigureTestServices` with a test scheme issuing known claims; also keep
   one suite against the real auth config (token expiry, wrong audience).
@@ -59,6 +42,7 @@ public sealed class DailyBonusApiTests(ApiFactory f) : IClassFixture<ApiFactory>
 | Scenario | Assert |
 |---|---|
 | Idempotency: same `Idempotency-Key` replayed | same response body, ledger has 1 entry |
+| Idempotency errors: key missing / same key in flight / same key, other body | 400 / 409 / 422 with codes `request.idempotency_key_missing` / `request.in_progress` / `request.idempotency_key_reused` |
 | Concurrency: 20 parallel spend requests, balance for 3 | exactly 3 succeed; balance >= 0; no deadlock 500s |
 | Validation: EP/BVA values (0, -1, max+1, overflow) | 400 ProblemDetails, no ledger rows |
 | Authorization: player A acts on player B | 403/404, no data leak in body |
@@ -120,7 +104,8 @@ export const options = {
 export default function () {
   const r = http.post(`${__ENV.BASE}/v1/players/${__VU}-${__ITER}/daily-bonus/claim`, null,
     { tags: { name: 'claim' } });
-  check(r, { 'ok or conflict': (x) => x.status === 200 || x.status === 409 });
+  check(r, { 'ok or already claimed': (x) => x.status === 200 ||
+    (x.status < 500 && x.json('code') === 'bonus.already_claimed') });
 }
 ```
 NBomber equivalent: `Scenario.Create("claim", async ctx => { ...; return Response.Ok(); })

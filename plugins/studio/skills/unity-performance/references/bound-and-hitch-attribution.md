@@ -10,6 +10,8 @@ Silicon) by the source project; re-measure on your target (verify: Windows/DX12,
 | Main thread long; render thread waits in `Gfx.WaitForGfxCommandsFromMainThread` | main thread | scripts, physics, animation, UI rebuild markers |
 | Main short, render thread long, many SetPass, GPU starved | render thread (submission) | SRP Batcher compatibility, GRD, fewer cameras (routing table in platform-il2cpp-mobile-web.md) |
 | Main waits in `Gfx.WaitForPresentOnGfxThread`; Display Stats "CPU Present Wait" high | GPU | native GPU timing, then pixel-bound test |
+| Main waits in `WaitForJobGroupID` | worker threads / sync points | job sizes, schedule early and complete late, Burst (burst-jobs-collections.md) |
+| Main idles in `WaitForTargetFPS` | within budget | nothing to fix on this row; check thermals over time |
 | Frame time flat, one frame huge | hitch | attribution table below |
 - GPU timing needs a native tool: PIX, Nsight, RenderDoc (Windows/Android), Xcode GPU capture /
   Metal System Trace (Apple). The Frame Debugger shows structure, never timings.

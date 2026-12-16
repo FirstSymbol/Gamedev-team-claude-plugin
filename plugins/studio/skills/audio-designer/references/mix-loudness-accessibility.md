@@ -1,8 +1,21 @@
-# Final mix: loudness sessions, dynamic range presets, audio accessibility
-Read when: measuring a build's mix, specifying dynamic range presets, or writing the caption and
-visual-indicator list. Targets (LUFS, true peak, LRA per platform) → `studio:art-director`
-(audio-direction, Mixing and loudness); subtitle/caption UI, sizes and settings screens →
-`studio:ux-ui-designer` (accessibility); mastering chain code → unity-developer.
+# Final mix: loudness targets and sessions, dynamic range presets, audio accessibility
+Read when: setting loudness targets, measuring a build's mix, specifying dynamic range presets, or
+writing the caption and visual-indicator list. audio-designer owns the targets (references/audio-direction.md);
+subtitle/caption UI, sizes and settings screens → `studio:ux-ui-designer` (accessibility); mastering
+chain code → unity-developer.
+
+## Loudness targets (audio-designer sets them in the audio bible §6)
+| Target | Value | Source |
+|---|---|---|
+| Console/PC integrated (home) | -24 LUFS ±2 LU | ASWG-R001 HOME (Flux R001 preset docs; GANG IESD); Sony's 2012 guidance was -23 |
+| Mobile/handheld integrated | -18 LUFS ±2 LU (some guides -16) | ASWG-R001 PORTABLE; Sony 2012 handheld -18 |
+| True peak max | -1 dBTP | same |
+| Loudness range (LRA) | ≤ 20 LU console, narrower on mobile | Sony PS4-era advice as reported by Audiokinetic (verify) |
+- PC has no standard: use the home row unless the project decides otherwise (record it in the bible).
+- Mix order: dialogue (or the core-mechanic sound) is the anchor; music ducks under VO; SFX priority by
+  gameplay importance (references/unity-mixer-spatial.md, ducking values).
+- Phone speakers reproduce little low bass (roughly below ~300 Hz, device-dependent; verify): give key
+  low sounds mid/high harmonics.
 
 ## Mix process across production (not only at the end)
 | Phase | Do | Why / evidence |
@@ -30,16 +43,13 @@ visual-indicator list. Targets (LUFS, true peak, LRA per platform) → `studio:a
 ## Loudness session (per platform output)
 1. Build, not editor; output mode as shipped (stereo speakers, headphones, 5.1 if supported);
    default settings and each dynamic range preset.
-2. Capture ≥ 30 min of representative play per art-director: a cross-section of the whole title
+2. Capture ≥ 30 min of representative play: a cross-section of the whole title
    (explore, peak combat, menu, cutscene), never one isolated level (Sony guidance, 2012).
 3. Measure per ITU-R BS.1770 / EBU R 128: LUFS-I, LRA, max short-term, max momentary, true peak; per
    segment and whole session; scalars only into `.team/reports/audio/loudness-<platform>-<iter>.md`.
    Capture the digital output (HDMI de-embedder or in-app capture); AV receivers may not pass 1:1 level.
-4. Compare with targets (art-director table). Platform references: Sony 2012 guidance -23 LUFS home /
-   -18 LUFS handheld, ±2 LU; later ASWG-R001: -24 ±2 LUFS home, -18 ±2 portable (Flux R001 preset
-   docs; GANG IESD also -24 for console); -1 dBTP;
-   LRA ≤ 20 LU (Sony's PS4-era advice as reported by Audiokinetic; verify). EBU R 128's -23 LUFS ±0.5 LU is
-   a broadcast target - use its method, not its tolerance.
+4. Compare with the targets table above. EBU R 128's -23 LUFS ±0.5 LU is a broadcast target - use its
+   method, not its tolerance.
 5. Cutscenes and menus within ±2 LU of gameplay integrated (proposal); no stinger above the momentary
    ceiling set for combat.
 - Check fold-downs: mono sum (wide stereo beds can cancel), phone speaker (no low bass: key low sounds
@@ -88,14 +98,15 @@ visual-indicator list. Targets (LUFS, true peak, LRA per platform) → `studio:a
 - Comfort: toggles for tinnitus/ringing effects and very loud jump-scare stingers (sound-design.md).
 
 ## Sources
-- https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/104 (subtitles and captions, 2026 revision)
-- https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/105 (separate volumes, mono, spatial, pause)
+- https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-104-subtitles-captions (XAG 104; learn.microsoft.com copy archived, as of 2026-12)
+- https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-105-audio-accessibility (XAG 105: separate volumes, mono, spatial, pause; as of 2026-12)
 - https://gameaccessibilityguidelines.com/ensure-no-essential-information-is-conveyed-by-sounds-alone/ (mute test)
 - https://www.itu.int/rec/R-REC-BS.1770 (loudness and true-peak measurement)
 - https://www.gamedeveloper.com/audio/the-game-audio-mixing-revolution (Bridgett 2009: Scarface, LBP, Fable II, Prototype mixes)
 - https://gamedeveloper.com/audio/notes-from-the-mix-i-prototype-2-i- (Bridgett 2012: ducking tiers, context loudness, panning)
 - https://designingsound.org/2012/07/30/video-games-and-loudness-standards-interview-with-sonys-garry-taylor/ (Sony 2012 targets, 30 min)
 - https://gameaudiolearning.com/knowledgebase/how-to-mix-and-qa-test-your-game (anchor, pillars, mix phases)
+- https://audiokinetic.com/en/mastering-a-game-with-wwise-part1 (Sony -24 LUFS, LRA advice)
 - https://audiokinetic.com/en/mastering-a-game-with-wwise-part2 (Night Mode presets; verify, blocked to fetch)
 - https://www.pcgamer.com/games/third-person-shooter/if-you-ever-feel-like-youd-have-won-a-fight-in-arc-raiders-if-you-actually-heard-the-player-sneaking-up-on-you-then-you-need-to-turn-this-setting-on-right-away (Arc Raiders Night Mode; body via search summary 2026-11-15)
 - https://www.corsair.com/us/cf/explorer/gamer/gaming-pcs/best-settings-for-arc-raiders/ (Night Mode: duller explosions, louder footsteps)

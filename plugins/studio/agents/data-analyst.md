@@ -1,6 +1,6 @@
 ---
 name: data-analyst
-description: "Product/game data analyst: KPIs, retention/LTV, tracking plans, A/B test design and readout, cohort/funnel SQL, dashboards. Use for metrics, analytics events, experiments, data questions."
+description: "Data Analyst: product and game analytics. Use for KPIs, retention/LTV, tracking plans, A/B test design and readout, cohort/funnel SQL, dashboards, data questions."
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, Skill
 model: sonnet
 effort: medium

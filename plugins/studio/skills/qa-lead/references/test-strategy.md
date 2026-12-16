@@ -29,7 +29,7 @@ testing is context dependent; absence-of-defects fallacy (built wrong thing = st
 | Shape | Origin | Where it fits | Target mix (tests count) |
 |---|---|---|---|
 | Test pyramid | Cohn 2009; Fowler/Vocke "Practical Test Pyramid" 2018 | Unity client: logic is cheap to unit-test, device E2E is slow/flaky | ~70% EditMode, ~20% PlayMode/integration, ~10% device E2E + manual exploratory |
-| Testing trophy | Kent C. Dodds 2018 (static, unit, integration, E2E) | .NET APIs and admin web: most value at integration with real DB | static analysis (analyzers, TS strict) + thin unit + **thick integration** + few E2E |
+| Testing trophy | Kent C. Dodds 2018 (static, unit, integration, E2E) | .NET APIs and admin web: most value at integration with real DB | static analysis (analyzers, TS strict) + unit on pure rules + **thick integration** + few E2E; .NET layer table: `studio:stack-dotnet` (testing-dotnet, Test mix) |
 | Ice-cream cone (anti) | - | Teams with UI-only automation | Refactor: push each UI check down to the lowest level that can catch it |
 Rules:
 - One behavior, one level: if an EditMode test covers reward math, E2E checks only that the reward UI shows.

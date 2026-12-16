@@ -15,6 +15,8 @@
 | Licensing | work-for-hire/assignment, fonts, stock, AI use allowed? |
 
 ## Naming conventions (default; adopt project's if one exists)
+- art-director owns this RULE (`naming.md`); technical-artist owns the import/naming validators that
+  enforce it and reports violations; a rule change goes to technical-artist before it applies.
 - Pattern: `<Prefix>_<Category>_<Name>_<Variant>_<Suffix>` - ASCII, PascalCase parts, no
   spaces, no Cyrillic, no dates/"final_v2" in names (VCS handles versions).
 | Prefix | Type | Suffix examples |
@@ -77,9 +79,27 @@
 | 3D | .blend/.ma + Substance files | FBX (+ textures PNG/TGA) |
 | Animation 2D | Spine project | .skel + .atlas + PNG |
 | Fonts | licensed TTF/OTF | TMP SDF font asset generated in Unity |
-| Audio | WAV 48 kHz/24-bit masters | WAV into engine; engine compresses (see audio-direction.md) |
+| Audio | WAV 48 kHz/24-bit masters | WAV into engine; presets → `studio:audio-designer` (unity-mixer-spatial) |
 - Handoff package: files named per convention + `README` line per asset (purpose, spec,
-  pivot, frame rate, loop points) + license note. technical-artist owns import presets.
+  pivot, frame rate, loop points) + license note. technical-artist owns import presets
+  (audio preset values come from audio-designer).
+
+## Kit brief (`.team/specs/art/kit-brief-<family>.md`, one per modular kit family)
+Write it before any kit piece is modelled; environment-designer and level-designer build on it, and
+technical-artist signs budgets/texel and turns grid/pivot/naming into pipeline constants + validators.
+| Field | Decide and write |
+|---|---|
+| Purpose + family | room types it covers, style-guide section, golden reference piece |
+| Grid | cell size, floor/storey height, wall/slab thickness inside the footprint, sub-grid multiples |
+| Pivots + footprint | pivot point (e.g. footprint corner on the floor), axes, allowed rotations |
+| Sockets + clearances | door/window classes with clear openings, tolerance, head clearance (player metrics from level-designer) |
+| Trims + materials | material slots per piece (e.g. tiling + trim sheet), trim sheet layout, vertex-colour channel meaning |
+| Texel | density and tolerance (technical-artist signs) |
+| Naming | `<Prefix>_<Kit>_<Piece>_<Variant>` per the naming rule above; marker names |
+| Piece list | first pieces, reuse count planned per piece (new piece only if reused ≥ 3 times) |
+| Acceptance | snap/seam stress test (loops, gaps, stacking, 90° rotations), budget, readability |
+- Example values and the stress test → `studio:environment-designer` (modular-kit); kit practice:
+  Burgess, GDC 2013 (Skyrim modular kits).
 
 ## Outsourcing management
 - Before RFP: art bible, style target, asset list with complexity tiers (S/M/L) and counts,
@@ -103,3 +123,4 @@
 - Unity Manual, Importing models / FBX https://docs.unity3d.com/Manual/ImportingModelFiles.html
 - Spine runtimes documentation (Esoteric Software) https://esotericsoftware.com/spine-unity
 - Unity e-book "2D game art, animation, and lighting for artists" https://unity.com/resources/2d-game-art-animation-lighting-for-artists-ebook
+- Joel Burgess, "Skyrim's Modular Approach to Level Design" (GDC 2013) https://www.slideshare.net/JoelBurgess/gdc2013-kit-buildingfinal

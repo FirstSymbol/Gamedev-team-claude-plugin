@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Test for design_sketch.py (exit 0 = pass). Needs host python with numpy+cv2+PIL+scipy and the v4 ref masks on D:.
+"""Test for design_sketch.py (exit 0 = pass). Needs host python with numpy+cv2+PIL+scipy.
+The IoU check needs the turnaround masks in $STUDIO_DESIGN_REFS (cls_front/cls_side_l/cls_back.npy); absent -> that check is skipped.
+Scratch: $DESIGN_SKETCH_TEST_OUT, else $STUDIO_SCRATCH/design_sketch_test, else the OS temp dir.
 
-Checks: (1) porcelain android spec -> sheet < 30 s, IoU >= 0.85 on front/side/back vs the v4 turnaround masks;
+Checks: (1) example spec -> sheet < 30 s, IoU >= 0.85 on front/side/back vs the turnaround masks (when present);
 (2) planted collision at the knee (bump on the thigh behind the knee) is found, the clean knee spec passes;
 (3) a deliberately thin spec yields GAPS with >= 2 options each; (4) 6-variant sheet < 120 s and the PNG exists.
 Run:  python tests/blender/test_design_sketch.py
@@ -16,7 +18,9 @@ import time
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SCRIPT = os.path.join(ROOT, 'plugins', 'studio', 'skills', 'blender-mcp', 'scripts', 'design_sketch.py')
 EXAMPLE = os.path.join(os.path.dirname(SCRIPT), 'examples', 'design_porcelain_android.json')
-OUT = os.environ.get('DESIGN_SKETCH_TEST_OUT', 'D:/claude-temp/design_sketch/test')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _testpaths as tp  # noqa: E402
+OUT = os.environ.get('DESIGN_SKETCH_TEST_OUT') or tp.scratch('design_sketch_test')
 FAILS = []
 
 
@@ -46,8 +50,11 @@ base = json.load(open(EXAMPLE))
 # 1. porcelain android: time + IoU
 r, dt = run(base, 'porcelain')
 check(dt < 30, 'one blueprint sheet %.1f s < 30 s' % dt)
-for v in ('front', 'side', 'back'):
-    check(r.get('iou', {}).get(v, 0) >= 0.85, 'IoU %s %.3f >= 0.85' % (v, r.get('iou', {}).get(v, 0)))
+if r.get('refs_missing'):
+    print('SKIP IoU vs turnaround masks (set STUDIO_DESIGN_REFS): missing %d mask(s)' % len(r['refs_missing']))
+else:
+    for v in ('front', 'side', 'back'):
+        check(r.get('iou', {}).get(v, 0) >= 0.85, 'IoU %s %.3f >= 0.85' % (v, r.get('iou', {}).get(v, 0)))
 check(os.path.exists(os.path.join(OUT, 'porcelain', 'blueprint.png')), 'blueprint.png written')
 
 # 2. planted collision at the knee: minimal knee-only spec, short shin so the clean spec is clear

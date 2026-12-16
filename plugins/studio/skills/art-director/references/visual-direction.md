@@ -11,7 +11,8 @@
 7. **Materials & texture**: surface vocabulary (painted, PBR stylized), detail density, edge wear.
 8. **Line & edge**: outlines yes/no, weight by distance, hard vs soft edge rules.
 9. **UI art style**: frames, buttons, icon style (fill/outline, perspective, light direction), fonts.
-10. **VFX style**: shape (sharp/soft), palette subset, timing feel - with technical-artist.
+10. **VFX style**: shape (sharp/soft), palette subset, timing feel - with technical-artist; flashes
+    ≤ 3 per second, no saturated-red full-screen flashes, a reduce-motion variant (WCAG 2.3.1).
 11. **Camera & composition**: FOV, framing rules, safe zones for UI.
 12. **References**: boards described in words + source links; mark "inspiration only".
 13. **Do/Don't gallery** and **review checklist**.
@@ -33,14 +34,23 @@ Keep it ≤ 20 pages; every rule testable on a screenshot.
 - Saturation hierarchy: gameplay-critical > interactive > background. Backgrounds lower
   saturation and contrast to free the foreground.
 - Color script: strip of thumbnails per level/feature/session state showing mood progression.
-- Colorblind: test deuteranopia/protanopia/tritanopia sims; pair hue with shape/pattern (see
-  ux-ui-designer references/accessibility.md for palette).
+- Colorblind: test deuteranopia/protanopia/tritanopia sims; pair hue with shape/pattern (palette and
+  CVD rules → `studio:ux-ui-designer` (accessibility)).
 - UI over art: text plates or outlines; contrast 4.5:1 for text (WCAG-derived target).
+- Measured values (contrast, dE00, px, IoU): you have no shell - request them from technical-artist or
+  qa-engineer and cite `measured-by`; a value you judged by eye is written `estimate`.
 
 ## Lighting mood
 - Define key/fill/rim per mood (e.g. "victory: warm key 3200 K-ish, high key, soft shadows").
 - Lighting supports focal hierarchy; brightest value near gameplay focus, not at frame edges.
 - Mobile: fake lighting in textures/vertex color when real-time budget is low (technical-artist).
+
+## Look-dev parity (what a look is approved on)
+- Approve color, value and lighting only from engine captures at the target camera, resolution and
+  platform tier, or from a look-dev scene that uses the project's URP tonemapper and exposure.
+- Blender `look` renders (AgX or Standard view transform) and Figma frames judge form, silhouette and
+  layout only; their color and value differ from the engine's tonemapped output.
+- Tonemapper choice and exposure → `studio:technical-artist` (lighting-tiers).
 
 ## Direction workflow (detail of SKILL.md Procedure)
 - Frame: pillars, audience, platform(s), camera/view, target devices, budget (in-house vs
@@ -48,7 +58,7 @@ Keep it ≤ 20 pages; every rule testable on a screenshot.
 - Research: competitor/theme teardown (what reads, what is cliché); 3-5 reference directions
   described in words + links; flag IP look-alike risks.
 - Direction doc: pillars (3 words, each with its meaning), shape language, palette + value rules,
-  lighting mood, UI art style, audio mood.
+  lighting mood, UI art style; mood words for audio-designer's bible (`studio:audio-designer`).
 - Prove it: brief one style-target piece (key art or one finished screen/level slice) before
   mass production; review it against pillars and readability at gameplay size.
 - Briefs: one per asset or family: purpose, context, references, constraints, acceptance
@@ -92,6 +102,8 @@ Keep it ≤ 20 pages; every rule testable on a screenshot.
 - Escalation sequence: line win flash → rollup counter → tier banner upgrade (Big → Mega) as
   value crosses thresholds → collect.
 - Durations: small wins ≤ 1-1.5 s; tier celebrations ≤ ~6-8 s; tap to fast-forward/skip.
+- Photosensitivity: line-win flashes, coin showers and banner strobes ≤ 3 flashes per second (WCAG
+  2.3.1); no saturated-red full-screen flashes; reduce-motion variant without flashing.
 - Regulatory: UKGC RTS 14F (from 2021-10-31) forbids celebrating returns ≤ stake in online
   slots; real-money products in other markets: check (studio:domain-igaming, compliance-advisor).
   Social casino: apply the same rule by default.
@@ -120,3 +132,4 @@ Keep it ≤ 20 pages; every rule testable on a screenshot.
 - UK Gambling Commission, online slots game design changes (announced 2021-02, in force 2021-10-31) https://www.gamblingcommission.gov.uk/
 - SBC News, "UKGC bans online slots autoplay and quickspin features" (2021-02-02) https://sbcnews.co.uk/europe/uk/2021/02/02/ukgc-bans-online-slots-autoplay-and-quickspin-features/
 - CMS, "Gambling White Paper Consultations: Remote Game Design" https://cms.law/en/gbr/legal-updates/gambling-white-paper-consultations-remote-game-design
+- WCAG 2.2, SC 2.3.1 Three Flashes or Below Threshold https://www.w3.org/TR/WCAG22/#three-flashes-or-below-threshold

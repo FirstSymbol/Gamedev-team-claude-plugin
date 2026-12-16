@@ -105,7 +105,7 @@ Problem: `SaveChanges()` then `Publish()` — crash between them loses the event
 ## Idempotency patterns
 | Level | Technique |
 |---|---|
-| HTTP command | `Idempotency-Key` header (client UUID per user action); store key + request hash + response; replay same response; 409/422 if same key different body |
+| HTTP command | `Idempotency-Key` header (client UUID per user action); store key + request hash + response; replay same response; 400 key missing, 409 still in progress, 422 same key different body (see `studio:dotnet-backend-developer` api-design-and-errors) |
 | DB | unique constraint on natural key (`(provider, transaction_id)`, `(player_id, reward_day)`) — the final guard |
 | Consumer | inbox table keyed by `messageId` |
 | State machine | transition only from expected state: `UPDATE ... WHERE state = 'Pending'` |

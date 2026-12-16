@@ -18,10 +18,10 @@ Use: pick the type by the KPI you need to move, then copy its levers into the ev
 | Type | Mechanic | Duration | Key levers | Pitfalls |
 |---|---|---|---|---|
 | Login calendar | reward per login day (7/28-day) | rolling | day-7/28 jackpot, missed-day handling | pure entitlement, no gameplay; no inflation control |
-| Streak | consecutive-day counter, escalating rewards | open-ended | streak freeze/repair (sink or IAP), milestone days | losing a long streak churns players - offer repair |
+| Streak | consecutive-day counter, escalating rewards | open-ended | earned/free freezes (banked from play), grace day, milestone days | losing a long streak churns players; paid repair sells relief from a loss the game imposes - see rules |
 | Daily/weekly quests | task list → points → chest | 24 h / 7 d | task mix (play/spend/social), reroll | tasks forcing spend or ads feel coercive |
 | Points / milestone LTE | earn points from core play → milestone track | 2-7 d | point sources, milestone curve, grand prize | curve tuned to whales only → most quit at 20% |
-| Tournament / leaderboard | ranked score vs bracket | 1-7 d | bracket size (often 30-100), matchmaking by skill/spend, tiered prizes | unmatched brackets → payers crush everyone; bots/cheats |
+| Tournament / leaderboard | ranked score vs bracket | 1-7 d | bracket size (often 30-100), matchmaking by skill/progression (never by spend), tiered prizes | unmatched brackets → payers crush everyone; bots/cheats |
 | League / ladder | promote/relegate weekly | weekly | tier count, promote %, demotion protection | top tiers stagnate - reset seasonally |
 | Season / battle pass | free + premium tracks of rewards via XP | ~28-60 d | price point, track length, premium-track value ratio, catch-up XP, pass skip tiers | unfinishable pass → refunds/anger; FOMO overload |
 | Mini-pass / event pass | small pass bound to one event | 3-14 d | cheaper price, event-specific rewards | pass fatigue when stacked with main pass |
@@ -48,7 +48,12 @@ Use: pick the type by the KPI you need to move, then copy its levers into the ev
   reach first meaningful reward, 10-20% grand prize for non-payers - tune per game).
 - Overlap: at most one "headline" competitive event at a time; stacking passes and milestone
   events must share point sources consciously (see `studio:liveops-manager` (event-calendar)).
-- Fairness: matchmake tournaments by skill/progression; separate brackets for new players.
+- Fairness: matchmake tournaments by skill/progression only, never by spend; separate brackets
+  for new players. Paid power must not decide brackets (ante pattern; EU DFA proposal Art. 16
+  bans pay-to-win for minors - `studio:economy-monetization-designer` (ethical-monetization)).
+- Streaks: freezes earned or free by default; paid repair only after the economy ethics review,
+  never for minors or unknown age (reward removal / playing-by-appointment red flags; the DFA
+  proposal names games "penalising the consumer if they do not engage" as addictive design).
 - Transparency: odds disclosed for randomized rewards (Apple App Review 3.1.1, Google Play
   policy); show exact price and contents on every offer; no fake countdowns.
 - Server-authoritative progress and rewards (see `live-service-architecture.md`).
@@ -77,3 +82,4 @@ Use: pick the type by the KPI you need to move, then copy its levers into the ev
 - Apple App Review Guidelines (3.1.1 loot box odds): https://developer.apple.com/app-store/review/guidelines/
 - Apple In-App Events (event badges, limits): https://developer.apple.com/app-store/in-app-events/
 - Google Play promotional content (LiveOps): https://play.google.com/console/about/programs/liveopsbeta/
+- European Commission, Digital Fairness Act proposal COM(2026) 1100, 2026-11-11 (Art. 15-17, recital on games penalising non-engagement): https://commission.europa.eu/document/download/0575d59f-554f-4a9e-b54b-e6b717175809_en?filename=Proposal+for+a+Digital+Fairness+Act_0.pdf

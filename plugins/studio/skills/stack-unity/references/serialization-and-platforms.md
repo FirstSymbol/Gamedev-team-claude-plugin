@@ -36,7 +36,7 @@
 | Newtonsoft (`com.unity.nuget.newtonsoft-json` 3.2.x) | full-featured, dictionaries, converters | reflection: needs `link.xml`/`[Preserve]`; `AotHelper.EnsureList<T>()` for generics; allocations |
 | MessagePack-CSharp / MemoryPack | fast binary, source generators (AOT-safe) | schema/versioning discipline; extra package |
 | Protobuf / FlatBuffers | cross-language contracts with backend | codegen step; see dotnet-backend contracts |
-| `System.Text.Json` | shared with .NET backend | not shipped in Unity (bring NuGet DLLs); prefer source-gen (AOT-safe) under IL2CPP - test reflection mode on a device build |
+| `System.Text.Json` | shared with .NET backend | ≤ 6.4 not shipped (bring NuGet DLLs); 6.5+ shipped by Unity (remove your copies); prefer source-gen (AOT-safe) under IL2CPP - test reflection mode on a device build |
 - Save data: versioned DTOs (`int version` + migrations), never serialize MonoBehaviours;
   write temp + atomic replace in `Application.persistentDataPath`.
 - `BinaryFormatter`: banned (security, obsolete in .NET).
@@ -73,7 +73,10 @@
 
 ## Platform defines & conditional code
 - Common: `UNITY_EDITOR`, `UNITY_ANDROID`, `UNITY_IOS`, `UNITY_WEBGL`, `UNITY_STANDALONE_WIN/OSX/LINUX`,
-  `UNITY_SERVER`, `DEVELOPMENT_BUILD`, `ENABLE_IL2CPP`, `ENABLE_MONO`, version `UNITY_6000_3_OR_NEWER`.
+  `UNITY_SERVER`, `ENABLE_IL2CPP`, `ENABLE_MONO`, version `UNITY_6000_3_OR_NEWER`.
+- Debug-only code: `DEVELOPMENT_BUILD` up to 6.5; from 6.6 it is deprecated (UAC0009) →
+  `UNITY_ENABLE_CHECKS`, `UNITY_INCLUDE_INSTRUMENTATION` or runtime `Debug.isDebugBuild`
+  (table: version-gates.md). `UNITY_64` → runtime `IntPtr.Size`.
 - Prefer asmdef Include/Exclude Platforms + Define Constraints over large `#if` blocks;
   asmdef Version Defines (`PACKAGE_X_PRESENT` when a package version exists) for optional deps.
 - Platform services behind interfaces (`IStoreService`, `IHaptics`) with per-platform implementations
@@ -83,11 +86,11 @@
 ## Platform specifics (2026)
 ### Android
 - Google Play: new apps/updates must target API 36 (Android 16) from 2026-08-31 (existing apps
-  ≥ API 35 to stay visible). Unity 6.3 minimum API 25. Ship AAB; ARM64 required.
+  ≥ API 35 to stay visible). Unity minimum API: 25 on 6.3, 26 from 6.5. Ship AAB; ARM64 required.
 - 16 KB memory page size support required by Play for Android 15+ targets; Unity 6 engine is
   compatible - audit every native plugin `.so` (check Play Console / APK Analyzer alignment warnings per build).
 - Vulkan is the default graphics API for new projects; keep GLES3 fallback or use the
-  Vulkan Device Filtering Asset (6.3) for bad drivers.
+  Vulkan Device Filtering Asset (6.3) for bad drivers. 6.6+: GLES 3.1 minimum (ES 3.0-only devices drop).
 - Gradle 9.1 / AGP 9.0 in 6.3; custom Gradle templates break on upgrades - diff them on every editor bump.
 - Big content: Play Asset Delivery (install-time/fast-follow/on-demand packs) or Addressables remote.
 - Frame pacing: enable Optimized Frame Pacing; set `Application.targetFrameRate` explicitly (default 30 on mobile).
@@ -125,6 +128,8 @@
 
 ## Sources
 - Unity Manual: Script serialization rules https://docs.unity3d.com/Manual/script-serialization-rules.html
+- Unity Manual: Upgrade to Unity 6.6 (DEVELOPMENT_BUILD deprecation, GLES 3.1) https://docs.unity.com/en-us/engine/6000.7/manual/upgrade-guides/upgrade-guide-unity66
+- Unity Manual: Upgrade to Unity 6.5 (Android API 26, BCL System.Text.Json) https://docs.unity.com/en-us/engine/6000.5/manual/upgrade-guides/upgrade-guide-unity65
 - Unity Manual 6.6: Dictionary serialization https://docs.unity3d.com/Manual/script-serialization-dictionaries.html
 - Scripting API: SerializeReference https://docs.unity3d.com/ScriptReference/SerializeReference.html
 - Unity Manual: Configure managed code stripping https://docs.unity3d.com/Manual/managed-code-stripping-configure.html

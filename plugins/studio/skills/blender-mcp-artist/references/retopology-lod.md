@@ -54,8 +54,8 @@ deformation-friendly topology. Treat any auto result on a rigged mesh as a draft
   centre line. Each ring-count reduction costs ~4 poles: give counts as ranges, not exact targets.
   Studio meshes: 99.9 % quads, 0-4 valence-6+ poles (each justified), poles ~2 % head / ~5 % body.
 - Loops close on themselves; a spiral around eyes or lips = rebuild.
-- Process hygiene (G-429): every QuadriFlow/`loop_retopo` try is its own process under `timeout 180`
-  (a good run ~40 s), one voxel per run, log to a file, absolute output paths; after 2 hangs on one
+- Process hygiene (G-429): every QuadriFlow/`loop_retopo` try is its own process under
+  `run_in_blender.py --timeout 180` (kills the process tree; a good run ~40 s), one voxel per run, log to a file, absolute output paths; after 2 hangs on one
   High stop sweeping and report. Never scale a head x10 for QuadriFlow.
 - Eye/feature rings (G-431): cap the ring count by the inner radius, close the centre with a quad
   patch (aspect <= 3); after any ring-layout change compare the feature's relief with the previous

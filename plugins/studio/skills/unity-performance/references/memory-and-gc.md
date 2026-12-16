@@ -73,7 +73,7 @@ Per-frame allocation fixes (LINQ, closures, boxing, pools): `studio:unity-develo
 - Web: wasm heap (Maximum Memory Size, growth settings) and browser tab limits - mobile Safari
   is the tightest; GC runs only between frames on Web (see `studio:stack-unity`
   serialization-and-platforms for Web build settings) (verify current GC/Web behavior in docs).
-- uGUI: keep each Graphic's mesh below 65,000 vertices (unity-ui-developer hard rule; above it
+- uGUI: keep each Graphic's mesh below 65,000 vertices (unity-ui-developer ui-implementation; above it
   canvas batching exhausted system memory).
 
 ## Memory checks per release

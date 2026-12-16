@@ -28,6 +28,8 @@ builder.Services.AddDbContextPool<GameDb>(o => o
    batches → switch reads → drop old in a later release. Renames are drop+add for old app versions.
 5. Large tables: create indexes `CONCURRENTLY` (raw SQL in migration, outside transaction on PostgreSQL); set `lock_timeout`.
 6. CI check: `dotnet ef migrations has-pending-model-changes` (EF 8+) fails the build on forgotten migrations.
+7. Enum members persisted as strings (columns, JSON documents) are never removed: keep them `[Obsolete]`
+   or migrate stored data first; a test reads an old stored value (removal = `FormatException` on read). (G-208)
 
 ## Query performance checklist
 | Problem | Fix |

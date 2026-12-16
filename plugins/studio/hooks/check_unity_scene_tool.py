@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PostToolUse feedback for Write/Edit/MultiEdit of *.cs (lesson G-107). Stdlib only, fail-open.
+"""PostToolUse feedback for Write/Edit of *.cs (lesson G-107). Stdlib only, fail-open.
 
 If the file opens/creates scenes via EditorSceneManager and has a [MenuItem] but never calls
 SaveCurrentModifiedScenesIfUserWantsTo, tell Claude (non-blocking, additionalContext).
@@ -39,7 +39,7 @@ def analyze(text):
 def decide(payload):
     if os.environ.get("STUDIO_GUARD", "").lower() == "off":
         return None
-    if payload.get("tool_name") not in ("Write", "Edit", "MultiEdit"):
+    if payload.get("tool_name") not in ("Write", "Edit"):
         return None
     path = (payload.get("tool_input") or {}).get("file_path")
     if not isinstance(path, str) or not path.lower().endswith(".cs"):

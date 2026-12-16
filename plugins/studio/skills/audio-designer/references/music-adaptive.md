@@ -17,7 +17,13 @@ Read when: writing `music-plan.md`, a music recipe, or the scheduling needs for 
 | Ducking | music ducks under speech (e.g. -4 dB) and player shots (e.g. -3 dB, 250 ms) |
 | Exit | fade to silence over N bars, then ambience returns |
 
-## Choosing the technique (technique definitions → art-director audio-direction)
+## Choosing the technique
+- Vertical layering = fade stems by a parameter; horizontal re-sequencing = switch segments at bar/beat
+  points; stingers = short one-shots synced to the beat; transitions = bridge segments or tails, no hard cuts.
+- Parameters (`intensity` 0-1, `state` menu/explore/combat/bonus, `streak`) and the values that trigger
+  each change are written in the audio bible §4 (references/audio-direction.md).
+- Loop points on bar lines, delivered with tails; menu loops 1.5-3 min to delay fatigue (heuristic);
+  slots: base-game loop short and unobtrusive, bonus music distinct.
 | Need | Use | Why |
 |---|---|---|
 | Fast intensity changes inside one state | vertical layering | adding layers to one cue is less jarring than switching cues |

@@ -124,7 +124,7 @@ review of the hand rig.
 
 ## Running the agent (REAL RUNS COST MONEY)
 ```
-set BLENDER_EXE=D:/General/Launchers/steamapps/common/Blender/blender.exe
+set BLENDER_EXE=<path to blender.exe>   # optional: run_in_blender.py auto-detects common installs
 python run_rig_bench.py --dry-run            # prepare workdir, print the command, no agent run
 python run_rig_bench.py --runs 1 --model sonnet --max-budget-usd 4
 ```

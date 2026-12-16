@@ -17,6 +17,8 @@
 | **nit** | optional polish, taste | wording, ordering, tiny simplifications | yes; author decides |
 | **question** | need info to judge | "Is this endpoint reachable by players?" | depends on answer |
 | **praise** | good pattern worth repeating | clean idempotency handling | — |
+- Cross-role mapping (review blocker/major/minor/nit ↔ lesson S1-S3 ↔ QA S1-S4): `studio:team-protocol`
+  (Severity map). A QA "S3 Major" is not a review "major".
 - Severity is about impact × likelihood, not effort to fix. When unsure between two levels, pick the higher only if you can name the failure scenario.
 - Cap nits at 5 per review; formatter/analyzer-enforceable style is never a comment (suggest the rule instead).
 

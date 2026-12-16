@@ -6,8 +6,11 @@ Read when: before a live push, an FBX export, or reporting any visual result.
   plus a shared library (`<blender-tools>/<lib>/`: geometry, kit, sdf, uv, materials, lod, validate, export).
 - Headless run: `blender -b --factory-startup --python-exit-code 1 --python <script> -- [--out DIR]
   [--no-export] [--hash-check] [--render DIR] [--blend FILE]`. Validator fails → non-zero exit, no FBX.
-- `--factory-startup` runs load no user add-ons (no MCP) and may lack Cycles in the engine enum:
-  check the enum before promising a Cycles bake; analytic (numpy) bakes work everywhere.
+- Headless facts (measured 5.2.6 LTS, 2026-12-16): `--factory-startup` loads no user add-ons (no
+  MCP) but Cycles is enabled; the static engine enum lists only `BLENDER_EEVEE`, yet assigning
+  `"CYCLES"` or `"BLENDER_WORKBENCH"` works. So Cycles bakes/renders run headless: assign the engine
+  inside `try/except TypeError` (`env_report.py` confirms per machine). Run them with
+  `run_in_blender.py` (below-normal priority, `--timeout`), one Blender process at a time.
 - Live preview: build a scratch `.blend` headless (outside the repo or git-ignored), then append its
   collection into the live preview scene with a push script that archives the old set first.
 - QA scripts that the CHECKER runs live in the repo (`<blender-tools>/qa/`); maker numbers are hints.
@@ -66,10 +69,27 @@ FBX_PRESET = dict(axis_forward="-Z", axis_up="Y", apply_unit_scale=True, apply_s
   rigged exports (animator `unity-export.md`).
 
 ## Git rules
-- `.blend` scratch files are never committed. FBX/PNG/EXR go through Git LFS: the pattern must be in
-  `.gitattributes` before the file is added. Unity `.meta` files are created by Unity import
-  (technical-artist), never hand-written.
+- Scratch/preview `.blend` files (generator output, live push sets) are never committed. FBX/PNG/EXR
+  go through Git LFS: the pattern must be in `.gitattributes` before the file is added. Unity `.meta`
+  files are created by Unity import (technical-artist), never hand-written.
 - Commit only your paths with an explicit pathspec, Conventional Commits; never push.
+
+## Hand-authored data (brush weights, correctives, sculpt detail)
+A generator cannot recreate hand work, so the hand layer is saved as DATA the generator loads:
+- Weights: per vertex group `{group: [[vert_index, weight], ...]}` JSON/NPZ + the mesh topology hash
+  (vert/face counts + sha1 of face indices) in `<asset>/hand/`; shape keys: per-key delta NPZ + hash.
+- Sculpt detail: bake to a displacement/normal map (or a multires level exported as a mesh in LFS).
+- The generator applies the layer after building; hash mismatch = FAIL loudly, then transfer
+  (Data Transfer, nearest face interpolated) and ask the human to review, never silently.
+- Fallback when export is impractical (a finished organic sculpt): source `.blend` in Git LFS under
+  `<asset>/source/`, `git lfs lock` before editing (a .blend cannot merge), read by the generator
+  via `bpy.data.libraries.load`. Record which policy an asset uses in its brief.
+- Why: data files diff, review and rebuild deterministically; an LFS .blend only stores a state.
+
+## Fix lane: small edits of an existing asset
+Normals, one UV seam, a pivot, a material slot, a rename, a re-export: edit in the generator (or the
+hand-data file), run `qa_check.py --profile game` + the affected check, one `look`, re-export,
+return. Skip briefs, directions, sketches and review-sheet rounds; never touch other stages.
 
 ## Verify before reporting (QA-before-showing)
 1. Numbers from a script: bbox vs brief (body parts only, exclude helpers), tris per LOD vs budget,
@@ -94,5 +114,8 @@ FBX_PRESET = dict(axis_forward="-Z", axis_up="Y", apply_unit_scale=True, apply_s
 - Pack lessons G-079, G-125, G-126, G-127, G-128, G-129, G-130 (`lessons/technical-artist.md`);
   G-212, G-227 (`lessons/blender-mcp-artist.md`)
 - https://github.com/scenario-labs/skills (MIT; dcc/blender/scenario-blender-export references/engines.md, Unity 6000.3 import measurements)
+- https://docs.blender.org/manual/en/latest/modeling/modifiers/modify/data_transfer.html (weight transfer after a topology change; interpolated mappings)
+- https://github.com/git-lfs/git-lfs/wiki/File-Locking (lock binary sources that cannot merge)
+- Own headless measurement 2026-12-16, Blender 5.2.6 LTS `--factory-startup`: engine enum vs assignable engines, `addon_utils.check("cycles")`
 - https://docs.unity3d.com/6000.3/Documentation/Manual/FBXImporter-Materials.html (Extract Textures)
 - https://docs.unity3d.com/6000.0/Documentation/Manual/importing-lod-meshes.html (LOD naming)

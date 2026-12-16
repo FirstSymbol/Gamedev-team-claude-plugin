@@ -15,9 +15,10 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "plugins", "studio", "skills", "blender-mcp", "scripts")))
 import polymodel as pm  # noqa: E402
+sys.path.insert(0, HERE)
+import _testpaths as tp  # noqa: E402
 
-DEMO = os.environ.get("POLYMODEL_DEMO", "C:/Users/first/AppData/Local/Temp/claude/a1203fbd1c1adff6/"
-                      "d37f3d9d-fa23-4200-8a7c-364c08438ec3/scratchpad/polymodel_demo.png")
+DEMO = os.environ.get("POLYMODEL_DEMO") or os.path.join(tp.scratch("polymodel"), "polymodel_demo.png")
 TESTS = []
 
 

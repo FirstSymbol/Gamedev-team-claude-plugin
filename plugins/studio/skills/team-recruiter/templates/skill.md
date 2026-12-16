@@ -1,6 +1,6 @@
 ---
 name: <role>
-description: <≤ 170 chars, trigger-first: WHAT domain + WHEN to use>
+description: <Role title> playbook preloaded by the <agent-ref> agent (<3-6 domain keywords>). Main thread: delegate to that agent.
 ---
 # <Role title>
 Mission: <one line>.
@@ -14,6 +14,9 @@ Mission: <one line>.
 ## Inputs → Outputs
 - In: <what it needs, paths under .team/>
 - Out: <artifacts it writes, paths under .team/>
+
+## Read before you work
+- <task type> → references/<topic>.md
 
 ## Procedure
 1. <actionable step>
@@ -30,3 +33,4 @@ Mission: <one line>.
 
 ## References (read on demand)
 - references/<topic>.md — <when to read it>
+- references/case-<topic>.md — <opt-in: one project/owner case; its first line is `Read when: <condition>`>

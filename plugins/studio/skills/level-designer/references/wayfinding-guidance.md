@@ -1,6 +1,6 @@
 # Wayfinding, guidance and affordance language
 Read when: players get lost or miss content in tests, planning guidance for a new level or a
-non-linear space, or defining the game's affordance language. Landmarks, sightlines and gate types:
+non-linear space, defining the game's affordance language, or checking level accessibility. Landmarks, sightlines and gate types:
 references/layout-and-flow.md. Visual treatment of landmarks and light: environment-designer.
 
 ## Model
@@ -57,6 +57,20 @@ references/layout-and-flow.md. Visual treatment of landmarks and light: environm
 - Illusion of openness: near-linear critical path + optional rooms + secret shortcuts (Stout 2012).
 - Open world: a visible pull every ≤ 30 s of travel (Ghost of Tsushima weenies, 2021).
 
+## Accessibility in layout (XAG 103, 108, 109, 116, 117; Game Accessibility Guidelines)
+- Critical cues never by colour alone: pair each affordance/hazard colour with a shape, pattern
+  or icon plus a sound (XAG 103 additional cues; GAG basic). Greybox legend uses patterns too.
+- Interactables and hazards stand out by luminance contrast and silhouette, not hue (XAG 109).
+- Traversal and timing: size jumps and timing windows comfortably inside the max metrics, never
+  at the limit; leave hooks for assists (game speed, longer windows, skip after N fails) -
+  rules with game-designer (XAG 108 difficulty, 116 time limits; GAG "precise timing").
+- Navigation assist hook: an optional on-demand pointer or path to the next critical-path node,
+  fed by the level doc's node list (GAG: objective reminder, orientation aids).
+- Camera comfort: no forced camera rolls, long shakes or rapid swings in tight corridors; keep
+  the default FOV readable and allow FOV/shake options; no flashing set pieces (XAG 117, 118).
+- Puzzle levels: no solution that depends on telling colours apart; hint/skip path for stuck players.
+- Test once per milestone with a colour-blindness filter and once with assists on.
+
 ## Common mistakes
 - Over-signposting (paint, breadcrumbs, markers everywhere) - space feels like a theme park.
 - Critical info on subtle aids only; cutscene-only cues (skipped).
@@ -73,3 +87,5 @@ references/layout-and-flow.md. Visual treatment of landmarks and light: environm
 - https://gdcvault.com/play/1023849/Level-Design-in-HITMAN-Guiding (Hitman guidance, 2016)
 - https://gamedeveloper.com/design/a-taxonomy-of-weenies-the-landmarks-that-define-i-ghost-of-tsushima-i- (2021)
 - https://www.gamedeveloper.com/design/ten-principles-of-good-level-design-part-1- (Taylor 2013; part 2: same URL ending part-2-)
+- https://docs.xbox.com/build/game-principles/accessibility/xbox-accessibility-guidelines (XAG v3.2 list, checked 2026-12)
+- https://gameaccessibilityguidelines.com/full-list/ (colour, timing, FOV, objective reminders)

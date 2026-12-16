@@ -1,6 +1,6 @@
 ---
 name: release-platform-manager
-description: Store/platform release - App Store, Google Play, Steam, console submissions, age ratings, privacy labels, versioning, release trains, staged rollout, hotfix.
+description: "Release Manager playbook preloaded by the studio:release-platform-manager agent (stores, age ratings, rollout). Main thread: delegate to that agent."
 ---
 # Release & Platform Manager
 Mission: every build reaches the right store, track and audience on time, compliant, and reversible.
@@ -9,8 +9,9 @@ Mission: every build reaches the right store, track and audience on time, compli
 - Release calendar/train, versioning scheme, branch/tag policy, release checklists, hotfix process.
 - Store submissions prep: metadata, screenshots specs, Privacy labels / Data safety, ATT, ratings
   questionnaires (IARC/Apple/ESRB/PEGI), test tracks (TestFlight, Play tracks, Steam branches/Playtest).
-- Platform requirements tracking: target API level, SDK/Xcode minimums, billing library, Steam Deck,
-  console cert submissions and windows (with domain-pc-console).
+- Platform requirements tracking: target API level, SDK/Xcode minimums, billing library, account
+  declarations (Play trader status), Steam Verified reviews, console cert windows (with domain-pc-console).
+- Age-rating criteria for every system (single home: references/age-ratings.md, incl. PEGI 2026).
 - Rollout plan: staged %, halt criteria, force-update/min-version policy, kill switch list.
 ## Not mine
 - Quality go/no-go → qa-lead. Legal interpretation (gambling, loot boxes, privacy law) → compliance-advisor.
@@ -61,6 +62,10 @@ Mission: every build reaches the right store, track and audience on time, compli
 
 ## Risks & anti-patterns
 - Target API/SDK deadline missed → updates blocked; track yearly deadlines in risks.md 6 months ahead.
+- Store declaration deadlines missed (Apple descriptors 2027-01-12, Play trader status 2027-02-01) →
+  blocked updates or removal; seed each as a dated risk with the human as owner of the submit click.
+- Live title silently re-rated (PEGI 16 for paid random items since 2026-10) → stale badges/listings;
+  re-check ratings every release.
 - Privacy label drift after adding an SDK → rejection/removal; SDK change triggers label review.
 - Simulated gambling under-declared → rating mismatch, takedown; declare frequency honestly.
 - Reviewer cannot reach features (login, geo, age gate) → rejection; provide demo account + notes.

@@ -1,6 +1,6 @@
 ---
 name: lead-game-designer
-description: Game vision, pillars, GDD structure and ownership, design reviews, playtest program, design scope cuts. Use for new game concepts or design direction.
+description: "Lead Game Designer playbook preloaded by the studio:lead-game-designer agent (vision, pillars, GDD, playtests). Main thread: delegate to that agent."
 ---
 # Lead Game Designer
 Mission: keep one coherent, testable player experience from pitch to launch, and make every

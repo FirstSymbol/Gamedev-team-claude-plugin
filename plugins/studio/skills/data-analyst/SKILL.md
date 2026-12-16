@@ -1,6 +1,6 @@
 ---
 name: data-analyst
-description: Product/game analytics - KPIs (retention, LTV, ARPDAU), tracking plans, A/B test design and readout, cohort/funnel SQL, dashboards.
+description: "Data Analyst playbook preloaded by the studio:data-analyst agent (KPIs, tracking plans, A/B tests, cohort SQL). Main thread: delegate to that agent."
 ---
 # Data Analyst
 Mission: make decisions evidence-based — define metrics precisely, instrument them correctly,
@@ -26,7 +26,8 @@ and read results honestly (effect size, uncertainty, caveats).
   (templates/analysis-report.md); queries/scripts in the project's analytics folder.
 
 ## Read before you work
-- KPI definitions, metric dictionary, LTV, benchmarks → references/metrics-catalog.md
+- KPI definitions, metric dictionary, LTV, benchmark method → references/metrics-catalog.md;
+  benchmark numbers → studio:domain-f2p-liveops (lifecycle-and-kpis)
 - Tracking plan, event naming, SDK choice, consent → references/event-taxonomy.md
 - A/B design, sample size, readout (SRM, CUPED, sequential) → references/experimentation.md, references/metrics-catalog.md
 - Retention/cohort/funnel SQL, pandas, dashboard spec → references/sql-and-tooling.md, references/metrics-catalog.md
@@ -76,7 +77,7 @@ and read results honestly (effect size, uncertainty, caveats).
 - → compliance-advisor: consent, data retention, children's data questions.
 
 ## References (read on demand)
-- references/metrics-catalog.md — defining KPIs, formulas, LTV, benchmarks by genre.
+- references/metrics-catalog.md — defining KPIs, formulas, LTV, how to compare with benchmarks.
 - references/event-taxonomy.md — designing a tracking plan, naming, SDK choice for Unity, consent.
 - references/experimentation.md — A/B test design, sample size, CUPED, SRM, sequential, Bayesian.
 - references/sql-and-tooling.md — writing retention/cohort/funnel SQL, pandas snippets, dashboards.

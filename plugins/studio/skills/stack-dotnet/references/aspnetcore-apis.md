@@ -58,7 +58,8 @@ app.UseStatusCodePages();
 - Package `Asp.Versioning.Http` (minimal) / `Asp.Versioning.Mvc` (controllers); report versions via
   `ReportApiVersions = true`; deprecate with `api-deprecated-versions` + `Sunset` header.
 - Scheme: URL segment `/api/v1/` for public/game-client APIs (cache/CDN/log friendly); header for internal.
-- Game clients can't all update at once: support N and N-1 (often N-2) concurrently; add a
+- Game clients can't all update at once: serve the whole client support window concurrently
+  (rule: `studio:system-analyst` (api-contracts, Client support window)); add a
   `/client-config` endpoint returning `minSupportedVersion` + force-update flag.
 - Breaking = removing/renaming fields, changing types/semantics, new required input, new error codes
   that old clients can't handle. Additive optional fields are non-breaking.
@@ -147,6 +148,34 @@ app.MapHealthChecks("/health/ready", new() { Predicate = r => r.Tags.Contains("r
 - Antiforgery: `AddAntiforgery()`; minimal APIs validate it automatically for form-bound endpoints; cookie-auth JSON APIs need SameSite + CSRF token/custom header.
 - SSE (.NET 10) `TypedResults.ServerSentEvents(IAsyncEnumerable<SseItem<T>>)` for one-way live feeds (admin dashboards).
 
+## Outbound HTTP resilience (retries vs side effects) — single source for the pack
+- `AddStandardResilienceHandler()` defaults: total timeout 30 s, 3 retries (exponential + jitter, 2 s base)
+  on 5xx/408/429/`HttpRequestException`/attempt timeout (10 s), for ALL HTTP methods (as of 2026-12; verify: MS Learn http-resilience).
+- A retried POST/PUT/PATCH/DELETE can apply twice (Microsoft's own warning). Rule per client:
+
+| Outbound call | Retry policy |
+|---|---|
+| GET/HEAD, idempotent reads | standard handler as is; tighten timeouts for game paths (2-5 s) |
+| Unsafe method, provider documents and honours an `Idempotency-Key` we send (same key on every attempt) | retries allowed, capped (2-3) |
+| Unsafe method, no honoured key | `options.Retry.DisableForUnsafeHttpMethods()` (POST, PUT, PATCH, DELETE, CONNECT) |
+| Wallet/payment/PSP/payout call or its rollback | no automatic retry at all; server-owned timeout; timeout or 5xx = Unknown → reconcile, never "failed" |
+
+```csharp
+services.AddHttpClient<CatalogProviderClient>()            // non-money provider, no idempotency key
+    .AddStandardResilienceHandler(o =>
+    {
+        o.Retry.DisableForUnsafeHttpMethods();
+        o.AttemptTimeout.Timeout = TimeSpan.FromSeconds(5);
+        o.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(8);
+    });
+services.AddHttpClient<WalletClient>()                     // money: timeout only, no retry, no hedging
+    .AddResilienceHandler("wallet", b => b.AddTimeout(TimeSpan.FromSeconds(5)));
+```
+- Hedging (`AddStandardHedgingHandler`) sends parallel copies: never on unsafe or money calls.
+- A later "nothing applied" answer after an earlier timed-out/5xx attempt of the same money call is still
+  Unknown (G-372); outcome classes and reconciliation → `studio:dotnet-backend-developer` (game-economy-consistency).
+- Only one resilience handler per client; `ConfigureHttpClientDefaults` + `RemoveAllResilienceHandlers()` to override per client.
+
 ## Sources
 - What's new in ASP.NET Core 10 https://learn.microsoft.com/en-us/aspnet/core/release-notes/aspnetcore-10.0
 - Minimal APIs overview https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/overview
@@ -158,3 +187,4 @@ app.MapHealthChecks("/health/ready", new() { Predicate = r => r.Tags.Contains("r
 - RFC 9457 Problem Details for HTTP APIs https://www.rfc-editor.org/rfc/rfc9457
 - ASP.NET Core middleware order https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/
 - Duende Community Edition terms https://duendesoftware.com/products/communityedition
+- Build resilient HTTP apps (standard handler defaults, DisableForUnsafeHttpMethods) https://learn.microsoft.com/en-us/dotnet/core/resilience/http-resilience

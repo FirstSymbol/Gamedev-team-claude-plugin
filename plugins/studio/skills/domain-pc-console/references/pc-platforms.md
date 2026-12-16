@@ -54,6 +54,24 @@ Store submission mechanics: studio:release-platform-manager `pc-steam.md`.
 - Test with a cleared shader cache (driver cache + Unity cache) on a mid-tier GPU; first-run experience matters
   for reviews and refunds (Steam refund window: 2 h playtime).
 
+## Steam hardware Verified programs (single home; other roles link here)
+Valve rates each device separately: Verified / Playable / Unsupported / Unknown. Ratings change
+presentation only, not availability (as of 2026-12; verify: partner.steamgames.com/doc/steamhardware/compat).
+| Program | Performance with default settings | Device-specific checks |
+|---|---|---|
+| Steam Deck | >= 30 fps at 1280x800 | text >= 9 px at 1280x800 (12 px recommended); Deck-supported resolution |
+| Steam Machine | >= 30 fps at 1920x1080 | no display/text-size test (TVs and monitors vary) |
+| Steam Frame standalone | 2D: >= 30 fps at 1280x720; VR: >= 72 fps at 1728x1728 | Frame controllers, rendered controller models; text legible on the headset; streamed play not rated |
+| SteamOS Compatible (third-party SteamOS devices) | not tested | Compatible / Unsupported only: game, launcher and anti-cheat run on SteamOS |
+- Shared Verified checks: full controller support with the default config and no in-game setting to
+  enable it; glyphs match the active input (Deck/Steam Controller/Frame or Xbox names; no mouse/keyboard
+  glyphs while a controller is active); controller text entry (Steamworks on-screen keyboard API or
+  built-in); no "unsupported OS/GPU" warnings; launchers fully controller-navigable.
+- Deck Verified implies Steam Machine Verified, not the reverse (ratings are independent per title).
+- Proton: no native Linux build is fine; Proton-specific blockers or unsupported anti-cheat/codecs →
+  Unsupported until fixed. Most form-factor failures give Playable.
+- Frame runs on ARM (x86 translation via FEX + Proton): profile there, not only on Deck.
+
 ## Steam Deck tuning
 - Native resolution 1280x800 (16:10); support it explicitly in UI layout; text >= 9 px (12 px recommended).
 - Default settings must give >= 30 fps (Verified); offer a Deck preset (30/40/60 fps caps, FSR/STP).
@@ -76,6 +94,9 @@ Store submission mechanics: studio:release-platform-manager `pc-steam.md`.
 
 ## Sources
 - Steamworks, Steam Deck compatibility review https://partner.steamgames.com/doc/steamdeck/compat
+- Steamworks, Steam Deck and Steam Machine compatibility (checked 2026-12-16) https://partner.steamgames.com/doc/steamhardware/compat
+- Steamworks, Steam Frame Standalone Verified (checked 2026-12-16) https://partner.steamgames.com/doc/steamhardware/steamframe/compat
+- GamingOnLinux, Deck/Machine/Frame/SteamOS Verified ratings explained (2026-10) https://www.gamingonlinux.com/guides/view/what-steam-deck-steam-machine-steam-frame-and-steamos-verified-ratings-mean
 - Steamworks, Steam Deck recommendations https://partner.steamgames.com/doc/steamdeck/recommendations
 - Steamworks, ISteamUtils API https://partner.steamgames.com/doc/api/ISteamUtils
 - Steamworks, Steam Cloud https://partner.steamgames.com/doc/features/cloud

@@ -4,7 +4,9 @@
   "subject": "adult female torso, standing, A-pose or T-pose arms away from torso",
   "units": "all lengths are fractions of stature H (feet z=0, crown z=1) unless noted; angles in degrees",
   "frame": "z up (z/H). Sagittal y/H: bust profile y=0 at the sternum/chest-wall plane, positive forward. Glute profile y=0 at sacrum_plane_y (back tangent plane at lumbar, z/H about 0.62-0.64), negative backward.",
-  "selection_rule": "Pick the band by the brief: natural = ANSUR p5-p95 body; large = Suh&Park cluster 4 / Bekisz 'ideal' large bust, upper-glute-weighted; very_large = extrapolated (V^(1/3)), use only if the brief says so. Bust and glute bands are chosen independently; the waist_hip_width_ratio band follows the larger of the two. Every value must still pass the failure_checks in body-shape-atlas.md.",
+  "sources_note": "## Sources: ANSUR II (Gordon et al. 2012), Mallucci & Branford 2012, Lee & Ock 2019, Bekisz 2023, Suh & Park 2022, Cuenca-Guerra & Lugo-Beltran 2006; URLs in body-shape-atlas.md",
+  "scope": "Neutral sourced bands only. A project's chosen band, base-body readings and preferences live in that project's .team/specs/, not in this file.",
+  "selection_rule": "Pick the band from the brief's own words (no size named -> natural): natural = ANSUR p5-p95 body; large = Suh&Park cluster 4 / Bekisz 'ideal' large bust, upper-glute-weighted; very_large = extrapolated (V^(1/3)), use only if the brief says so. Bust and glute bands are chosen independently; the waist_hip_width_ratio band follows the larger of the two. Every value must still pass the failure_checks in body-shape-atlas.md.",
   "metrics": {
     "bust_projection": {
       "definition": "horizontal distance, sagittal view, from the chest-wall line under the breast (straight continuation of the sternum/rib plane at the underbust fold level) to the bust apex, / H",
@@ -20,7 +22,7 @@
       "very_large": [0.048, 0.060],
       "proposed": true,
       "method": "sagittal silhouette; x_back(glute_apex z) minus x_back at lumbar minimum z 0.60-0.68",
-      "sources": ["ANSUR II female (buttockdepth - waistdepth)/H p5/50/95 = -0.008/0.013/0.029 (includes abdomen, so only a lower bound) (https://tools.openlab.psu.edu/publicData/ANSURII-TR15-007.pdf)", "no published normative sacral-plane projection (verify)", "large/very_large derived from owner base body 0.042 and aesthetic literature, PMC2884922"]
+      "sources": ["ANSUR II female (buttockdepth - waistdepth)/H p5/50/95 = -0.008/0.013/0.029 (includes abdomen, so only a lower bound) (https://tools.openlab.psu.edu/publicData/ANSURII-TR15-007.pdf)", "no published normative sacral-plane projection (verify)", "large/very_large derived from aesthetic literature (PMC2884922) and V^(1/3) scaling; proposed"]
     },
     "waist_hip_width_ratio": {
       "definition": "min front-view silhouette width in z/H 0.58-0.68 divided by max front-view width in z/H 0.44-0.54",
@@ -80,7 +82,7 @@
       "very_large": [0.050, 0.080],
       "proposed": true,
       "method": "same circle fit on the back silhouette; fail if < 0.040",
-      "sources": ["owner base body measured 0.067-0.071 (silhouette estimate); band otherwise derived from projection and glute height, no published value (verify)"]
+      "sources": ["derived from glute projection and glute height (circular-arc fit); no published value (verify)"]
     },
     "glute_lower_third_peak": {
       "definition": "position of the glute apex within glute height: (z_apex - z_gluteal_fold) / (z_lumbar_min - z_gluteal_fold); must NOT sit in the lower third",
@@ -138,42 +140,42 @@
     },
     "bust_medial_slope_max": {
       "definition": "max |slope| of the front profile on the medial side of the breast (horizontal section through the apex and mid upper pole), shape_card unit",
-      "gate": "fitted <= 1.3 x the value of the unfitted base body (female_high base 57.7)",
+      "gate": "fitted <= 1.3 x the value of the unfitted base body (measure the base first)",
       "proposed": true,
       "method": "shape_card.py extract (v1.2+): bust_medial_slope_max / _apex / _pole",
-      "sources": ["owner bench, shape_card v1.2/v1.3; no published norm"]
+      "sources": ["tool-calibration gate (shape_card v1.2/v1.3 bench); no published norm"]
     },
     "bust_medial_curvature_max": {
       "definition": "max |curvature| of the same medial section (1/m); a medial wall or crease reads as a spike",
-      "gate": "fitted <= 1.3 x base (female_high base 59.3)",
+      "gate": "fitted <= 1.3 x the unfitted base body value",
       "proposed": true,
       "method": "shape_card.py extract (v1.2+): bust_medial_curvature_max; bust_upper_groove_mm must stay 0",
-      "sources": ["owner bench, shape_card v1.2/v1.3"]
+      "sources": ["tool-calibration gate (shape_card v1.2/v1.3 bench)"]
     },
     "apex_residual_rms_mm": {
       "definition": "high-pass RMS inside 0.7 r of the apex patch (surface minus its 15 mm Gaussian low-pass, ray cast on a 1 mm grid in the patch frame), mm",
       "gate": "<= 1.2 x the base off-areola RMS of the same measure (no nipple or areola relief left)",
       "proposed": true,
       "method": "shape_card.py fit --smooth-apex: report apex_gate_before / apex_gate_after.hp_rms_in_mm / hp_rms_off_mm; bi-Laplacian fairing residual in apex_fair.rel_residual",
-      "sources": ["owner bench, shape_card v1.3"]
+      "sources": ["tool-calibration gate (shape_card v1.3 bench)"]
     },
     "apex_rim_ridge_mm": {
       "definition": "height of a ridge at the patch rim (median over azimuth sectors of the radial profile peak against its neighbours), mm",
       "gate": "<= 0.3 mm; no bump of radius < 15 mm (apex_gate_after.bump_mm)",
       "proposed": true,
       "method": "shape_card.py fit --smooth-apex: apex_gate_after.rim_ridge_mm and bump_mm",
-      "sources": ["owner bench, shape_card v1.3"]
+      "sources": ["tool-calibration gate (shape_card v1.3 bench)"]
     }
   },
   "landmarks": {
     "bust_apex": {"z": 0.719, "range": [0.695, 0.743], "note": "most anterior bust point; nipple tip within 0.01H of it", "source": "ANSUR II chestheight"},
-    "underbust_fold": {"z": 0.677, "range": [0.655, 0.690], "note": "bust_apex z minus nipple_to_fold vertical (0.035-0.055H); sheet 0.650", "source": "Bekisz 2023, derived"},
+    "underbust_fold": {"z": 0.677, "range": [0.655, 0.690], "note": "bust_apex z minus nipple_to_fold vertical (0.035-0.055H)", "source": "Bekisz 2023, derived"},
     "sternum_plane_y": {"note": "y=0 reference for bust; ANSUR chest depth at bust 0.151H (0.127-0.181) = back-to-apex depth, so sternum plane is ~0.110-0.120H from the back at the natural band", "source": "ANSUR II chestdepth, derived"},
     "waist": {"z": 0.63, "range": [0.60, 0.65], "note": "narrowest front width; omphalion 0.602H (ANSUR) is the navel not the waist; (verify narrowest-waist z/H)", "source": "ANSUR II waistheight omphalion; iliocristale 0.611"},
     "hip": {"z": 0.52, "range": [0.49, 0.55], "note": "widest front width, at trochanter level; hipbreadth 0.217H (0.193-0.243)", "source": "ANSUR II trochanterionheight 0.519"},
     "glute_apex": {"z": 0.511, "range": [0.488, 0.538], "note": "posterior-most gluteal point", "source": "ANSUR II buttockheight"},
-    "gluteal_fold": {"z": 0.455, "range": [0.44, 0.47], "note": "below the crotch height 0.480H it is usually a shallow line, not a deep crease (verify z)", "source": "ANSUR II crotchheight 0.480; sheet back silhouette 0.44-0.46"},
-    "sacrum_plane_y": {"note": "y=0 for glute; back tangent at lumbar min, z/H 0.62-0.66; glute projection is measured from it. Calibrated on shape_card v1.1: card takes the most posterior midline back point in z/H 0.62-0.66 (v1.0 took the midline at the glute apex z, inside the cleft, and read ~3x too small; base body now 0.0443 vs atlas 0.042). Sourced band numbers unchanged.", "source": "this atlas"}
+    "gluteal_fold": {"z": 0.455, "range": [0.44, 0.47], "note": "below the crotch height 0.480H it is usually a shallow line, not a deep crease (verify z)", "source": "ANSUR II crotchheight 0.480"},
+    "sacrum_plane_y": {"note": "y=0 for glute; back tangent at lumbar min, z/H 0.62-0.66; glute projection is measured from it. shape_card v1.1+ takes the most posterior midline back point in z/H 0.62-0.66 (v1.0 took the midline at the glute apex z, inside the cleft, and read ~3x too small).", "source": "this atlas"}
   },
   "profile_study_note": "sagittal polylines are in body-shape-atlas.md section 7; points (z/H, y/H)",
   "profiles": {

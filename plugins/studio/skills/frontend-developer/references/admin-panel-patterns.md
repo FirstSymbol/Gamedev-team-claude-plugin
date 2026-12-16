@@ -48,6 +48,9 @@ export function Can({ permission, children, fallback = null }: { permission: Per
 - Create/edit: form page or drawer; unsaved-changes guard (`beforeunload` + router blocker); `If-Match`/ETag
   conflict → "Changed by someone else, reload" dialog.
 - Status changes via explicit commands (Ban, Unban, Approve) rather than editable status dropdowns.
+- Server validation errors: render EVERY returned issue somewhere visible (its field, the list entry, or a
+  catch-all summary for paths no field claims); a form that disables Save on an error count must never
+  count errors the user cannot see. (G-381)
 
 ## Filtering, search, pagination
 - URL is the state: `/players?q=john&status=active&sort=-createdAt&cursor=...`; parse/validate with Zod; defaults omitted from URL.

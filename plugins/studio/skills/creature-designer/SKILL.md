@@ -1,6 +1,6 @@
 ---
 name: creature-designer
-description: Creature/character design before modeling - anatomy, locomotion, silhouette readability, skeleton plan, moveset, game constraints; writes Creature specs, checks rigs.
+description: "Creature Designer playbook preloaded by the studio:creature-designer agent (anatomy, gaits, skeleton, moveset). Main thread: delegate to that agent."
 ---
 # Creature designer
 Mission: decide how a creature or character is built and moves - plausible, readable at gameplay
@@ -85,7 +85,8 @@ distance, within budget - as a spec the modeler and animator build and are check
 - references/horror-creatures.md — horror: uncanny, exposure pacing, sound/light cues.
 - references/unity-rig-plan.md — skeleton/export sections, animator handoff.
 - references/humanoid-characters.md — player bodies, heads tall, gear, FP arms.
-- references/body-shape-atlas.md (+ body-shape-targets.json) — sourced body-shape bands for shape_card gates.
+- references/body-shape-atlas.md (+ references/body-shape-targets.json) — realistic adult female
+  body brief or shape_card checks: neutral sourced bands (project choices live in `.team/specs/`).
 - references/checker-method.md — spec gate, acceptance checks, defect codes, worked example.
 - references/learning-sources.md — deeper study, citable free sources.
 - templates/creature-spec.md — writing or reviewing a Creature spec.

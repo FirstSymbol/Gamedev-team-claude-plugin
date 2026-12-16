@@ -63,7 +63,7 @@ rollback step | approvers | monitoring + alert owner`.
 - Preserve evidence: snapshot ledger + logs before cleanup.
 - Identify via ledger: earn rate > p99.9, abnormal `SourceId` patterns, same device/IP clusters.
 - Response by intent: mass accidental benefit (bug paid everyone) → let modest gains stand or
-  normalize silently; deliberate abuse → remove ill-gotten gains, temporary restrictions;
+  normalize with a short player notice (silent only for values players never see); deliberate abuse → remove ill-gotten gains, temporary restrictions;
   bans only for repeat abuse or cheat tools, per ToS. Cheat tooling → security-engineer.
 - Clawback can create negative balances: decide (and publish) whether spent gains are
   recovered; avoid punishing players who unknowingly received items.
@@ -80,7 +80,9 @@ rollback step | approvers | monitoring + alert owner`.
 | Major | outage > 6 h or lost limited rewards | restore + compensation pack sized to lost value; extension |
 | Undelivered purchase | paid, not granted | deliver exact item + small apology bonus (e.g. 10%); never ask to re-buy |
 - Target affected cohort from logs; broad gift only for broad outages.
-- Deliver via inbox with expiry (7-14 d); ledger source `comp:<incident-id>`.
+- Deliver via inbox with expiry (7-14 d); ledger source `comp:<incident-id>`. Exempt from
+  expiry (or auto-credit): undelivered purchases and compensation for a purchase - paid items
+  never expire (Apple 3.1.1).
 - Cap value at loss + small apology; economy signs off on anything above "Moderate".
 
 ## Post-event analysis (`.team/reports/liveops/post-event-<event-id>.md`)
@@ -115,3 +117,4 @@ rollback step | approvers | monitoring + alert owner`.
 - PagerDuty Incident Response guide: https://response.pagerduty.com/
 - Unity Game Overrides (staged rollout, priorities): https://docs.unity.com/en-us/game-overrides/get-started
 - Unity Economy config caching (config hash propagation): https://docs.unity.com/en-us/Economy/config-caching.md
+- Apple App Review Guidelines 3.1.1 (purchased credits/currencies may not expire): https://developer.apple.com/app-store/review/guidelines/

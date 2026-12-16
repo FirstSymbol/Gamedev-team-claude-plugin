@@ -42,7 +42,10 @@ Profiler/Highlights, FrameTimingManager, A/B method, texture/mesh upload costs â
 - Keep shaders consistent across a scene (SRP Batcher batches by shader variant).
 - Static environment: mark Static (batching/occlusion/lightmaps); large repeated sets â†’ GPU
   Resident Drawer or instancing (no per-renderer MaterialPropertyBlocks).
-- Occlusion: Occlusion Culling bake for indoor/dense scenes, or GPU Occlusion Culling (Unity 6, with GRD).
+- Occlusion: up to 6.6, Occlusion Culling bake for indoor/dense scenes or GPU Occlusion Culling (with
+  GRD); 6.7+: baked occlusion culling is deprecated (hidden in new projects) â†’ GPU Occlusion Culling.
+- Static batching: 6.7+ new URP projects start with it off (and Surface Cache GI needs it off): decide
+  per tier (GRD/instancing instead), don't assume the old default.
 - Camera far plane and per-layer cull distances (`Camera.layerCullDistances`) for small props.
 - LODs on everything with > ~1k tris visible at distance; impostors/billboards for far trees.
 - Mobile batches/draw targets per tier: see `studio:unity-developer` (performance) budget table.
@@ -68,7 +71,7 @@ Profiler/Highlights, FrameTimingManager, A/B method, texture/mesh upload costs â
 | Vignette, film grain | cheap - ok | ok | ok |
 | SSAO | no | maybe, low | yes |
 | Depth of Field, Motion Blur | no | cutscenes only | yes |
-| Upscaling (STP/FSR) + render scale < 1 | render scale 0.7-0.85 | STP if compute available | DLSS/FSR/STP |
+| Upscaling (STP/FSR) + render scale < 1 | render scale 0.7-0.85 | STP if compute available | DLSS/FSR/STP (6.7+: Upscaler Priority list, also MetalFX/PSSR) |
 - One global Volume profile per quality tier; local volumes sparingly (blending cost minor, but
   each enabled effect is a pass).
 
@@ -95,4 +98,5 @@ Profiler/Highlights, FrameTimingManager, A/B method, texture/mesh upload costs â
 - Unity e-book: Introduction to URP for advanced creators (Unity 6) https://unity.com/resources/introduction-to-urp-advanced-creators-unity-6
 - Arm: Mali GPU best practices developer guide https://developer.arm.com/documentation/101897/latest/
 - Unity Manual 6.3: GPU Resident Drawer https://docs.unity3d.com/6000.3/Documentation/Manual/urp/gpu-resident-drawer.html
+- Unity Manual 6.7: New in Unity 6.7 (occlusion culling deprecation, static batching default, upscalers) https://docs.unity.com/en-us/engine/6000.7/manual/whats-new/unity67
 - Unity Manual 6.3: What's new (bloom filters, Render Graph viewer on device) https://docs.unity.com/en-us/engine/current/manual/whats-new/unity63

@@ -1,6 +1,6 @@
 ---
 name: hardsurface-designer
-description: Hard-surface design before modeling - weapons, gadgets, props; mechanics, metrics, FPS viewmodel, sockets, moving parts, budgets; writes Asset specs, checks models.
+description: "Hard-surface Designer playbook preloaded by the studio:hardsurface-designer agent (weapons, props, viewmodel). Main thread: delegate to that agent."
 ---
 # Hard-surface designer
 Mission: decide how a weapon, gadget or prop is built, held, operated and read on screen - believable,
@@ -47,9 +47,8 @@ in metres, within budget - as a spec the modeler and animator build and are chec
 4. Form gate: all-view blockout; approve silhouette and proportions before secondary forms and greebles.
 5. Viewmodel: FOVs, hip/ADS frames, aspect checks, near-clip margin, seen map, world model.
 6. Sockets and interaction points (name, parent, position, axis); attachment overrides; prop volumes.
-7. Part breakdown: rigid parts separate, pivots on real axes, one bone each (multi-leg machine: ship
-   `joints.json` + collision sweep, animator `mech-rig.md`); freeze the static idle
-   pose, then the FP clip set with frames and events.
+7. Part breakdown: rigid parts separate, pivots on real axes, one bone each (many-joint machines:
+   references/mechanics-parts.md); freeze the static idle pose, then the FP clip set with frames and events.
 8. Budgets: tris per LOD, slots, texel, colliders, per-part bakes; overruns = named, signed deviations.
 9. Numeric acceptance checks for artist and animator; art-director + game-designer review; freeze.
 10. As checker: captures, metrics, clip table vs spec; PASS/FAIL, numbered severity-tagged defects.

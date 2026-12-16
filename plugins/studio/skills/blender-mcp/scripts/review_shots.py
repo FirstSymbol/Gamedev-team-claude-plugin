@@ -289,9 +289,15 @@ def _frame(corners, d, st, ortho, crop):
     return dict(c=Vector(c), d=d, q=q, right=right, up=up, half=half, dist=dist, clip=(c0, c1))
 
 
+def _ensure_nodes(idb):
+    """Materials/worlds always have node trees from Blender 5.0 (use_nodes deprecated); set it only on older builds."""
+    if getattr(idb, "node_tree", None) is None and hasattr(idb, "use_nodes"):
+        idb.use_nodes = True
+    return idb
+
+
 def _diffuse_mat(name, albedo):
-    m = bpy.data.materials.new(name)
-    m.use_nodes = True
+    m = _ensure_nodes(bpy.data.materials.new(name))
     nt = m.node_tree
     nt.nodes.clear()
     bsdf, out = nt.nodes.new("ShaderNodeBsdfDiffuse"), nt.nodes.new("ShaderNodeOutputMaterial")
@@ -302,8 +308,7 @@ def _diffuse_mat(name, albedo):
 
 def _zebra_mat(axis, period_deg):
     """Emission = stripe of the reflected view ray: fract(asin(R.axis) / period) > 0.5 (R in world space)."""
-    m = bpy.data.materials.new("QA_Zebra_" + axis)
-    m.use_nodes = True
+    m = _ensure_nodes(bpy.data.materials.new("QA_Zebra_" + axis))
     nt = m.node_tree
     nt.nodes.clear()
     N = nt.nodes.new
@@ -475,8 +480,7 @@ def _run_studio(objects, out, views, modes, res, compare, labels, frame_from, re
         S(sc, "camera", sc.camera)
         S(sc, "world", sc.world)
         S(bpy.context.view_layer, "material_override", None)
-        world = bpy.data.worlds.new("QA_World")
-        world.use_nodes = True
+        world = _ensure_nodes(bpy.data.worlds.new("QA_World"))
         bgn = bx.node(world.node_tree, "BACKGROUND")
         bgn.inputs["Color"].default_value = (st["bg"], st["bg"], st["bg"], 1.0)
         bgn.inputs["Strength"].default_value = 1.0

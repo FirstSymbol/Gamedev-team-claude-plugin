@@ -1,4 +1,5 @@
 {
+  "description": "Studio guards: shell-write/poll guard for studio agents and .team/ projects (G-006, G-456); Unity scene-safety note on .cs edits (G-107). Python 3 found by run_python.sh; fail-open.",
   "hooks": {
     "PreToolUse": [
       {
@@ -6,8 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/guard_shell.py"],
+            "command": "STUDIO_HOOK=\"${CLAUDE_PLUGIN_ROOT}/hooks/guard_shell.py\" . \"${CLAUDE_PLUGIN_ROOT}/hooks/run_python.sh\"",
             "timeout": 10
           }
         ]
@@ -15,12 +15,11 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Write|Edit|MultiEdit",
+        "matcher": "Write|Edit",
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/check_unity_scene_tool.py"],
+            "command": "STUDIO_HOOK=\"${CLAUDE_PLUGIN_ROOT}/hooks/check_unity_scene_tool.py\" . \"${CLAUDE_PLUGIN_ROOT}/hooks/run_python.sh\"",
             "timeout": 10
           }
         ]

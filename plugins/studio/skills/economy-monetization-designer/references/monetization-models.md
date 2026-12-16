@@ -14,12 +14,10 @@
   5-15 / 85-95%, casual 40-60 / 40-60%, hybrid-casual ~45 / 55%, midcore 55-65 / 35-45%,
   RPG/strategy 60-80 / 20-40%. Same guide: ~5% of players drive > 50% of IAP revenue - so
   design IAP and ad levers together and model payer tiers, not an average player.
-- Store commission (checked 2026-11): Apple 30% standard, 15% Small Business Program (< USD 1M
-  proceeds) and subscriptions after year 1. Google Play: new structure in EEA/UK/US from
-  2026-06-30 and AU/JP from 2026-09-30 - IAP 20% (new installs) / 25% (existing installs) + 5%
-  Play Billing fee, subscriptions 10% + 5%, lower with Play Games Level Up; other markets keep
-  15% on first USD 1M/yr, 30% above, 15% subscriptions. US/EU/JP/KR alternative billing and
-  link-out terms differ again (compliance-advisor) - model net revenue per storefront.
+- Store commission: use the fee table in `studio:domain-f2p-liveops` (iap-and-refunds, store
+  fees) - Google Play rates depend on region rollout date, new vs existing install, program
+  and a 10% tier on the first USD 1M; model net revenue per storefront and install cohort.
+  Alternative billing / link-out terms → compliance-advisor.
 
 ## IAP store design
 - Sections: currency packs, bundles (currency + items), featured/limited offers, pass/subscription,
@@ -69,8 +67,8 @@
   change: recheck the live season before citing.)
 - Tier skips: price per tier ≈ P / (0.3-0.5·T) so buying the whole pass via skips is expensive;
   cap skips or disclose total cost. Bundle "pass + 25 tiers" at ~2.5x P.
-- Rules: no paid random items as the only path to pass rewards; time-limited passes now push
-  PEGI ratings to ≥ 12 for new submissions from June 2026 (compliance-advisor).
+- Rules: no paid random items as the only path to pass rewards; time-limited offers/passes
+  raise the PEGI rating (`studio:release-platform-manager` (age-ratings)).
 ```text
 Example: T=50, x=1,000 XP, S=56 days -> 50,000 XP. Regular player 1,000 XP/day -> 50 days (89% of S):
 too tight; add 300 XP weekly-challenge average/day -> 38 days (69%) OK; casual 450 XP/day x 56 days -> 25 tiers (50% of T).
@@ -126,7 +124,6 @@ too tight; add 300 XP weekly-challenge average/day -> 38 days (69%) OK; casual 4
 ## Sources
 - Apple App Review Guidelines (3.1.1, 3.1.2; updated 2026-10-16) https://developer.apple.com/app-store/review/guidelines/
 - Apple App Store Connect Help: set a price for an in-app purchase https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/set-a-price-for-an-in-app-purchase ; Small Business Program https://developer.apple.com/app-store/small-business-program/
-- Google Play Console Help, service fees https://support.google.com/googleplay/android-developer/answer/112622
 - Steamworks, Pricing https://partner.steamgames.com/doc/store/pricing
 - Commission guidance on art. 6a Directive 98/6/EC (2021) https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52021XC1229(06)
 - Google Play policy: Ads (interstitials, 15-second rule) https://support.google.com/googleplay/android-developer/answer/9857753

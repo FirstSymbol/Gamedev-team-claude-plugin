@@ -1,6 +1,6 @@
 # Worked example: event spec for a generic powered security door
 Read when: writing the first `events-<feature>.md` of a project or reviewing one; copy the pattern,
-not the numbers. Targets below are placeholders - art-director sets real ones. Skeleton:
+not the numbers. Targets below are placeholders - the audio bible sets real ones. Skeleton:
 templates/sound-spec.md.
 
 ## Inputs (as the spec header would list them)
@@ -48,7 +48,7 @@ templates/sound-spec.md.
 | ID | Question | Owner | State |
 |---|---|---|---|
 | Q1 | Do enemies react to `door_move` or only to `door_slam`? | game-designer | open |
-| Q2 | Is the slam cue allowed through occlusion at full level? | art-director + game-designer | open |
+| Q2 | Is the slam cue allowed through occlusion at full level? | game-designer + audio-designer | open |
 
 ## Sources
 - https://docs.unity.com/en-us/engine/current/manual/audio/reference/class-audio-clip (load types; ADPCM for frequent short sounds)

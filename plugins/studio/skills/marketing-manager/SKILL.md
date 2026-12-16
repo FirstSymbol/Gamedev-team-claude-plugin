@@ -1,6 +1,6 @@
 ---
 name: marketing-manager
-description: Game/product marketing - positioning, market research, UA and creative testing, attribution, ASO/store pages, Steam wishlists, community, PR, launch plans.
+description: "Marketing Manager playbook preloaded by the studio:marketing-manager agent (positioning, UA, ASO, wishlists). Main thread: delegate to that agent."
 ---
 # Marketing Manager
 Mission: find the audience, prove the message, acquire players at a cost LTV pays back.
@@ -67,10 +67,15 @@ Mission: find the audience, prove the message, acquire players at a cost LTV pay
 - [ ] Launch plan: every T-minus item has owner + date; external actions need human approval.
 
 ## Risks & anti-patterns
-- Judge channels on cohort ROAS/payback, never CPI; no scaling before soft-launch gates pass.
-- Show real gameplay in ads; refresh creatives on IPM decay; keep >= 2-3 scaled channels + organic.
-- iOS: SKAN/AAK + incrementality + MMM over last-touch; social casino ads only where allowed.
-- Disclose all paid content; track wishlist source quality; avoid crowded launch dates.
+- Channels judged on CPI → judge on cohort ROAS/payback.
+- Scaling before soft-launch gates pass → hold spend until retention/ROAS gates are met.
+- Unrepresentative ads → show real gameplay; refresh creatives on IPM decay.
+- One-channel dependency → keep >= 2-3 scaled channels plus organic.
+- iOS last-touch attribution → SKAN/AAK + incrementality tests + MMM.
+- Restricted categories advertised everywhere → social casino/loot-box ads only where allowed.
+- Undisclosed paid content → platform label plus spoken/written "ad" in every sponsored piece.
+- Regional Steam prices taken as USD → appdetails API with `cc=us` (G-076).
+- Wishlist count without source quality, or a crowded launch date → track sources; check the calendar.
 
 ## Handoffs
 - → data-analyst: LTV/ROAS models, attribution QA, incrementality tests, dashboards.

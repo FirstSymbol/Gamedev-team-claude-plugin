@@ -13,10 +13,12 @@ import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "plugins", "studio", "skills", "blender-mcp", "scripts"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cam_match as cm  # noqa: E402
+import _testpaths as tp  # noqa: E402
 
-BLENDER = os.environ.get("BLENDER_EXE", "D:/General/Launchers/steamapps/common/Blender/blender.exe")
-WORK = os.environ.get("REF_TRUTH_DIR", "D:/claude-temp/tools2/ref")
+BLENDER = tp.blender_exe()
+WORK = os.environ.get("REF_TRUTH_DIR") or tp.scratch("ref_truth")
 FAILS = []
 W, H, F = 1600, 1200, 1800.0
 PP = (W / 2, H / 2)
@@ -101,7 +103,7 @@ def test_vp_box():
 
 
 def test_blender_roundtrip():
-    exe = BLENDER if os.path.exists(BLENDER) else shutil.which("blender")
+    exe = BLENDER
     if not exe:
         print("SKIP blender round trip (no Blender)")
         return
@@ -110,7 +112,7 @@ def test_blender_roundtrip():
         args = [exe, "-b", "--factory-startup", "-P", os.path.join(ROOT, "tests", "blender", "cam_match_bpy_check.py"), "--", os.path.join(WORK, "cam_check.blend")]
         if tag:
             args.append(tag)
-        p = subprocess.run(args, capture_output=True, text=True)
+        p = subprocess.run(args, capture_output=True, text=True, timeout=300)
         m = re.search(r"CAMCHECK max_px=([\d.]+) rms_px=([\d.]+)", p.stdout)
         check(f"blender camera {tag or 'centred'}: Blender projection matches pixels < 1.5 px", bool(m) and float(m.group(1)) < 1.5, m.group(0) if m else p.stdout[-300:] + p.stderr[-300:])
 

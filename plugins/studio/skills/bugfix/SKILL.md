@@ -9,7 +9,7 @@ Bug: $ARGUMENTS
 
 Follow `studio:team-protocol`. Reply in the user's language.
 
-1. **Triage (main thread)**: severity (S1 crash/data loss/money → S4 cosmetic), area
+1. **Triage (main thread)**: severity S1-S4 (team-protocol §Severity map), area
    (Unity client / .NET server / admin web / build / infra), owner role. S1 involving money,
    wallet, RNG or personal data → also `security-engineer`; production incident →
    `devops-sre-engineer` first (mitigate, then fix).

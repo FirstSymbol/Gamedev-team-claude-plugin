@@ -18,7 +18,8 @@ import model_card as mc  # noqa: E402
 FAILS = []
 OUT = os.path.join(tempfile.gettempdir(), "model_card_test")
 REFS = os.path.join(ROOT, "tests", "art_bench", "out", "refs")
-BODY = "C:/Users/first/OneDrive/Desktop/Human Template/female/female_high.blend"
+BODY = os.environ.get("STUDIO_HUMAN_TEMPLATE", "")        # optional base-body .blend; absent -> body cases are skipped
+HT_DIR = os.environ.get("STUDIO_HUMAN_TEMPLATE_DIR", "")  # optional folder with male/ and references/ base meshes
 
 
 def check(cond, msg):
@@ -156,7 +157,7 @@ def main():
         if len(e) == 2:
             check(e["ear_L"]["centroid_mm"][0] > 0 > e["ear_R"]["centroid_mm"][0], "ear_L is +X, ear_R is -X")
         check(dt < 6, f"suzanne card <= 6 s ({dt:.1f})")
-    if os.path.exists(BODY):
+    if BODY and os.path.exists(BODY):
         bpy.ops.wm.open_mainfile(filepath=BODY)
         r, dt = run("Body_High", "body")
         check(dt < 60, f"body card < 60 s ({dt:.1f})")
@@ -182,14 +183,14 @@ def main():
             check(lo_ <= pr.get(k, 0) / H <= hi_, f"{k} / H {pr.get(k, 0) / H:.3f} in {lo_}..{hi_}")
         check(any(p["prim"]["type"] == "sweep" for p in c["parts"] if isinstance(p["prim"], dict)), "limbs reported as bend-aware sweeps")
     else:
-        print("SKIP body")
+        print("SKIP body (set STUDIO_HUMAN_TEMPLATE)")
 
-    HT = "C:/Users/first/OneDrive/Desktop/Human Template/"
+    HT = HT_DIR.rstrip("/\\") + "/"
     cases = [("male T-pose", HT + "male/male_high.blend", "Body_High", "male"),
              ("A-pose", HT + "references/rig-study/human-base-meshes/human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend",
               "GEO-body_female_realistic", "apose")]
     for label, path, obn, sub in cases:
-        if not os.path.exists(path):
+        if not HT_DIR or not os.path.exists(path):
             print("SKIP", label)
             continue
         bpy.ops.wm.open_mainfile(filepath=path)

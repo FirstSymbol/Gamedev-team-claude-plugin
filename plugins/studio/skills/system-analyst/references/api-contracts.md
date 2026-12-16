@@ -109,7 +109,8 @@ components:
 - Header `Idempotency-Key` (IETF httpapi draft; Stripe convention). Client generates UUIDv4 per
   logical operation and REUSES it on retries. Server stores `(key, client/user scope) →
   request hash, status, response` for a TTL (Stripe: ≥ 24 h).
-| Case | Response (draft-ietf-httpapi-idempotency-key-header) |
+Status codes are the pack's single rule, owned by `studio:dotnet-backend-developer` (api-design-and-errors):
+| Case | Response (draft-ietf-httpapi-idempotency-key-header-08) |
 |---|---|
 | Key missing on required endpoint | 400 |
 | Same key, same payload, completed | replay stored response |
@@ -133,17 +134,24 @@ components:
   input, changed semantics/defaults, new error for existing success path, tighter validation.
 - Deprecation: `Deprecation` header (RFC 9745) + `Sunset` header (RFC 8594) + changelog;
   keep old major ≥ the longest-lived client build in the wild (mobile: months).
-- Mobile reality: old Unity builds stay installed; keep N-2 client versions working or force
-  update via min-version check (`X-Client-Version` header → problem type `client-update-required`).
+
+### Client support window (canonical rule; other roles link here)
+- Default: the server serves client versions N, N-1 and N-2 (old Unity builds stay installed for
+  months). The project fixes its own window in an ADR (tech-lead-architect); stricter only with reason.
+- Below the window: min-version check (`X-Client-Version` header → problem type
+  `client-update-required`); force update only after N is 100% available in every store/region.
+- Security or money bugs may hard-block an old version at once (human decision, logged).
 
 ## Rate limits & payloads
 - `429` + `Retry-After`; document limits per client/user/IP; optional `RateLimit` headers
   (IETF httpapi draft, verify). Payload caps (e.g. request ≤ 64 KB, list `pageSize` ≤ 100).
 - Mobile budgets: ≤ 1–3 calls per screen open; gzip/brotli; avoid > 100 KB JSON per response.
 
-## Events — AsyncAPI 3.0 + CloudEvents envelope
+## Events — AsyncAPI 3.x + CloudEvents envelope
+AsyncAPI 3.1.0 is current (2026-01, minor, no breaking changes vs 3.0; as of 2026-12; verify:
+asyncapi.com release notes). New docs use 3.1.0; 3.0.0 docs stay valid.
 ```yaml
-asyncapi: 3.0.0
+asyncapi: 3.1.0
 info: { title: Wallet events, version: 1.0.0 }
 servers: { prod: { host: kafka.internal:9092, protocol: kafka } }
 channels:
@@ -221,8 +229,9 @@ message CreditRequest {
 ## Sources
 - RFC 9457 Problem Details for HTTP APIs https://www.rfc-editor.org/rfc/rfc9457.html
 - OpenAPI Specification v3.1.0 https://spec.openapis.org/oas/v3.1.0.html ; v3.2.0 https://spec.openapis.org/oas/v3.2.0.html
-- AsyncAPI 3.0.0 specification https://www.asyncapi.com/docs/reference/specification/v3.0.0
-- IETF draft Idempotency-Key header https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header-04
+- AsyncAPI 3.1.0 specification https://www.asyncapi.com/docs/reference/specification/v3.1.0 ;
+  release notes https://www.asyncapi.com/blog/release-notes-3.1.0
+- IETF draft Idempotency-Key header (-08) https://www.ietf.org/archive/id/draft-ietf-httpapi-idempotency-key-header-08.html
 - Stripe API, Idempotent requests https://docs.stripe.com/api/idempotent_requests
 - Google AIP-158 Pagination https://google.aip.dev/158 ; AIP-185 Versioning https://google.aip.dev/185
 - Microsoft REST API Guidelines https://github.com/microsoft/api-guidelines

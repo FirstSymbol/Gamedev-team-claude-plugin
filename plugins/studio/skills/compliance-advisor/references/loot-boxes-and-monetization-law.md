@@ -1,22 +1,24 @@
 # Loot boxes, virtual currencies and monetization law (informational — needs human legal review)
 Design-side odds/pity math: `studio:economy-monetization-designer` (gacha-and-random-rewards).
 
-## Loot box legal status by market (as of 2026-11; verify before launch)
+## Loot box legal status by market (as of 2026-12; verify before launch)
+Single home for loot-box/gambling law by market; economy, release and marketing link here. Rating
+labels (PEGI 16, AU M, Apple tiers) live in `studio:release-platform-manager` (age-ratings).
 | Market | Position | Key facts |
 |---|---|---|
 | Belgium | paid loot boxes = game of chance (illegal without licence) | Gaming Commission report 2018 under the 1999 Gaming Act; publishers removed paid boxes (e.g. FIFA points packs) or skipped launches; research shows weak enforcement and non-compliance (Xiao 2023) |
 | Netherlands | not gambling per highest court | Ksa fined EA (2019, upheld 2020); Council of State overturned 2022-03-09 (FIFA packs part of a larger game of skill); government/parliament push an EU-level ban via the Digital Fairness Act; no national bill found (verify: tweedekamer.nl, as of 2026-11) |
-| UK | outside gambling law | DCMS response 2022-07: no legislation, industry-led; Ukie principles 2023-07 (age controls, odds disclosure, spending controls); CAP/ASA guidance on in-game purchase ads |
+| UK | outside gambling law | DCMS response 2022-07: no legislation, industry-led; Ukie principles 2023-07 (age controls, odds disclosure, spending controls); 2026-12-04 DCMS four-point plan with Ukie (age assurance, risk awareness, clearer information, monitoring/reporting); press reports an implementation plan by late 2027-01, progress reports at 6 and 12 months, legislation if insufficient (verify: gov.uk follow-up); CAP/ASA guidance on in-game purchase ads |
 | Austria | not gambling (FUT form) per Supreme Court | lower courts held FIFA packs gambling with refunds (BG Hermagor 2023); OGH 6 Ob 228/24h (2025-12) held FIFA Ultimate Team packs not a game of chance: assessed within the overall game, skill predominates; narrow — other loot box designs may still qualify |
 | Germany | youth protection angle | JuSchG 2021 lets USK weigh in-game purchases/loot boxes in ratings + descriptors |
-| Spain | pending | organic bill on protection of minors in digital environments (Congress 121/000052; totality amendment rejected 2025-09) bars under-18s from random reward mechanisms; government expected approval autumn 2026 (verify: congreso.es stage as of 2026-11) |
+| Spain | no law (bill lapsed) | organic bill on minors in digital environments (Congress 121/000052) would have barred under-18s from random reward mechanisms; it lapsed 2026-10-06 when parliament was dissolved; a new government may re-table it (verify: congreso.es, as of 2026-12) |
 | Brazil | banned for minors | ECA Digital (Law 15.211/2025) in force 2026-03-17: loot boxes prohibited in games aimed at or likely accessed by children/adolescents; Decree 12.880/2026: age verification for games with loot boxes or a loot-box-free version for minors; ANPD enforces; fines up to 10% of the group's BR revenue (alternative per-user fine capped at BRL 50M; verify: art. 35 text), suspension or ban; administrative sanctions from 2026-11, formal inspections from 2027-01 |
 | Australia | classification | from 2024-09-22: paid chance items → minimum M; interactive simulated gambling → R18+ |
 | China | disclosure + minors | probability and result disclosure duty (since 2017); minors' spending caps; 2023-12 NPPA draft (login rewards, spending limits) withdrawn (verify: NPPA site for any newer measures, as of 2026-11) |
-| South Korea | disclosure statute | mandatory probability disclosure (2024-03-22); 3x punitive damages, burden on company (2025-08-01); KFTC fines (Nexon KRW 11.6bn, 2024) |
+| South Korea | disclosure statute | mandatory probability disclosure (2024-03-22); 3x punitive damages, burden on company (2025-08-01); KFTC fines (Nexon KRW 11.6bn, 2024); pending: Kim Seong-hoe bill (introduced 2025-09) for surcharges up to 3% of sales, capped KRW 1bn, for missing/false odds - not passed as far as found (verify: National Assembly bill system, as of 2026-12) |
 | Japan | kompu gacha banned | Consumer Affairs Agency, Premiums and Representations Act (2012); JOGA guidelines |
 | USA | no federal statute | FTC Act §5: HoYoverse USD 20M (2025, no loot boxes to under-16s without parental consent, odds/exchange-rate disclosure); state bills stalled; most consumer class actions dismissed or sent to arbitration (verify: 2025-26 docket status before relying) |
-| EU-wide | soft law + pending law | CPC key principles on in-game virtual currencies (2025-03-21); DSA art. 28 minors guidelines (2025-07-14) target exploitative virtual currencies/loot boxes; Digital Fairness Act proposal expected late 2026 (verify: Commission work programme); PEGI 16 for paid random items (new submissions from June 2026) |
+| EU-wide | soft law + proposed law | CPC key principles on in-game virtual currencies (2025-03-21); DSA art. 28 minors guidelines (2025-07-14) target exploitative virtual currencies/loot boxes; Digital Fairness Act proposal COM(2026) 1100 of 2026-11-11, arts. 14-17: real-money value shown for paid currency, paid currency off by default for children; odds disclosure + opt-out of paid random rewards, none for children; no pay-to-win for children; opt-out from addictive design; would apply 12 months after entry into force - a proposal, not law (verify: Commission text and Parliament/Council stage); PEGI 16 for paid random items, live titles re-rated since 2026-10 (rating self-regulation, not law) |
 
 ## EU consumer law applied to monetization
 - Unfair Commercial Practices Directive 2005/29: misleading/aggressive practices; Annex I no. 28
@@ -90,4 +92,9 @@ Design-side odds/pity math: `studio:economy-monetization-designer` (gacha-and-ra
 - Spanish consumer authority, CPC action on Star Stable (2025) https://portal-cec.consumo.gob.es/en/comunicacion/noticias/2025/european-commission-and-national-authorities-act-protect-children
 - Apple, Send Consumption Information (12 h, consent) https://developer.apple.com/documentation/appstoreserverapi/send-consumption-information
 - Steam refunds policy https://store.steampowered.com/steam_refunds/ ; Steamworks ISteamMicroTxn https://partner.steamgames.com/doc/webapi/ISteamMicroTxn
+- GOV.UK, Government steps up industry pressure on loot box protections (2026-12-04) https://www.gov.uk/government/news/government-steps-up-industry-pressure-on-loot-box-protections
+- SBC News, UK loot boxes and DCMS scrutiny (2026-12-07) https://sbcnews.co.uk/social-responsibility/2026/12/07/uk-loot-boxes-dcms-scrutiny/
+- Inven Global, Korea revenue-based fines for probability items bill https://www.invenglobal.com/articles/20244/loot-box-crackdown-south-korea-eyes-revenue-penalties-for-probability-disclosure-breaches
+- Pinsent Masons, Digital Fairness Act proposal (2026-11) https://www.pinsentmasons.com/out-law/analysis/digital-fairness-act-proposal-puts-video-game-monetisation-models-in-focus
+- Osborne Clarke (ES), lapse of the Spanish minors bill (2026-10-27) https://www.osborneclarke.com/es/insights/la-eu-kids-act-propone-nuevas-normas-de-proteccion-de-menores-en-linea-que-anticipan
 - Lewis Silkin, Digital Fairness consultation responses (2026-01) https://www.lewissilkin.com/insights/2026/01/14/european-commission-issues-responses-to-digital-fairness-consultation-102m1s7

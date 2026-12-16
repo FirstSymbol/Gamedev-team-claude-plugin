@@ -19,11 +19,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "plugins", "studio", "skills", "blender-mcp", "scripts"))
 import loop_retopo as lr  # noqa: E402
+sys.path.insert(0, HERE)
+import _testpaths as tp  # noqa: E402
 
 BENCH = os.path.join(ROOT, "tests", "art_bench")
 IN = os.path.join(BENCH, "out", "inputs", "retopo")
-SCRATCH = os.environ.get("LOOP_RETOPO_TMP", "C:/Users/first/AppData/Local/Temp/claude/a1203fbd1c1adff6/"
-                         "d37f3d9d-fa23-4200-8a7c-364c08438ec3/scratchpad")
+if not os.path.isfile(os.path.join(IN, "sculpt.blend")):
+    tp.skip("art_bench retopo inputs missing: build them with tests/art_bench/make_refs_retopo.py first")
+SCRATCH = os.environ.get("LOOP_RETOPO_TMP") or tp.scratch("loop_retopo")
 DEMO = os.environ.get("LOOP_RETOPO_DEMO", os.path.join(SCRATCH, "loop_retopo_demo.png"))
 BLENDER = bpy.app.binary_path
 QUADRIFLOW, TEMPLATE = 0.664, 0.839

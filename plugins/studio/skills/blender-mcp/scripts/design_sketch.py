@@ -1268,7 +1268,12 @@ def find_gaps(spec, parts, lm):
 def iou_check(spec, info, grid, out, vox):
     res = {}
     for v, r in spec.get('refs', {}).items():
-        ref = np.load(r['mask']) if r['mask'].endswith('.npy') else np.array(Image.open(r['mask']).convert('L')) > 127
+        mp = os.path.expandvars(r['mask'])                       # $VARS allowed; relative = next to the spec file
+        mp = mp if os.path.isabs(mp) else os.path.join(spec.get('_dir', '.'), mp)
+        if not os.path.isfile(mp):
+            spec.setdefault('_refs_missing', []).append(mp)      # reported, never a crash: IoU skipped for that view
+            continue
+        ref = np.load(mp) if mp.endswith('.npy') else np.array(Image.open(mp).convert('L')) > 127
         ref = ref > 0
         top, bot = r['top'], r['bot']
         mmpx = spec.get('height', 1700) / float(bot - top)
@@ -1687,8 +1692,13 @@ def _js(o):
 def run(spec_path, out, variants=0, check_only=False, vox=4.0, strict=False, knee=False):
     t0 = time.time()
     raw = json.load(open(spec_path, encoding='utf-8'))
+    raw['_dir'] = os.path.dirname(os.path.abspath(spec_path))  # relative ref masks resolve next to the spec
     spec = copy.deepcopy(raw)
     opts = apply_options(spec)              # the 'use' choice of every option group = the main design
+    if os.name != 'nt' and len(out) > 2 and out[1] == ':' and out[2] in '/\\':
+        # a POSIX python (WSL, MSYS) reads "D:/x" as RELATIVE and would create a folder literally named "D:" in the cwd
+        raise SystemExit('--out %r is a Windows drive path but this python is POSIX: use a Windows python or a POSIX path' % out)
+    out = os.path.abspath(out)
     os.makedirs(out, exist_ok=True)
     P, grid, parts, segs, lm, vol = build(spec, vox)
     t_build = time.time() - t0
@@ -1706,6 +1716,8 @@ def run(spec_path, out, variants=0, check_only=False, vox=4.0, strict=False, kne
     result = dict(name=spec.get('name'), ok=checks['ok'], sheet=sheet, time_s=round(time.time() - t0, 1), build_s=round(t_build, 1),
                   rom_collisions=coll, gaps=[g['id'] for g in checks['gaps']], iou=checks['iou'],
                   symmetry_ok=checks['symmetry']['ok'], rig_ok=checks['rig']['ok'], palette=checks['palette']['percent'])
+    if spec.get('_refs_missing'):
+        result['refs_missing'] = spec['_refs_missing']
     json.dump(checks, open(os.path.join(out, 'checks.json'), 'w'), indent=1, default=_js)
     if opts:
         result['options'] = opts

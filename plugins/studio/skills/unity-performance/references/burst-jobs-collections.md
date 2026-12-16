@@ -2,7 +2,9 @@
 Basics (IJobParallelFor example, allocator lifetimes, when Burst is worth it): `studio:unity-developer`
 (performance). Threshold switch + main-thread fallback and generation counters for stale results
 are unity-developer playbook Risks. Packages in Unity 6 projects: Burst 1.8.x, Collections 2.x,
-Mathematics 1.3.x (verify the versions the project pins in `Packages/manifest.json`).
+Mathematics 1.3.x (verify the versions the project pins in `Packages/manifest.json`). 6.6+: Burst is
+a built-in module (`Unity.Burst`, no package to add or pin); ECS packages are core (verify:
+`studio:stack-unity` version-gates).
 
 ## BurstCompile options
 | Option | Values | Use |
@@ -88,6 +90,7 @@ Mathematics 1.3.x (verify the versions the project pins in `Packages/manifest.js
   Jobs → Burst → Synchronous Compilation) so the Editor does not measure Mono.
 
 ## Sources
+- Unity Manual 6.7: New in Unity 6.6 (Burst built-in module) https://docs.unity.com/en-us/engine/6000.7/manual/whats-new/unity66
 - Burst 1.8 manual: BurstCompile attribute https://docs.unity3d.com/Packages/com.unity.burst@1.8/manual/compilation-burstcompile.html
 - Burst 1.8 API: FloatMode https://docs.unity3d.com/Packages/com.unity.burst@1.8/api/Unity.Burst.FloatMode.html
 - Burst 1.8 changelog (implicit NoAlias on jobs) https://docs.unity3d.com/Packages/com.unity.burst@1.8/changelog/CHANGELOG.html

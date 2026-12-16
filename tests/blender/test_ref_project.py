@@ -1,6 +1,6 @@
 """Tests for ref_project.py (hull / contours / lines) against the art_bench ground truth + a synthetic perspective box.
-Run: python tests/blender/test_ref_project.py   (needs Blender: BLENDER_EXE, default the Steam install; headless only)
-Needs the stage 1 packs in WORK (D:/claude-temp/tools2/ref/crate_m): make them with tests/blender/test_ref_measure.py first (they are built on demand here).
+Run: python tests/blender/test_ref_project.py   (needs Blender, found like run_in_blender.py; headless only; skips without it)
+Needs the stage 1 packs in WORK ($REF_TRUTH_DIR, default $STUDIO_SCRATCH/ref_truth or the OS temp dir; built on demand here).
 Prints PASS/FAIL per check and a FAILS list; exit code 1 on failure."""
 import json
 import math
@@ -16,9 +16,11 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 SCR = os.path.join(ROOT, "plugins", "studio", "skills", "blender-mcp", "scripts")
 sys.path.insert(0, SCR)
 import cam_match as cm  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _testpaths as tp  # noqa: E402
 
-BLENDER = os.environ.get("BLENDER_EXE", "D:/General/Launchers/steamapps/common/Blender/blender.exe")
-WORK = os.environ.get("REF_TRUTH_DIR", "D:/claude-temp/tools2/ref")
+BLENDER = tp.blender_exe() or ""
+WORK = os.environ.get("REF_TRUTH_DIR") or tp.scratch("ref_truth")
 OUT = os.path.join(os.path.dirname(WORK.rstrip("/\\")) or WORK, "project_test")
 BENCH = os.path.join(ROOT, "tests", "art_bench", "out")
 RP = os.path.join(SCR, "ref_project.py")
@@ -36,7 +38,7 @@ def check(name, ok, info=""):
 def run_cli(args, tag):
     env = dict(os.environ, BLENDER_EXE=BLENDER)
     t0 = time.perf_counter()
-    p = subprocess.run([sys.executable, RP] + args, capture_output=True, text=True, env=env)
+    p = subprocess.run([sys.executable, RP] + args, capture_output=True, text=True, env=env, timeout=600)
     TIMES[tag] = round(time.perf_counter() - t0, 2)
     if p.returncode:
         print(p.stdout[-800:], p.stderr[-1500:])
@@ -44,7 +46,7 @@ def run_cli(args, tag):
 
 
 def blender(args):
-    p = subprocess.run([BLENDER, "-b"] + args, capture_output=True, text=True)
+    p = subprocess.run([BLENDER, "-b"] + args, capture_output=True, text=True, timeout=300)
     return p.returncode == 0
 
 
@@ -297,8 +299,11 @@ def test_perspective_cases():
 
 
 def main():
-    if not os.path.exists(BLENDER) and not shutil.which("blender"):
+    if not BLENDER:
         print("SKIP (no Blender)")
+        return 0
+    if not os.path.isdir(os.path.join(BENCH, "inputs")):
+        print("SKIP (art_bench inputs missing: build them with tests/art_bench/make_refs.py)")
         return 0
     os.makedirs(OUT, exist_ok=True)
     pack = ensure_crate_pack()

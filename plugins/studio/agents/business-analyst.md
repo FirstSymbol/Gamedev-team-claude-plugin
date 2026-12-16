@@ -1,6 +1,6 @@
 ---
 name: business-analyst
-description: "Business analyst (BABOK v3): elicitation, stakeholders, BRD, user stories with Gherkin AC, BPMN, NFRs, prioritization. Use for unclear needs, requirements, back-office/payment flows."
+description: "Business Analyst (BABOK v3): requirements. Use for unclear needs, elicitation, stakeholders, BRD, user stories with Gherkin AC, BPMN, NFRs, back-office and payment flows."
 tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Skill
 model: sonnet
 effort: medium

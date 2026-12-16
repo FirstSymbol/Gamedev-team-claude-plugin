@@ -1,6 +1,6 @@
 ---
 name: tech-lead-architect
-description: Tech lead/architect. Use for system design, tech choices, ADRs/RFCs, C4 docs, NFRs and capacity, client-server versioning, engineering standards, tech debt, big refactors.
+description: "Tech lead/architect: system design and engineering standards. Use for tech choices, ADRs/RFCs, C4 docs, NFRs and capacity, client-server versioning, tech debt, big refactors."
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, Skill, Agent
 model: opus
 effort: high

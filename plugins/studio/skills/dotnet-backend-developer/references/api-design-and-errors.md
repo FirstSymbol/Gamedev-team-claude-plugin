@@ -19,9 +19,10 @@
 | Missing/invalid token | 401 |
 | Authenticated but not allowed | 403 (use 404 if existence must be hidden) |
 | Not found | 404 |
-| Version/state conflict, duplicate key with different payload | 409 |
+| Version/state conflict; same `Idempotency-Key` still processing | 409 |
 | Precondition failed (`If-Match` ETag mismatch) | 412 |
-| Business rule rejected (insufficient funds, bonus already claimed today) | 422 (or 409 — pick one per API, document) |
+| Same `Idempotency-Key` reused with a different body | 422 `request.idempotency_key_reused` |
+| Business rule rejected (insufficient funds, bonus already claimed today) | 422 (or 409 — pick one per API, document); clients/tests branch on `code` |
 | Rate limited | 429 + `Retry-After` |
 | Client too old | 426 or 400 with code `client.update_required` (pick one, document) |
 | Bug/unhandled | 500 (generic body + traceId) |
@@ -53,14 +54,16 @@ public static class WalletErrors {
 }
 ```
 
-## Idempotency contract (all state-changing player/admin commands)
+## Idempotency contract (all state-changing player/admin commands) — single source for the pack
 - Client sends `Idempotency-Key: <uuid>` generated once per user intent (button press), reused on retries.
 - Server stores `(scope=playerId, key) → request hash, status, response` for ≥ 24 h.
+  - Key missing on an endpoint that requires it → 400 `request.idempotency_key_missing`.
   - Same key + same hash, completed → return stored response (same status/body), header `Idempotent-Replayed: true`.
   - Same key, still processing → 409 `request.in_progress` (client retries later).
   - Same key + different hash → 422 `request.idempotency_key_reused`.
+- Status codes follow IETF draft-ietf-httpapi-idempotency-key-header-08 (22 Oct 2026; still a draft,
+  as of 2026-12; verify: datatracker). Tests assert the ProblemDetails `code`, not the bare status.
 - Store and business effect commit in one transaction (see game-economy-consistency).
-- Spec: IETF draft "The Idempotency-Key HTTP Header Field" (verify current draft status).
 
 ## Pagination, filtering, sorting
 - Player feeds/history: cursor (keyset) pagination: `?limit=50&cursor=<opaque>` → `{ items, nextCursor }`;
@@ -97,5 +100,6 @@ public static class WalletErrors {
 - RFC 9457 Problem Details https://www.rfc-editor.org/rfc/rfc9457
 - RFC 9110 HTTP Semantics (status codes, conditional requests) https://www.rfc-editor.org/rfc/rfc9110
 - IETF draft Idempotency-Key header https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/
+- Draft -08 error handling (400/409/422) https://www.ietf.org/archive/id/draft-ietf-httpapi-idempotency-key-header-08.html
 - Stripe idempotent requests https://docs.stripe.com/api/idempotent_requests
 - RFC 7396 JSON Merge Patch https://www.rfc-editor.org/rfc/rfc7396

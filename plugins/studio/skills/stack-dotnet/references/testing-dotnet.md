@@ -1,10 +1,14 @@
 # Testing .NET services
 
-## Test mix for a game backend
-| Layer | Share | Tooling | Targets |
+## Test mix for a game backend (single statement for the pack; qa-lead links here)
+Shape: testing trophy (Dodds) — static analysis at the base, unit tests on pure domain rules, the
+thickest layer = integration against the real engine, few E2E. Count is not the goal; each behavior
+is tested once, at the lowest layer that can catch it.
+| Layer | Weight | Tooling | Targets |
 |---|---|---|---|
-| Unit (domain rules: wallet math, reward schedules, RNG mapping) | ~60% | xUnit v3 + fakes | ms each, no I/O |
-| Integration (endpoint → DB) | ~30% | WebApplicationFactory + Testcontainers | real PostgreSQL/Redis, per-feature happy + failure paths |
+| Static | always on | nullable, analyzers, warnings as errors, banned-symbol analyzer | zero new warnings |
+| Unit (domain rules: wallet math, reward schedules, RNG mapping) | every pure rule | xUnit v3 + fakes | ms each, no I/O |
+| Integration (endpoint → DB) | thickest | WebApplicationFactory + Testcontainers | real PostgreSQL/Redis, per-feature happy + failure + concurrency paths |
 | Contract (Unity/admin clients) | few | Verify snapshots of OpenAPI/DTO JSON; Pact optional | breaking-change detection |
 | E2E / load | few | k6, NBomber; Playwright for admin UI | pre-release |
 - Every bug fix ships a test that fails before the fix. Money/economy logic: aim ≥ 90% branch coverage + mutation testing.
@@ -34,12 +38,13 @@
 ```csharp
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime {
     private readonly PostgreSqlContainer _pg = new PostgreSqlBuilder("postgres:17-alpine").Build();
+    public FakeTimeProvider Time { get; } = new(DateTimeOffset.Parse("2026-01-01T00:00:00Z")); // tests: f.Time.Advance(...)
     protected override void ConfigureWebHost(IWebHostBuilder b) {
         b.UseEnvironment("Testing");
         b.UseSetting("ConnectionStrings:game", _pg.GetConnectionString());
         b.ConfigureTestServices(s => {
             s.AddAuthentication("Test").AddScheme<AuthenticationSchemeOptions, TestAuthHandler>("Test", _ => { });
-            s.AddSingleton<TimeProvider>(new FakeTimeProvider(DateTimeOffset.Parse("2026-01-01T00:00:00Z")));
+            s.AddSingleton<TimeProvider>(Time);
             s.Replace(ServiceDescriptor.Singleton<IPaymentGateway, FakePaymentGateway>());
         });
     }
@@ -53,6 +58,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime 
   Respawn (`Respawner.CreateAsync(conn, new() { DbAdapter = DbAdapter.Postgres })`) or per-test transactions.
 - Same engine as prod: Testcontainers modules `Testcontainers.PostgreSql`, `.Redis`, `.RabbitMq`, `.Kafka`.
   EF InMemory/SQLite hide SQL translation, constraints, concurrency and transaction behavior.
+- Testcontainers 4.10+: image (with tag) goes in the builder constructor; parameterless builder ctors are
+  `[Obsolete]`. Packages: `Microsoft.AspNetCore.Mvc.Testing`, `Microsoft.Extensions.TimeProvider.Testing`.
 - Test auth: a `TestAuthHandler` that builds claims from a header (`X-Test-User`) — test authorization
   rules (403 for other player's wallet) explicitly.
 - Concurrency tests for economy endpoints: fire N parallel requests with the same/different
@@ -103,6 +110,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime 
 - Benchmarks: BenchmarkDotNet (`[MemoryDiagnoser]`) for hot paths; never Stopwatch micro-benchmarks.
 - Load: k6 (JS scripts, thresholds) or NBomber (C#); define p95 latency + error-rate SLO per endpoint.
 - Determinism: inject `TimeProvider`, seedable RNG abstractions (except certified RNG — test distribution statistically).
+  Enforce bans on the type (`Microsoft.CodeAnalysis.BannedApiAnalyzers` `BannedSymbols.txt`: unordered
+  `Dictionary` enumeration, culture-implicit formatting, `DateTime.Now`) plus one sanctioned wrapper, not a
+  name-grep script; probe the guard with the holes a reviewer would try. (G-282)
 
 ## Test pitfalls seen in practice
 - NUnit 4+: await `Assert.ThrowsAsync/CatchAsync` (unawaited = NUnit2059/CS4014 under warnings-as-errors); no async lambda in `Assert.Multiple`. (G-375)
@@ -123,3 +133,4 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime 
 - MSTest releases https://github.com/microsoft/testfx/releases
 - Verify https://github.com/VerifyTests/Verify
 - Stryker.NET https://stryker-mutator.io/docs/stryker-net/introduction/
+- Kent C. Dodds, The Testing Trophy https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications

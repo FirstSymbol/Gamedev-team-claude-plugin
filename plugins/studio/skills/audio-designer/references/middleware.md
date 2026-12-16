@@ -1,9 +1,16 @@
 # Middleware: Unity Audio vs FMOD Studio vs Wwise (spec side)
 Read when: a middleware ADR is open, or when writing event tables, bank plans or parameter lists for a
-project on FMOD or Wwise. Pros/cons and fit per project type → `studio:art-director` (audio-direction,
-Middleware choice); the choice → tech-lead-architect ADR; integration, bank-loading code and the
-middleware project file → unity-developer. Check what is installed first (`Packages/manifest.json`,
-`Assets/Plugins/FMOD`, `Assets/Wwise`), never recall it.
+project on FMOD or Wwise. The choice → tech-lead-architect ADR (this file gives the inputs);
+integration, bank-loading code and the middleware project file → unity-developer. Check what is
+installed first (`Packages/manifest.json`, `Assets/Plugins/FMOD`, `Assets/Wwise`), never recall it.
+
+## Fit per project type (ADR input)
+| Option | Pros | Cons | Fit |
+|---|---|---|---|
+| Unity Audio (AudioMixer, snapshots, Audio Random Container 2023.2+) | built-in, no licence, simple | limited adaptive music authoring, fewer profiling tools | casual mobile, slots, small teams |
+| FMOD Studio | timeline + parameters, designer-friendly, Unity package, Live Update | licence tiers (below) | most mid-size games, adaptive music |
+| Wwise | deepest feature set (RTPC, states, interactive music, spatial audio), profiler | steeper learning; licence per platform | large/console projects, complex audio |
+- Decide early; switching late is expensive (event names stay identical so specs survive a switch).
 
 ## Concept mapping (write specs in the project's terms)
 | Spec concept | Unity Audio (built-in) | FMOD Studio | Wwise (verify: Wwise docs block fetch; names from Audiokinetic Q&A/courses) |
@@ -26,7 +33,7 @@ middleware project file → unity-developer. Check what is installed first (`Pac
 |---|---|
 | Unity Audio | included with the Unity licence |
 | FMOD | Indie: free when company revenue < USD 200k; Basic USD 6,000/title (budget < USD 1.8M); Premium USD 18,000/title (above) (fmod.com/studio, per title, no subscription). (verify: Indie dev-budget cap USD 600k and USD 2,000 Indie fee appear only in third-party listings; fmod.com/licensing is JS-only) |
-| Wwise | Indie Core: production budget ≤ USD 250k, first platform free; licence per platform; royalty option 1 % of gross after launch (registration required); GaaS licence free until launch, then monthly by revenue; DLC licence Pro USD 2,000 / Premium USD 6,000. (verify: Pro budget ceiling USD 2M not found; audiokinetic.com pricing blocks fetch) |
+| Wwise | Indie Core: production budget ≤ USD 250k, first platform free; licence per platform; royalty option 1 % of gross after launch, no up-front fee (as of 2026-12, search snippet of the pricing page; verify: audiokinetic.com/pricing/for-games blocks automated fetch); GaaS licence free until launch, then monthly by revenue; DLC licence Pro USD 2,000 / Premium USD 6,000. (verify: Pro budget ceiling USD 2M not found; audiokinetic.com pricing blocks fetch) |
 - Both vendors expect project registration before shipping (Wwise: required for royalty and Indie);
   credit/attribution clauses (verify: EULA pages unreadable to fetch); licence questions →
   compliance-advisor; cost → producer.
@@ -71,5 +78,5 @@ middleware project file → unity-developer. Check what is installed first (`Pac
 - https://fmod.com/licensing (JS-only page; full terms)
 - https://audiokinetic.com/pricing/for-games (Indie USD 250k, per-platform, royalty 1 %, GaaS, DLC; via search snippet 2026-11-15)
 - https://www.fmod.com/docs/2.03/studio/getting-events-into-your-game.html (per-platform encoding)
-- https://docs.unity.com/en-us/engine/6000.6/manual/audio/random-container/ui (Audio Random Container)
+- https://docs.unity.com/en-us/engine/6000.3/manual/audio/random-container/ui (Audio Random Container, 6.3 LTS)
 - https://docs.unity.com/en-us/engine/6000.3/manual/audio/mixer/inspectors (Send, Receive, Duck Volume)

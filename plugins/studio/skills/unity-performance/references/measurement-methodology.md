@@ -1,7 +1,7 @@
 # Measurement methodology: A/B runs, harness, bisect, reports
 Goal: a perf verdict that another agent can reproduce on the same machine and get the same
 answer. The short rule lives in the qa-engineer playbook (Quality bar: perf verdicts); this is
-the full procedure. Which thread the frame waits on: `studio:unity-developer` (performance).
+the full procedure. Which thread the frame waits on: bound-and-hitch-attribution.md.
 
 ## What to measure in which build
 | Measurement | Build | Why |

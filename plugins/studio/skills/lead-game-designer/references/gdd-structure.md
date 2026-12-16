@@ -27,7 +27,7 @@
 40-narrative/               premise, world, characters, quests, tone bible     narrative-designer
 50-economy.md               index → `.team/specs/economy/` (model, offers, odds) economy-monetization-designer
 60-ux.md                    index → `.team/specs/<feature>/ux/` flows, HUD     ux-ui-designer
-70-art-audio.md             links to art-director style guide                 art-director
+70-art-audio.md             links to art style guide + audio bible            art-director (visual) / audio-designer (audio)
 80-liveops.md               index → `.team/specs/liveops/` events, seasons    liveops-manager
 85-tech-constraints.md      platform limits, netcode model; budgets → `architecture/perf-budget.md` tech-lead-architect
 90-open-questions.md        Q | owner | due | answer

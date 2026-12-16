@@ -8,6 +8,10 @@ unity-developer. Claims are measured metrics; "sounds right" stays the human's c
   automatic weapons: burst at the real fire rate, valley before the next shot, vs the accepted ref (G-326).
 - DSP extras (crackle, noise): gate on the live state inside the sample loop; follow any biased
   waveshaper with a ~20 Hz DC blocker and test the windowed mean; re-run level tests after gain changes (G-330, G-331).
+- Listening A/B previews are level-matched to the same LU and include an "only quieter" control;
+  otherwise the louder variant wins (one chain measured +1.3 LU louder at equal gain) (G-329).
+- Repetition: play a 10-minute session per repeated event before sign-off; fatigue = more variants or
+  scatter, not a louder loop.
 
 ## Checker passes
 | Pass | What to check | Evidence |
@@ -75,3 +79,4 @@ frequency | profiler voices/streams at the moment | capture from inside the app 
 - https://gameaudiolearning.com/knowledgebase/how-to-mix-and-qa-test-your-game (QA steps, bug fields, footstep/physics/loop bugs)
 - https://www.gamedeveloper.com/blogs/audio-implementation-practices-to-ease-development-stress (bulk conversion quality loss, 2023)
 - https://asoundeffect.com/game-audio-tips (too loud vs missing, beautiful corner, 2018)
+- Pack lessons G-325, G-326, G-329, G-330, G-331 (`lessons/audio-designer.md`)

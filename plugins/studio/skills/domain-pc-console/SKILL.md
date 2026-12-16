@@ -1,6 +1,6 @@
 ---
 name: domain-pc-console
-description: Shared PC/console knowledge - console cert (TRC/XR/Lotcheck, public info), dev kit access, porting, Steam/Epic/GOG, anti-cheat, Steam Deck, cert schedule.
+description: Use for PC/console platform work - console cert (public TRC/XR/Lotcheck info), dev kits, porting, Steam/Epic/GOG, anti-cheat, Steam Verified, cert schedule.
 ---
 # PC & console domain (shared knowledge)
 Mission: one source of truth for PC/console specifics so roles plan, build and test for
@@ -55,5 +55,5 @@ certification instead of discovering it at submission.
 - references/porting-checklist.md — porting a Unity game to console/handheld: input, lifecycle, saves,
   accounts, achievements, perf/memory, resolution modes, localization/terminology.
 - references/pc-platforms.md — PC specifics: Steam/Epic/GOG features, anti-cheat, graphics settings,
-  ultrawide/HDR, shader stutter, Steam Deck tuning, min-spec testing.
+  ultrawide/HDR, shader stutter, Steam Deck/Machine/Frame Verified criteria (single home), Deck tuning.
 - Steam builds/branches/review: `studio:release-platform-manager`; Steam page copy/wishlists: `studio:marketing-manager`. Test strategy: `studio:qa-lead`.

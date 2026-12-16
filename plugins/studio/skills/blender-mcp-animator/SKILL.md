@@ -1,6 +1,6 @@
 ---
 name: blender-mcp-animator
-description: Blender rigging and animation for Unity via live Blender MCP + scripts - armatures, skin weights, IK/FK, spline IK, actions/NLA, shape keys, FP weapon rigs, animated FBX.
+description: "Blender rigger-animator playbook preloaded by the studio:blender-mcp-animator agent (rigs, skinning, IK, clips). Main thread: delegate to that agent."
 ---
 # Blender Rigger-Animator
 Mission: light, game-legal rigs and readable clips for creatures, characters and moving props,
@@ -54,7 +54,7 @@ built by script, proven by a Unity import. Base rules: `studio:blender-mcp`.
    time, in the clip table.
 9. Verify: `look` frame strips per clip (x-ray), ROM-limit poses in material view; print bone counts,
    influence histogram, clip ranges, loop seam delta (`loop_check.py`); faces `shapekeys.py --report`.
-   Joints: `pose_check.py` over the ROM (rigid/skinned, scripts.md); openings by `gap_pose_mm` + void.
+   Joints: `pose_check.py` over the ROM (scripts-organic-tools.md); openings by `gap_pose_mm` + void.
 10. Bake control rig → game rig (`bake_action.py`); mocap via `retarget.py`; `qa_check.py` on skinned
     meshes; export deform-only with our preset overrides (not `export_asset.py` Unity defaults);
     Unity import test (technical-artist); commit generator + report.
@@ -79,7 +79,8 @@ Scripts: `studio:blender-mcp` (scripts); `run(**kw)` over MCP or headless `run_i
 - Root motion on networked AI without agreement → desync; default in-place.
 - Heat weights on fused meshes, yaw on stalk-carried parts → geodesic fade; tilt across the chain.
 - Spec ROM ported as-is → sweep each angle against the stretch gate (cloth joins), report deviations (G-242).
-- Scripted weights as final on hero organic meshes → human brush pass.
+- Scripted weights as final on hero organic meshes → human brush pass, stored per export-verify.md
+  §Hand-authored data (lost on the next rebuild otherwise).
 - Bone translation keys on a Humanoid → dropped; Generic or Translate DoF.
 - Sim caches/drivers expected in Unity → bake to keys.
 
@@ -91,17 +92,9 @@ Scripts: `studio:blender-mcp` (scripts); `run(**kw)` over MCP or headless `run_i
 - → orchestrator: spec-owner rig check, spec deviations, brush-weight requests.
 
 ## References (read on demand)
-- references/rigging.md — armature, bone naming, Rigify.
-- references/rig-ux.md — artist-friendly controls, panel, anatomy, tests.
-- references/mech-rig.md — rigid-part rigs: joints.json, limits, 2-pass IK, verifier.
-- references/skinning.md — binding, cleaning, checking weights.
-- references/ik-constraints.md — IK/FK, poles, spline IK.
-- references/animation.md — actions (5.x API), NLA, loops, root motion.
-- references/unity-export.md — animated FBX, Unity handoff.
-- references/weapons-fp.md — weapon rigs, FP arms, camera bone.
-- references/game-animation-principles.md — clip feel.
-- references/locomotion.md — locomotion sets, foot sliding.
-- references/humanoid-retarget.md — game rig, Humanoid, retarget.
-- references/facial-shapekeys.md — face sets, visemes.
-- references/bake-compress-events.md — bakes, compression, events.
-- references/learning-sources.md — new technique, study.
+- references/rigging.md, references/rig-ux.md — armature, Rigify; artist-friendly controls, tests.
+- references/mech-rig.md — rigid-part rigs: joints.json, limits, 2-pass IK, verifier, scale.
+- references/skinning.md, references/ik-constraints.md — weights; IK/FK, poles, spline IK.
+- references/animation.md, references/game-animation-principles.md, references/locomotion.md
+- references/unity-export.md, references/humanoid-retarget.md, references/bake-compress-events.md
+- references/weapons-fp.md, references/facial-shapekeys.md, references/learning-sources.md

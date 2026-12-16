@@ -1,7 +1,7 @@
 """Tests + ground-truth validation for ref_intake.py and ref_measure.py (pure numpy; Blender only to dump hidden-mesh truth).
 
 Run: python tests/blender/test_ref_measure.py            (also collected by pytest: test_all)
-Truth comes from tests/art_bench/ref_truth.py run headless on out/refs/<case>.blend (cached in $REF_TRUTH_DIR, default D:/claude-temp/tools2/ref).
+Truth comes from tests/art_bench/ref_truth.py run headless on out/refs/<case>.blend (cached in $REF_TRUTH_DIR, default $STUDIO_SCRATCH/ref_truth or the OS temp dir).
 Skips (exit 0) when the art_bench inputs or Blender are missing. Prints the error table (mm and %) the report quotes.
 """
 import json
@@ -18,11 +18,13 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "plugins", "studio", "skills", "blender-mcp", "scripts"))
 import ref_intake as ri  # noqa: E402
 import ref_measure as rm  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _testpaths as tp  # noqa: E402
 
 INP = os.path.join(ROOT, "tests", "art_bench", "out", "inputs")
 REFS = os.path.join(ROOT, "tests", "art_bench", "out", "refs")
-WORK = os.environ.get("REF_TRUTH_DIR", "D:/claude-temp/tools2/ref")
-BLENDER = os.environ.get("BLENDER_EXE", "D:/General/Launchers/steamapps/common/Blender/blender.exe")
+WORK = os.environ.get("REF_TRUTH_DIR") or tp.scratch("ref_truth")
+BLENDER = tp.blender_exe()
 FAILS = []
 
 
@@ -35,12 +37,12 @@ def check(name, ok, info=""):
 def truth(case):
     p = os.path.join(WORK, f"{case}_truth.json")
     if not os.path.exists(p):
-        exe = BLENDER if os.path.exists(BLENDER) else shutil.which("blender")
+        exe = BLENDER
         if not exe:
             return None
         os.makedirs(WORK, exist_ok=True)
         subprocess.run([exe, "-b", os.path.join(REFS, case + ".blend"), "--factory-startup", "-P", os.path.join(ROOT, "tests", "art_bench", "ref_truth.py"), "--", p, "10"],
-                       check=True, capture_output=True)
+                       check=True, capture_output=True, timeout=300)
     return json.load(open(p))
 
 

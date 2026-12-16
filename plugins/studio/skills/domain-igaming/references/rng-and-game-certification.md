@@ -4,14 +4,33 @@
 | Standard | Scope | Use |
 |---|---|---|
 | GLI-11 v3.0 (2016) | land-based gaming devices (EGMs) | cabinet/slot hardware+software, RNG, payout rules |
-| GLI-19 v3.0 (2020-07-17) | interactive gaming systems (online) | platform, RNG, games, accounts, logs, security |
+| GLI-19 v4.0 (listed current on gaminglabs.com, 2026-12) | interactive gaming systems (online) | platform, accounts, player apps + geolocation, RNG (incl. "provably fair"), games, internal controls, security assessments |
+| GLI-19 v3.0 (2020-07-17) | previous edition | still named in many regulator rules and lab reports - confirm which edition applies per market |
 | GLI-16 / GLI-33 etc. | cashless / event wagering | as required by market (verify) |
 | UKGC RTS | remote gambling GB | RNG + game design + security; test house approval |
 | National tech specs | MGA, Ontario, NJ, SE, DE, ES, IT | often reference or mirror GLI-19 |
 - Accredited/approved test labs (check each regulator's list): GLI, BMM Testlabs, iTech Labs,
   eCOGRA, Gaming Associates, Trisigma, SIQ (verify current approvals per market).
 
-## RNG requirements (GLI-19 v3.0 chapter 3, condensed)
+## GLI-19 edition map (section numbers in this pack are v3.0)
+v4.0 reorganised GLI-19 into chapters. v3.0 → v4.0 numbers below come from the 2026-07-07
+public-comment draft (verify: final v4.0 PDF on gaminglabs.com/gli-standards).
+| Topic | v3.0 | v4.0 |
+|---|---|---|
+| Records / information to be maintained | §2.8 | §2.5 |
+| No outcome logic on the player device | §2.6.5(g) | §4.2.10 |
+| RNG: source review, statistics, distribution, independence, outcomes | §3.2.1-3.2.5 | §5.2.1-5.2.5 |
+| RNG strength, cryptographic attacks, seeding, hardware monitoring | §3.3.1-3.3.3 | §5.3.1-5.3.4 |
+| "Provably fair" RNGs | - | §5.5 (new) |
+| Game cycle | §4.3.3 | §6.3.5 |
+| Minimum 75% theoretical payout | §4.7.1 | §6.8.1 |
+| Game recall (last 50 events) / disable / interrupted games | §4.14 / §4.15 / §4.16 | §6.14 / §6.15 / §6.16 |
+| Interrupted-game procedures (internal controls) | App. A.6.4 | App. A.6.3 |
+- New in v4.0 (exec summary): GLI Gaming Security Framework (GLI-GSF) reference, mandatory MFA
+  at account creation/login, expanded RG tools (§3.4), geolocation (§4.5), "provably fair"
+  commit-reveal RNGs (§5.5), internal controls for third-party service providers.
+
+## RNG requirements (GLI-19 v3.0 chapter 3 = v4.0 chapter 5, condensed)
 - Lab reviews source of all randomness, scaling, shuffling and mapping code (§3.2.1).
 - Statistical tests on final outcome output at 99% confidence collectively: chi-square/total
   distribution, overlaps, coupon collector, runs, interplay correlation, serial correlation,
@@ -50,7 +69,7 @@ public static class Reels {
   and code reviewers check for it (code-reviewer, security-engineer).
 - Deterministic test RNG (seeded) implements `IGameRng` for unit tests and simulations only.
 
-## Game requirements commonly tested (GLI-19 chapter 4; national variations apply)
+## Game requirements commonly tested (GLI-19 v3.0 chapter 4 = v4.0 chapter 6; national variations apply)
 - Theoretical RTP ≥ 75% for every wagering configuration unless the regulator sets otherwise;
   external progressives/incentives excluded (§4.7.1).
 - Chance events constant probability for a paid game unless artwork says otherwise.
@@ -95,7 +114,8 @@ public static class Reels {
 
 ## Sources
 - GLI-19 Standards for Interactive Gaming Systems v3.0 (2020) https://gaminglabs.com/wp-content/uploads/2024/06/GLI-19-Interactive-Gaming-Systems-v3.0.pdf
-- GLI press release on GLI-19 v3.0 https://gaminglabs.com/press-releases/gaming-laboratories-international-gli-releases-revised-standard-gli-19-standards-for-interactive-gaming-systems-v3-0
+- GLI standards list (GLI-19 v4.0 current, checked 2026-12) https://gaminglabs.com/gli-standards/
+- GLI-19 v4.0 public-comment draft (2026-07-07) https://gaminglabs.com/wp-content/uploads/2026/07/EN-GLI-19-v4.0-DRAFT-2026-07-07.pdf ; exec summary https://gaminglabs.com/wp-content/uploads/2026/07/EN-GLI-19-v4.0-Exec-Summary-Public-Comment.pdf
 - UKGC Remote gambling and software technical standards https://www.gamblingcommission.gov.uk/standards/remote-gambling-and-software-technical-standards
 - .NET `RandomNumberGenerator.GetInt32` https://learn.microsoft.com/dotnet/api/system.security.cryptography.randomnumbergenerator.getint32
 - Hannum & Cabot, "Practical Casino Math", 2nd ed. (2005)

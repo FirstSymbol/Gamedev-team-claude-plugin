@@ -58,6 +58,8 @@ def gather(inp):
 
 
 def load(path):
+    import _live_guard  # studio local safety patch: refuse in the live Blender (see VENDORED.md)
+    _live_guard.require_background("batch_process (replaces the open file per input)")
     ext = os.path.splitext(path)[1].lower()
     if ext == ".blend":
         bpy.ops.wm.open_mainfile(filepath=path, load_ui=False)

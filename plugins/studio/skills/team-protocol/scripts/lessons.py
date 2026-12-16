@@ -7,7 +7,8 @@ Stores one markdown table per role:
 Role "common" holds lessons for every role.
 
 Usage:
-  python lessons.py list <root> --role <role> [--tags a,b] [--limit 25]
+  python lessons.py list <root> --role <role> [--tags a,b] [--limit 25] [--common-limit 8] [--no-common]
+      role rows first, then common rows (at most --common-limit unless role rows leave slots free)
   python lessons.py add  <root> --role <role> --sev <S1|S2|S3> --tags a,b \
                          --rule "<do/don't X when Y>" --evidence "<path:line, test, ADR>" [--global]
   python lessons.py bump <root> --id <L-NNN> --role <role> [--global]
@@ -228,11 +229,22 @@ def cmd_list(a):
         hits = int(r[6]) if r[6].isdigit() else 1
         return (r[2], -hits)
     found.sort(key=key)
+    # Role rows first; common rows are capped so ~35 shared rules cannot crowd them out.
+    own = [x for x in found if x[1] != "common" or a.role == "common"]
+    common = [x for x in found if x[1] == "common" and a.role != "common"]
+    limit = max(a.limit, 0)
+    n_common = min(len(common), max(a.common_limit, 0), limit)
+    n_own = min(len(own), limit - n_common)
+    n_common = min(len(common), limit - n_own)  # unused role slots go to common rows
+    shown = own[:n_own] + common[:n_common]
     print(f"## Lessons for {a.role} ({len(found)}; apply the relevant ones)")
-    for scope, role, r in found[: a.limit]:
+    for scope, role, r in shown:
         print(f"- {r[0]} [{r[2]}|{r[3]}|x{r[6]}] {r[4]}")
-    if len(found) > a.limit:
-        print(f"- ... {len(found) - a.limit} more; narrow with --tags")
+    if len(found) > len(shown):
+        more = [f"{len(own) - n_own} {a.role}"] if len(own) > n_own else []
+        more += [f"{len(common) - n_common} common"] if len(common) > n_common else []
+        print(f"- ... {len(found) - len(shown)} more ({', '.join(more)}); narrow with --tags "
+              f"or raise --limit/--common-limit")
     return 0
 
 
@@ -506,7 +518,9 @@ def main():
                            help="also copy the local harvest index (_harvested.md)")
         if name == "list":
             s.add_argument("--tags")
-            s.add_argument("--limit", type=int, default=25)
+            s.add_argument("--limit", type=int, default=25, help="max rows printed (role + common)")
+            s.add_argument("--common-limit", dest="common_limit", type=int, default=8,
+                           help="max common rows while role rows fill the rest (default 8)")
             s.add_argument("--no-common", dest="no_common", action="store_true")
         if name == "add":
             s.add_argument("--sev", choices=["S1", "S2", "S3"], default="S2")

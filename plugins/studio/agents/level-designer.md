@@ -1,6 +1,6 @@
 ---
 name: level-designer
-description: "Level designer: layouts, flow, metrics, Unity greybox, pacing, encounters, puzzle/match-3 level sequencing and tuning. Use for planning, blocking out or fixing levels."
+description: "Level designer: layouts, flow, metrics, greybox, pacing. Use for planning, blocking out or fixing levels, encounters, puzzle/match-3 level sequencing and tuning."
 disallowedTools: Agent, Bash, PowerShell, Monitor, NotebookEdit
 model: sonnet
 effort: medium

@@ -24,7 +24,7 @@ def test_rules_json_valid():
     ids = [x["id"] for x in r["rules"]]
     assert len(ids) == len(set(ids)) and len(ids) >= 20
     for x in r["rules"]:
-        assert x["fix"]["en"].startswith("gen:") and x["name"]["ru"] and x["what"]["ru"]
+        assert x["fix"]["en"].startswith("gen:") and x["name"]["en"] and x["what"]["en"]
 
 
 def test_scan_v1_ranking_and_artifacts():
@@ -94,7 +94,7 @@ def test_cli_writes_md_and_json(tmp_path):
     out, js = str(tmp_path / "r.md"), str(tmp_path / "r.json")
     assert dd.main(["diagnose", "--scan", os.path.join(FX, "scan_v1.json"), "--pose", os.path.join(FX, "pose.json"), "--top", "3", "--out", out, "--json", js]) == 0
     md = open(out, encoding="utf-8").read()
-    assert "Как исправить" in md and "gen:" in md
+    assert "Fix:" in md and "gen:" in md
     assert len(json.load(open(js, encoding="utf-8"))["items"]) == 3
 
 

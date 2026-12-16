@@ -2,7 +2,8 @@
 Read when: building outdoor terrain or an island/open area, a modular-kit level, the graybox exit
 gate, guidance for an open space, deciding on scene streaming, or profiling a world by viewpoint.
 Packages: Terrain Tools 5.3.x, ProBuilder 6.1.x, Splines 2.9.x, AI Navigation 2.0.x (verify in
-Package Manager). Field numbers from a live 6000.3.21f1 run on macOS (verify: Windows).
+Package Manager). Field numbers come from one example project run (Unity 6000.3, macOS): they
+illustrate the rules, they are not defaults - re-measure in your own gym.
 
 ## Lock structure before content
 - Terrain: size and every resolution (heightmap, control/splat, base texture) before sculpting;
@@ -17,8 +18,10 @@ Package Manager). Field numbers from a live 6000.3.21f1 run on macOS (verify: Wi
 - In code, persist the `TerrainData` asset before writing alphamaps (else the splat is lost in a
   fresh editor) (owner: unity-developer).
 
-## Gym findings (0.4 x 1.8 m capsule, 3.5 m boom at 20 degrees)
-| Test | Result | Rule |
+## Example gym run (one project: 0.4 x 1.8 m capsule, 3.5 m boom at 20 degrees)
+Use the Rule column; the Result column is that project's evidence only. Default metrics
+(capsule, door, corridor sizes): layout-and-flow.md.
+| Test | Example result | Rule (generic) |
 |---|---|---|
 | Door width | 1.0 m passes NavMesh, 0.8 m fails | door >= capsule diameter + margin, from the gym |
 | Camera through door | boom blocked at 80 % of positions (1.4 x 2.4 m door), 27 % (2 x 3 m) | third person: size doors from the camera too, or switch to an interior camera |
@@ -33,6 +36,9 @@ Package Manager). Field numbers from a live 6000.3.21f1 run on macOS (verify: Wi
   reachable for a 0.5 m agent. Stealth rooms answer "where can I hide" with quick exits; too many
   colliders make movement unfun.
 - Path complete into every building and back from every POI; spawn faces the intended direction.
+- After each bake, measure NavMesh path lengths between key points (`NavMesh.CalculatePath`, sum
+  corners) before trusting plan-line distances or timing; baked paths differ from the plan
+  centre line (one run: 0.91x) (G-142).
 - Quick lightmap bake (~2 texels/unit) to find dark zones; UV2 on every graybox mesh.
 - Blockout legibility: names carry purpose and size (`P_GenericWall_200x300cm`), shared colour
   legend, notes readable in a build. A layout change takes an hour on graybox, about a week on art.

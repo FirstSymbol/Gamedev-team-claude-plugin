@@ -86,6 +86,25 @@ async Task ValidateAndConfirmAsync(PendingOrder order) {
   billing retry, upgrades/downgrades, family sharing (Apple), resubscribe.
 - Show price, period, renewal terms and cancel path before purchase (Apple 3.1.2, Google policy).
 
+## Store fees (single source for the pack; others link here)
+Google Play, new structure (as of 2026-12; verify: Play Console Help 16954621). Billing fee
++5% where Play Billing is used in launched markets. "New install" = installed or first updated
+on/after the region's rollout date; "existing" = before it.
+| Tier | One-time IAP, new installs | One-time IAP, existing installs | Subscriptions | Paid app price (new / existing) |
+|---|---|---|---|---|
+| Standard | 20% + billing | 25% + billing (external web 20%) | 10% + billing | 20% / 25% + billing |
+| Program (Apps Experience, Games Level Up) | 15% + billing | 20% + billing (external web 15%) | 10% + billing | 15% / 20% + billing |
+| First USD 1M earnings per year | 10% + billing | 10% + billing (external web 10%) | 10% + billing | 10% + billing |
+- Rollout (new fees + expanded billing choice): EEA/UK/US 2026-06-30; AU/JP 2026-09-30;
+  KR/TR/ZA 2026-12-31; rest of world 2027-09-30. Programs: AU/EEA/JP/UK/US from 2026-09-30,
+  later regions with their fee date (verify: program column of the Help page rollout table).
+- Until a region's rollout date, legacy rates: 15% on the first USD 1M/yr, 30% above, 15% on
+  auto-renew subscriptions (Play Console Help 112622).
+- Apple (checked 2026-11): 30% standard; 15% Small Business Program (<= USD 1M proceeds prior
+  year) and auto-renew subscriptions after year 1; EU alternative terms and US link-outs differ.
+- Model net revenue per storefront AND install cohort (new vs existing); a small studio is
+  usually in the 10% tier - using 20-30% roughly doubles the modelled fee.
+
 ## Other platforms
 - Steam: microtransactions via Steamworks Web API `ISteamMicroTxn` (InitTxn → user approves in
   overlay → FinalizeTxn) server-side; see `studio:domain-pc-console`.
@@ -108,6 +127,6 @@ async Task ValidateAndConfirmAsync(PendingOrder order) {
 - Google Play Developer API, purchases.productsv2: https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.productsv2
 - Android: Play Billing Library deprecation FAQ: https://developer.android.com/google/play/billing/deprecation-faq
 - Google Play Payments policy: https://support.google.com/googleplay/android-developer/answer/9858738
-- Apple App Review Guidelines: https://developer.apple.com/app-store/review/guidelines/
+- Apple App Review Guidelines: https://developer.apple.com/app-store/review/guidelines/ ; Small Business Program: https://developer.apple.com/app-store/small-business-program/
 - RevenueCat: Play Billing 8 migration: https://revenuecat.com/blog/engineering/play-billing-8-migration/
-- Foresight Mobile: Play Billing Library 8 deadlines: https://foresightmobile.com/blog/google-play-billing-library-8-migration
+- Play Console Help, service fees (new structure, rollout dates): https://support.google.com/googleplay/android-developer/answer/16954621 ; legacy rates: https://support.google.com/googleplay/android-developer/answer/112622

@@ -7,7 +7,7 @@ Auto = Y (automated, test name) | P (planned) | N (manual); Risk = register ID; 
 | ID | AC/Risk | Title | Technique | Preconditions | Steps | Test data | Expected | Level | Auto | Result | Bug |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | TC-<feat>-001 | AC-1 / R1 | <claim on day 1 grants 100> | EP | <FTUE done, never claimed> | 1. Open lobby 2. Tap Claim | VIP 0 | +100 coins; streak = 1; button disabled | I | Y `DailyBonusApiTests.Claim_day1` | | |
-| TC-<feat>-002 | AC-2 / R1 | <second claim same UTC day rejected> | Decision table R2 | <claimed today> | 1. Call claim | - | 409 `ALREADY_CLAIMED`; balance unchanged | I | P | | |
+| TC-<feat>-002 | AC-2 / R1 | <second claim same UTC day rejected> | Decision table R2 | <claimed today> | 1. Call claim | - | error code `bonus.already_claimed` (status per API catalog); balance unchanged | I | P | | |
 | TC-<feat>-003 | AC-3 | <boundary 23:59:59 → 00:00:00 UTC> | BVA | <claimed at 23:59:59> | 1. Advance server time 1 s 2. Claim | - | granted, streak 2 | U | Y | | |
 
 ## Exploratory charters

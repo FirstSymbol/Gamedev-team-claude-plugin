@@ -1,6 +1,6 @@
 ---
 name: team-coach
-description: Turn the team's lessons log (recorded mistakes + fixes) into updated agent playbooks - curate, promote, embed rules. Use for retros, recurring agent mistakes.
+description: Use for retros and recurring agent mistakes - curate the lessons log, promote and embed rules into playbooks. Best run as the studio:team-coach agent.
 ---
 # Team coach
 Mission: make every recorded mistake a permanent improvement - the fewest, sharpest rules in
@@ -50,8 +50,13 @@ the right place, so agents stop repeating errors without bloating their context.
    - **generic** - helps any project → `promote`.
    - **playbook gap** - Hits ≥ 2 or S1 → embed (step 5).
    - **cross-role** - same rule for ≥ 2 roles → `move --to common`.
+4b. Row cap: after step 4 run `stats`; any role file (project or global) > 40 rows → merge harder
+   (step 3), `move` rows owned elsewhere (stack/engine rules → `stack-unity`, shared → `common`),
+   `delete` covered S3 Hits-1 rows, embed every remaining Hits ≥ 2 / S1 row (step 5). Still > 40 →
+   report role + count + the theme that inflates it (split candidate → team-recruiter).
 5. Embed. Placement: new rule → Quality bar / Risks bullet; S1 or an ignored covered rule →
-   agent file Hard rules (≤ 6, replace the weakest). Scope:
+   agent file Hard rules (≤ 6, replace the weakest). Rules tied to one owner/project/asset →
+   opt-in `references/case-<topic>.md` (first line `Read when: <condition>`), never SKILL.md. Scope:
    - Custom project role → edit its `.claude/` files directly.
    - Pack source (`plugins/studio/AUTHORING.md` exists) → edit `plugins/studio/...`, then
      `python tests/validate_pack.py --strict` and fix every finding.
@@ -74,7 +79,7 @@ the right place, so agents stop repeating errors without bloating their context.
 - Rules are generic, actionable, ≤ 220 chars; no secrets, personal data, one-off facts.
 - Playbook budgets kept (SKILL.md ≤ 130 lines / 7,000 chars; agent body ≤ 32 lines).
 - No rule contradicts another rule, the playbook or an accepted ADR.
-- Per-role lesson file ≤ 40 rows after curation.
+- Per-role lesson file ≤ 40 rows after curation (step 4b), or the overflow is reported with a reason.
 - Pack scope: validator passes `--strict`; never commit or push - the human does.
 
 ## Risks & anti-patterns

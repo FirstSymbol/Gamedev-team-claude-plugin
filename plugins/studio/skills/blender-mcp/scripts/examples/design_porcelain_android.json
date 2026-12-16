@@ -2,9 +2,9 @@
   "name": "Porcelain android (v4 numbers, re-created from spec)",
   "height": 1700,
   "refs": {
-    "front": {"mask": "D:/claude-temp/contest/r6plan/v4/cls_front.npy", "top": 13, "bot": 709},
-    "side":  {"mask": "D:/claude-temp/contest/r6plan/v4/cls_side_l.npy", "top": 13, "bot": 707},
-    "back":  {"mask": "D:/claude-temp/contest/r6plan/v4/cls_back.npy", "top": 12, "bot": 705}
+    "front": {"mask": "$STUDIO_DESIGN_REFS/cls_front.npy", "top": 13, "bot": 709},
+    "side":  {"mask": "$STUDIO_DESIGN_REFS/cls_side_l.npy", "top": 13, "bot": 707},
+    "back":  {"mask": "$STUDIO_DESIGN_REFS/cls_back.npy", "top": 12, "bot": 705}
   },
   "proportions": {"calf_y": -34, "ankle_y": -20, "foot_dy": -16, "waist_dy": 16, "shoulder_h": 1367, "bust_h": 1312, "waist_h": 1194, "hip_h": 948, "knee_h": 559, "ankle_h": 151,
                   "bust_w": 214, "waist_w": 142, "pelvis_w": 240, "thigh_w": 134, "knee_w": 85, "calf_w": 94, "ankle_w": 51,

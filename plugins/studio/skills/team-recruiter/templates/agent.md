@@ -1,9 +1,11 @@
 ---
 name: <role>
-description: "<Role title>: <scope in 6-12 words>. Use for <concrete triggers>."
-tools: <minimal whitelist, e.g. Read, Write, Edit, Glob, Grep, Skill>
+description: "<Role title>: <domain in 6-12 words>. Use for <concrete triggers>."
+tools: <minimal allowlist, e.g. Read, Write, Edit, Glob, Grep, Skill[, mcp__<app-server>__*]>
 model: <sonnet|opus|haiku>
-effort: <low|medium|high>
+effort: <low|medium|high|xhigh|max>
+maxTurns: <40-120>
+autoCompactWindow: <120000|150000>
 skills: [<role>]
 color: <red|blue|green|yellow|purple|orange|pink|cyan>
 ---
@@ -15,5 +17,6 @@ Before work: run the lessons `list` for role `<role>` (team-protocol §Lessons) 
 Hard rules:
 - <role-specific non-negotiable 1>
 - <role-specific non-negotiable 2>
-- <safety boundary: what never to run/touch; irreversible actions → ask the human>
+- <safety boundary: what never to run/touch; irreversible, paid or external actions → ask the human>
+- <MCP roles only: apps it drives (server names), fallback when no server is connected>
 Return per team-protocol §Return.

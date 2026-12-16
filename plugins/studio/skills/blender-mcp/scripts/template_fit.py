@@ -21,11 +21,12 @@ Per region: n points, coverage %, signed mean mm, p95 of |d| mm, max (signed val
 non-rigid step; plus HOTSPOTS (top local extrema: region, position, mm, half-height radius) = the "where and how to correct" list.
 Commands (Blender required: BVH + the shape_scan label function; the template blend is opened read-only and never saved):
   blender -b --factory-startup -P template_fit.py -- fit --target-blend t.blend [--target-object NAME] --out dir
-        [--template female_high.blend] [--template-object NAME] [--n-points 40000] [--no-nonrigid] [--views front,back,side]
+        [--template base_body.blend] [--template-object NAME] [--n-points 40000] [--no-nonrigid] [--views front,back,side]
         [--mpp 2.6] [--save-npz]
-  default template = C:/Users/first/OneDrive/Desktop/Human Template/female/female_high.blend (male: .../male/male_high.blend);
+  default template = $STUDIO_HUMAN_TEMPLATE (the project's base-body .blend); none set -> pass --template.
   object default = the mesh with most vertices in the file.
-  import: run(cmd="fit", target_blend=..., out=...) or run(template_arrays=(V, F), target_arrays=(V, F), out=...) (arrays in metres).
+  import: run(template_arrays=(V, F), target_arrays=(V, F), out=...) (arrays in metres; safe in the live Blender).
+  run(target_blend=...) opens files, so it is HEADLESS ONLY (refused in the live Blender by _live_guard).
 Limits: needs a standing T/A-pose humanoid of similar pose (hits farther than 0.06 H or against the normal are dropped and counted in
 coverage); target winding must be outward (auto-flipped when the mean normal points inward); deviations of regions that the template
 labelling cuts differently from the target (label fractions of H) shift between neighbouring regions.
@@ -43,7 +44,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 MARK = "@@JSON@@"
-DEFAULT_TEMPLATE = "C:/Users/first/OneDrive/Desktop/Human Template/female/female_high.blend"
+DEFAULT_TEMPLATE = os.environ.get("STUDIO_HUMAN_TEMPLATE")  # the project's base-body .blend; None -> pass --template
 LEVELS = [0.04, 0.10, 0.20, 0.30, 0.40, 0.47, 0.52, 0.57, 0.62, 0.68, 0.74, 0.80, 0.86, 0.92]
 GROUPS = ["head", "torso", "arm_L", "arm_R", "leg_L", "leg_R"]
 PART_GROUP = {"head": "head", "neck": "head", "arm_upper_L": "arm_L", "arm_fore_L": "arm_L", "hand_L": "arm_L",
@@ -95,9 +96,13 @@ def mesh_from_object(ob):
 
 
 def load_mesh(path, name=None):
-    """open a .blend READ-ONLY (never saved) and return (V, F, object name); name=None -> the mesh with most vertices."""
+    """open a .blend READ-ONLY (never saved) and return (V, F, object name); name=None -> the mesh with most vertices.
+    Headless only (opening a file replaces the live session): live callers pass template_arrays/target_arrays."""
     import bpy
-    bpy.ops.wm.open_mainfile(filepath=path, load_ui=False)
+    import _live_guard as lg
+    if not path:
+        raise ValueError("no .blend given: pass --template/--target-blend or set $STUDIO_HUMAN_TEMPLATE")
+    lg.open_blend(path, load_ui=False)
     obs = [o for o in bpy.data.objects if o.type == "MESH"]
     if name:
         ob = bpy.data.objects[name]

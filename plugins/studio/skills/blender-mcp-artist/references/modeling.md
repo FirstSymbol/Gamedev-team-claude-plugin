@@ -79,7 +79,7 @@ Never decimate the sculpt to the budget: relief (sockets, rims, brow, lips) crum
    max ray distance ~2 x extrusion, OpenGL (green +Y). Check the map is not flat (std of rgb > 0.02) and not a smear.
 5. Self-check: decode the map with the low's tangents vs the High normals at sample points; report mean deg (target < 5)
    and % > 15 deg; look at the front/3-4 render WITH the map. Deliver low + `normal.png` (+ the kept High).
-AC: silhouette IoU >= 0.95 per view; relief visible in the shaded front/3-4; low <= budget, quads >= 90 %, UV unwrapped.
+AC: silhouette IoU per view at the reference-to-model.md §Gates value; relief visible in the shaded front/3-4; low <= budget, quads >= 90 %, UV unwrapped.
 
 ## Topology for games
 - Export mesh: tris/quads only (no n-gons > 4), manifold where closed, outward normals, applied

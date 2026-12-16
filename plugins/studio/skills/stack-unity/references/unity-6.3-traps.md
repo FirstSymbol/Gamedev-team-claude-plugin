@@ -2,7 +2,8 @@
 Read when: writing Unity code or editor jobs from memory, a batch job/test/capture behaves oddly,
 or upgrading within 6.x. "Measured" = live on 6000.3.21f1 by scenario-labs (macOS; verify on
 Windows). Precedence: the installed editor > 6.3 Manual > package docs > tutorials.
-Basic API renames (linearVelocity, FindObjectsByType, Build Profiles) are in the SKILL baseline.
+Basic API renames and 6.4-6.7 changes (linearVelocity, Build Profiles, EntityId, DEVELOPMENT_BUILD)
+are in version-gates.md.
 
 ## Code that compiles but behaves wrong
 | Trap | Symptom | Fix |
@@ -23,6 +24,12 @@ Basic API renames (linearVelocity, FindObjectsByType, Build Profiles) are in the
 | `-createProject` without `-cloneFromTemplate` | Built-in RP project | clone a URP template |
 | Reflection `GetMethod`/`GetField` by name | null on a wrong kind (property looked up as field), `AmbiguousMatchException` after an overload | check name + kind (P: vs F:) in the installed XML docs, pass explicit parameter types, assert non-null |
 | `Object.Destroy` then rebuild in the same frame | `GetComponentsInChildren` still finds the old subtree (Destroy is deferred) | `SetActive(false)` + detach first |
+| Bare `GameObject.CreatePrimitive` in runtime code under URP | magenta in players (default material is editor-only) | helper that assigns a real material; check in a player (G-409) |
+| `SkinnedMeshRenderer` culling from imported `localBounds` | character culled while on screen (bounds hold only the file's node pose) | fit bounds from the bind-pose mesh bounds too (G-410) |
+| Lazily created `DontDestroyOnLoad` singleton reached from shared code | throws in EditMode tests and batch tools | return null / a no-op when `!Application.isPlaying` (G-356) |
+| Undoable component swap destroys the target | other holders keep a dead reference after Undo | `Undo.RegisterCompleteObjectUndo` every holder first; compare by id after undo (G-052) |
+| `new LocalKeyword(shader, name)` for a keyword the shader lacks | logs an error, fails tests | `shader.keywordSpace.FindKeyword(name).isValid` (G-053) |
+| Legacy `TextMesh` world labels | draw through walls (font shader ZTest Always) | show only in the viewer's zone or use a depth-tested text shader (G-354) |
 
 ## Packages that lag the docs
 - Cinemachine: manifest default 2.10.7, a bare `Client.Add` installed 3.1.7 (measured): pin
@@ -40,6 +47,9 @@ Basic API renames (linearVelocity, FindObjectsByType, Build Profiles) are in the
 | asmdef reference errors | no `error CS` line ("Assembly has duplicate references: UnityEngine.TestRunner") | one style: `overrideReferences` + `nunit.framework.dll` + TestRunner refs; never mixed with `optionalUnityReferences` |
 | `-nographics` for captures, bakes, profiling | empty frames, no GI bake (`graphicsDeviceType == Null`) | drop `-nographics` for those jobs; imports and tests are fine with it |
 | `-quit` with `-runTests` | quits before the XML exists | never combine |
+| `Shader.isSupported` under `-nographics` | meaningless on the Null device: materials and asserts gated on it break | check `SystemInfo.graphicsDeviceType` first; headless tests use `ShaderUtil.ShaderHasError` (G-357) |
+| Native plugin named `audioplugin_*` + Mono P/Invoke in a batch editor | `DllNotFoundException`; the failed lookup is cached for the domain | `LoadLibrary` it by full path before the first `DllImport` (G-355) |
+| `[InitializeOnLoad]` / `delayCall` setup before `-executeMethod` | has not run yet in batch mode | run checks synchronously at the entry point (G-122) |
 | Target switch inside a job | silently does nothing | `-buildTarget` / `-activeBuildProfile` at launch, one process per target |
 | Unpinned target per stage | editor reopens on the LAST active platform; textures reimport per stage | pass the same `-buildTarget` on import, tests and build |
 | "Access token is unavailable; failed to update" | appears in successful offline runs: not a failure | real refusal: "No valid Unity Editor license found" / offline validity expired (Personal: sign in to Hub every 30 days) |

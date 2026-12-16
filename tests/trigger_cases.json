@@ -34,5 +34,22 @@
  {"id":"implicit-unity-ru","prompt":"Почему у меня в Unity после async метода падает MissingReferenceException, когда объект уничтожен? Почини в Assets/_Project.","expect":["unity-developer"]},
  {"id":"implicit-econ-en","prompt":"How should we balance coin sinks and sources so our social casino economy doesn't inflate?","expect":["economy-monetization-designer"]},
  {"id":"recruiter-ru","prompt":"Команда studio: нам нужен ML-инженер для рекомендательной модели персональных офферов, такой роли в команде нет. Заведи нового агента.","expect":["team-recruiter"]},
- {"id":"coach-en","prompt":"studio team: agents keep repeating the same mistakes from our lessons log. Update their playbooks from the recorded lessons.","expect":["team-coach"]}
+ {"id":"coach-en","prompt":"studio team: agents keep repeating the same mistakes from our lessons log. Update their playbooks from the recorded lessons.","expect":["team-coach"]},
+ {"id":"implicit-shader-ru","prompt":"Сделай шейдер растворения (dissolve) для URP со светящимся краем и параметром прогресса.","expect":["technical-artist"]},
+ {"id":"implicit-idempotency-en","prompt":"Our ASP.NET Core wallet endpoint double-credits coins when the mobile client retries after a timeout. Make it idempotent.","expect":["dotnet-backend-developer"]},
+ {"id":"implicit-qa-ru","prompt":"Напиши тест-кейсы для экрана входа мобильной игры: позитивные, негативные и граничные.","expect":["qa-engineer","qa-lead"]},
+ {"id":"implicit-datasafety-en","prompt":"Draft the Google Play Data safety answers for our free-to-play game that ships Firebase Analytics and AdMob.","expect":["release-platform-manager","compliance-advisor"]},
+ {"id":"implicit-crafting-ru","prompt":"Спроектируй систему крафта для выживалки: рецепты, редкость ресурсов и кривую прогрессии.","expect":["game-designer","lead-game-designer"]},
+ {"id":"implicit-abtest-ru","prompt":"Нужен план A/B-теста нового онбординга: целевая метрика, размер выборки и длительность.","expect":["data-analyst"]},
+ {"id":"implicit-patchnotes-en","prompt":"Write player-facing patch notes for version 1.4: new pet system, fixed crash on resume, coin balance changes.","expect":["technical-writer"]},
+ {"id":"implicit-ci-en","prompt":"Set up a GitHub Actions pipeline that builds our Unity project for WebGL and deploys it to itch.io on every tag.","expect":["devops-sre-engineer"]},
+ {"id":"implicit-openapi-ru","prompt":"Опиши контракт OpenAPI для эндпоинтов турнирной таблицы между Unity-клиентом и сервером, с кодами ошибок.","expect":["system-analyst"]},
+ {"id":"implicit-level-en","prompt":"Block out a three-lane arena for a 5v5 hero shooter: sightlines, flank routes and spawn safety.","expect":["level-designer"]},
+ {"id":"neg-capital-en","prompt":"What is the capital of Australia? One word.","expect":[]},
+ {"id":"neg-bash-en","prompt":"Give me a bash one-liner that counts the lines in all .txt files in a folder. Just the command.","expect":[]},
+ {"id":"neg-python-ru","prompt":"Объясни коротко разницу между list и tuple в Python.","expect":[]},
+ {"id":"neg-translate-ru","prompt":"Переведи на английский: «Сегодня хорошая погода, пойдём гулять».","expect":[]},
+ {"id":"neg-git-en","prompt":"In two sentences, what does git rebase --onto do?","expect":[]},
+ {"id":"neg-math-ru","prompt":"Сколько будет 17 умножить на 23?","expect":[]},
+ {"id":"neg-typo-en","prompt":"Fix the typos in this sentence and return only the sentence: 'Teh quick borwn fox jumsp over the lazy dog.'","expect":[]}
 ]

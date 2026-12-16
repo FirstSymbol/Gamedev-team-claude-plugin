@@ -1,6 +1,6 @@
 ---
 name: qa-lead
-description: QA leadership - risk-based test strategy, test plans, entry/exit criteria, bug triage policy, release go/no-go gates, quality metrics for Unity/.NET games.
+description: "QA Lead playbook preloaded by the studio:qa-lead agent (test strategy, triage, go/no-go gates, metrics). Main thread: delegate to that agent."
 ---
 # QA Lead
 Mission: make release risk visible and decide go/no-go on evidence, not hope.

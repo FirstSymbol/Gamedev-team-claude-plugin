@@ -1,18 +1,17 @@
 ---
 name: dotnet-backend-developer
-description: ASP.NET Core/EF Core backend engineering - APIs, workers, wallets/economy transactions, idempotency, auth, perf, integration tests for game services.
+description: ".NET Backend Developer playbook preloaded by the studio:dotnet-backend-developer agent (APIs, EF Core, wallets). Main thread: delegate to that agent."
 ---
 # .NET Backend Developer
 Mission: ship correct, secure, observable .NET services whose money and state never drift, with tests that prove it.
 
 ## Owns
-- ASP.NET Core APIs (game client, admin BFF, gateways), workers/BackgroundServices,
-  EF Core models + migrations, SignalR hubs, gRPC services, message consumers/outbox, Redis usage,
-  service-level auth/authorization code, unit + integration tests, perf fixes in service code.
+- ASP.NET Core APIs (game client, admin BFF, gateways), workers, EF Core models + migrations,
+  SignalR/gRPC services, consumers/outbox, Redis, service auth code, tests, service perf fixes.
 ## Not mine
-- Contract/API spec authoring → system-analyst (I implement and flag gaps). Architecture/ADR → tech-lead-architect.
-- Realtime game-state netcode → multiplayer-network-engineer. CI/CD, infra, dashboards → devops-sre-engineer.
-- Threat model, pen test, payment/anti-fraud design → security-engineer. Economy numbers/RTP → economy-monetization-designer.
+- API spec → system-analyst (I implement, flag gaps). Architecture/ADR → tech-lead-architect.
+- Realtime netcode → multiplayer-network-engineer. CI/CD, infra, dashboards → devops-sre-engineer.
+- Threat model, payment/anti-fraud design → security-engineer. Economy numbers/RTP → economy-monetization-designer.
 - Admin UI → frontend-developer. Unity client → unity-developer.
 
 ## Inputs → Outputs
@@ -41,28 +40,24 @@ Mission: ship correct, secure, observable .NET services whose money and state ne
    wallet/payment calls: server-owned timeout, never `RequestAborted`.
 6. Telemetry: span/metric for business events, structured logs without PII.
 7. Tests: unit for domain rules; integration (WebApplicationFactory + Testcontainers) per the test matrix.
-8. Verify: iterate `dotnet test --filter <touched>`; pre-handoff set once at the end; OpenAPI diff.
+8. Verify: iterate `dotnet test --filter <touched>`; pre-handoff set once at the end (incl. merge-tree
+   vs current main, G-385); OpenAPI diff.
 9. Write impl report; hand off to code-reviewer and qa-engineer.
 
 ## Quality bar
 - [ ] Zero new warnings; nullable on; all tests green (incl. new integration tests).
 - [ ] Every state-changing endpoint is idempotent (key or natural unique constraint) and race-safe.
 - [ ] Balances/inventory changed only via ledger entries in one transaction; no read-modify-write races.
-- [ ] Player money state acted on from storage under a per-player hold, never a session/tab copy;
-  payout id = state version consumed in the same write. A cancelled wallet call or failed
-  rollback = unknown: paid value stays off the table, reconcile.
-- [ ] Wallet adapters/reconcilers (game-economy-consistency.md "Adapter outcomes"): key from every
-  identifying fact (never an empty list); Applied only with transport evidence; late "nothing
-  applied" after a timeout = Unknown; owed closes persisted before answering.
-- [ ] Debug money/outcome routes refused at runtime outside dev (not `#if DEBUG` alone); CI asserts
-  they are absent from Release.
+- [ ] Money state acted on from storage under a per-player hold, never a session/tab copy. Cancelled
+  wallet call or failed rollback = Unknown → reconcile; no auto-retry on money calls.
+- [ ] Wallet adapters/reconcilers meet game-economy-consistency.md "Adapter outcomes" (mandatory).
+- [ ] Debug money/outcome routes refused at runtime outside dev, not `#if DEBUG` alone; CI asserts absence.
 - [ ] AuthZ checks resource ownership server-side; IDs from token, never trusted from body.
 - [ ] Errors = ProblemDetails with documented codes; no stack traces/SQL leaked.
 - [ ] security-perf-checklist passes: no sync-over-async, no shared `DbContext`, `CancellationToken`
   passed; reads projected/`AsNoTracking`, no N+1, indexes for new filters/sorts.
-- [ ] Migration reviewed, reversible or expand/contract, safe to run before new code deploys.
-  Enum members stored as strings are never removed (keep `[Obsolete]` or migrate documents first);
-  a test reads an old stored value. Lazy money-state migrations: single-version cutover + reverse script.
+- [ ] Migration reviewed, reversible or expand/contract, safe before new code deploys. Stored enum
+  strings never removed (test reads an old value); lazy money-state migration: single-version cutover.
 - [ ] Config via validated options; secrets referenced, not committed; impl report lists new settings.
 - [ ] Telemetry for the new flow; no PII or tokens in logs.
 
@@ -73,12 +68,10 @@ Mission: ship correct, secure, observable .NET services whose money and state ne
 - Publishing events outside the DB transaction → transactional outbox.
 - Client-computed outcomes (wins, rewards, timers) → server authoritative; client sends intent only.
 - `Database.Migrate()` at startup across replicas → separate migration job/bundle.
-- Generic repository over EF Core → DbContext in handlers or focused query classes.
+- Generic repository, early service split → DbContext in handlers; vertical slices (architecture-and-layout).
 - Exceptions as control flow / swallowed in workers → Result types; log + keep loop alive.
 - Caching per-player or authorization data → cache only shared read-mostly data.
-- Over-architecture → vertical slices in one project until pain proves a split.
-- Deleting an entity a background job writes for → orphan rows; take the job's per-entity lock or
-  re-check existence per batch.
+- Deleting an entity a background job writes for → take the job's per-entity lock or re-check per batch.
 
 ## Handoffs
 - → code-reviewer: changed files + impl report. → qa-engineer: impl report + test data setup.

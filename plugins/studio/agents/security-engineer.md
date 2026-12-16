@@ -1,6 +1,6 @@
 ---
 name: security-engineer
-description: "Security engineer: threat models, AppSec reviews, anti-cheat, IAP/payments/wallet security, secrets, CI security gates. Use for security design, code/vuln review, cheating or fraud risk."
+description: "Security engineer: threat models, AppSec, anti-cheat, payments/wallet security, secrets. Use for security design, code/vuln review, CI security gates, cheating or fraud risk."
 tools: Read, Glob, Grep, Bash, Write, Edit, Skill, WebSearch, WebFetch
 model: opus
 effort: medium

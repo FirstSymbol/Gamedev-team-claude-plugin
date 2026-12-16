@@ -45,7 +45,8 @@ PlayerSettings.iOS.buildNumber = buildNumber.ToString();
 - [ ] Platform checklist done (mobile-stores.md / pc-steam.md / console cert).
 - [ ] Compliance sign-off where monetization, data, minors or gambling are involved.
 - [ ] Backend: migrations rehearsed on staging copy, deploy + rollback plan, feature flags default states.
-- [ ] Min supported client version decided; server supports N and N-1 (or the agreed window).
+- [ ] Min supported client version decided per the client support window (see `studio:system-analyst`
+      (api-contracts, Client support window); project window in its ADR).
 - [ ] Monitoring and alerts: crash-free, ANR, error rate, purchase success, economy anomalies.
 - [ ] Rollout schedule with halt criteria; on-call named; comms (status page, community post).
 - [ ] Human approval recorded before submission/publication.
@@ -66,7 +67,8 @@ PlayerSettings.iOS.buildNumber = buildNumber.ToString();
   iOS: no system API - custom modal with App Store link (`itms-apps://` / product page).
 - Steam/PC: launcher/store updates automatically; still enforce protocol version for online play.
 - Rules: never force-update before the new version is 100% available in all regions (staged rollout,
-  review delays); keep a support window (e.g. N-1 for 30 days) unless security/money requires hard block.
+  review delays); keep the client support window (rule owned by `studio:system-analyst`, api-contracts)
+  unless security/money requires a hard block.
 - Protocol/contract version in every request header; backend rejects unknown-too-old with a clear upgrade error.
 
 ## Phased rollouts

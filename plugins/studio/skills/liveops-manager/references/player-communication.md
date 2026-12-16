@@ -3,7 +3,7 @@
 ## Channels
 | Channel | Reaches | Best for | Notes |
 |---|---|---|---|
-| In-game inbox / mailbox | active players | rewards, compensation, announcements, personal messages | attach rewards with expiry (7-14 d); keep < 10 unread |
+| In-game inbox / mailbox | active players | rewards, compensation, announcements, personal messages | attach rewards with expiry (7-14 d), except purchases and purchase compensation (never expire, or auto-credit); keep < 10 unread |
 | News / popups / MOTD | active players at session start | event start, new features, offers | priority queue; caps below |
 | Push (remote) | installed, opted-in, incl. lapsed | event start/end, reactivation, social triggers | opt-in gated (iOS; Android 13+) |
 | Push (local) | installed, opted-in | timers: energy full, chest ready | cancel if no longer relevant |

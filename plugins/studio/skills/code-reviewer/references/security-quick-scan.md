@@ -45,10 +45,13 @@ git diff <base>...HEAD -U0 | grep -nE \
 - [ ] CSRF protection for cookie-authenticated mutations; antiforgery not disabled without reason.
 - [ ] Rate limiting on new auth/purchase/claim/search endpoints.
 - [ ] Error responses don't leak internals; Developer exception page only in Development.
+- [ ] Exceptional conditions fail closed (A10:2025): an exception in an auth/limit/fraud/validation check
+  denies, never allows; no partial state committed on an error path (one transaction, or compensate).
 
 ## 7. Dependencies
 - [ ] New packages: known publisher, maintained, license OK; `dotnet list package --vulnerable --include-transitive` / `npm audit` clean.
-- [ ] No packages from unknown feeds; lockfiles updated consistently.
+- [ ] No packages from unknown feeds; lockfiles updated consistently (A03:2025 Software Supply Chain Failures);
+  new CI actions pinned by commit SHA.
 
 ## Escalate to security-engineer when
 - Auth flows, token issuance, session handling or crypto change.
@@ -60,7 +63,7 @@ git diff <base>...HEAD -U0 | grep -nE \
 Always include: `Security quick-scan: <done, N findings | no findings>; escalated: <yes/no + why>`.
 
 ## Sources
-- OWASP Top 10 2021 https://owasp.org/Top10/
+- OWASP Top 10:2025 (A01 BAC incl. SSRF, A03 supply chain, A10 exceptional conditions) https://top10.owasp.org/2025/0x00_2025-Introduction
 - OWASP API Security Top 10 2023 https://owasp.org/API-Security/editions/2023/en/0x11-t10/
 - OWASP Code Review Guide https://owasp.org/www-project-code-review-guide/
 - OWASP Deserialization Cheat Sheet https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html

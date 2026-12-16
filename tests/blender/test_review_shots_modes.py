@@ -21,9 +21,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "plugins", "studio", "skills", "blender-mcp", "scripts"))
 import review_shots as rs  # noqa: E402
+sys.path.insert(0, HERE)
+import _testpaths as tp  # noqa: E402
 
-os.makedirs("D:/claude-temp/review_shots", exist_ok=True)
-TMP = tempfile.mkdtemp(prefix="reviewshots_", dir="D:/claude-temp/review_shots" if os.path.isdir("D:/claude-temp") else None)
+TMP = tempfile.mkdtemp(prefix="reviewshots_", dir=tp.scratch("review_shots"))
 FAILS = []
 RES = 384
 WIN = 0.09   # window half size (m)

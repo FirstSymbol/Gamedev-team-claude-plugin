@@ -5,8 +5,8 @@ Screen specs: ux-ui-designer. "Measured" = scenario-labs live tests on 6000.3.21
 
 ## System choice deltas (6.3 Manual matrix)
 - uGUI is still the 6.3 runtime recommendation. UI Toolkit only: data binding, USS transitions,
-  flexible layout, global styles, dynamic atlas, RTL and emoji, SVG. uGUI only: Animation Clips and
-  Timeline, serialized events, Scene-view authoring.
+  flexible layout, global styles, dynamic atlas, RTL and emoji (6.7+: also TMP, experimental), SVG.
+  uGUI only: Animation Clips and Timeline, serialized events, Scene-view authoring.
 - Custom shaders (UI Shader Graph) and world space exist in BOTH in 6.3: never a reason to pick uGUI.
 - No blocker → keep the project's system; split by screen when both columns are needed and record
   the layer table below.
@@ -31,6 +31,10 @@ Screen specs: ux-ui-designer. "Measured" = scenario-labs live tests on 6000.3.21
 - Sprite Atlas for UI: rotation and tight packing OFF (upside-down/bleeding icons); 40 → 14 batches.
 - Text effects in the TMP material: Shadow + Outline components turned 28 triangles into 280; TMP
   outline/underlay stayed at 30.
+- Keep each Graphic's mesh below 65,000 vertices (split long lists/text into several Graphics).
+- Never size GPU resources (RenderTextures) from per-frame animated UI values: allocate once at the
+  max size or in buckets and animate rect/uv only (G-092).
+- 6.7+: `await layoutGroup.WaitForLayoutAsync()` before reading sizes instead of a forced rebuild.
 
 ## Selection, focus, layers (both systems)
 - First selection lands one frame after a screen shows; remember the last selection for gamepad;
@@ -58,13 +62,15 @@ Screen specs: ux-ui-designer. "Measured" = scenario-labs live tests on 6000.3.21
 - What a widget shows (locked/ready, totals, "+N") comes from the authority's own predicate or pure
   function and a source-confirmed baseline (never the pre-sync placeholder); fade/hold timers in a
   plain class with explicit dt. Trace who feeds the data in each scene; moving an element to another
-  canvas keeps its hide path.
+  canvas keeps its hide path. Regulated figures (RTP, odds, prices) are never typed into UI: they come
+  from the authority (`studio:domain-igaming` / `studio:domain-f2p-liveops` when that domain applies).
 
 ## Text and fonts
 - TMP fallbacks never reach UI Toolkit text: UI Toolkit resolves its own font and Panel Text Settings
   (a CJK font in TMP Settings still left "設定" missing in the HUD). Gate every locale per system.
 - All fallback assets share one sampling point size and padding (~1/10, e.g. 80/8); split CJK across
-  assets; RTL means UI Toolkit.
+  assets; RTL up to 6.6 means UI Toolkit (or a TMP plugin); 6.7+ TMP Advanced Text Generator
+  (experimental, dynamic font assets only) - test every RTL locale on a capture.
 - Code-filled drop-downs refill on the locale-changed event.
 - `enableWordWrapping` is obsolete in 6.3 (use `textWrappingMode`; verify: ugui 2.0 TMP API).
 
@@ -84,8 +90,10 @@ Screen specs: ux-ui-designer. "Measured" = scenario-labs live tests on 6000.3.21
 - A stylesheet loads every asset it references. One USS error empties the sheet (unity-6.3-traps).
 - Budget default: idle HUD adds 0 GC, 1 batch, 0 panel changes per frame. Gate with the
   `Render/Batches Count` profiler recorder, not the Frame Debugger.
-- After 6.3: Panel Renderer replaces UIDocument (6.5, UIDocument keeps working); UXML Factory/Traits
-  removed in 6.6 (`[UxmlElement]`).
+- 6.5+: UIDocument is obsolete and cannot be added to new GameObjects: new code uses
+  `AddComponent<PanelRenderer>()` and queries elements in `RegisterUIReloadCallback`, not `OnEnable`
+  (existing UIDocuments keep working; Panel Renderer keeps content while disabled). 6.6: UXML
+  Factory/Traits removed (`[UxmlElement]`). 6.7: USS `z-index`. All gates: `studio:stack-unity` version-gates.
 
 ## Capture and tests
 - Overlay canvases never reach a camera RenderTexture: capture uGUI via Screen Space Camera on a
@@ -93,7 +101,7 @@ Screen specs: ux-ui-designer. "Measured" = scenario-labs live tests on 6000.3.21
 - Check device sizes: phone portrait 1080x1920, laptop 1920x1080, 4K (look at a 4K crop).
 - Tests: PlayMode for selection, gamepad navigation, hidden screens, rebind, additive UI scene, layers
   and focus, locale switch; EditMode UI interaction tests with `com.unity.ui.test-framework` (6.3).
-- Contrast 4.5:1 body / 3:1 large text (WCAG; details ux-ui-designer).
+- Accessibility (screen reader nodes, text scale, colour-blind, reduced motion, tests): accessibility.md.
 
 ## Sources
 - https://github.com/scenario-labs/skills (MIT; scenario-unity-ui, measured on 6000.3.21f1, 2026-09)
@@ -105,3 +113,5 @@ Screen specs: ux-ui-designer. "Measured" = scenario-labs live tests on 6000.3.21
 - https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/TextMeshPro/FontAssetsFallback.html
 - https://unity.com/how-to/unity-ui-optimization-tips
 - https://discussions.unity.com/t/mixing-unity-ui-ugui-and-ui-toolkit-sorting-order-not-working/890201
+- Unity Manual 6.5: UI Document component (obsolete, Panel Renderer migration) https://docs.unity.com/en-us/engine/6000.5/manual/uitoolkits/uielements/uie-support-for-runtime-ui/uie-render-runtime-ui/uie-create-ui-document-component
+- Unity Manual 6.7: New in Unity 6.7 (TMP Advanced Text Generator, WaitForLayoutAsync, z-index) https://docs.unity.com/en-us/engine/6000.7/manual/whats-new/unity67

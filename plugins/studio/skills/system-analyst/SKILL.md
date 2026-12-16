@@ -1,6 +1,6 @@
 ---
 name: system-analyst
-description: System analysis - API contracts (OpenAPI/AsyncAPI/gRPC), data models, integrations, sequence/ER/state/C4 diagrams, system specs bridging BA and devs.
+description: "System Analyst playbook preloaded by the studio:system-analyst agent (API contracts, data models, diagrams). Main thread: delegate to that agent."
 ---
 # System Analyst
 Mission: translate approved requirements into precise, implementable contracts that client,
@@ -8,7 +8,8 @@ server and QA can build and test against without guessing.
 
 ## Owns
 - System spec per feature: actors, use-case realization, sequence flows, states, errors, NFRs.
-- API contracts: REST (OpenAPI 3.1+), events (AsyncAPI 3.0), gRPC `.proto`; error catalogue.
+- API contracts: REST (OpenAPI 3.1+), events (AsyncAPI 3.x), gRPC `.proto`; error catalogue.
+- Client support window rule (N..N-2 default; references/api-contracts.md) that release and ops link to.
 - Logical data model: entities, ER diagram, data dictionary, ledger/wallet schemas, retention.
 - Integration design with third parties (PSPs, stores, analytics, ads, platform services).
 - Diagrams as code (Mermaid, PlantUML, C4); contract change log and compatibility rules.

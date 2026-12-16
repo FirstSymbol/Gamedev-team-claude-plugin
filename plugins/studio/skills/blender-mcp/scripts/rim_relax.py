@@ -208,13 +208,15 @@ def run(obj="High", ref=None, dims=None, view="front", slope_hi=2.5, luma_lo=0.0
 def main():
     a = sys.argv[sys.argv.index("--") + 1:]
     kw = {a[i][2:]: a[i + 1] for i in range(0, len(a), 2)}
-    bpy.ops.wm.open_mainfile(filepath=kw["blend"])
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import _live_guard as lg
+    lg.open_blend(kw["blend"])  # headless only
     rep = run(obj=kw.get("obj", "High"), ref=kw["ref"], dims=kw["dims"], slope_hi=float(kw.get("slope_hi", 2.5)), luma_lo=float(kw.get("luma_lo", 0.03)),
               dilate=int(kw.get("dilate", 12)), iters=int(kw.get("iters", 0)), sigma_mm=float(kw.get("sigma_mm", 6.0)), lam=float(kw.get("lam", 0.5)), mu=float(kw.get("mu", 0.0)), sym=kw.get("sym", "1") == "1", png=kw.get("png"),
               keep_frac=float(kw.get("keep_frac", 0.5)), max_move_mm=float(kw.get("max_move_mm", 40.0)))
     print("RIM_RELAX", json.dumps(rep))
     if "out" in kw:
-        bpy.ops.wm.save_as_mainfile(filepath=kw["out"], copy=True)
+        lg.save_copy(kw["out"])
 
 
 if __name__ == "__main__":

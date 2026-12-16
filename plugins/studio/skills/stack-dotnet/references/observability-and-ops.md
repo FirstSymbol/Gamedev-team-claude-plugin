@@ -80,6 +80,10 @@ builder.Services.AddOptions<PaymentOptions>().BindConfiguration("Payments")
 - Source-generated validation: `[OptionsValidator] partial class PaymentOptionsValidator : IValidateOptions<PaymentOptions>` (AOT-safe).
 - Precedence (default host): appsettings.json < appsettings.{Env}.json < user-secrets (Development) < env vars < command line.
 - Env var nesting `Payments__ApiKey`. Feature flags: `Microsoft.FeatureManagement` or a remote config service.
+- Arrays/lists with a code default: the binder APPENDS config entries to the default, it does
+  not replace it; an allow-list "narrowed" in appsettings keeps the default entry. Initialize empty and
+  set defaults in `PostConfigure` only when config is absent, and test the options bound from the shipped
+  appsettings file. (G-291)
 
 ## Secrets
 - Local: `dotnet user-secrets`; never commit `.env`/secrets; add secret scanning (gitleaks) in CI.

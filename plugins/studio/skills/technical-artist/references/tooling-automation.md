@@ -62,7 +62,8 @@ print("\n".join(rows) or "OK"); sys.exit(1 if rows else 0)
 - Capture/batch art runs: pin the quality level by name at start, log it, restore it in `finally`, and
   `git diff` QualitySettings after the run (a leaked current level and a throwing reflection hack
   rendered every review frame at the lowest level); use supported APIs only (G-246).
-- Project Auditor (Unity 6 module) for settings/shader/texture diagnostics; Addressables Build Report for duplicates.
+- Project Auditor for settings/shader/texture diagnostics (package up to 6.3; built in from 6.4 with
+  `com.unity.project-auditor-rules` installed); Addressables Build Report for duplicates.
 - Shader variants: build log "Compiled shader ... variants"; `IPreprocessShaders` logging to CSV to find explosions.
 
 ## Import rules that stay deterministic (6.3 Manual; Abud Chavez, Unity; measured by scenario-labs, macOS)
@@ -85,6 +86,8 @@ print("\n".join(rows) or "OK"); sys.exit(1 if rows else 0)
   instances, `EditorUtility.SetDirty` for ScriptableObjects. A rerun of the pipeline must rewrite 0
   files (`git status` clean).
 - Duplicate asset names in a drop: reject every copy and ask; never resolve by order.
+- `ModelImporter.defaultClipAnimations` is empty on the FIRST import inside an `AssetPostprocessor`:
+  build take names from the exporter pattern (e.g. `Rig|Action`) and test the imported clips (G-197).
 
 ## Content rules as tests
 - One parametric Edit Mode test case per asset (texture size cap, vertex budget, material set,
@@ -114,7 +117,9 @@ print("\n".join(rows) or "OK"); sys.exit(1 if rows else 0)
 - Re-measure on a new Unity line or exporter version with references/fbx-axis-probe.md (10 imports,
   ~3 min batch mode). Projects already shipping on the old `Z` + bake-axis preset keep it until an ADR.
 - Maya/Max: FBX presets checked into repo; 1 unit = 1 cm in Maya → set FBX/importer scale consistently.
-- Naming conventions (enforced by validator):
+- Naming: the RULE is art-director's (art bible); technical-artist owns the VALIDATOR, which reads the
+  patterns from the project's naming spec, never hard-codes them. No spec yet → propose these defaults
+  to art-director:
 | Asset | Pattern |
 |---|---|
 | Mesh / prefab | `SM_<Name>` static, `SK_<Name>` skinned, `PF_<Name>` prefab; LODs `_LOD0.._LODn` |
@@ -145,7 +150,7 @@ print("\n".join(rows) or "OK"); sys.exit(1 if rows else 0)
 ## Sources
 - Unity Manual: Presets https://docs.unity3d.com/Manual/Presets.html
 - Scripting API: AssetPostprocessor https://docs.unity3d.com/ScriptReference/AssetPostprocessor.html
-- Unity Manual: Project Auditor https://docs.unity3d.com/Manual/com.unity.project-auditor.html
+- Unity Manual 6.4: Project Auditor Rules package https://docs.unity3d.com/Manual/com.unity.project-auditor-rules.html
 - Unity Manual: Build from the command line https://docs.unity.com/en-us/engine/current/manual/building-and-publishing/build-command-line
 - Blender Python API (5.2): export_scene.fbx https://docs.blender.org/api/current/bpy.ops.export_scene.html
 - Unity Manual 6.6: Filter default preset assets https://docs.unity.com/en-us/engine/6000.6/manual/assets-and-media/presets/default

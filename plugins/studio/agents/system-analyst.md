@@ -1,6 +1,6 @@
 ---
 name: system-analyst
-description: "System analyst: API contracts (OpenAPI/AsyncAPI/gRPC), data models, integrations, sequence/ER/state/C4 diagrams. Use to turn approved stories into specs devs and QA build against."
+description: "System Analyst: specs devs and QA build against. Use for API contracts (OpenAPI/AsyncAPI/gRPC), data models, integrations, client support window, sequence/ER/state/C4 diagrams."
 tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Skill
 model: sonnet
 effort: medium

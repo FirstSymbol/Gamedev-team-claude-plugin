@@ -12,6 +12,8 @@
 | App previews | up to 3, 15-30 s | n/a | autoplay muted - message must work without sound |
 | In-App Events | name 30 / short 50 / long 120 chars | event cards appear in search/Today | <= 10 published, <= 31 days, promote <= 14 days ahead |
 (verify field limits in App Store Connect Help before each submission.)
+- Creative assets (2.3.14, page header + search; checked 2026-12-16): on-brand, all-audience; no misleading
+  app references, unverifiable claims or specific/discounted prices (sales → promo text, In-App Events).
 
 ### Custom product pages (CPP) and product page optimization (PPO)
 - CPP: up to 70 additional pages per app (since 2025-10); customize screenshots, app previews,
@@ -107,6 +109,8 @@
   pre-release testing.
 
 ## Sources
+- Apple App Review Guidelines (2.3.14 creative assets): https://developer.apple.com/app-store/review/guidelines/
+- Apple App Store asset best practices: https://developer.apple.com/app-store/asset-best-practices/
 - Apple Custom product pages: https://developer.apple.com/app-store/custom-product-pages/
 - Apple Product page optimization: https://developer.apple.com/app-store/product-page-optimization/
 - Apple In-App Events: https://developer.apple.com/app-store/in-app-events/

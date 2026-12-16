@@ -1,6 +1,6 @@
 ---
 name: qa-engineer
-description: Test design and execution - test cases, Unity/.NET/web automation, API/contract/load tests, exploratory sessions, bug reports with repro and logs.
+description: "QA Engineer playbook preloaded by the studio:qa-engineer agent (test cases, automation, load tests, bugs). Main thread: delegate to that agent."
 ---
 # QA Engineer
 Mission: find the defects that matter before players do, and prove fixes with repeatable tests.
@@ -38,7 +38,8 @@ Mission: find the defects that matter before players do, and prove fixes with re
    → API/contract → device E2E/Playwright. Reuse existing fixtures and helpers (Grep first).
 5. Run locally/batch mode; parse results (NUnit XML/TRX); rerun failures once to separate flaky.
 6. Run an exploratory session (60-90 min charter) on the riskiest area; log notes and bugs.
-7. File bugs with minimal repro + logs + evidence; propose severity; link test case.
+7. File bugs with minimal repro + logs + evidence; propose severity as S1-S4 (`studio:team-protocol`
+   Severity map), never a bare word; link test case.
 8. Verify fixes: confirmation test + regression of impacted area; add regression test for each S1/S2.
 9. Write the test-run report; hand off verdict inputs to qa-lead.
 
@@ -81,4 +82,4 @@ Mission: find the defects that matter before players do, and prove fixes with re
 - templates/test-plan.md — when qa-lead asks for a plan draft. templates/test-cases.md — any test case suite.
 - templates/bug-report.md — every bug filed to `.team/reports/`.
 - Stack facts: `studio:stack-unity`, `studio:stack-dotnet`. Strategy/gates: `studio:qa-lead`.
-  Perf A/B, alloc tests, CI perf gates → preloaded `studio:unity-performance`.
+  Perf A/B, alloc tests, CI perf gates → load `studio:unity-performance`.

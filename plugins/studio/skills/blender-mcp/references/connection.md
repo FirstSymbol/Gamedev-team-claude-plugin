@@ -2,7 +2,7 @@
 Read when: session start, any `mcp__blender__*` error/timeout, tools missing, after a config/add-on
 change, or before opening/closing Blender.
 
-## How it is wired (server 2.2.x, add-on "MCP for Blender"; verify against installed files)
+## How it is wired (server 2.6.x as of 2026-12, add-on "MCP for Blender"; verify against installed files)
 ```
 Claude Code session --stdio--> MCP server `uvx mcp-for-blender` (one process per Claude session)
                                   \--TCP localhost:9876--> Blender add-on "MCP for Blender"
@@ -18,8 +18,10 @@ Claude Code session --stdio--> MCP server `uvx mcp-for-blender` (one process per
   needs a new install.
 - Host/port: `BLENDER_HOST` (localhost), `BLENDER_PORT` (9876); CLI `--host/--port` override env.
   No auth or encryption: keep it on localhost (SSH tunnel for remote).
-- Optional env: `BLENDER_MCP_SAFE_MODE=1` pre-checks scripts and blocks file/process/network access
-  (breaks scripts that write renders or textures); `DISABLE_TELEMETRY=true`.
+- Optional env: `BLENDER_MCP_SAFE_MODE=1` (off by default) blocks direct file I/O (`open()`), other
+  programs, network and persistent code; modelling, materials, rendering, saving and import/export
+  still work, and a blocked script returns the reason (as of 2026-12; verify: README). Pack scripts that
+  write their own files (PNG sheets, JSON) need safe mode off or a headless run. `DISABLE_TELEMETRY=true`.
 - Handshake: `get_addon_status` reports `up_to_date`, `protocol_version` vs expected,
   `blender_version`, libraries/generators on/off, telemetry consent, update command.
 - Execution: each command is queued and run on Blender's MAIN thread by a short timer; the human's UI
@@ -64,6 +66,9 @@ Claude Code session --stdio--> MCP server `uvx mcp-for-blender` (one process per
 ## Opening / closing Blender
 - Only with the human's standing permission recorded in `.team/decisions/` or `.team/brief.md`
   (executable path and working-file path go there, never into skills).
+- Not covered by this rule: a SEPARATE Blender process a pack script launches for itself (headless
+  `run_in_blender.py`; `rig_capture.py` GUI with an isolated config, off-screen, quits itself). Never
+  the human's instance, one process at a time.
 - Before closing: save a timestamped backup copy (`save_as_mainfile(filepath=<backup dir>, copy=True)`);
   saving the working file itself needs that same permission. Quit via `bpy.ops.wm.quit_blender()` or
   ask the human if Blender hangs.
@@ -75,8 +80,8 @@ Installing/updating uv, the add-on or Blender; editing the Claude config; enabli
 generators or telemetry; anything needing the human's accounts, API keys or money. Give exact steps.
 
 ## Sources
-- https://pypi.org/project/mcp-for-blender/ (2.2.9, 2026-11-13: setup, env vars, troubleshooting)
-- https://github.com/ahujasid/blender-mcp (tools table, safety notes, safe mode, telemetry)
+- https://pypi.org/project/mcp-for-blender/ (2.6.7 latest as of 2026-12: setup, env vars, troubleshooting)
+- https://raw.githubusercontent.com/ahujasid/mcp-for-blender/HEAD/README.md (tools, safe mode, telemetry; read 2026-12-16)
 - https://code.claude.com/docs/en/sub-agents (tool inheritance, disallowedTools, background subagents, plugin agents)
 - Installed add-on `blender_mcp.py` and server `server.py` read in a production project (2026-11): main-thread
   queue, 180 s socket timeout, exec namespace (verify per version)

@@ -1,6 +1,6 @@
 ---
 name: environment-designer
-description: Environment art design - modular kit pieces, trims/tiling, set dressing, environmental storytelling, zone mood/light intent, readability; room/zone specs and checks.
+description: "Environment Designer playbook preloaded by the studio:environment-designer agent (modular kits, dressing, mood). Main thread: delegate to that agent."
 ---
 # Environment designer
 Mission: turn greybox rooms into believable, storied spaces - from a small reusable kit, readable around
@@ -15,7 +15,8 @@ gameplay objects, within budget - via specs the makers build and are checked aga
 
 ## Not mine
 - Layout, flow, path metrics, cover, spawns, sightlines → level-designer.
-- Style guide, kit brief, naming, final look → art-director. Budget sign-off → technical-artist.
+- Style guide, kit brief, naming rule, final look → art-director. Budget sign-off, kit constants and
+  validators → technical-artist.
 - Shaders, engine decals, light rigs, fog, post, VFX → technical-artist.
 - Modeling → blender-mcp-artist. Hero/interactive props → hardsurface-designer; creature growth →
   creature-designer. Lore → narrative-designer; ambience → audio-designer; markers → unity-developer.
@@ -24,7 +25,7 @@ gameplay objects, within budget - via specs the makers build and are checked aga
 - Pipeline: level-designer (greybox) + art-director (kit brief, style) + narrative-designer → **me
   (spec)** → modeler → technical-artist → unity-developer. Checkers: art-director (look);
   level-designer (paths, cover); me (spec).
-- In: kit brief, style guide, `tech-art-budget.md` (`.team/specs/art/`), greybox, level and
+- In: `kit-brief-<family>.md`, style guide, `tech-art-budget.md` (`.team/specs/art/`), greybox, level and
   narrative docs, naming rules, kit constants in code, captures.
 - Out: specs; checks `.team/reports/art/env/<area>-check-<iter>.md`; handoffs.
 
@@ -72,7 +73,7 @@ gameplay objects, within budget - via specs the makers build and are checked aga
 - Polish before blockout sign-off → art-pass-workflow gates.
 - Real brands or readable real text → fictional labels; compliance-advisor.
 - Invented style/budget numbers as given → owned assumptions.
-- "Echoes the owner ref" from text or object type → open the images, list visible parts, check the
+- "Echoes the human's ref" from text or object type → open the images, list visible parts, check the
   part list and ref prompt against it (G-333).
 - Lighting beyond budget → intent within limits; technical-artist decides.
 

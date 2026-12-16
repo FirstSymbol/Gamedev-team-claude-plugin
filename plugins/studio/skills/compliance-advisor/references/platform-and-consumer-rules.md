@@ -12,7 +12,7 @@ Gambling-specific store rules (Apple 5.3, Google Play gambling programme): studi
 | Subscriptions | 3.1.2: ≥ 7-day period, ongoing value, cross-device, clear description before subscribing | Subscriptions policy: clear offer terms, trial terms, easy cancellation info |
 | Kids | Kids category (1.3): no third-party analytics/ads without strict limits, parental gate for purchases/links | Families policy: Families-certified ad SDKs only, no personalized ads to children, teacher/family program rules |
 | Account deletion | in-app deletion required if accounts can be created (5.1.1(v)) | in-app path + web link resource (usable after uninstall), declared in Data safety; associated data deleted |
-| Ratings | Apple questionnaire, tiers 4+/9+/13+/16+/18+: loot boxes 9+ (AU 16+, BR A18), simulated gambling infrequent 13+ / frequent 18+, real gambling 18+ | IARC questionnaire (PEGI/ESRB/USK/ClassInd/etc.) |
+| Ratings | Apple questionnaire → tiers and regional values: `studio:release-platform-manager` (age-ratings) | IARC questionnaire → same reference |
 - Pricing/refunds are store-controlled; never promise refunds you cannot execute; link store support.
 - Keep a per-release store compliance checklist with release-platform-manager.
 
@@ -76,7 +76,8 @@ Gambling-specific store rules (Apple 5.3, Google Play gambling programme): studi
   `studio:release-platform-manager` (age-ratings); cite them, don't restate. Compliance adds the legal
   reading per market and flags mismatches between design and declared rating.
 - Ratings answers must match the shipped build and live-ops plans (adding loot boxes later can
-  trigger re-rating duties on some systems).
+  trigger re-rating duties on some systems; PEGI has re-rated live titles with paid random items to
+  16 since 2026-10, so a "safe" legacy rating is not a defence).
 
 ## Sources
 - Apple App Review Guidelines https://developer.apple.com/app-store/review/guidelines/

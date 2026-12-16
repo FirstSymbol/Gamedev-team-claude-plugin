@@ -1,9 +1,10 @@
 # Modular kit: contract, pieces, variants, trims and tiling
 Read when: choosing modules/kit pieces for a room, proposing a new piece, planning trims/tiling, budgets.
 
-## Kit contract (owned by art-director + technical-artist; read it, never change it silently)
-Read the values from the kit brief and the pipeline constants (if code and brief differ, the code
-wins - report the mismatch). Fields every spec must restate:
+## Kit contract (read it, never change it silently)
+art-director authors `.team/specs/art/kit-brief-<family>.md` (grid, pivots, sockets, trims, naming);
+technical-artist signs budgets/texel and owns the pipeline constants and validators. Read the values
+from both (if code and brief differ, the code wins - report the mismatch). Fields every spec must restate:
 | Field | Example values (one modular kit) |
 |---|---|
 | Grid / floor height | cell 2 m; floor 4 m (double height 8 m); walls/slabs 0.2 m inside the footprint |

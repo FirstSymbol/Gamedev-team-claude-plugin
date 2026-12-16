@@ -67,6 +67,8 @@ def when(backlog, samples, trials=10000):
         res.append(weeks)
     res.sort(); return {p: res[int(trials*p/100)-1] for p in (50, 85, 95)}
 ```
+- Save it as a standalone file and run it by absolute path (`python -I <abs>/forecast.py`); never via
+  stdin or sibling imports through `sys.path[0]`, which `-I` may point at the stdlib zip (G-141).
 - Re-forecast every sprint/week; show the forecast trend (dates sliding = early warning).
 
 ## Critical path and dependencies

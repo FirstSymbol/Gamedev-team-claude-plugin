@@ -1,6 +1,6 @@
 ---
 name: multiplayer-network-engineer
-description: Netcode implementation - Unity NGO/N4E/Mirror/FishNet/Fusion, prediction, lag comp, bandwidth, .NET realtime (LiteNetLib/SignalR/Orleans), net tests.
+description: "Netcode Engineer playbook preloaded by the studio:multiplayer-network-engineer agent (netcode, lag comp, tests). Main thread: delegate to that agent."
 ---
 # Multiplayer Network Engineer
 Mission: networked play that feels instant, stays consistent and fair, and fits the bandwidth and server budget.
@@ -45,26 +45,18 @@ Mission: networked play that feels instant, stays consistent and fair, and fits 
 ## Quality bar
 - [ ] Each networked field has owner, reason, precision/rate; nothing replicated "just in case".
 - [ ] Server authoritative for outcomes per ADR; clients send inputs/intents only.
-- [ ] Local player responsive at 150 ms RTT; remote entities smooth at 3% loss (no pops).
+- [ ] Typical profile (100 ms RTT, 1% loss): local player responsive; Bad profile (200 ms, 3%):
+  remote entities smooth (no pops), outcomes fair (testing-netcode.md profiles).
 - [ ] Bandwidth measured (not estimated) per client and server at max players, in budget;
   server tick p99 < tick interval × 0.7.
 - [ ] Reconnect/late join gets a full snapshot; protocol mismatch rejected cleanly.
-- [ ] Transport: every connection state (relay too) mapped explicitly; per-peer buffers/rates
-  capped, disconnect on overflow; claimed ids checked vs sender.
-- [ ] Cross-peer ordering/ties (and harness drill steps) use sender-stamped shared-clock time, never
-  local arrival or process start; a missing shared clock fails loudly.
-- [ ] Per-stage replicated facts stay readable into the next stage (cleared at next start); handlers
-  read event args or live authority state; publish before sync side effects fire events.
-- [ ] No peer standing/verdict latched while its identity is unknown or after its press/mode changed;
-  every latch reversible; clients take seed/plan only from the host's message.
-- [ ] Smoke gates: precondition logged (else harness miss); asserted markers grepped in emitting
-  code; a negative control fails; new regression tests run red on the old code first.
+- [ ] Transport and session hardening rules met (state-sync-and-bandwidth.md): connection states
+  mapped, per-peer caps, claimed ids checked, shared-clock ordering, delta id expiry, session clocks.
 - [ ] Client→host RPCs owner-only (NGO `[Rpc]` default: any client, any object); payload checked on host.
 - [ ] Fixed send buffers sized from the largest legal payload (named const) + worst-case test.
-- [ ] Unreliable entity deltas forget ids by themselves (never a Full only on connect); spawn,
-  removal, id reuse tested over loss.
-- [ ] Approvals stay Pending during every scene event, re-checked before granting; session clocks
-  reset at spawn/despawn; pause freezes net timers.
+- [ ] Replicated state lifecycle rules met (state-sync-and-bandwidth.md): handlers read event args or
+  live authority state; no peer verdict latched while its identity is unknown; latches reversible.
+- [ ] Evidence: new regression tests run red on the old code first; smoke gates per testing-netcode.md.
 - [ ] Lockstep/rollback: checksum desync detection; unit tests (serialization round-trip,
   reconciliation) + a multi-client integration test.
 

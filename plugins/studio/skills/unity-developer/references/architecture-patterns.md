@@ -12,9 +12,9 @@ Rule: MonoBehaviours translate engine events into domain calls and render state.
 ## Composition / DI options
 | Option | Use when | Notes |
 |---|---|---|
-| VContainer | default for new projects | fast, IL2CPP-friendly, source-gen; `LifetimeScope` per scene |
+| Composition root (default) | every project; enough for small and mid games | one `Bootstrap` MonoBehaviour wires services in `Awake`; constructor injection into plain C# |
+| VContainer | a container is warranted (many scopes, services, entry points) | fast, IL2CPP-friendly, source-gen; `LifetimeScope` per scene |
 | Extenject/Zenject | existing project uses it | heavier, reflection; keep, don't mix with another container |
-| Manual composition root | small game/jam | one `Bootstrap` MonoBehaviour wires services in `Awake` |
 | Service locator | legacy | allowed only behind an interface; never `static` grab-bag |
 Avoid: `FindObjectOfType`/`FindAnyObjectByType` at runtime, `GameObject.Find`, static singletons with
 state that survives domain reload off (Enter Play Mode Options) — reset statics with
@@ -106,8 +106,9 @@ public sealed class GameLifetimeScope : LifetimeScope {
 ## Shared code with .NET backend
 - Put DTOs/contracts/pure rules in a `netstandard2.1` library; consume in Unity as a
   local package (`file:` path in manifest) or prebuilt DLL in `Assets/Plugins`; no Unity refs in it.
-- Avoid APIs Unity's Mono/IL2CPP lacks: Unity 6.x and 7.0 alphas expose only .NET Standard 2.1 /
-  C# 9 (`System.Text.Json` is not shipped; prefer Newtonsoft `com.unity.nuget.newtonsoft-json` on the client).
+- Avoid APIs Unity's Mono/IL2CPP lacks: Unity 6.x exposes only .NET Standard 2.1 / C# 9
+  (Unity 7's .NET level: verify when it ships). `System.Text.Json` ships with Unity from 6.5 (bring
+  NuGet DLLs before); Newtonsoft `com.unity.nuget.newtonsoft-json` stays the safe client default.
 
 ## Folder/asmdef layout (typical)
 ```
@@ -133,5 +134,6 @@ Assets/_Project/
 - Unity Manual: Object pooling API https://docs.unity3d.com/ScriptReference/Pool.ObjectPool_1.html
 - Unity Manual: Configurable Enter Play Mode https://docs.unity3d.com/Manual/configurable-enter-play-mode.html
 - Unity forum: CoreCLR, Scripting and .NET update, October 2026 (7.0 alpha still .NET Std 2.1 / C# 9) https://discussions.unity.com/t/coreclr-scripting-and-net-update-october-2026/1738338
+- Unity Manual: Upgrade to Unity 6.5 (Base Class Library adds System.Text.Json) https://docs.unity.com/en-us/engine/6000.5/manual/upgrade-guides/upgrade-guide-unity65
 - scenario-labs/skills (MIT), scenario-unity-architecture (measured on 6000.3.21f1) https://github.com/scenario-labs/skills
 - Unity: Organizing your project https://unity.com/how-to/organizing-your-project

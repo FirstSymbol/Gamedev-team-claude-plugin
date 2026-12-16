@@ -1,6 +1,6 @@
 # Sound design: SFX, ambience, threats, UI, radio, horror tension
-Read when: designing any sound or the tension plan. The art-director's audio bible is binding; this
-file turns it into design steps.
+Read when: designing any sound or the tension plan. The audio bible (references/audio-direction.md) is
+binding; this file turns it into design steps.
 
 ## Purpose first
 Each sound has one main job: warn (threat, direction), confirm (hit, reload done), orient (motif through
@@ -59,7 +59,7 @@ walls), mood (bed, events) or social (radio, proximity voice). Warning and orien
 
 ## Process lessons
 - Code-synthesised oscillator/noise sounds read cartoonish as finals: use hybrid recorded layers and
-  label pure synth stand-ins PLACEHOLDER until an art-director brief with real references exists.
+  label pure synth stand-ins PLACEHOLDER until the audio bible names real references for them.
 - Choose sample takes by loudness/RMS; peak-normalising a random onset turns handling noise into a
   full-scale layer.
 - Define analysis windows per sound class for spectral metrics; a small late HF event dominates a

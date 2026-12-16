@@ -20,6 +20,8 @@
 9. Economy impact: new sources/sinks flagged to economy-monetization-designer.
 10. Content cost: assets, VO, loc strings, levels needed — confirmed with producer/art.
 11. Tech feasibility & perf: unity-developer/tech-lead sign-off; network authority if MP.
+    Any API named in a spec matches the installed signature; any colour avoids the reserved
+    palette (HUD tokens, gameplay material colours) - author fixes before review (G-304).
 12. Accessibility: remappable input, colour-blind-safe signals, subtitles, hold/toggle options.
 13. Telemetry: events + success metric + target defined (data-analyst).
 14. Compliance: loot boxes/odds, minors, gambling-like mechanics → compliance-advisor.
@@ -73,6 +75,11 @@ Participants: n=<n>, profile <motivation/platform>, exclusions <devs, prior test
   answer is the default mental model. Let wrong play run; it is how the game ships.
 - Testers find problems well and solutions badly: log the problem, treat the fix as a hint.
 - Content warning in the briefing when relevant (flashing, jump scares, gore).
+- Ethics (every external test; single source - other designers link here): written informed
+  consent naming what is recorded (screen, face, voice, telemetry), why, who sees it, retention
+  and deletion on request (GDPR for EU/UK testers); NDA for unreleased builds; minors only with
+  parent/guardian consent and a guardian reachable; incentive fixed in advance and paid even if
+  the tester quits; testers may stop any time without reason. Privacy specifics → compliance-advisor.
 
 ### Qualitative vs quantitative
 | Telemetry (what) | Observation/interview (why) |

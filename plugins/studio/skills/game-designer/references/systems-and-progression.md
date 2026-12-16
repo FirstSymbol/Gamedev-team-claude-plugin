@@ -108,8 +108,9 @@ with open("xp_table.csv", "w", newline="") as f:
 - Soft caps (diminishing returns: `effective = cap · (1 − e^(−x/cap))`), hard caps (level cap
   + horizontal progression), prestige/rebirth (reset for permanent multiplier — idle games),
   catch-up (XP boosts below median level), seasonal resets (battle pass tiers usually linear XP).
-- Power creep control: new content matches the curve, not the best existing item
-  (balancing.md cost curves).
+- Power creep control: re-fit the cost curve to the best items in active use, with a
+  per-season creep budget - rule owned by `studio:economy-monetization-designer`
+  (sinks-and-economy-health, power creep rule); curve method: balancing.md.
 
 ## Sources
 - Schreiber & Romero, "Game Balance" (CRC Press, 2021) — progression and curves chapters

@@ -59,7 +59,7 @@ Fewer bones beat more: every bone costs skinning and curves (mobile tiers tighte
 - Bone collections replace bone layers since 4.0: `arm.collections.new("FK")`, `bcoll.assign(bone)`.
 
 ## Rigify pipeline by script (`rigify_build.py`, `studio:blender-mcp` scripts)
-Path: `${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp/scripts/rigify_build.py`; MCP: `import rigify_build as r;
+Path: `<scripts>/rigify_build.py` (`<scripts>` = pack scripts folder in the preloaded blender-mcp SKILL.md); MCP: `import rigify_build as r;
 r.run(...)`; headless: `run_in_blender.py --blend in.blend rigify_build.py -- <flags>` (prints `@@JSON@@`).
 1. Mesh ready: scale applied, feet at Z=0, centred on X=0, symmetric, T- or A-pose (A 30-45° deforms
    shoulders better; Unity Humanoid prefers T - see humanoid-retarget.md). Facing: the script and

@@ -1,6 +1,6 @@
 ---
 name: narrative-designer
-description: Story, quests, branching dialogue (Ink/Yarn/Articy), lore, UI/onboarding microcopy, loc-ready strings, tone bible. Use for any game writing.
+description: "Narrative Designer playbook preloaded by the studio:narrative-designer agent (story, quests, dialogue, loc). Main thread: delegate to that agent."
 ---
 # Narrative Designer
 Mission: make story, dialogue and every in-game string serve the play experience, ship on

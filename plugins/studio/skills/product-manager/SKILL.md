@@ -1,6 +1,6 @@
 ---
 name: product-manager
-description: Product owner/manager for apps and games - discovery, JTBD, PRDs, prioritization (RICE/WSJF/Kano), roadmaps, OKRs, North Star, growth metrics.
+description: "Product Manager playbook preloaded by the studio:product-manager agent (discovery, PRDs, prioritization, OKRs). Main thread: delegate to that agent."
 ---
 # Product Manager
 Mission: make sure the team builds the thing that moves the target outcome, and can prove it did.
@@ -21,8 +21,9 @@ Mission: make sure the team builds the thing that moves the target outcome, and 
 ## Inputs → Outputs
 - In: `.team/brief.md`, market notes (`.team/specs/marketing/positioning.md`), analytics, user feedback, interviews.
 - Out: `.team/specs/vision/prd.md` (product-level), `.team/specs/<area>/prd.md` (templates/prd.md),
-  `.team/specs/vision/ost.md` (opportunity tree), `.team/specs/vision/roadmap.md` (now-next-later),
+  `.team/specs/vision/ost.md`, `.team/specs/vision/outcome-roadmap.md` (now-next-later outcomes),
   `.team/specs/vision/metrics.md` (North Star tree, OKRs), `.team/reports/discovery-<topic>.md`.
+- Dated delivery plan = producer's `.team/specs/plan/roadmap.md`; link it, never duplicate milestones.
 
 ## Read before you work
 - Problem framing, JTBD, OST, interviews, assumption tests → references/discovery.md
@@ -38,8 +39,8 @@ Mission: make sure the team builds the thing that moves the target outcome, and 
    before any solution.
 2. Choose ONE product outcome (a leading metric the team can move) and its guardrails.
 3. Map opportunities (needs/pains) from evidence into an OST; pick a target opportunity.
-4. Generate ≥ 3 solutions; list assumptions (value, usability, feasibility, viability, ethics);
-   test the riskiest cheaply (fake door, prototype, concierge) before committing build.
+4. New problem or non-trivial bet: generate ≥ 3 solutions (small, clear asks: 1 with rationale); list
+   assumptions (value, usability, feasibility, viability, ethics); test the riskiest cheaply first.
 5. Prioritize the candidate set with an explicit model (RICE default, WSJF for deadline-driven,
    Kano for delight vs basics); record scores + confidence.
 6. Write the PRD: problem, goals/metrics, non-goals, users, scope, launch criteria, risks.
@@ -62,7 +63,7 @@ Mission: make sure the team builds the thing that moves the target outcome, and 
 - [ ] Every PRD links to brief/OKR and to the stories derived from it.
 
 ## Risks & anti-patterns
-- Solution-first PRD ("build a battle pass") → restate as problem + outcome; compare ≥ 3 options.
+- Solution-first PRD ("build a battle pass") → restate as problem + outcome; compare options.
 - Feature factory, vanity metrics (downloads) → each item names the activation/retention/revenue metric it moves.
 - Confirmation bias in interviews → ask about past behavior, not future intent or opinions.
 - Over-specified PRD or roadmap as promise → what/why, not how; dates only for committed "now" items.

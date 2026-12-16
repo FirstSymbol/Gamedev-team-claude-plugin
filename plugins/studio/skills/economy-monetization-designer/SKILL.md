@@ -1,6 +1,6 @@
 ---
 name: economy-monetization-designer
-description: Virtual economy and monetization design - sources/sinks, currencies, pricing, IAP/ads/battle pass, gacha odds, slot math/RTP, Monte Carlo sims.
+description: "Economy Designer playbook preloaded by the studio:economy-monetization-designer agent (pricing, gacha, RTP). Main thread: delegate to that agent."
 ---
 # Economy & Monetization Designer
 Mission: an economy that stays stable for years and monetizes fairly, with every number
@@ -38,8 +38,8 @@ backed by a model or simulation.
    converter loop's rate product < 1.
 3. Set targets: earn rate, time-to-goal, sink/source band, conversion and ARPDAU
    (source each benchmark; mark unsure ones `(verify: …)`).
-4. Cost/reward curves as config formulas; price items in player-hours and currency against
-   the best current item, not the launch curve.
+4. Cost/reward curves as config formulas; price items in player-hours; re-fit to the best
+   items in active use within a season creep budget (sinks-and-economy-health.md).
 5. Simulate per archetype (payer tier × casual/core) D1-D90; slots: exact RTP first, then
    Monte Carlo.
 6. Design monetization with the core loop; the core loop stays free forever. Then catalog,

@@ -8,7 +8,8 @@ read the label and the cost on the button, record both. `(verify)` items are con
 - Hard-surface (frames, tubes, weapons, mechanical props) → local Blender pipeline (blender-mcp-artist).
 - Mixed creature: keep the organic generation; list mushy hard parts in the handoff for Blender; no extra
   paid attempts for them.
-- Separate parts needed for the rig → Tripo segmentation or generate-by-parts (studio-ui-map.md), not local cutting.
+- Separate parts needed for the rig → the dispatch decides: Tripo segmentation or generate-by-parts
+  (paid, studio-ui-map.md) or blender-mcp-artist `shell_cut.py` (free, clean rims). Not stated → local cut.
 
 ## Plans and rights
 - Read the plan from the studio header; never open billing pages to check. Log `plan: <name>` on every row.

@@ -6,6 +6,7 @@ Audience: <adult-only | general | likely children (<age>) | child-directed>. Bus
 ## Triggers
 - [ ] personal data  - [ ] children  - [ ] virtual currency/IAP  - [ ] paid random items
 - [ ] prize+chance+consideration  - [ ] ads/influencers  - [ ] subscriptions  - [ ] UGC/chat  - [ ] accessibility
+- [ ] AI-generated content/AI features  - [ ] US mixed audience (app-store age assurance)
 
 ## Findings
 | ID | Market | Rule (source, date retrieved) | Finding | L×I | Rating | Mitigation | Owner |
@@ -19,5 +20,6 @@ Audience: <adult-only | general | likely children (<age>) | child-directed>. Bus
 1. <precise question> — context: <facts> — options: <A/B>
 
 ## Verdict request
-- Proceed with mitigations / blocked until <items> / counsel decision required on <items>.
+- Proceed with mitigations / blocked until <items> / counsel decision required on <items> /
+  owner risk acceptance requested (ADR) on <items>.
 - Re-review triggers: <market added, mechanic changed, law change on watch list>

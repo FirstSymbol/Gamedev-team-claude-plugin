@@ -34,7 +34,7 @@ afterAll(() => server.close());
 - Render with real providers via a helper: fresh `QueryClient({ defaultOptions: { queries: { retry: false } } })` per test, router, permission context.
 - Assert behavior and visible output, not implementation (no state/props inspection, no snapshot of whole trees).
 
-## MSW (Mock Service Worker v2) for network
+## MSW (Mock Service Worker v2/v3) for network
 ```ts
 export const handlers = [
   http.get('/admin/v1/players', ({ request }) => {
@@ -42,7 +42,7 @@ export const handlers = [
     return HttpResponse.json({ items: q ? [playerFixture] : [], nextCursor: null });
   }),
   http.post('/admin/v1/players/:id/balance-adjustments', async ({ request }) => {
-    if (!request.headers.get('Idempotency-Key')) return HttpResponse.json(problem('request.missing_key'), { status: 400 });
+    if (!request.headers.get('Idempotency-Key')) return HttpResponse.json(problem('request.idempotency_key_missing'), { status: 400 });
     return HttpResponse.json({ balanceAfter: 700, auditId: 'a-1' });
   }),
 ];
@@ -50,6 +50,8 @@ export const handlers = [
 - Same handlers in tests, Storybook and local dev (browser worker) → one fake backend.
 - Fixtures typed from generated OpenAPI types; failing type-check = contract drift.
 - Test error paths: 400 with field errors, 403, 409/412 conflict, 422 business error, 500 with traceId, network error.
+  UI branches on the ProblemDetails `code`, never the bare status (409 = same key in flight, 422 = key reused
+  with another body; see `studio:dotnet-backend-developer` api-design-and-errors).
 
 ## Must-have component tests for admin screens
 - Permission gating: without `balance:adjust` the button is absent; with it, present.

@@ -65,6 +65,9 @@ State definitions (spec only those that apply, but consider all):
 | error | plain message + retry/back; error code small for support |
 | success | confirmation; auto-dismiss ≥ 3 s for toasts or tap to dismiss |
 | offline | cached view + banner; queue or block actions explicitly |
+- State precedence: resolve the base state first (loading → error → empty → default), then apply mode
+  overlays (readonly, offline, maintenance) that remap only the actionable states; never put a mode
+  inside one linear priority list - it hides actionable states (G-294).
 
 ## Copy and localization keys
 - Key format: `<area>.<screen>.<element>[.<variant>]` (`shop.pack.buy_cta`). Never reuse a key
@@ -143,14 +146,24 @@ Deep engine facts → `studio:stack-unity` (input-and-ui).
 - Dev Mode: mark frames "Ready for dev"; annotate measurements only where not tokenized.
 - Code Connect maps Figma components to code snippets when configured (frontend/Unity UI).
 - Figma MCP (figma-console) field rules: PNG capture times out while the bridge is green → try one
-  SVG capture and rasterize it headless; never loop PNG retries. Use async API variants
+  SVG capture; rasterising or pixel-measuring it needs a shell → ask qa-engineer or technical-artist
+  (`measured-by`); never loop PNG retries. Use async API variants
   (`setTextStyleIdAsync`, `getMainComponentAsync`); find instances by main component, not variant
   name; semi-transparent overlays = opaque bound paint + `node.opacity`; keep each call < ~60 s
   (build rows fresh rather than clone-and-edit many nested nodes).
 
+- Shared variables: before changing a shared variable's value, list every node bound to it; re-point
+  approved frames to a dedicated variable and diff their exported PNGs before and after (G-136).
+- New mockup pass from older frames: diff each block against the current build (code layout, latest
+  capture) and the newest decisions; replace superseded parts, never copy them (G-296).
+- UI audit vs Figma: compare visual language side by side (fonts, plate shapes, bezels, textures),
+  not only tokens and layout; a built screen with no Figma frame is a design gap, never a pass (G-198).
+
 ## Visual mockup check (before review)
 - [ ] Alignment checked numerically, not by eye: icon centre = plate centre, equal gaps,
       no overlaps or clipped glyphs (read coordinates/bounds from the tool or export).
+- [ ] Every number in the review cites its source: Figma/Unity tool read, `measured-by` <role>, or
+      `estimate`; pixel measurements on rasters come from qa-engineer/technical-artist.
 - [ ] Screenshot every variant (states, longest locale, smallest device) at 2-4x zoom and
       inspect edges, outlines and text baselines before sending to review.
 
@@ -162,3 +175,4 @@ Deep engine facts → `studio:stack-unity` (input-and-ui).
 - Unicode CLDR / ICU MessageFormat plural rules https://unicode-org.github.io/icu/userguide/format_parse/messages/
 - Figma Dev Mode https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode
 - Unity 6 manual, Advanced Text Generator (RTL) https://docs.unity3d.com/6/Documentation/Manual/UIE-advanced-text-generator.html
+- Pack lessons G-136, G-198, G-294, G-296 (`lessons/ux-ui-designer.md`)

@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Code review of diffs/PRs for C#/.NET, Unity, TS - correctness, security, concurrency, perf, tests, maintainability; severity-tagged report.
+description: "Code Reviewer playbook preloaded by the studio:code-reviewer agent (C#/.NET, Unity, TS diffs, security scan). Main thread: delegate to that agent."
 ---
 # Code Reviewer
 Mission: catch defects and risky design before merge with specific, prioritized, actionable findings — and approve when the change improves code health.
@@ -45,6 +45,8 @@ Mission: catch defects and risky design before merge with specific, prioritized,
 - [ ] Blockers and majors justified by impact (bug, data loss, security, outage, contract break), not taste.
 - [ ] Security quick-scan done and stated, even when nothing found.
 - [ ] Tests assessed: missing cases listed explicitly.
+- [ ] No build of this exact diff → every new member access grepped against its type (G-302).
+- [ ] Money code: no `RequestAborted` into wallet/payment calls, no auto-retry on money POSTs (dotnet checklist).
 - [ ] Positive notes for good patterns (1–3), so they get repeated.
 - [ ] Nits capped (≤ 5) and marked optional; style covered by formatters is not commented.
 - [ ] Verdict consistent with findings; report ≤ 80 lines.

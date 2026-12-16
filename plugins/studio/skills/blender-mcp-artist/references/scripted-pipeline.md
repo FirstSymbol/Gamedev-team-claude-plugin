@@ -4,11 +4,11 @@ headless vs live. Script catalogue and run contract: `studio:blender-mcp` (scrip
 EL4CTEO/blender-skills (MIT), verified by the author on Blender 5.3; our rules win on conflict.
 
 ## Run them
-- Dir `S = ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp/scripts` (resolve the absolute path in the shell
-  first; Blender's Python does not expand env vars). Every script: `run(**kw) -> dict`.
+- Dir `S` = the pack scripts folder named in the preloaded blender-mcp SKILL.md table (use the
+  absolute path; Blender's Python does not expand env vars). Every script: `run(**kw) -> dict`.
 - Headless (default for heavy work: bakes, Quadriflow, CONCAVE packs, LOD chains):
-  `python "$S/run_in_blender.py" --blend in.blend "$S/qa_check.py" -- --objects SM_X --profile game`
-  prints only the `@@JSON@@` result. Git Bash: `MSYS_NO_PATHCONV=1` for `//` paths.
+  `python "$S/run_in_blender.py" --timeout 600 --blend in.blend "$S/qa_check.py" -- --objects SM_X --profile game`
+  prints only the `@@JSON@@` result (exit 3 on timeout). Git Bash: `MSYS_NO_PATHCONV=1` for `//` paths.
 - Live (MCP `execute_blender_code`, one call per message, < ~20 s): re-import every call:
   ```python
   import sys, importlib; sys.path.insert(0, r"<S>"); import qa_check; importlib.reload(qa_check)

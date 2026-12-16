@@ -1,6 +1,6 @@
 ---
 name: domain-f2p-liveops
-description: Shared F2P/live-service knowledge - lifecycle, soft-launch KPI gates, live events, remote config/flags, UGS/PlayFab/Nakama, IAP validation, ads mediation, push.
+description: "Use for F2P/live-service work: lifecycle, soft-launch gates, KPI benchmarks, store fees, live events, remote config/flags, IAP validation, ads, push."
 ---
 # F2P & live-ops domain (shared knowledge)
 Mission: one source of F2P/live-service truth for designers, PM, data, liveops, marketing and
@@ -31,7 +31,7 @@ engineers; roles link here instead of restating it.
 ## Lifecycle at a glance
 | Phase | Goal | Typical length | Exit gate (detail: lifecycle-and-kpis.md) |
 |---|---|---|---|
-| Prototype / greybox | core loop fun | 1-3 mo | playtest fun + CPI/IPM smoke test on fake ads |
+| Prototype / greybox | core loop fun | 1-3 mo | playtest fun + CPI/IPM smoke test (ads labelled "upcoming"/test, no purchase promise; paid ads → compliance-advisor) |
 | Closed alpha/beta | stability, FTUE | 1-3 mo | crash-free > 99.5% sessions, FTUE funnel known |
 | Soft launch 1: tech + retention | D1/D7, perf | 4-8 wk | retention vs genre gate |
 | Soft launch 2: monetization | payer conv, ARPDAU, LTV curve | 6-12 wk | predicted LTV > CPI with margin |
@@ -63,7 +63,7 @@ Details, caveats and C# patterns: references/live-service-architecture.md.
   content, UGS/PlayFab/Nakama/custom .NET, server-authoritative economy code.
 - references/event-types.md — designing or choosing a live event, pass, collection, piggy
   bank, streak, tournament or offer; levers and pitfalls per type.
-- references/iap-and-refunds.md — Unity IAP v5, Google Play Billing, StoreKit 2, server
-  receipt validation, refunds/chargebacks, subscriptions.
+- references/iap-and-refunds.md — store fee table (Apple, Google Play tiers and rollout; the
+  pack's single source), Unity IAP v5, Play Billing, StoreKit 2, receipt validation, refunds.
 - references/ads-and-push.md — ads mediation (MAX, LevelPlay, AdMob), placements, consent,
   push notification plumbing and permission flow.

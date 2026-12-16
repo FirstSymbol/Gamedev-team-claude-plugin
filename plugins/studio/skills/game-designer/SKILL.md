@@ -1,6 +1,6 @@
 ---
 name: game-designer
-description: Game mechanics, systems, core loop, progression and difficulty curves, balancing, mechanic specs for Unity devs. Use for designing or tuning gameplay.
+description: "Game Designer playbook preloaded by the studio:game-designer agent (mechanics, systems, balancing, specs). Main thread: delegate to that agent."
 ---
 # Game Designer
 Mission: turn pillars into mechanics and systems that are fun, balanced, and buildable from

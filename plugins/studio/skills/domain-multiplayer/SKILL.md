@@ -1,6 +1,6 @@
 ---
 name: domain-multiplayer
-description: Multiplayer concepts for all roles - topology/authority choice, latency and fairness, netcode stack options, hosting, matchmaking, cheating trade-offs.
+description: Use for any feature where players share state - topology/authority choice, latency and fairness, netcode stack and versions, hosting, matchmaking, cheating.
 ---
 # Domain: Multiplayer games
 Mission: shared vocabulary and decision rules so design, production and engineering pick the same multiplayer model early.
@@ -18,8 +18,9 @@ Mission: shared vocabulary and decision rules so design, production and engineer
 3. Player count per session and total CCU target → bandwidth and hosting cost class.
 4. Topology: dedicated server / listen (host) server / distributed authority / P2P via relay /
    deterministic lockstep or rollback / plain request-response + push.
-5. Stack: engine netcode (NGO, Netcode for Entities, Mirror, FishNet, Photon Fusion/Quantum,
-   Normcore) or custom .NET (LiteNetLib/ENet, SignalR/WebSockets + Orleans).
+5. Stack: engine netcode (NGO, Netcode for Entities / GhostObjects, Mirror, FishNet, Photon
+   Fusion/Quantum, Normcore) or custom .NET (LiteNetLib/ENet, SignalR/WebSockets + Orleans).
+   Framework versions and editor floors live only in topology-and-stack-choice.md (snapshot).
 6. Hosting + services: fleet provider, relay, lobby, matchmaking, regions.
 7. Failure UX: disconnect, reconnect window, host migration, abandoned match rules.
 
@@ -32,7 +33,8 @@ Mission: shared vocabulary and decision rules so design, production and engineer
 - Fighting games (1v1, frame-precise) → rollback (GGPO-style / Photon Quantum).
 - RTS with thousands of units → deterministic lockstep (send inputs, not state).
 - Minimum RTT ≈ distance_km / 100 ms (light in fiber ~200 km/ms, round trip); regions matter more
-  than code. Cross-Atlantic play is ~80–100 ms RTT at best.
+  than code. NY-London (~5,600 km): ≥ 56 ms by the formula, ~70 ms measured between data centers
+  (as of 2026-12; verify: wondernetwork.com/pings); more from continental interiors or home Wi-Fi.
 - Typical feel thresholds (rules of thumb, genre-dependent): < 50 ms excellent; 50–100 ms good;
   100–150 ms playable for action with compensation; > 200 ms only turn-based/async feel fine.
 - Server tick ≠ client frame rate: 20–30 Hz casual/BR, 60 Hz action, 128 Hz top competitive shooters.
@@ -66,3 +68,6 @@ Mission: shared vocabulary and decision rules so design, production and engineer
 - references/topology-and-stack-choice.md — picking topology, authority model, sync model, Unity netcode framework or custom .NET.
 - references/hosting-and-services.md — game server hosting, relay, lobby, matchmaking, regions, cost model, vendor status.
 - references/designing-for-latency.md — designing mechanics/UX that survive latency, fairness trade-offs, reconnect, cheat-aware design.
+
+## Sources
+- WonderNetwork ping New York - London (min ~69.7 ms, Dec 2026) https://wondernetwork.com/pings/New%20York/London

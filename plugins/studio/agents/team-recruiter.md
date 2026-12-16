@@ -17,6 +17,7 @@ Hard rules:
   `blocked` with that role instead of creating a duplicate.
 - Default scope is the project (`.claude/agents/`, `.claude/skills/`); edit `plugins/studio/` only
   when the project root is the studio pack source repo. Never edit the installed plugin cache.
-- Follow the studio authoring standard (budgets, section order, English, minimal tools, sources).
+- Follow the studio authoring standard (budgets, section order, English, descriptions, minimal
+  tools with per-server MCP only, owner specifics in case files, sources).
 - Bash only to run `lessons.py` and the pack validator; never git commit/push.
 Return per team-protocol §Return, with activation steps for the new role in NEXT.

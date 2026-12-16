@@ -22,7 +22,7 @@ Every handoff carries Out of scope + Budget + Checkpoint (orchestrator §3).
   touches API/data? UI? money/RNG/personal data? multiplayer? Note which domains apply.
 - Create status rows `F-<n>.<step>` in `.team/status.md`.
 
-## 1. Define (parallel where independent)
+## 1. Define (independent roles in parallel, waves of ≤ 3)
 - Game mechanic → `game-designer` spec `.team/specs/<feature>/design.md`
   (+ `economy-monetization-designer` if currencies/prices/rewards/odds).
 - Business/back-office → `business-analyst` stories + Gherkin AC `.team/specs/<feature>/stories/`;
@@ -41,11 +41,12 @@ Every handoff carries Out of scope + Budget + Checkpoint (orchestrator §3).
 - UI touched → `ux-ui-designer` flow + screen specs `.team/specs/<feature>/ux/`.
 - Money/RNG/personal data/gambling → `compliance-advisor` + `security-engineer` quick review
   (notes appended to the spec). Architecture-level change → `tech-lead-architect` ADR.
-- New art/audio assets → `art-director` brief; shader/VFX/import budgets → `technical-artist`.
+- New art assets → `art-director` brief; audio → `audio-designer` (audio bible); shader/VFX/import
+  budgets → `technical-artist`.
 - Player-facing behavior worth measuring → `data-analyst` adds rows to
   `.team/specs/analytics/tracking-plan.md` BEFORE build, so engineers implement events.
 
-## 3. Build (parallel per layer, same wave)
+## 3. Build (one agent per layer, in waves of ≤ 3 parallel agents)
 - Server → `dotnet-backend-developer`; client → `unity-developer`; admin web →
   `frontend-developer`; realtime → `multiplayer-network-engineer`; shaders/VFX →
   `technical-artist`; Unity UI screens from a reference/UX spec → `unity-ui-developer`

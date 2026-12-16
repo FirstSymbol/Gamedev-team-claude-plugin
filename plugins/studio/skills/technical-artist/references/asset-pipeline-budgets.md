@@ -82,13 +82,9 @@
 - LOD Bias / Maximum LOD Level per quality tier; Fade mode cross-fade costs (dithering shader variant).
 - Colliders: separate simplified meshes or primitives; never MeshCollider on the render mesh for dynamic objects.
 
-## Audio import (shared with audio owner)
-| Clip type | Load Type | Format |
-|---|---|---|
-| Short frequent SFX (< ~1 s) | Decompress On Load | ADPCM or PCM (tiny) |
-| Medium SFX / VO | Compressed In Memory | Vorbis (quality 50-70%) |
-| Music / ambience loops | Streaming | Vorbis/MP3 |
-- Force To Mono for 3D-positioned sounds; sample rate override 22-32 kHz for SFX on mobile; Preload Audio Data off for rarely used clips.
+## Audio import
+- Preset values → `studio:audio-designer` (unity-mixer-spatial); technical-artist encodes them as
+  Presets/validators and checks memory against the tier budget.
 
 ## Animation import
 - Compression: Optimal; tune rotation/position/scale error; remove unused curves (scale curves are common waste).

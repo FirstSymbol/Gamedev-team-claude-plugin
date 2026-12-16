@@ -334,7 +334,9 @@ def main():
     while i < len(a):
         kv[a[i].lstrip("-")] = a[i + 1]
         i += 2
-    bpy.ops.wm.open_mainfile(filepath=os.path.abspath(kv["blend"]))
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import _live_guard as lg
+    lg.open_blend(kv["blend"])  # headless only
     kw = {"obj": kv.get("obj", "High"), "dims": kv.get("dims")}
     for key, cast in (("iters", int), ("lam", float), ("subdivide", int), ("res", int), ("anchor", float), ("relief_max", float), ("tblur", int), ("hf_max", float), ("slope_max", float)):
         if key in kv:
@@ -352,7 +354,7 @@ def main():
     if kv.get("report"):
         json.dump(rep, open(kv["report"], "w"), indent=1)
     if kv.get("out"):
-        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(kv["out"]), copy=True)
+        lg.save_copy(kv["out"])
 
 
 if __name__ == "__main__":

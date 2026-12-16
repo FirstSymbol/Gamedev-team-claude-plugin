@@ -442,7 +442,9 @@ def write_blend(res, path, points=None):
     """Headless only: creates scene with the camera (name 'CamMatch') [+ empties at the 3D points] and saves path. Needs bpy."""
     import bpy
     import mathutils
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import _live_guard as lg
+    lg.reset_empty()  # refuses in the live Blender (it would wipe the human's session)
     b = res["blender"]
     cam = bpy.data.cameras.new("CamMatch")
     cam.lens, cam.sensor_width, cam.sensor_fit = b["lens_mm"], b["sensor_mm"], b["sensor_fit"]
@@ -459,7 +461,7 @@ def write_blend(res, path, points=None):
         e.location = q["xyz"]
         e.empty_display_size = 0.05
         bpy.context.scene.collection.objects.link(e)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(path))
+    lg.save_copy(path)
 
 
 def main(argv=None):

@@ -76,6 +76,11 @@ dotnet_diagnostic.CA1848.severity = warning   # LoggerMessage / high-perf loggin
 - Commits: Conventional Commits (`feat:`, `fix:`, `refactor:`…) enable changelog automation;
   libraries/contracts use SemVer (breaking = major).
 - Protected main: PR required, CI green, ≥ 1 approval (2 for wallet/auth/payments), no force-push.
+- Parallel branches needing the same new core type (state-machine member, shared DTO, interface): land
+  it once on its own branch, merged first, and point the parallel branches at it; never let each branch
+  invent its own shape (a 4-file conflict seen in practice). (G-300)
+- Landing: each branch is merge-tree checked against the CURRENT main tip and the merged result builds;
+  require up-to-date branches or a merge queue. (G-385)
 
 ## Code review policy
 - Standard (Google): approve when the change improves overall code health, even if not perfect;
@@ -84,7 +89,9 @@ dotnet_diagnostic.CA1848.severity = warning   # LoggerMessage / high-perf loggin
   (SmartBear/Cisco study); split refactors from behavior changes.
 - Speed: first response within 1 working day; agent reviews (code-reviewer) immediately after impl.
 - Checklist focus order: correctness → security/data → design/boundaries → tests → readability → perf.
-- Comment labels: `blocking:`, `suggestion:`, `nit:`, `question:` (Conventional Comments).
+- Comment labels: the code-reviewer's `blocker` / `major` / `minor` / `nit` / `question` (Conventional
+  Comments style; a team using `blocking:` → blocker, `suggestion:` → minor). Mapping to lesson and QA
+  severities: `studio:team-protocol` (Severity map).
 - Required reviewers via CODEOWNERS: wallet/ledger, auth, payments, RNG → 2 reviewers incl.
   security-engineer; public contracts → system-analyst/tech-lead; shaders → technical-artist.
 - Author duties: self-review, description (why, how tested, risk, screenshots/video for UI),

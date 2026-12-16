@@ -28,8 +28,8 @@ Read when: sizing collisions/navigation, defining attacks and weak points, budge
 
 ## Budgets (technical-artist signs `.team/specs/art/tech-art-budget.md`)
 - Tris per LOD from the brief; typical ratios LOD1 ≤ 45 %, LOD2 ≤ 20 % of LOD0 (starting proposal).
-- Bones (starting proposal): boss ≤ 64 deform, elite ≤ 40, minion ≤ 20 or none (shader motion);
-  ≤ 4 influences per vertex; Generic rig unless it truly fits the Humanoid avatar.
+- Bones (starting proposal, Generic PC/console): boss ≤ 64 deform, elite ≤ 48, grunt ≤ 40, minion ≤ 20
+  or none (shader motion); Humanoid and mobile columns in references/unity-rig-plan.md; ≤ 4 influences.
 - Count on screen: many minions (20+) → no skeleton or ≤ 20 bones, 1 material, LODs.
 - Materials ≤ 3 per creature; textures sized by screen coverage (e.g. 1024² hero body, 512² minions).
 - Mobile tiers, root motion, ragdoll, face and LOD bone subsets: `references/unity-rig-plan.md`.

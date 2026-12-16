@@ -1,6 +1,6 @@
 ---
 name: unity-performance
-description: Shared Unity performance knowledge - profiling tools, A/B measurement, perf budgets and CI gates, GC/memory, Burst/Jobs, IL2CPP, mobile thermals, Web threads.
+description: Use when measuring or judging Unity performance - profiling tools, A/B method, budgets and CI gates, GC/memory, Burst/Jobs, IL2CPP, mobile thermals, Web.
 ---
 # Unity performance (shared knowledge)
 Mission: one measurement-led method for every role that changes or judges Unity performance;
@@ -66,7 +66,7 @@ roles link here instead of restating profiling, statistics or engine perf facts.
   scheduling patterns, unsafe code review, threading thresholds, Web multithreading.
 - references/platform-il2cpp-mobile-web.md — IL2CPP perf settings and costs, mobile thermals
   and frame pacing, Adaptive Performance, Web constraints, CPU-side render submission, texture uploads.
-- references/bound-and-hitch-attribution.md — classifying the bound, attributing a spike or first-use
+- references/bound-and-hitch-attribution.md — classifying the bound (Timeline wait markers), attributing a spike or first-use
   hitch, forecasting GRD/graphics-jobs/warm-up wins, mobile sustained budget, perf-pass review.
 
 ## Sources

@@ -45,9 +45,19 @@ players hardest, neutral, progressive = scales with wealth).
 - Split resources into critical (speed progress: cap and gate them) and non-critical
   (cosmetics, decoration: may be generous).
 - Value items with a cost curve (method: `studio:game-designer` (balancing)); then
-  `price = benefit points × currency per point`. Price new content against the best current
-  items, not the launch curve: power creeps upward (Schreiber 2010, L3). When unsure, ship
-  slightly weak - an overpowered item drains every alternative of value.
+  `price = benefit points × currency per point`.
+
+## Power creep rule (single source for the pack; game-designer links here)
+- Why it happens: items never land exactly on the curve; players adopt the above-curve ones,
+  so the effective power level rises with every release (Schreiber 2010, L3).
+- Each content drop: re-fit the cost curve to the best items in active use (top pick/usage
+  rate from telemetry), not to the launch curve - new items on the old curve go unused.
+- Set a power-creep budget per season (e.g. best-in-slot power or TTK shift <= a few % per
+  season - practitioner heuristic, tune per game) and record actual vs budget each season.
+- Keep the climb slow and never use it as a sales lever ("buy or leave"); make new items
+  worth having for new play, not only raw power.
+- When unsure, ship slightly weak - an overpowered item drains every alternative of value;
+  buff later is cheaper than nerf (nerfs of paid items need compensation).
 
 ## Feedback patterns (Dormans 2012; Adams & Dormans 2012, Appendix B pattern library)
 Names below match the book's library (checked 2026-11); the rest of it: Engine Building,

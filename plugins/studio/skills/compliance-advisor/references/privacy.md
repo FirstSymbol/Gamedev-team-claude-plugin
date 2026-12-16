@@ -81,6 +81,22 @@
   build one high-water-mark US flow (verify: per-state effective dates and minors' rules on the
   state AG/legislature sites before each launch).
 
+## US app-store age assurance (as of 2026-12; verify each before launch)
+App stores verify age and parental consent; developers must request the store's age signal, apply it
+(content, features, purchases) and get fresh parental consent for "significant changes".
+| Law | Effective | Status |
+|---|---|---|
+| Texas SB 2420 | 2026-01-01 | enjoined 2025-12-23; 5th Cir. stayed the injunction (2026-05-28/06-05); SCOTUS declined to vacate (2026-07-06) → enforceable while litigation continues; Apple applies it to new Texas accounts since 2026-06-04 |
+| Utah SB 142 (am. HB 498) | 2027-05-06 | private right of action only; new IAP/ads count as significant change |
+| Louisiana HB 570 (am. HB 977) | 2027-07-01 | AG enforcement; may rely on store age + consent signals |
+| Alabama (2026 act) | 2027-01-01 | tracks LA/UT; AG rulemaking on verification |
+| California AB 1043 (Digital Age Assurance Act) | 2027-01-01 | OS/store passes an age-bracket signal; developer must treat user as in that bracket unless clear evidence; apps updated since 2026-01-01 request the signal by 2027-07-01 |
+- Store APIs: Apple Declared Age Range (iOS 26+, worldwide) + PermissionKit Significant Change API +
+  StoreKit age rating code; Google Play Age Signals API (global rollout 2026, parent/adult-shared range).
+- Design: one mixed-audience age flow fed by the store signal where present, neutral age screen
+  elsewhere; under-18 path = no ads profiling, spending gated, consent refresh on new IAP/ads.
+  Store wiring → `studio:release-platform-manager` (mobile-stores, age signals rows).
+
 ## COPPA (US, under 13)
 - Applies if directed to children (subject matter, visuals, characters, music, ads, audience
   evidence) or with actual knowledge of under-13 users. Mixed audience: neutral age screen,
@@ -165,3 +181,9 @@
 - Lidings, 23-FZ localization update https://www.lidings.com/media/legalupdates/localization_pd_update/
 - Gorodissky, 156-FZ separate consent from 2025-09-01 https://www.gorodissky.com/publications/articles/russia-introduced-new-rules-on-data-processing-consent/
 - Seamless Legal, 420-FZ turnover fines and criminal liability https://seamless.legal/insights/Turnover_fines_and_criminal_liability/
+- Wiley, state App Store Accountability Acts as Texas takes effect (2026-06-08) https://www.wiley.law/alert-Key-Developments-With-State-App-Store-Accountability-Acts-as-Texas-Act-Takes-Effect
+- FPF, Comparing enacted App Store Accountability Acts (2026-06-03) https://fpf.org/blog/comparing-enacted-app-store-accountability-acts/
+- NPR, Supreme Court lets Texas app store law stand (2026-07-06) https://npr.org/2026/07/06/nx-s1-5883978/supreme-court-texas-app-store-minors
+- Kelley Drye, California Digital Age Assurance Act FAQ https://www.kelleydrye.com/viewpoints/blogs/ad-law-access/faq-digital-age-assurance-act-california-youth-safety-on-the-internet
+- Apple, Age assurance developer Q&A https://developer.apple.com/support/age-assurance/
+- Android Developers Blog, Play Age Signals API (2026-07-29) https://android-developers.googleblog.com/2026/07/google-play-age-signals-api-safer-experiences.html

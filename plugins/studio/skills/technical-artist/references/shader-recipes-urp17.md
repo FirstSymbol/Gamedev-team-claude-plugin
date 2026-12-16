@@ -57,7 +57,9 @@ LIGHT_LOOP_END
 - Graph Settings bind every pass; keyword Reference names get a leading `_`; Enum keywords become
   `REFERENCE_SUFFIX`.
 
-## Render Graph renderer feature (Compatibility Mode removed in 6.3)
+## Render Graph renderer feature (Compatibility Mode hidden behind `URP_COMPATIBILITY_MODE` in 6.3, removed in 6.4)
+- Post effects missing for no reason: check the URP Renderer's `postProcessData` is assigned before
+  debugging Volumes; when it is null every post effect is silently off (G-132).
 - Feature = manager (settings, gate), pass = worker. `RecordRenderGraph` only declares; render
   functions are `static`; `AddRenderPasses` runs per camera per frame: no allocations, check the
   Volume component there (not in Record), skip preview/reflection cameras.
@@ -99,6 +101,13 @@ LIGHT_LOOP_END
 - GPU-driven grass/instances: compute writes instance data, `Graphics.RenderMeshIndirect` +
   `GraphicsBuffer.IndirectDrawIndexedArgs` reads it; avoid per-frame CPU→GPU copies.
 
+## Graphics API portability
+- Flat (`nointerpolation`) per-primitive values read the provoking vertex: LAST on GLES/WebGL, FIRST on
+  D3D/Metal/Vulkan. Order indices per API (keep a desktop OpenGL fallback) (G-069).
+- New graphics API (e.g. WebGPU): prove shaders compile in an editor test with
+  `ShaderUtil.GetShaderData(shader).GetPass(p).CompileVariant(..., ShaderCompilerPlatform.X, ...)`
+  instead of waiting for a player build (G-074).
+
 ## Measuring shader cost
 - Instruction count is a poor proxy (loops count at max trip, float4 ≈ 4x float, `sin` ~16 cycles vs
   4 for a multiply on Radeon - Cloward). Observed per 1080p full-screen draw (Apple M5 Max): 64 MADs
@@ -111,6 +120,7 @@ LIGHT_LOOP_END
 - https://github.com/scenario-labs/skills (MIT; skills/game-engines/unity/scenario-unity-shaders, ported from edemaistre/unity-expert-skills)
 - https://docs.unity3d.com/6000.3/Documentation/Manual/urp/writing-custom-shaders-urp.html
 - https://docs.unity3d.com/6000.3/Documentation/Manual/urp/render-graph.html
+- Unity forum: Planned breaking changes in Unity 6.4 (URP_COMPATIBILITY_MODE in 6.3, removal in 6.4) https://discussions.unity.com/t/planned-breaking-changes-in-unity-6-4/1682100
 - https://docs.unity3d.com/Packages/com.unity.shadergraph@17.3/manual/Custom-Function-Node.html
 - https://docs.unity3d.com/6000.3/Documentation/Manual/class-ComputeShader.html
 - https://www.cyanilux.com/tutorials/urp-shader-code/

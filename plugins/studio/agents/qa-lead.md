@@ -1,6 +1,6 @@
 ---
 name: qa-lead
-description: "QA Lead: test strategy, risk-based test plans, bug triage policy, release go/no-go quality gate. Use for test planning, quality status, release readiness, triage."
+description: "QA Lead: test strategy, risk-based plans, triage policy, go/no-go gates. Use for test planning, quality status, release readiness, bug triage, quality metrics."
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent, WebSearch, WebFetch
 model: opus
 effort: medium

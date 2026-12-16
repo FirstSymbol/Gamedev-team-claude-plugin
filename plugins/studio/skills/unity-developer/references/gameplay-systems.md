@@ -1,6 +1,6 @@
 # Gameplay systems: physics, characters, NavMesh AI, update scheduling, audio code
 Read when: implementing or debugging physics, projectiles, character controllers, enemy AI or
-NavMesh, many-object updates, or gameplay audio code. "Measured" = scenario-labs live tests on
+NavMesh, many-object updates, gameplay audio code, native plugins/devices or client RPCs. "Measured" = scenario-labs live tests on
 6000.3.21f1 (macOS; verify on target). Perf method/budgets: `studio:unity-performance`. Netcode
 design: multiplayer-network-engineer. Sound specs: audio-designer.
 
@@ -36,6 +36,9 @@ design: multiplayer-network-engineer. Sound specs: audio-designer.
 | No physics interplay in the design | `CharacterController` | skin width >= max(0.01, 10 % radius); step 0.1-0.4 m; min move 0 |
 | Player pushes / is pushed | floating capsule (Rigidbody + spring ray to ground) | sag = m x g / k; double acceleration on direction reversals for snappy feel |
 - One `Move` per frame. Root-motion characters: animation-runtime.md (`OnAnimatorMove`).
+- Re-seat a `CharacterController` whenever code or netcode places it (disable, set
+  `transform.position`, enable): its cached position otherwise overrides the transform and peers
+  see a teleport or a rollback to the origin (G-121).
 - Input receiver swaps (weapon switch, possession): keep feeding trigger state while it cannot act
   and sync its previous-press state on the swap frame, or a held button reads as a new press; test
   the swap with one long frame (>= 0.2 s).
@@ -80,9 +83,22 @@ design: multiplayer-network-engineer. Sound specs: audio-designer.
   0.3-1.3 ms vs brute force 14-15 ms at 10,000 items x 200 queries. Measure before proposing DOTS;
   decide Entities early (large CPU-driven counts, competitive netcode, determinism).
 - Triggers for "anything near me" at scale cost a transform sync per mover: own list + grid instead.
+- Zone/aura effects: gate every tick by the liveness of its SOURCE, not only the target; client
+  fires only while alive, host rejects claims from dead sources; track life-state edges in a step
+  that runs in every state; add a post-death regression test (G-416).
 
-## Netcode facts that change plans (details: multiplayer-network-engineer)
-- NGO 2.x (2.13 bundled with 6.3, 1.x deprecated): NO full client-side prediction/reconciliation and
+## Device, native and shipping hygiene
+- Devices kept warm for fast restart (microphone, camera): close them on every exit path of every
+  user (menus, tests, monitors) and test the closed state after each path (G-344).
+- Native plugins: release native handles before a domain reload and check the handle before every
+  native call; size per-index arrays from the enum/serialized array they index, never a typed count.
+- A change that ships a third-party binary in player builds adds its licence notices to the
+  credits file shipped with the build in the same change (G-346).
+
+## Netcode facts that change plans (details: multiplayer-network-engineer; versions: `studio:domain-multiplayer`)
+- NGO 3.2+ on Unity 6.7+: GhostObjects prediction (early stage), see `studio:domain-multiplayer`
+  (topology-and-stack-choice).
+- NGO 2.x: NO full client-side prediction/reconciliation and
   no server rewind; client anticipation (`AnticipatedNetworkVariable`, `AnticipatedNetworkTransform`)
   is the building block. `[Rpc(SendTo.Server)]`; `HasAuthority` over `IsServer`; override `OnUpdate`,
   not `NetworkTransform.Update`. Multiplayer Services replaces Lobby/Relay.

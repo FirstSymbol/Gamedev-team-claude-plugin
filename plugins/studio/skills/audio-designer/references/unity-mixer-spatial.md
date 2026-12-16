@@ -14,11 +14,10 @@ the mixer asset and code are built by unity-developer (check `git ls-files "*.mi
   via code), Device/Menu. `AudioMixerSnapshot.TransitionTo(seconds)`; settings sliders = exposed
   parameters (Master, Music, SFX, Voice, UI).
 - Master limiter -1 dBTP; set short-term/momentary loudness ceilings for combat with a full squad and a
-  quiet → loud contrast (e.g. ≥ 8 LU). Console reference for integrated loudness: Sony guidance -23
-  LUFS ±2 home / -18 handheld (2012), ASWG-R001 -24 LUFS ±2 home later (Flux R001 docs, GANG IESD);
-  PC has no standard. Session method → references/mix-loudness-accessibility.md.
-- Convolution reverb: Unity's built-in mixer has none (Unity 6.5 effects list: 13 effects, only
-  algorithmic SFX Reverb) → offline IR tails baked into assets, SFX Reverb approximation per zone, or a
+  quiet → loud contrast (e.g. ≥ 8 LU). Integrated loudness targets and the session method →
+  references/mix-loudness-accessibility.md.
+- Convolution reverb: Unity's built-in mixer has none (6.3 LTS effects list, as of 2026-12: 13 effects,
+  only algorithmic SFX Reverb; version baseline → `studio:stack-unity`) → offline IR tails baked into assets, SFX Reverb approximation per zone, or a
   plugin (Steam Audio Reverb: convolution/parametric/hybrid). Choice → tech-lead-architect ADR; spec zone reverb targets (RT60, pre-delay).
 - Middleware (FMOD Studio, Wwise): same tables, mapped per references/middleware.md.
 - Built-in Unity mixer facts (6000.3 manual): one Attenuation unit per group (-80 to +20 dB); Duck
@@ -34,7 +33,7 @@ the mixer asset and code are built by unity-developer (check `git ls-files "*.mi
 | Priority | 0 = highest: voices 0-16, threats 32-64, weapons 64, world 128, ambience 160, UI 2D 0 |
 | Occlusion | raycast → low-pass 22 kHz → ~1.2 kHz and -6…-12 dB for threat/world groups |
 - Conflicting rules (e.g. "motif heard through walls without occlusion" vs "motif designed to survive
-  occlusion") → game-designer + art-director decide; spec both variants until then.
+  occlusion") → game-designer (rule) + audio-designer (sound) decide; spec both variants until then.
 - Runtime variation and voice limits → references/runtime-variation-voices.md.
 
 ## Spatializer and acoustics options (Unity ships none built in; choice = ADR)
@@ -56,21 +55,27 @@ the mixer asset and code are built by unity-developer (check `git ls-files "*.mi
   ~120 ms, stress-state static/dropouts; proximity voice 3D with a max range from game-designer.
 - Audio-designer owns parameter targets, click/carrier assets and bus routing; code → unity-developer.
 
-## Import settings (Unity 6 manual; presets per folder, validated by unity-developer)
+## Import presets (single source: audio-designer sets the values per category folder)
+- Ownership: audio-designer owns the preset values; technical-artist encodes them as Unity Presets and
+  import validators (`studio:technical-artist`, tooling); unity-developer wires runtime loading.
 | Class | Format | Load type | Notes |
 |---|---|---|---|
-| Frequent short SFX (steps, impacts, weapons) | ADPCM (≈ 3.5× smaller than PCM, low CPU) | Decompress On Load | ADPCM decompressed ≈ 3.5× memory |
-| Medium SFX, vocals | Vorbis, quality from high down until audible, then up | Compressed In Memory | decoded on the mixer thread → DSP CPU |
-| Music, beds, long loops, VO | Vorbis | Streaming | ≈ 200 KB overhead per stream; Streaming CPU |
+| Frequent short SFX (< ~1 s: steps, impacts, weapons) | ADPCM (≈ 3.5× smaller than PCM, low CPU) | Decompress On Load | ADPCM decompressed ≈ 3.5× memory |
+| Medium SFX, vocals | Vorbis: start high, lower until an A/B vs the source is audible, step back up (typical landing ~50-70, heuristic) | Compressed In Memory | decoded on the mixer thread → DSP CPU |
+| Music, beds, long loops | Vorbis | Streaming | ≈ 200 KB overhead per stream; Streaming CPU; cap concurrent streams |
+| VO | Vorbis | Compressed In Memory (short barks) or Streaming (long lines) | per-language Addressables groups (references/voice-vo-pipeline.md) |
 | Rare large clips | Vorbis | Compressed In Memory, Preload off | load on demand → may delay first play |
+- Masters stay 48 kHz/24-bit WAV in source control; the engine compresses on import.
 - Decompress On Load with Vorbis ≈ 10× memory - never for long clips. Chromium browsers default to
   Decompress On Load (Web builds: budget memory for it).
-- Mono for 3D (Force To Mono is peak-normalised after downmix); one project sample rate (e.g. 48
-  kHz); Sample Rate override applies to PCM/ADPCM only; Load In Background for large boot sets.
+- Mono for 3D and for mobile 2D SFX where stereo adds nothing (Force To Mono is peak-normalised after
+  downmix); one project sample rate (e.g. 48 kHz); Sample Rate override (e.g. 22-32 kHz where
+  inaudible) applies to PCM/ADPCM only; Load In Background for large boot sets.
 - Available formats depend on the build target (console codecs differ) - read the Inspector per platform.
 - Never accept a project-wide compression or sample-rate change: a bulk 8-bit/24 kHz conversion on a
   Switch port shipped audible quality loss (Callighan, 2023). Per-platform overrides per category folder,
-  A/B against the source, art-director sign-off.
+  A/B against the source (level-matched, references/audio-qa.md), audio-designer sign-off with the
+  human's listening verdict.
 
 ## Budgets
 - Take DSP ms, main-thread ms and voice counts from the NFR; Unity defaults: 32 real voices, 512 virtual
@@ -89,8 +94,8 @@ the mixer asset and code are built by unity-developer (check `git ls-files "*.mi
 - https://valvesoftware.github.io/steam-audio/doc/unity/guide.html (occlusion, transmission, reflections)
 - https://audiokinetic.com/en/blog/mastering-a-game-with-wwise-part1 (Sony ASWG-R001 -24 LUFS)
 - https://doc.flux.audio/mira/Metering_Loudness.html (R001 HOME -24 ±2 LUFS, -1 dBTP; confirms the above)
-- https://docs.unity.com/en-us/engine/6000.5/manual/audio/reference/effects (built-in effect list, no convolution)
+- https://docs.unity.com/en-us/engine/6000.3/manual/audio/reference/effects (built-in effect list, no convolution; 6.3 LTS)
 - https://valvesoftware.github.io/steam-audio/doc/unity/reverb.html (Steam Audio Reverb types)
-- https://docs.unity.com/en-us/engine/6000.6/manual/xr/audio/spatializer-reference (spatializer plugin list)
+- https://docs.unity.com/en-us/engine/6000.6/manual/xr/audio/spatializer-reference (spatializer plugin list; 6.6 page, no 6.3 copy found 2026-12)
 - https://docs.unity.com/en-us/engine/6000.3/manual/audio/mixer/inspectors (Attenuation, Send, Receive, Duck Volume)
 - https://www.gamedeveloper.com/blogs/audio-implementation-practices-to-ease-development-stress (bulk conversion pitfall, 2023)

@@ -12,6 +12,8 @@
 | `Changelog` | date, change, reason, expected effect | one line per tuning pass |
 - Export `Entities` as CSV (UTF-8, `.` decimal) to `.team/specs/gdd/data/`; unity-developer
   imports into ScriptableObjects via editor tool (see unity-developer architecture refs).
+- Before tuning a stat package, grep the code for each base stat; if one is missing, add base
+  values that keep current results and flag the missing mechanic to unity-developer (G-303).
 
 ## Core combat formulas
 - `DPS = dmgPerHit × hitsPerSec × hitChance × (1 + critChance × (critMult − 1))`

@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Code reviewer for C#/.NET, Unity and TypeScript diffs. Use for PR/diff review before merge - correctness, security quick-scan, concurrency, perf, tests; writes a severity-tagged report.
+description: "Code reviewer: C#/.NET, Unity and TypeScript diffs. Use for PR/diff review before merge - correctness, security quick-scan, concurrency, perf, tests; severity-tagged report."
 tools: Read, Write, Glob, Grep, Bash, Skill
 model: sonnet
 effort: medium

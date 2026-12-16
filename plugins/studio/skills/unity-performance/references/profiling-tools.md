@@ -1,6 +1,6 @@
 # Profiling tools (Unity 6): which tool answers which question
-Step-by-step bound-thread diagnosis (Timeline wait markers) and the GC fix table live in
-`studio:unity-developer` (performance); GPU counters and platform GPU tools live in
+Bound-thread diagnosis (Timeline wait markers): bound-and-hitch-attribution.md. The GC fix table
+lives in `studio:unity-developer` (performance); GPU counters and platform GPU tools live in
 `studio:technical-artist` (rendering-performance). This file = tool choice, setup, gotchas.
 
 ## Tool picker
@@ -10,7 +10,7 @@ Step-by-step bound-thread diagnosis (Timeline wait markers) and the GC fix table
 | Which thread / marker costs the time | CPU Usage module: Timeline, then Hierarchy (Self ms, GC Alloc) | Timeline for waits/threads, Hierarchy for totals |
 | Did my change help, over many frames | **Profile Analyzer** package | Compare view, median + upper quartile; same frame range both sides |
 | What holds memory, what leaked | **Memory Profiler** package 1.1.x | snapshot compare; Summary/Unity Objects/All Of Memory |
-| Static issues: allocating APIs, settings, assets, build size | **Project Auditor** | package 1.0 on 6.1, 1.1 up to 6.3, built into the Editor from 6.4 |
+| Static issues: allocating APIs, settings, assets, build size | **Project Auditor** | package 1.0 on 6.1, 1.1 up to 6.3; built into the Editor from 6.4 (install `com.unity.project-auditor-rules` first); 6.7 adds Migrate to CoreCLR / URP views |
 | Why a batch broke, pass order | Frame Debugger | → technical-artist |
 | Numbers in players, tests, HUD, CI | `ProfilerRecorder`, `FrameTimingManager` | below |
 | Burst codegen / vectorization | Burst Inspector | references/burst-jobs-collections.md |
@@ -115,5 +115,7 @@ static double Avg(ProfilerRecorder r) {
 - Scripting API 6.3: FrameTimingManager https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/frametimingmanager.md
 - Profiling Core: ProfilerCounter guide https://docs.unity.cn/Packages/com.unity.profiling.core@1.0/manual/profilercounter-guide.html
 - Project Auditor 1.1 introduction https://docs.unity3d.com/Packages/com.unity.project-auditor@1.1/manual/project-auditor-introduction.html
+- Unity Manual 6.4: Project Auditor Rules package https://docs.unity3d.com/Manual/com.unity.project-auditor-rules.html
+- Unity Manual 6.7: New in Unity 6.7 (Migrate to CoreCLR / URP) https://docs.unity.com/en-us/engine/6000.7/manual/whats-new/unity67
 - Memory Profiler 1.1 manual https://docs.unity3d.com/Packages/com.unity.memoryprofiler@1.1/manual/index.html
 - Unity blog: Use all of Unity 6's profiling tools https://unity.com/blog/use-unity-6-profiling-tools-smart-efficient

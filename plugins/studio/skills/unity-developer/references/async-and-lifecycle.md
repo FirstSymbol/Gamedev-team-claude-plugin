@@ -119,8 +119,9 @@ static void ResetStatics() { s_Score = 0; s_OnWin = null; }
   Play twice and compares watched values. A script change still reloads the domain.
 - `Object.Destroy` on 6000.3.21f1 calls `OnDisable` on every descendant, then `OnDestroy` (docs say
   direct children only before 6.4): unregister in `OnDisable` and again, idempotently, in `OnDestroy`.
-- CoreCLR (6.7 experimental player, Unity 7.0 editor — formerly announced as 6.8) replaces domain reload with finer-grained code
-  reload - code that resets statics explicitly is future-proof.
+- CoreCLR (6.7 experimental desktop player; Unity 7, early 2027) drops domain reload for
+  finer-grained code reload - code that resets statics explicitly is future-proof (readiness:
+  `studio:stack-unity` version-gates).
 - Third-party packages relying on statics: test with domain reload off before enabling project-wide.
 
 ## Scene loading lifecycle
@@ -165,6 +166,9 @@ static void ResetStatics() { s_Score = 0; s_OnWin = null; }
   `NavMesh.SamplePosition` at a spawn); free native data from a static drain that outlives the scene.
 - First-use hitches (IL2CPP type init, first material/Graphic): expose a warm-up API for loading
   screens or spread the work over the first frames; costly lookups (system fonts, files) only on a real miss.
+- Visibility: set a view's active state once per frame from its final visibility; never
+  `SetActive(false)` then `true` in one frame (`OnEnable`/`OnBecameVisible` sounds and effects
+  re-fire), and keep pooled/ghost copies silent (G-098).
 
 ## Sources
 - Unity Manual: Order of execution for event functions https://docs.unity3d.com/Manual/execution-order.html

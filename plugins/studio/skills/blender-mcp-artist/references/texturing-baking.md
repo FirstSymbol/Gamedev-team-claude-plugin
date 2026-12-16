@@ -4,9 +4,9 @@ Read when: before any bake, texture write, channel packing or texture handoff.
 ## Which bake engine you actually have
 - The human's live Blender (GUI): Cycles available → `bpy.ops.object.bake` (Selected to Active,
   cage). Long bakes freeze the UI and exceed the 180 s MCP limit → run them headless, not live.
-- Headless `--factory-startup`: Cycles may be missing from the engine enum. Check before promising a
-  Cycles bake: `[e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items]`.
-  Fallback: analytic numpy bakes (normal from the SDF gradient, iq-style AO, attribute masks for
+- Headless `--factory-startup`: Cycles bakes work; the engine enum under-reports, so assign
+  `"CYCLES"` in try/except (fact and measurement: `studio:blender-mcp` export-verify.md).
+  Without Cycles (except fired): analytic numpy bakes (normal from the SDF gradient, iq-style AO, attribute masks for
   emissive/albedo) written straight into images.
 
 ## High → low (Cycles path)

@@ -1,16 +1,16 @@
 ---
 name: stack-dotnet
-description: Shared .NET 10/C# 14 baseline - ASP.NET Core, EF Core, SignalR/gRPC/queues, testing, observability, Unity code sharing. Load for any .NET work.
+description: Use for any .NET code, review or design - .NET 10/C# 14 baseline, ASP.NET Core, EF Core, SignalR/gRPC/queues, HTTP retries, tests, Unity code sharing.
 ---
 # .NET stack (shared knowledge)
 Mission: one verified, current .NET baseline for every agent that writes, reviews or designs .NET code.
 
-## Version baseline (checked 2026-11-07)
+## Version baseline (checked 2026-12-16; verify: dotnet.microsoft.com support policy)
 | Item | State | Rule |
 |---|---|---|
 | .NET 10 | LTS, GA 2025-11-11, support to 2028-11-14 | default target `net10.0` |
-| .NET 11 | STS; RC3 as of 2026-11-07, launch at .NET Conf 2026-11-10; STS = 24 months (since .NET 9) | adopt only for a needed feature (verify: GA build on dotnet.microsoft.com after 2026-11-10) |
-| .NET 8 LTS, .NET 9 STS | both end support 2026-11-10 | upgrade to 10 (run all tests, diff the regenerated OpenAPI doc: `BackgroundService` start timing, `field` keyword, XML-doc summaries change); log a risk if still present |
+| .NET 11 | STS, GA 2026-11-10 (11.0.1 on 2026-12-08), support to 2028-11-14; STS = 24 months | adopt only for a needed feature; same end date as 10, so 10 stays default |
+| .NET 8 LTS, .NET 9 STS | out of support since 2026-11-10 | upgrade to 10 (run all tests, diff the regenerated OpenAPI doc: `BackgroundService` start timing, `field` keyword, XML-doc summaries change); log a risk if still present |
 | C# 14 (.NET 10) | `extension(T x) { }` blocks (props, static members, operators), `field` keyword, `a?.B = x`, implicit Span conversions, `nameof(List<>)`, partial ctors/events | use freely on net10.0 |
 | C# 15 (.NET 11) | `union Pet(Cat, Dog)`, `closed` hierarchies (exhaustive switch), extension indexers, `[with(capacity: n), ..xs]`, labeled `break`/`continue` | only on net11.0 projects |
 | ASP.NET Core 10 | `AddValidation()` for minimal APIs, OpenAPI 3.1 default (+YAML), SSE `TypedResults.ServerSentEvents`, Identity passkeys, cookie auth returns 401/403 on API endpoints | see aspnetcore-apis |
@@ -27,11 +27,13 @@ Mission: one verified, current .NET baseline for every agent that writes, review
   Management) and `.team/reports/scan-dotnet.md` before changing anything; follow existing conventions.
 - `<Nullable>enable</Nullable>`, analyzers on (`<AnalysisLevel>latest-recommended</AnalysisLevel>`),
   warnings as errors in CI. No new warnings.
-- Async end to end: no `.Result`/`.Wait()`/`async void`; pass `CancellationToken` to every I/O call.
+- Async end to end: no `.Result`/`.Wait()`/`async void`; pass `CancellationToken` to every I/O call,
+  except wallet/payment calls and rollbacks: server-owned timeout, never `RequestAborted` (aspnetcore-apis).
 - DI lifetimes: never capture scoped (DbContext) in singletons; `ValidateScopes`/`ValidateOnBuild` on in Development.
 - Time via `TimeProvider`; IDs via `Guid.CreateVersion7()` when sortable IDs help indexes.
 - Money/currency: `decimal` or `long` minor units; never `double`/`float`.
-- Outbound HTTP via `IHttpClientFactory` + `AddStandardResilienceHandler()` (Microsoft.Extensions.Http.Resilience).
+- Outbound HTTP: `IHttpClientFactory` + `AddStandardResilienceHandler()` (retries POST by default!) with `Retry.DisableForUnsafeHttpMethods()`
+  unless the provider honours our idempotency key; money calls: no auto-retry, timeout = Unknown (aspnetcore-apis).
 - Config via Options pattern + `ValidateOnStart()`; secrets never in repo or `appsettings*.json`.
 - Logs: message templates (`{PlayerId}`), no interpolation, no PII/tokens/card data.
 - Integration tests run against the real engine (Testcontainers), never EF InMemory for behavior.
@@ -40,8 +42,8 @@ Mission: one verified, current .NET baseline for every agent that writes, review
   `netstandard2.1` availability if Unity consumes it.
 
 ## References (read on demand)
-- references/aspnetcore-apis.md — building/changing HTTP endpoints: minimal APIs vs controllers,
-  validation, ProblemDetails, versioning, JWT/OIDC, rate limiting, output caching, health, OpenAPI.
+- references/aspnetcore-apis.md — building/changing HTTP endpoints or outbound HTTP clients: minimal APIs,
+  validation, ProblemDetails, versioning, JWT/OIDC, rate limiting, OpenAPI, cancellation, retry rules.
 - references/data-efcore.md — DbContext, migrations, query performance, concurrency, transactions,
   Dapper, PostgreSQL/Npgsql, Redis/HybridCache.
 - references/realtime-and-messaging.md — SignalR (scale-out), gRPC, BackgroundService, queues
@@ -56,3 +58,5 @@ Mission: one verified, current .NET baseline for every agent that writes, review
 ## Sources
 - .NET 8/9 end of support, STS = 24 months https://devblogs.microsoft.com/dotnet/dotnet-8-9-end-of-support/
 - .NET Conf 2026 (.NET 11 launch, Nov 10-12) https://devblogs.microsoft.com/dotnet/dotnet-conf-2026/
+- .NET support policy (11 GA, 8/9 end of support) https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core
+- HTTP resilience (standard handler retries all methods) https://learn.microsoft.com/en-us/dotnet/core/resilience/http-resilience

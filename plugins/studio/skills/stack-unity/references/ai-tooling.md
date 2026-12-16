@@ -34,15 +34,19 @@ claude mcp add unity -- <relay> --mcp --project-path "D:\Game"   # or --instance
     machines holding signing keys/store credentials without human consent.
 - MCP needs an open Editor; batch mode needs the project NOT open (project lock). Pick one.
 
-## Pick the channel (one editor per project; the live editor wins)
-| Situation | Channel | Cost (measured, 6000.3.21f1, macOS) |
-|---|---|---|
-| No editor holds the project | batch job `-executeMethod` (one editor per job) | 6-13 s per job incl. editor boot |
-| Many calls in a row, no GUI | resident headless editor (`-batchmode` without `-quit`/`-executeMethod`) + a file or CLI bridge | boot 5-20 s once, then 0.1-0.5 s per call; holds the project lock and a licence seat |
-| Human's editor has the project open | Unity CLI/pipeline or an MCP server into that editor | CLI `eval` 0.03-0.15 s after a 0.5-1.1 s first call |
-| Editor holds the project, nothing answers | blocked: check Safe Mode and sandboxed loopback, then ask the human | - |
+## Live editor vs batch copy (precedence; every Unity role's hard rules point here)
+One editor per project: batch mode cannot open a project an editor holds. Pick the first row that matches.
+| # | Situation | Channel | Cost (measured, 6000.3.21f1, macOS) |
+|---|---|---|---|
+| 1 | Human's editor holds the project, live channel answers, human allowed live work | live editor (Unity CLI/pipeline or MCP): edits, compile, console, quick scene/asset checks, screenshots (G-364) | CLI `eval` 0.03-0.15 s after a 0.5-1.1 s first call |
+| 2 | Same editor, but the step runs tests, long Play mode, a domain reload you trigger, restart, build, bake or `EditorApplication.Exit` | sandbox batch copy, or ask the human to run it; in their editor only with their explicit go | batch job 6-13 s on a warm copy |
+| 3 | Human's editor open; live work not allowed or nothing answers | ask (check Safe Mode and sandboxed loopback first); meanwhile code-only work | - |
+| 4 | No editor holds the project | batch job `-executeMethod` on the project itself; many calls → resident headless editor + file/CLI bridge | 6-13 s per job; resident: boot 5-20 s, then 0.1-0.5 s per call (holds lock + licence seat) |
+| 5 | A sandbox copy is needed | reuse the copy and harness named in the handoff; a new copy = copy `Library/` from an idle sibling (§Batch-mode CLI) | Library copy ~2.5 min for 7 GB; cold import of a clean clone: up to an hour+ |
+- Report every live change (scene, objects, saves); save modal → press only Cancel.
 - Never hand-edit `.unity`/`.prefab`/`.asset` YAML while an editor holds the project: wrong fileIDs,
   invisible until reimport. "Can't connect" does not prove the editor is closed.
+- Heavy runs (batch editor, player, capture): one at a time per team-protocol §Shared machine.
 - Named jobs (static methods, committed) for anything repeated; `eval` only to explore.
 
 ## Unity CLI + `com.unity.pipeline` (beta/experimental, fast-moving)
@@ -98,6 +102,8 @@ grep -E "error CS[0-9]+|Scripts have compiler errors" build/compile.log
   and `<test-case result="Failed">` → `<message>`, `<stack-trace>`.
 - `-executeMethod` target: `static` method in an Editor assembly; end with
   `EditorApplication.Exit(ok ? 0 : 1)` so CI sees failure; log with `Debug.Log` (goes to `-logFile`).
+- Run crash-recovery and setup checks synchronously at the start of the entry point: `[InitializeOnLoad]`
+  and `EditorApplication.delayCall` do not fire before `-executeMethod` in batch mode (G-122).
 - `-logFile -` streams to stdout (on Windows only when launched with a configured stdout, e.g. from CI).
 - One target per invocation; pass `-buildTarget` or `-activeBuildProfile` up front (switching
   target inside a batch run reloads assemblies and is unreliable).
@@ -118,7 +124,8 @@ grep -E "error CS[0-9]+|Scripts have compiler errors" build/compile.log
 ## Logs
 | Log | Location |
 |---|---|
-| Editor (default) | Win `%LOCALAPPDATA%\Unity\Editor\Editor.log`; macOS `~/Library/Logs/Unity/Editor.log`; Linux `~/.config/unity3d/Editor.log` |
+| Editor (default, 6.5+) | `<Project>/Logs/Editor.log` (project-local; `-useGlobalLog` restores the global path) |
+| Editor (default, ≤ 6.4) | Win `%LOCALAPPDATA%\Unity\Editor\Editor.log`; macOS `~/Library/Logs/Unity/Editor.log`; Linux `~/.config/unity3d/Editor.log` |
 | Editor (batch runs) | wherever `-logFile` points - always set it per step |
 | Player | Win `%USERPROFILE%\AppData\LocalLow\<Company>\<Product>\Player.log`; macOS `~/Library/Logs/<Company>/<Product>/Player.log`; Linux `~/.config/unity3d/<Company>/<Product>/Player.log` |
 | Android / iOS / Web | `adb logcat -s Unity` / Xcode device console / browser JS console |
@@ -148,6 +155,7 @@ grep -E "error CS[0-9]+|Scripts have compiler errors" build/compile.log
 - Unity Muse retirement notice (Muse docs) https://docs.unity3d.com/Packages/com.unity.muse.chat@1.1/manual/index.html
 - Test Framework: Running tests from the command line https://docs.unity3d.com/Packages/com.unity.test-framework@1.4/manual/reference-command-line.html
 - Unity Manual 6.3: Log files https://docs.unity.com/en-us/engine/6000.3/manual/get-started/project-configuration/log-files
+- Unity Manual: Upgrade to Unity 6.5 (project-local Editor.log) https://docs.unity.com/en-us/engine/6000.5/manual/upgrade-guides/upgrade-guide-unity65
 - Unity Manual: Build from the command line https://docs.unity.com/en-us/engine/current/manual/building-and-publishing/build-command-line
 - Unity Manual: Editor command line arguments https://docs.unity3d.com/Manual/EditorCommandLineArguments.html
 - Unity MCP overview (deprecation notice, AI Assistant 2.18) https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.18/manual/integration/unity-mcp-overview.html

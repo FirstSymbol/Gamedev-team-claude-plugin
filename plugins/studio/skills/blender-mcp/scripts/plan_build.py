@@ -10,6 +10,7 @@ Usage (headless):
   --drop PART        leave out every instance of the part (injected 'missing part' error for tests / demos)
   --tweak PART:AXIS=mm  change a box size on x|y|z (box: that edge, keeps the base z when AXIS is z: injected 'too short' error)
   python (inside Blender): import plan_build; plan_build.build(plan_dict, drop=[..], tweak={"post": ("z", -30)})
+  live Blender: build(..., clear=False) only adds objects (clear=True and the CLI are refused there by _live_guard).
 """
 import argparse
 import json
@@ -24,6 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import plan as planlib  # noqa: E402
+import _live_guard as lg  # noqa: E402
 
 MM = 0.001
 
@@ -106,9 +108,13 @@ def shell_profile(profile, wall, floor_z):
     return out
 
 
-def build(plan, drop=(), tweak=None, segments=None, clear=True):
-    """Build every supported part instance; returns {"objects":[names], "skipped":[ids], "tris":int}."""
+def build(plan, drop=(), tweak=None, segments=None, clear=None):
+    """Build every supported part instance; returns {"objects":[names], "skipped":[ids], "tris":int}.
+    clear (default: True headless, False live) removes EVERY object first, so it is refused in the live Blender."""
+    if clear is None:
+        clear = lg.is_background()
     if clear:
+        lg.require_background("plan_build.build(clear=True) (deletes every object)")
         for o in list(bpy.data.objects):
             bpy.data.objects.remove(o, do_unlink=True)
     tweak = tweak or {}
@@ -158,6 +164,7 @@ def main():
     ap.add_argument("--tweak", action="append", default=[])
     ap.add_argument("--segments", type=int)
     n = ap.parse_args(argv)
+    lg.require_background("plan_build.py CLI (clears the scene and saves it)")
     with open(n.plan, encoding="utf-8") as f:
         plan = json.load(f)
     tw = {}
@@ -166,8 +173,7 @@ def main():
         ax, d = rest.split("=", 1)
         tw[pid] = (ax, float(d))
     r = build(plan, n.drop, tw, n.segments)
-    os.makedirs(os.path.dirname(os.path.abspath(n.out)), exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(n.out))
+    lg.save_copy(n.out)
     print("@@JSON@@" + json.dumps(r))
 
 

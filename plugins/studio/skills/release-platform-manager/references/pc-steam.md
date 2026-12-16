@@ -68,14 +68,12 @@ feeds Valve's own age rating (mandatory for Germany since 2024-11-15 and for Ind
 | Achievements, stats | Steamworks Stats & Achievements; Unity wrappers: Steamworks.NET (SDK 1.65), Facepunch.Steamworks (both with commits in 2026-10) |
 | Steam Cloud | Auto-Cloud (config only, file paths) or Remote Storage API; test conflict + offline cases |
 | Controller support (full/partial) | Steam Input; glyphs match the active device |
-| Steam Deck | compatibility review: Verified / Playable / Unsupported / Unknown |
+| Steam Deck / Machine / Frame | compatibility reviews: Verified / Playable / Unsupported / Unknown |
 | Overlay, rich presence, invites | test overlay with fullscreen/borderless; multiplayer join via invites |
 | Trading cards, workshop | optional; separate reviews |
 | Remote Play Together | needs local multiplayer |
-Steam Deck Verified criteria: full controller support with default config, glyphs match Deck controls,
-controller text entry (Steamworks API or built-in), no unsupported-hardware warnings, launchers controller-
-navigable, default settings reach 30 fps at 800p, text legible at 12" (min 9 px at 1280x800, 12 px recommended),
-works under Proton if no native Linux build (anti-cheat must enable Proton support).
+Verified criteria (Steam Deck, Steam Machine, Steam Frame, SteamOS Compatible) live in one place:
+see `studio:domain-pc-console` (pc-platforms, Steam hardware Verified programs).
 
 ## Playtest, demos, festivals
 - Steam Playtest: separate free child app from your store page; users request access; you control waves and
@@ -98,7 +96,7 @@ works under Proton if no native Linux build (anti-cheat must enable Proton suppo
 - [ ] Build approved; release build on `default` from release tag; previous build kept on a `previous` branch.
 - [ ] All OS depots launch from a clean install (fresh Windows user, no dev redistributables).
 - [ ] Redistributables (VC++/DirectX) via Steamworks install scripts if needed.
-- [ ] Listed features verified: achievements unlock, cloud sync two machines, controller, Deck.
+- [ ] Listed features verified: achievements unlock, cloud sync two machines, controller, Deck/Machine/Frame.
 - [ ] Content Survey (mature, AI disclosure) accurate; EULA/privacy policy if collecting data.
 - [ ] Crash reporting with symbols per BuildID; day-one patch plan; community/news post drafted (marketing).
 
@@ -108,7 +106,6 @@ works under Proton if no native Linux build (anti-cheat must enable Proton suppo
 - Steamworks, Steam Direct fee https://partner.steamgames.com/doc/gettingstarted/appfee
 - Steamworks, Graphical assets https://partner.steamgames.com/doc/store/assets/standard
 - Steamworks, Uploading to Steam (SteamPipe) https://partner.steamgames.com/doc/sdk/uploading
-- Steamworks, Steam Deck compatibility review https://partner.steamgames.com/doc/steamdeck/compat
 - Steamworks, Playtest https://partner.steamgames.com/doc/features/playtest
 - Steamworks, Onboarding (21-day wait, content rules) https://partner.steamgames.com/doc/gettingstarted/onboarding
 - Steamworks, Library assets https://partner.steamgames.com/doc/store/assets/libraryassets

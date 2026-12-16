@@ -18,8 +18,8 @@ import verify as vf  # noqa: E402
 
 FAILS = []
 OUT = os.path.join(tempfile.gettempdir(), "plan_verify_test")
-PLAN = "D:/claude-temp/tools2/verify/crate/plan.json"
-PACK = "D:/claude-temp/tools2/ref/crate_pack"
+PLAN = os.environ.get("PLAN_VERIFY_PLAN", "")  # optional crate plan.json; absent -> integration part skipped
+PACK = os.path.join(os.environ["REF_TRUTH_DIR"], "crate_pack") if os.environ.get("REF_TRUTH_DIR") else ""
 
 
 def check(cond, msg):

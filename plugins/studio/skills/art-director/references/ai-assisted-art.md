@@ -27,18 +27,23 @@ negative: [what to avoid: text, watermarks, extra limbs, photoreal skin]
 - Prompt library: `.team/specs/art/prompts.md` with versioned prompts that produced approved
   directions, linked to style-guide sections.
 
-## Generation and retry rules (pack lessons, creature reference rounds 2026-11)
-- Setup: attach the approved design sheet as image input for any creature/hero asset; canvas aspect
-  from the subject's width:height, passed explicitly (square default squeezes wide subjects); ASCII
-  prompts passed from a text file; never ask for coloured rim/fill light - give glow radius in metres (G-315).
+## Reference sheets for modelling (multi-view, creature/hero, image-to-3D input)
+Applies when: generating views of an approved design that a modeler or image-to-3D tool will build
+from. Not for mood boards, key art or in-game lighting (those follow the style guide).
+- Setup: attach the approved design sheet as image input; canvas aspect from the subject's
+  width:height, passed explicitly (square default squeezes wide subjects); ASCII prompts from a text file (G-315).
+- Lighting: neutral, even light; no coloured rim/fill light in the prompt (it floods the subject and
+  hides form); state glow as a radius in metres. Rim light as a style rule (visual-direction.md)
+  stays valid for key art and in-game lighting (G-315).
 - Retry: attach the approved draft last; one keep-list + one change-list sentence; name which
-  dimension may give and its limit, and every part that stays (e.g. other openings stay dark and
-  opaque); rewrite design text that contradicts the change (G-316).
+  dimension may give and its limit, and every part that stays as is (G-316).
 - Multi-view: side depth derived from the accepted front's width (agree with creature-designer); back
-  view checked by IoU vs the mirrored front with one named asymmetric landmark (G-317).
-- Measure per height band, in metres: openings as total background per row, masks closed beyond the
-  thickest occluder (stable at two radii), containment by arcs crossing the object; resize targets
-  from the approved image's measured widths, never from words (G-318).
+  view = mirrored front with one named asymmetric landmark checked (G-317).
+- Hands: open, fingers clearly separated with visible gaps in front, back and side views; fused
+  fingers in the views become fused fingers in the mesh (G-319).
+- Measurements (IoU, widths per height band, openings as total background per row, mask radii) come
+  from a tool run by technical-artist or qa-engineer with `measured-by`; resize targets from the
+  approved image's measured widths, never from words (G-317, G-318).
 
 ## Style consistency techniques
 - Fixed seeds + fixed style block; reference-image conditioning from approved in-house art.
@@ -54,7 +59,7 @@ negative: [what to avoid: text, watermarks, extra limbs, photoreal skin]
 | Tool terms | commercial use, output ownership, indemnity differ per tool and tier | record tool, plan, ToS version/date per asset |
 | Training data | some vendors claim licensed-only training and offer IP indemnity (enterprise tiers) | prefer such tools for rungs 3-4 (verify current terms) |
 | US copyright | USCO Part 2 report (2025-01-29): prompts alone insufficient for authorship; human selection/arrangement/modification can be protected | keep human-authored layers; document edits |
-| EU AI Act Art. 50 | transparency duties apply from 2026-08-02 (machine-readable marking by providers; deepfake disclosure by deployers; grace to 2026-12-02 for marking on systems placed earlier, reported) | live-gen features and realistic depictions → legal review |
+| EU AI Act Art. 50 | transparency duties apply from 2026-08-02 (machine-readable marking by providers; deepfake disclosure by deployers); Digital Omnibus Reg. (EU) 2026/1744 gave gen-AI systems placed before 2026-08-02 until 2026-12-02 for 50(2) marking - that grace has ended, all must mark (as of 2026-12; verify: EUR-Lex) | live-gen features and realistic depictions → legal review |
 | Steam | Content Survey: disclose pre-generated AI content (ships in game) and live-generated (runtime); live-gen needs described guardrails; players can report via overlay; dev-efficiency tools not the focus (form updated ~2026-01, verify) | fill survey truthfully; keep provenance log as evidence |
 | Mobile stores | gen-AI apps need user reporting/flagging of offensive output (Google Play AI-Generated Content policy; verify Apple guidelines) | only relevant for live generation |
 | Voice | cloning real voices requires explicit consent; union agreements (SAG-AFTRA interactive) regulate AI replicas | written consent + contract clause |
@@ -90,5 +95,6 @@ negative: [what to avoid: text, watermarks, extra limbs, photoreal skin]
 - U.S. Copyright Office, Copyright and Artificial Intelligence (Part 2: Copyrightability, 2025) https://www.copyright.gov/ai/
 - Copyright Alliance, summary of USCO Part 2 https://copyrightalliance.org/ai-report-part-2-copyrightability/
 - Cooley, "EU AI Act: Transparency Obligations Take Effect 2 August 2026" https://www.cooley.com/news/insight/2026/2026-08-03-eu-ai-act-transparency-obligations-take-effect-2-august-2026
+- Cuatrecasas, "Digital Omnibus on AI has been published" (Reg. (EU) 2026/1744, OJ 2026-07-24; 50(2) grace to 2026-12-02) https://www.cuatrecasas.com/en/global/intellectual-property/art/digital-omnibus-ai-has-been-published
 - C2PA (Coalition for Content Provenance and Authenticity) https://c2pa.org/
-- Pack lessons G-315 to G-318 (`lessons/art-director.md`)
+- Pack lessons G-315 to G-319 (`lessons/art-director.md`)

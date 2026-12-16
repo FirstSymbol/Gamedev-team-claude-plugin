@@ -74,24 +74,19 @@ if __name__ == "__main__":
 - Paid-currency gacha priced in premium currency: also show real-money equivalent per pull
   (EU CPC 2025 principles; see monetization-models.md).
 
-## Odds disclosure requirements (informational, checked 2026-11; recheck before launch)
-| Market/platform | Rule | Status |
-|---|---|---|
-| Apple App Store | 3.1.1: disclose odds of each item type before purchase | in force (guidelines updated 2026-10-16) |
-| Google Play | Payments policy: apps offering randomized virtual items ("loot boxes") "must clearly disclose the odds of receiving those items in advance of" purchase, close in time to it | in force (checked 2026-11) |
-| China | odds + draw results disclosure (Ministry of Culture notice, 2016, eff. 2017-05-01); minors spend caps (NPPA 2019); 2023-12 NPPA draft (login rewards, spending limits) withdrawn | in force; no newer final NPPA rule found (search 2026-11) |
-| South Korea | mandatory probability disclosure in game, site and ads (Game Industry Promotion Act, eff. 2024-03-22); up to 3x punitive damages, burden on company (eff. 2025-08-01); KFTC fined Nexon KRW 11.6bn (2024-01) for MapleStory odds | in force; pending: amendment bill (Rep. Kim Seong-hoe, 2025-12) adding a surcharge up to 3% of sales or KRW 1bn for omitted/false odds; ministry prefers to observe the punitive-damages regime first (Inven Global 2026-02); no passage reported as of 2026-11 |
-| Japan | kompu gacha (complete-a-set gacha) banned under Premiums and Representations Act (CAA, 2012-07); JOGA self-regulation: rates display, cost guideline | in force |
-| Belgium | paid loot boxes treated as illegal gambling (Gaming Commission, 2018) | in force, enforcement weak (Xiao 2023 study) |
-| Austria | Supreme Court OGH 6 Ob 228/24h (2025-12): FIFA Ultimate Team packs not gambling (skill predominates in the overall game); narrow ruling | other designs may still qualify |
-| Netherlands | Council of State (2022-03-09) overturned Ksa fine vs EA (FIFA packs not a separate game of chance) | no ban; Bontenbal motion (2022) asked the cabinet to pursue one; government backs an EU-level ban via the Digital Fairness Act; no national bill found (search 2026-11) |
-| UK | no gambling classification; industry principles (Ukie, 2023): age controls, odds disclosure | voluntary (DCMS response 2022-07: no legislation) |
-| Brazil | ECA Digital (Law 15.211/2025, in force 2026-03-17): loot boxes banned in games aimed at or likely accessed by minors; Decree 12.880/2026: age verification, or a loot-box-free version for minors; ANPD enforces | administrative sanctions from 2026-11, formal inspections from 2027-01 |
-| Australia | paid chance-based items → minimum M; interactive simulated gambling → R18+ (from 2024-09-22) | in force for new classifications |
-| EU (PEGI) | paid random items → PEGI 16 or 18 (new submissions from June 2026; details `studio:release-platform-manager` (age-ratings)) | in force; not retroactive, even for major updates of existing titles |
-| Spain | organic bill on minors in digital environments (Congress 121/000052) bars under-18s from random reward mechanisms | pending: at ponencia stage in Congress (2026-07), plenary expected autumn 2026; no Senate vote or BOE publication found (search 2026-11) |
-| USA (FTC) | HoYoverse/Genshin (2025): USD 20M; no loot box sales to under-16 without parental consent; disclose odds and exchange rates | consent order |
-| ESRB | "In-Game Purchases (Includes Random Items)" label | in force |
+## Rules → design consequences (law and status by market: `studio:compliance-advisor` (loot-box law))
+Which markets require, ban or are drafting what is owned by compliance-advisor; age ratings by
+`studio:release-platform-manager` (age-ratings). Build so each market can be switched by config.
+| Rule family (examples) | Design consequence |
+|---|---|
+| Odds before purchase (Apple 3.1.1; Google Play payments policy; KR and CN statutes) | per-item or tier + item odds incl. pity, one tap from the buy button, localized; KR also in ads/site |
+| Enforcement relies on records (KR punitive damages, CN) | server log of every paid roll (design rules below) |
+| No paid random items for minors (BR ECA Digital; FTC/HoYoverse under-16 consent; EU DFA proposal Art. 15(3), see ethical-monetization.md) | config flag per market: paid random rewards off for minors and unknown age; earned or direct-purchase path to the same content; loot-box-free variant possible |
+| Gambling classification risk (e.g. BE) | disable paid random rewards per country without breaking progression; no cash-out or trading of results |
+| Complete-a-set gacha ban (JP kompu gacha) | never reward completing a set of gacha-only items |
+| Cost transparency (JOGA; EU CPC 2025; DFA proposal Art. 14) | expected cost per featured item; real-money price per pull |
+| Opt-out for all players (DFA proposal Art. 15(2)) | a settings toggle that disables paid random rewards |
+| PEGI 16 for paid random items; PEGI re-rates existing digital titles (from 2026-10) | adding paid random items to a live game moves it to a 16+ audience: check pillars and target age first; detail `studio:release-platform-manager` (age-ratings) (as of 2026-12; verify: pegi.info news) |
 
 ## Design rules (safe defaults)
 - Show odds in-flow at the point of purchase (one tap max), in the player's language, per item
@@ -111,11 +106,6 @@ if __name__ == "__main__":
 - Google Play Payments policy https://support.google.com/googleplay/android-developer/answer/9858738
 - JOGA declaration 2024 (paid gacha guideline, JPY 50,000 / 100x) https://japanonlinegame.org/wp-content/uploads/2024/06/JOGA_declaration_2024.pdf
 - Leon Y. Xiao et al., "Gaming the system: suboptimal compliance with loot box probability disclosure regulations in China" (Behavioural Public Policy, 2024) https://durham-repository.worktribe.com/output/1238986/gaming-the-system-suboptimal-compliance-with-loot-box-probability-disclosure-regulations-in-china
-- Korea punitive damages for probability items (Yoon & Yang, 2025) https://www.legal500.com/developments/thought-leadership/punitive-damages-and-other-special-legal-provisions-for-litigation-concerning-probability-based-game-items/ ; revenue-surcharge bill (Inven Global, 2026-02) https://www.invenglobal.com/articles/20244/loot-box-crackdown-south-korea-eyes-revenue-penalties-for-probability-disclosure-breaches
-- Brazil ECA Digital in force 2026-03-17 (Demarest) https://www.demarest.com.br/en/eca-digital-entrada-em-vigor-em-17-de-marco-de-2026/
-- Mayer Brown, enforcement of Brazil's ECA Digital (2026-04) https://www.mayerbrown.com/pt/insights/publications/2026/04/enforcement-of-brazils-eca-digital-introduces-new-obligations-for-companies
-- DLA Piper, OGH 6 Ob 228/24h (2026-01) https://www.dlapiper.com/insights/publications/2026/01/supreme-court-shifts-the-playing-field-lootboxes-fall-outside-the-austrian-gambling-act
-- Osborne Clarke (ES), Spain's minors in digital environments bill https://www.osborneclarke.com/es/insights/espana-busca-proteger-los-menores-en-el-entorno-digital-claves-del-proyecto-de-ley ; status (El Observador, 2026-07-02) https://www.elobservador.com.uy/espana/actualidad/las-claves-la-nueva-ley-asi-controlara-espana-el-acceso-los-menores-las-redes-sociales-n6049447
-- Australian Classification: mandatory minimum classifications (2024) https://www.classification.gov.au/about-us/media-and-news/news/new-mandatory-minimum-classifications-for-gambling-games-content
 - FTC business blog, HoYoverse settlement (2025-01) https://ftc.gov/business-guidance/blog/2025/01/level-tips-businesses-ftcs-settlement-genshin-impact-developer-hoyoverse
-- Osborne Clarke, PEGI 2026 criteria https://www.osborneclarke.com/insights/games-loot-boxes-get-16-plus-age-rating-europe-under-pegi-overhaul
+- PEGI, "PEGI updates age ratings of existing games with paid random items" (2026-10-06) https://pegi.info/news/pegi-updates-age-ratings-existing-games-paid-random-items
+- European Commission, Digital Fairness Act proposal COM(2026) 1100 (2026-11-11), Art. 14-16 https://commission.europa.eu/document/download/0575d59f-554f-4a9e-b54b-e6b717175809_en?filename=Proposal+for+a+Digital+Fairness+Act_0.pdf

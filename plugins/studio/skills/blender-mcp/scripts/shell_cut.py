@@ -41,6 +41,8 @@ import sys
 
 import numpy as np
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # _live_guard
+
 try:
     import bpy
     import bmesh
@@ -883,7 +885,9 @@ def _parse_surface(s):
 
 
 def run(npz=None, obj=None, surface=None, out=None, json_out=None, **kw):
-    """Headless/MCP dict API: load (npz keys v,f | bpy object name), cut, optionally write parts to a .blend / json."""
+    """Headless/MCP dict API: load (npz keys v,f | bpy object name), cut, optionally write parts to a .blend / json.
+    out: the SC_* parts alone go to a new .blend (_live_guard.write_objects); the open file is never saved or re-pointed and,
+    in the live Blender, the temporary parts are removed again (call to_blender(res) yourself to keep them in the scene)."""
     if npz:
         d = np.load(npz)
         V, F = d["v"].astype(float), d["f"].astype(np.int64)
@@ -891,8 +895,16 @@ def run(npz=None, obj=None, surface=None, out=None, json_out=None, **kw):
         V, F = mesh_arrays(bpy.data.objects[obj])
     res = shell_cut(V, F, _parse_surface(surface) if isinstance(surface, str) else surface, **kw)
     if out:
-        to_blender(res)
-        bpy.ops.wm.save_as_mainfile(filepath=out)
+        import _live_guard as lg
+        col = bpy.data.collections.new("SC_parts")  # not linked to any scene of the open file
+        objs = to_blender(res, collection=col)
+        lg.write_objects(out, objs, scene_name="SC_parts")
+        if not lg.is_background():  # leave the human's file as it was
+            for ob in objs:
+                me = ob.data
+                bpy.data.objects.remove(ob, do_unlink=True)
+                bpy.data.meshes.remove(me)
+            bpy.data.collections.remove(col)
     if json_out:
         with open(json_out, "w") as fh:
             json.dump(res["validation"], fh, indent=1)
@@ -917,7 +929,8 @@ def main():
     ap.add_argument("--json")
     n = ap.parse_args(a)
     if n.blend:
-        bpy.ops.wm.open_mainfile(filepath=n.blend)
+        import _live_guard as lg
+        lg.open_blend(n.blend)
     val = run(npz=n.npz, obj=n.obj, surface=n.surface, out=n.out, json_out=n.json,
               band=tuple(float(x) for x in n.band.split(",")) if n.band else None, spacing=n.spacing, clearance=n.clearance,
               fair_tol=n.fair, chamfer=n.chamfer, strip=n.strip)

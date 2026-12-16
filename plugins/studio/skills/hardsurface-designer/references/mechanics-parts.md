@@ -35,6 +35,9 @@ rig and clip table against it. Mechanism classes: references/weapon-taxonomy.md.
   for old and new mag unless the spec asks for two.
 - Skin only what bends (straps, cables, cloth covers, bow limbs); everything else rigid.
 - Every row names at least one clip that uses it; a moving part no clip uses is merged into the body.
+- Many-joint machines (multi-leg walkers, arms, turrets on linkages): ship the joint table as data
+  (`joints.json`: part, parent, pivot, axis, limits) plus a collision sweep over every range before
+  freezing; the rig recipe is `studio:blender-mcp-animator` (mech-rig).
 - Split, pivots and naming: references/attachments-sockets.md.
 
 ## Clip lists by class (frames from stats; keyframing is blender-mcp-animator's)

@@ -1,6 +1,6 @@
 ---
 name: creature-designer
-description: "Creature designer: how a creature or character is built and moves before modeling - anatomy, proportions, skeleton plan, moveset, game constraints. Use for Creature specs and rig/anatomy checks."
+description: "Creature designer: creature/character build before modeling. Use for Creature specs (anatomy, proportions, skeleton plan, moveset, game constraints) and rig/anatomy checks."
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, Skill
 model: sonnet
 effort: medium

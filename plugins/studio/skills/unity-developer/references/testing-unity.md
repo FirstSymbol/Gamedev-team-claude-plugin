@@ -112,7 +112,7 @@ public class PlayerMovementPlayTests {
   `Press(keyboard.spaceKey)`, `Set(gamepad.leftStick, new Vector2(1,0))`.
 - Determinism for physics tests: fixed timestep, no frame-rate dependence; assert ranges, not exact floats.
 
-## Performance tests (`com.unity.test-framework.performance` 3.x)
+## Performance tests (`com.unity.test-framework.performance` 3.x; core package from 6.6, don't pin it)
 ```csharp
 [Test, Performance] public void Pathfinding_64x64() =>
     Measure.Method(() => _grid.FindPath(a, b))
@@ -168,7 +168,10 @@ Unity -batchmode -projectPath . -runTests -testPlatform PlayMode -testCategory "
 - Multi-peer harness: refuse to start when the port is taken, one total connect deadline (never
   retry a host reject), bounded waits that kill only your own peers.
 - Shipping path: a fix counts only when the release build reaches it (no dev-only asmdef component,
-  `DEVELOPMENT_BUILD` switch or uninstalled platform hook on its path); check before release notes.
+  debug-only define switch or uninstalled platform hook on its path); check before release notes.
+  Debug-only defines: `DEVELOPMENT_BUILD` up to 6.5; 6.6+ `UNITY_ENABLE_CHECKS` /
+  `UNITY_INCLUDE_INSTRUMENTATION` follow the Managed Code Variant, not the Development Build box
+  (`studio:stack-unity` version-gates).
 - Run one development-player smoke before calling code done: only development builds throw on
   off-main-thread Unity calls (release players stay silent). Batch-mode traps (compile error aborts
   all jobs, `-nographics` captures, target pinning): `studio:stack-unity` (unity-6.3-traps).
@@ -191,4 +194,5 @@ Unity -batchmode -projectPath . -runTests -testPlatform PlayMode -testCategory "
 - Unity forum: Hard dependency on Test Framework 1.5? https://discussions.unity.com/t/hard-dependency-on-test-framework-1-5/1632378
 - Custom NUnit package (based on NUnit 3.5) https://docs.unity3d.com/Packages/com.unity.ext.nunit@2.0/manual/index.html
 - Test Framework 6.3 command line https://docs.unity3d.com/6000.3/Documentation/Manual/test-framework/reference-command-line.html
+- Unity Manual: Upgrade to Unity 6.6 (Performance Testing core, Managed Code Variant) https://docs.unity.com/en-us/engine/6000.7/manual/upgrade-guides/upgrade-guide-unity66
 - scenario-labs/skills (MIT), scenario-unity-expert/architecture test traps (measured on 6000.3.21f1) https://github.com/scenario-labs/skills

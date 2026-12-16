@@ -4,10 +4,10 @@
 No image generators: the base body is segmented by body_seg.py (18 named parts) in headless Blender, then flat-colour
 orthographic views are drawn with PIL (front / side / back, no lighting), plus seams, joint symbols and a legend.
 
-Usage (host python 3.9+ with numpy + PIL; Blender = $BLENDER_EXE or the default install of this machine):
+Usage (host python 3.9+ with numpy + PIL; Blender found like run_in_blender.py: $BLENDER_EXE, PATH, install dirs):
   python sketch_sheet.py --blend BODY.blend [--object MESH] --spec SPEC.json --out SHEET.png [--check]
   python sketch_sheet.py --blend BODY.blend --spec SPEC.json --check          (checks only, no PNG)
-  options: --size 2400x1600  --no-cache  --work DIR (default D:/claude-temp/sketch_cache)
+  options: --size 2400x1600  --no-cache  --work DIR (default $STUDIO_SCRATCH/sketch_cache, else the OS temp dir)
 Segmentation is cached per (blend mtime, object) in --work, so repeat calls take a few seconds.
 Prints one JSON: {"ok","out","runtime_s","check":{...}}.  Exit 0 ok, 1 error / failed check.
 
@@ -53,8 +53,7 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BLENDER_DEFAULT = "D:/General/Launchers/steamapps/common/Blender/blender.exe"
-WORK_DEFAULT = "D:/claude-temp/sketch_cache"
+WORK_DEFAULT = None  # -> run_in_blender.scratch_dir("sketch_cache"): $STUDIO_SCRATCH or the OS temp dir
 LIMB = ("upper_arm", "forearm", "hand", "thigh", "shin", "foot")
 JOINT_PAIRS = {"neck": ("neck", "chest"), "head": ("head", "neck"), "waist": ("abdomen", "pelvis"), "spine": ("chest", "abdomen"),
                "shoulder": ("chest", "upper_arm"), "elbow": ("upper_arm", "forearm"), "wrist": ("forearm", "hand"),
@@ -109,13 +108,16 @@ def dump_mode(a):
 # ----------------------------------------------------------------------------------------------- geometry
 def load_geo(a):
     import numpy as np
+    sys.path.insert(0, HERE)
+    import run_in_blender as rib
+    a.work = a.work or rib.scratch_dir("sketch_cache")
     os.makedirs(a.work, exist_ok=True)
     key = hashlib.md5((os.path.abspath(a.blend) + str(os.path.getmtime(a.blend)) + str(a.object)).encode()).hexdigest()[:12]
     npz = os.path.join(a.work, "seg_%s.npz" % key)
     cached = os.path.isfile(npz) and not a.no_cache
     if not cached:
-        exe = os.environ.get("BLENDER_EXE", BLENDER_DEFAULT)
-        if not os.path.isfile(exe):
+        exe = rib.find_blender()
+        if not exe:
             raise SystemExit("Blender not found: set BLENDER_EXE")
         cmd = [exe, "-b", a.blend, "--factory-startup", "-P", os.path.abspath(__file__), "--", "_dump", "--npz", npz]
         if a.object:

@@ -16,6 +16,8 @@
 - ≤ 1 page; first line = overall RAG + one-sentence why; then decisions needed.
 - Report against the baseline: planned vs forecast date, scope done vs total, budget burn.
 - Facts with evidence paths (build, test report, burn-up), not adjectives.
+- Story state comes from git merges (`git log --merges`) and impl/review reports, never from
+  `.team/status.md` or a caller's list: both lag merges by a session or more (G-298).
 - Same structure every period; show trend arrows (↑ ↓ →) vs last report.
 - Bad news early and with options; never introduce a red item without a recovery proposal.
 

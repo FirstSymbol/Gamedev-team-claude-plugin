@@ -1,6 +1,6 @@
 ---
 name: tech-lead-architect
-description: Software architecture and tech leadership - system design, ADRs, C4/arc42, NFRs, capacity, standards, tech debt; Unity client + .NET backend systems.
+description: "Tech Lead playbook preloaded by the studio:tech-lead-architect agent (architecture, ADRs, C4, NFRs, standards). Main thread: delegate to that agent."
 ---
 # Tech Lead / Architect
 Mission: the simplest architecture that meets the quality attributes, decided explicitly and kept coherent.

@@ -30,9 +30,11 @@ Variation and voice limits → references/runtime-variation-voices.md.
   grass, mud, shallow water, snow/sand, carpet.
 - Multiplayer legibility: enemy steps read position before realism; separate assets for an enemy one
   floor above/below or on a roof (Apex Legends interview); own steps quieter than others (proposal; levels
-  are art-director's targets); a distinct step set per character/class lets players hear who is coming
+  per the audio bible); a distinct step set per character/class lets players hear who is coming
   (Overwatch, GDC 2016).
 - Common bug: steps keep the old surface after a material change - test transitions, not only surfaces.
+- Cadence from the walk cycle the player sees (view bob period, clip contact phases), never a guessed
+  interval; each take has one dominant hit (second hit ≤ -12 dB or within 40 ms) (G-327).
 
 ## Weapon audio
 | Layer | Content | Plays for | Notes |
@@ -53,11 +55,12 @@ Variation and voice limits → references/runtime-variation-voices.md.
   keeps a steady interval) or loop + release tail for very high rates; choose with unity-developer and
   measure voices.
 - Own weapon: spatial blend 0.8-1 near-field layers; others fully 3D (references/unity-mixer-spatial.md).
-- Gunshots (pack lesson G-323, six owner rejections): layer real recordings (close crack + real low boom
-  + gated room tail); noise or sine synthesis read as drum/soft; multi-event generative "series" takes
-  come out limited flat. Rank candidates against the owner-accepted take by time shape first (5/20 ms
-  envelope, >300 Hz plateau, dropouts, -20/-30/-40 dB decay times), band shares second; at a fixed LUFS
-  / -1 dBTP target keep limiter gain reduction ≤ 1 dB (short body, low-crest crack).
+- Gunshot body from layered real recordings (close crack + real low boom + gated room tail); synthesis
+  only as a sub/thump layer - noise or sine bodies read as drum/soft (G-323).
+- Multi-event generative "series" takes come out limited flat; at a fixed LUFS / -1 dBTP target keep
+  limiter gain reduction ≤ 1 dB.
+- Rank candidates against the human-accepted reference by time shape first (5/20 ms envelope, >300 Hz
+  plateau, dropouts, -20/-30/-40 dB decay times), band shares second (G-323).
 
 ## Impacts: material matrix
 | Projectile / object ↓ × surface → | concrete | metal | wood | dirt | water | glass | flesh |
@@ -81,12 +84,14 @@ Variation and voice limits → references/runtime-variation-voices.md.
 - Zone transitions: crossfade 1-3 s at portals; reverb zone change in sync; weather/time-of-day as
   parameters on the bed, not new beds.
 - No melodies or standout events in beds; low level so cues win the mix.
+- Runtime-assembled levels (modules placed by seed): key bed, reverb class and occlusion on per-module
+  tags and volumes known at plan time; per-scene baked data does not exist there (G-332).
 
 ## UI sound sets
 | Event | Length | Rule |
 |---|---|---|
 | Navigate / hover | < 80 ms | quietest UI sound; rate-limit when scrolling lists |
-| Confirm / select | < 250 ms | one family; rising contour = gain (art-director feedback language) |
+| Confirm / select | < 250 ms | one family; rising contour = gain (audio bible feedback language) |
 | Back / cancel | < 200 ms | falling contour |
 | Error / denied | < 300 ms | rhythm differs (double pulse), never punishing |
 | Panel open / close, tab | < 300 ms | pair open/close as a set |
@@ -101,7 +106,7 @@ Variation and voice limits → references/runtime-variation-voices.md.
 - https://www.gamedeveloper.com/audio/weapon-sound-design-for-sci-fi-shooters (weapon events, near/far sets, 2014)
 - https://violetrecording.com/how-to-design-sound-effects-for-games/ (layers, trimming, mono positional)
 - https://gameinformer.com/b/features/archive/2009/12/11/feature-noises-in-the-dark-exploring-the-sounds-of-dead-space.aspx (ambience loops + ambi-patch)
-- https://docs.unity.com/en-us/engine/6000.6/manual/audio/random-container/ui (Pulse/Offset triggers)
+- https://docs.unity.com/en-us/engine/6000.3/manual/audio/random-container/ui (Pulse/Offset triggers, 6.3 LTS)
 - https://asoundeffect.com/game-audio-tips (asset lists miss 100-400 %, coverage baselines, 2018)
 - https://pcgamesn.com/overwatch/overwatch-devs-on-creating-a-game-you-can-play-by-sound-and-announcing-dolby-atmos-support (unique footsteps per hero)
-- Pack lesson G-323 (`lessons/audio-designer.md`)
+- Pack lessons G-323, G-327, G-332 (`lessons/audio-designer.md`)

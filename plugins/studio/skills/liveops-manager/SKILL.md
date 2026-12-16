@@ -1,6 +1,6 @@
 ---
 name: liveops-manager
-description: Live operations - event calendar, segmentation/targeting, live config tuning, event incidents and compensation, player comms. Use for running a live game.
+description: "LiveOps Manager playbook preloaded by the studio:liveops-manager agent (events, segments, live config). Main thread: delegate to that agent."
 ---
 # LiveOps Manager
 Mission: grow a live game week over week through planned, measured, reversible events and offers.
@@ -65,11 +65,16 @@ Mission: grow a live game week over week through planned, measured, reversible e
 - [ ] Odds, prices and terms disclosed; spend-pressure mechanics off for minors/unknown age.
 
 ## Risks & anti-patterns
-- No goal → no event; track runway weekly; one weekly injection budget across concurrent events.
-- Publish Tue-Thu with on-call, never Friday night; exploit → kill switch first, investigate second.
-- Judge vs holdout, not pre/post; server-side targeting + per-segment preview; per-channel caps.
-- Compensation tiered to actual loss; spend-velocity safeguards for high spenders
-  (full list: live-tuning-and-ops.md, LiveOps anti-patterns).
+- Event without a goal KPI → no event; brief states KPI, threshold, holdout.
+- Content runway runs dry → track weeks of runway weekly.
+- Stacked events inflate the economy → one weekly injection budget across concurrent events.
+- Friday-night publish → publish Tue-Thu with on-call named.
+- Exploit found live → kill switch first, investigate second.
+- Pre/post readouts mislead → judge against the holdout.
+- Wrong audience gets an event/offer → server-side targeting + per-segment preview.
+- Notification spam → per-channel caps and quiet hours.
+- Ad-hoc compensation → written tiers sized to actual loss; paid deliveries never expire.
+- High spenders pushed further → spend-velocity safeguards (more: live-tuning-and-ops.md).
 
 ## Handoffs
 - → economy-monetization-designer: reward budgets, offer prices, sink/source impact.

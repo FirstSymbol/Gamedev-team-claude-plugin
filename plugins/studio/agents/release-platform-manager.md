@@ -1,6 +1,6 @@
 ---
 name: release-platform-manager
-description: "Release & Platform Manager: App Store/Google Play/Steam/console submission prep, age ratings, privacy labels, versioning, staged rollout, hotfix. Use for release planning, store readiness."
+description: "Release & Platform Manager: store and console releases. Use for submission prep (App Store, Play, Steam, consoles), age ratings, privacy labels, store deadlines, versioning, rollout, hotfix."
 tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Skill
 model: sonnet
 effort: medium

@@ -1,9 +1,8 @@
 # Unity netcode frameworks: implementation notes
 
-Choice criteria live in `studio:domain-multiplayer` (topology-and-stack-choice.md). This file is
-"how to build it right" once chosen. API names checked against docs where possible; versions move
-fast — confirm against the installed package docs before coding (checked 2026-11: NGO 3.2.1,
-N4E 7.2, UTP 6.7, MPPM 3.0).
+Choice criteria, framework versions and editor floors live only in `studio:domain-multiplayer`
+(topology-and-stack-choice, Unity netcode options). This file is "how to build it right" once chosen.
+API names checked against docs where possible; confirm against the installed package docs before coding.
 
 ## Common rules (all frameworks)
 - One composition point owns the network runner/manager; gameplay code depends on an interface
@@ -16,7 +15,7 @@ N4E 7.2, UTP 6.7, MPPM 3.0).
 - Strip server-only code from client builds (`#if UNITY_SERVER` / `#if !UNITY_SERVER`, separate asmdefs
   with define constraints) — keeps server logic and secrets out of the client.
 
-## Netcode for GameObjects (NGO 2.x/3.x; 3.0 adds N4E as hard dependency, timing types → `Unity.Netcode.GameObjects.Timing`)
+## Netcode for GameObjects (NGO 2.x/3.x; timing types → `Unity.Netcode.GameObjects.Timing` in 3.x)
 ```csharp
 public sealed class Health : NetworkBehaviour {
     readonly NetworkVariable<int> hp = new(100, NetworkVariableReadPermission.Everyone,
@@ -37,9 +36,11 @@ public sealed class Health : NetworkBehaviour {
   Multiplayer Services session (UGS) — DA: owner writes, `HasAuthority` instead of `IsServer` checks.
 - `NetworkTransform`: set authority (server vs owner) explicitly; owner-authoritative = trusts the client
   (casual only). Tune thresholds/interpolation; enable half-float/quaternion compression where offered.
-- No full built-in prediction/reconciliation: use `AnticipatedNetworkVariable` /
+- NGO itself has no full prediction/reconciliation: use `AnticipatedNetworkVariable` /
   `AnticipatedNetworkTransform` (client anticipation) for simple cases; implement input-buffer
-  reconciliation (latency-compensation.md) for action movement.
+  reconciliation (latency-compensation.md) for action movement. On NGO 3.2+ (Unity 6.7+) GhostObjects
+  (`GhostObject`, `GhostBehaviour`, GhostFields; hybrid session with NGO) add predicted ghosts with
+  rollback — early stage, check its open gaps in the domain snapshot before an ADR relies on it.
 - Unity Transport (UTP): DTLS via Relay `"dtls"` connection type or `SetServerSecrets/SetClientSecrets`;
   WebGL → `UseWebSockets = true` (+ `"wss"` with Relay).
 - Network simulation: Multiplayer Tools Network Simulator component / UTP debug simulator (testing-netcode.md).
@@ -48,7 +49,7 @@ public sealed class Health : NetworkBehaviour {
   `Unity.Netcode.TestHelpers.Runtime`; asmdef reference `Unity.Netcode.Runtime.Tests` since 2.4.1;
   override `NumberOfClients`, optional `m_EnableTimeTravel` mock transport).
 
-## Netcode for Entities (1.x standalone; core package 6.5+; 7.x on 6000.7+)
+## Netcode for Entities / Unity Netcode (versions: domain snapshot)
 7.0 renamed all `NetCode` casing to `Netcode` (namespace `Unity.NetCode` → `Unity.Netcode`, e.g.
 `NetcodePhysicsConfig`); auto-updater handles most — names below use the 1.x/6.x spelling.
 ```csharp
@@ -140,7 +141,8 @@ public sealed class PlayerMover : NetworkBehaviour {
 - Mirror docs https://mirror-networking.gitbook.io/docs
 - FishNet docs https://fish-networking.gitbook.io/docs ; prediction code https://fish-networking.gitbook.io/docs/guides/features/prediction/creating-code/controlling-an-object.md
 - NGO API: NetcodeIntegrationTest https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@3.2/api/Unity.Netcode.TestHelpers.Runtime.NetcodeIntegrationTest.html
-- N4E changelog (6.5 core package, 7.0 casing rename) https://docs.unity3d.com/Packages/com.unity.netcode@7.2/changelog/CHANGELOG.html
+- N4E changelog (6.5 core package, 7.0 casing rename, 7.2 GhostObject/GhostBehaviour API) https://docs.unity3d.com/Packages/com.unity.netcode@7.2/changelog/CHANGELOG.html
+- NGO changelog (3.2.0 GhostObject hybrid sessions) https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@3.2/changelog/CHANGELOG.html
 - Mirror docs: Client Side Prediction https://mirror-networking.gitbook.io/docs/manual/general/client-side-prediction.md
 - Photon Fusion 2 docs https://doc.photonengine.com/fusion/current/fusion-intro
 - Photon Quantum 3 docs https://doc.photonengine.com/quantum/current/quantum-intro

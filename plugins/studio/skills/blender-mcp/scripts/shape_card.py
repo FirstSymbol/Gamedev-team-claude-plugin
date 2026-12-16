@@ -56,12 +56,12 @@ softened to ~5 degrees); arm clipping is a heuristic (jump of the half-width), s
 WHAT WORKS: extract (card), compare (md + png), scale-target (card -> card with asked projections), fit (height-field bump scaling over a
   smooth wall, gates in the report; `--smooth-apex` = fair2d fairing of nipple + areola), smooth-apex (the same fairing as a prepass),
   fit-radial (legacy). Trust the gates (apex_gate_before/after, rim concavity, max move).
-TRIED AND FAILED on the owner's model (removed in v1.7; do not retry; code is in git history of v1.6):
-  - bust-param (analytic parametric bust replacing the relief, bust_presets.json + gate): did not give an acceptable bust on the owner's model.
+TRIED AND FAILED on a test body (removed in v1.7; do not retry; code is in git history of v1.6):
+  - bust-param (analytic parametric bust replacing the relief, bust_presets.json + gate): did not give an acceptable bust.
   - smooth-apex --method cage (Decimate -> Subsurf -> Smooth proxy + Shrinkwrap with a C2 falloff): did not give a clean apex there either.
   - `fair2d` apex patch inside `fit` / `smooth-apex` (KEPT): bi-Laplacian height-field fairing of the nipple+areola patch. It removes the
     nipple/areola bump but on a POINTED apex it leaves a residual pip / crease (rim ridge ~1 mm, apex_gate_after.rim_ridge_mm).
-    Fix the anatomy in the generator (MANNEQUIN flag, Human Template/female/gen), not by post-hoc fairing of the mesh.
+    Fix the anatomy in the generator (the base-body generator's mannequin flag), not by post-hoc fairing of the mesh.
 """
 import json
 import math

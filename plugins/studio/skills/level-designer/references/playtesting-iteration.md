@@ -19,7 +19,8 @@ Test program and cadence across the game: lead-game-designer; level-level tests:
 1. **Prepare**: scope (e.g. "first half of L2, ≤ 15 min"), 1-3 focus questions, data to collect,
    note format; treat it as an experiment with a stated expectation per question.
 2. **Brief**: short - length, what feedback you want, content warnings (flashing lights, jump
-   scares); get consent. No design explanation, no apologies for greybox.
+   scares); get consent (recording, NDA, minors, incentives: checklist in `studio:lead-game-designer`
+   (design-review-and-playtesting, ethics)). No design explanation, no apologies for greybox.
 3. **Observe**: sit behind the player, silent; no hints, no answers, no "try the left door".
    Intervene only if truly stuck or the build is broken; log time + position + what happened.
    Watch body language and where the camera points; remote tests: screen recording.

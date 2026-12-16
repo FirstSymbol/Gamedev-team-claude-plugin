@@ -89,7 +89,8 @@ Checklist for any design or competitor teardown; undefined element = design not 
 - Testers are good at finding problems and bad at fixing them: log the problem, discard the
   proposed fix unless it confirms your own hypothesis.
 - Fix the game, not the player: if many testers miss the box, change the room (Valve, Portal).
-- Program-level plans, sample sizes, RITE → `studio:lead-game-designer` (design-review-and-playtesting).
+- Program-level plans, sample sizes, RITE, tester ethics (consent for recording/data, NDA,
+  minors, incentives) → `studio:lead-game-designer` (design-review-and-playtesting).
 
 ## Lessons from long-running designs (Rosewater, GDC 2016)
 - Don't fight human nature: if players expect X, give X or change the cue.

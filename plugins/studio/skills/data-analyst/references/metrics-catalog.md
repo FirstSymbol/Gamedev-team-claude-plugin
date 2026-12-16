@@ -92,42 +92,19 @@ North star: weekly net revenue (or D30 net LTV per install)
   income, purchase triggers (balance at purchase). Real-money iGaming: GGR = stakes − wins,
   NGR = GGR − bonuses − taxes/levies (verify jurisdictional definition).
 
-## Benchmarks (mobile games; use as orientation only)
-Canonical F2P gate/benchmark table: `studio:domain-f2p-liveops` (lifecycle-and-kpis); keep this section in sync.
-GameAnalytics 2025 report (2024 data; 11.6k games, classic retention):
-| Metric | Bottom 25% | Median | Top 25% |
-|---|---|---|---|
-| D1 | 10–11.5% | — | 26.5–27.7% (iOS 31–33%, Android 25–27%) |
-| D7 | ~1.5% | 3.4–3.9% | 7–8% |
-| D28 | — | 75% of games < 3% | — |
-| Session length | — | 5–6 min | 8–9 min |
-GameAnalytics 2026 report (2025 data; mobile titles ≥ 1,000 MAU; different sample):
-D1 top 25% just above 30%, top 10% ~40%; D7 median just under 4%, top 25% 6–7%, top 10%
-11–12%; D30 median ~0.7–0.8%, top 25% 1.6–1.8%; sessions/day top 25% 5.3–5.7.
-Genre ranking (GameAnalytics 2025, qualitative): arcade strong D1 but weak long-term; board,
-card, puzzle, casino strongest mid/long-term retention.
-AppsFlyer genre averages (Q3 2022 data, via Mistplay; method not stated — verify):
-| Genre | D1 | D7 | D30 |
-|---|---|---|---|
-| Casino | 28.2% | 9.9% | 4.1% |
-| Match | 32.7% | 14.0% | 7.2% |
-| Puzzle | 31.9% | 12.2% | 5.4% |
-| Tabletop | 31.3% | 11.9% | 5.5% |
-| RPG | 30.5% | 9.9% | 3.5% |
-| Strategy | 25.4% | 8.1% | 3.1% |
-| Simulation | 30.1% | 8.7% | 3.0% |
-| Action | 29.8% | 7.6% | 2.1% |
-| Shooting | 28.5% | 6.5% | 1.8% |
-| Hyper-casual | 29.3% | 5.9% | 1.4% |
-Monetization orientation (older, verify before use): payer conversion for most F2P titles
-≈ 1–3% of MAU; GameAnalytics (Jun 2018–May 2019 data) top-15% titles 0.8–1.2% conversion,
-RPG/strategy leaders up to ~3%/2.5%; ARPPU top-15% ~$20, action/strategy/RPG $27–31. MyTracker 2021: avg D1 paying-user rate 0.67%,
-D7 1.10%. Benchmarks drift yearly (ATT, UA costs) → always cite year, sample, and method.
+## Benchmarks: how to use them (numbers live elsewhere)
+The benchmark numbers (retention, UA cost, payer conversion, soft-launch gates) live only in
+`studio:domain-f2p-liveops` (lifecycle-and-kpis); link that table, never copy values here.
+Method checks before comparing your data with any benchmark:
+- Same retention type: classic/exact-day vs rolling/unbounded; D28 vs D30 is not the same metric.
+- Same sample: GameAnalytics includes every SDK game >= 1,000 MAU (unmarketed too), so its median is
+  low; store or MMP top charts skew high. Commercial gates sit near its top 10%.
+- Same platform and genre split (iOS retains better than Android; casino/puzzle decay slower).
+- Same cohort basis (install date, organic + paid mix, geo); state the data year, not the report year.
+- Payer conversion: say period (daily/MAU) vs cumulative cohort (% paid by Dn).
+- Benchmarks drift yearly (ATT, UA costs) → always cite year, sample, and method.
 
 ## Sources
-- GameAnalytics 2025 Mobile Gaming Benchmarks, summary (GameDev Reports, 2025) https://gamedevreports.substack.com/p/gameanalytics-mobile-gaming-benchmarks
-- GameAnalytics Mobile and PC Game Benchmarks 2026, summary (GameDev Reports, 2026) https://gamedevreports.substack.com/p/gameanalytics-mobile-and-pc-game
-- Mistplay, mobile game retention benchmarks (AppsFlyer 2022 data) https://business.mistplay.com/resources/mobile-game-retention-benchmarks
-- MyTracker, paying user and rolling retention benchmarks across genres (2021) https://tracker.my.com/blog/paying-user-and-rolling-retention-rate-benchmarks-across-game-genres-a-study
-- wnhub, GameAnalytics 2019 benchmark summary (conversion/ARPPU) https://wnhub.io/news/other/item-15810
+- GameAnalytics Mobile and PC Game Benchmarks 2026, summary (sample/method notes) https://gamedevreports.substack.com/p/gameanalytics-mobile-and-pc-game
+- MyTracker, classic vs rolling retention across genres (method contrast, 2021) https://tracker.my.com/blog/paying-user-and-rolling-retention-rate-benchmarks-across-game-genres-a-study
 - Fader, Hardie & Lee, "Counting Your Customers the Easy Way" (BG/NBD), Marketing Science, 2005

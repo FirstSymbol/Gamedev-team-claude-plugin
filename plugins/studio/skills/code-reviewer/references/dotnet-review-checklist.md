@@ -2,11 +2,20 @@
 
 Apply to changed lines + their direct callers. Severity hints in brackets: [B]locker, [M]ajor, [m]inor.
 
+## Uncompiled diff (LLM-authored code often calls members that do not exist)
+- If the author's report shows no successful build of this exact diff: list every member access on new or
+  changed types and grep each against its declaring type (a wrapper vs the wrapped model); reading for
+  logic alone misses missing-member errors. Unresolved member = [B]. (G-302)
+- Also check every new package API/overload against its docs or decompiled signature, not memory.
+
 ## Correctness and language
 - [M] Nullable warnings suppressed with `!` without justification; `#nullable disable` in new code.
 - [M] `async void` (except event handlers); fire-and-forget `_ = DoAsync()` without error handling.
 - [B] Sync-over-async: `.Result`, `.Wait()`, `GetAwaiter().GetResult()` in request/worker paths (deadlock/thread-pool starvation).
-- [M] `CancellationToken` accepted but not passed to I/O calls; `HttpContext.RequestAborted` ignored in long ops.
+- [M] `CancellationToken` accepted but not passed to I/O calls; `HttpContext.RequestAborted` ignored in long
+  reads/idempotent ops. Exception, do NOT flag: wallet/payment calls and rollbacks on a server-owned timeout.
+- [B] `RequestAborted` (or a token derived from it) passed into a wallet/payment call or rollback: a client
+  disconnect leaves money state unknown (G-285); require a server-owned timeout + Unknown → reconcile.
 - [M] Exceptions swallowed (`catch { }`, `catch (Exception) { return null; }`); `throw ex;` (loses stack) instead of `throw;`.
 - [m] Catching `Exception` where a specific type is expected; `OperationCanceledException` logged as error.
 - [M] Floating point for money/currency; integer overflow on balances without `checked`/`long`.
@@ -20,6 +29,9 @@ Apply to changed lines + their direct callers. Severity hints in brackets: [B]lo
 ## Dependency injection and lifetimes
 - [B] Scoped service (DbContext, per-request) captured in a singleton or BackgroundService field.
 - [M] `new HttpClient()` per call; `HttpClient` without timeout/resilience; use `IHttpClientFactory`.
+- [B] `AddStandardResilienceHandler()`/hedging on a client that sends wallet/payment POSTs (default retries all
+  methods → double charge); [M] on other unsafe calls without `Retry.DisableForUnsafeHttpMethods()` or an
+  honoured idempotency key. Rules: `studio:stack-dotnet` (aspnetcore-apis, Outbound HTTP resilience).
 - [M] `BuildServiceProvider()` during registration; service locator (`IServiceProvider.GetService`) in business code.
 - [m] Options read via `IConfiguration["..."]` in business code instead of typed, validated options.
 
@@ -84,3 +96,4 @@ Apply to changed lines + their direct callers. Severity hints in brackets: [B]lo
 - David Fowler, ASP.NET Core diagnostic scenarios (async guidance) https://github.com/davidfowl/AspNetCoreDiagnosticScenarios/blob/master/AsyncGuidance.md
 - EF Core performance https://learn.microsoft.com/en-us/ef/core/performance/
 - OWASP API Security Top 10 2023 https://owasp.org/API-Security/editions/2023/en/0x11-t10/
+- Build resilient HTTP apps (standard handler retries all methods) https://learn.microsoft.com/en-us/dotnet/core/resilience/http-resilience

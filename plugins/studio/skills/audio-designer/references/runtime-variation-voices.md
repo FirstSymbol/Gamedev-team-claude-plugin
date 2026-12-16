@@ -23,7 +23,8 @@ or a worst-moment voice census. Runtime code and profiler runs → unity-develop
   one large jitter on one level (A Sound Effect tips, 2018); for middleware loops, start at a random
   seek position (Wwise: Play + Seek action with a 0-100 % random percent).
 
-## Unity Audio Random Container (verified fields, Unity 6.6 manual)
+## Unity Audio Random Container (fields checked on the 6.3 LTS manual, 2026-12; ARC since 2023.2)
+- Project version and version-gated changes → `studio:stack-unity` (version baseline).
 - Volume 0-1 (additive with the AudioSource) + Volume Randomization min/max; Pitch (cents) + Pitch
   Randomization; per-clip volume and enable toggles.
 - Playback Mode: Sequential (no triggers/offset), Shuffle (no repeat until the pool is used), Random
@@ -63,7 +64,7 @@ or a worst-moment voice census. Runtime code and profiler runs → unity-develop
   Profiler over Live Update; Wwise Profiler (voices, virtual voices, streams).
 
 ## Sources
-- https://docs.unity.com/en-us/engine/6000.6/manual/audio/random-container/ui (ARC properties)
+- https://docs.unity.com/en-us/engine/6000.3/manual/audio/random-container/ui (ARC properties, 6.3 LTS)
 - https://docs.unity.com/en-us/engine/current/manual/unity-editor/editor-settings-reference/comp-manager-group/class-audio-manager (real/virtual voices, Virtualize Effect)
 - https://docs.unity.com/en-us/engine/current/manual/audio/reference/class-audio-clip (DSP and Streaming CPU monitoring)
 - https://d1s9dnlmdewoh1.cloudfront.net/2.02/studio/troubleshooting.html (stealing, Highest priority, culled voices restart)

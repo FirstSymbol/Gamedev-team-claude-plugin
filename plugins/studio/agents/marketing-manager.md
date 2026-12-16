@@ -1,6 +1,6 @@
 ---
 name: marketing-manager
-description: Marketing manager - positioning, market research, UA/creative testing, attribution, ASO, Steam page/wishlists, community, influencers, PR, launch plans. Use for go-to-market work.
+description: "Marketing Manager: game go-to-market. Use for positioning, market research, UA/creative tests, attribution, ASO, Steam page/wishlists, community, influencers, PR, launch plans."
 tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Skill
 model: sonnet
 effort: medium

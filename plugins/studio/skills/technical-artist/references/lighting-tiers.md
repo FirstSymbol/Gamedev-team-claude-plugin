@@ -1,7 +1,8 @@
 # Lighting setup and URP quality tiers (Unity 6.3 / URP 17.3)
 Cost levers and GPU diagnosis → rendering-performance.md. Pipeline mechanics → `studio:stack-unity`
 (rendering-and-pipelines). Numbers marked "observed" come from the scenario-labs Unity skills run in
-6000.3.21f1 on macOS (verify: Windows, the project's devices).
+6000.3.21f1 on macOS (verify: Windows, the project's devices). 6.7 lighting changes (Surface Cache GI,
+AgX, baked occlusion culling deprecated): rows below and `studio:stack-unity` (version-gates).
 
 ## Order of work
 1. Report the pipeline first: URP asset per Quality level, its renderer, features, its Volume profile.
@@ -17,7 +18,8 @@ Cost levers and GPU diagnosis → rendering-performance.md. Pipeline mechanics �
 
 ## Tonemapper and grade
 - Choose the tonemapper early: Neutral for lookdev; ACES darkens (≈ -1.4 EV measured) → re-solve
-  exposure under it. Expect gray after baking; fix in post (contrast, saturation, Shadows Midtones
+  exposure under it. 6.7+: AgX (desaturates bright areas toward white, keeps hue; Contrast and Mid
+  Grey knobs) - pick it before lookdev too and re-solve the gray cards under it. Expect gray after baking; fix in post (contrast, saturation, Shadows Midtones
   Highlights pushed too far, then dialled back). Gate: clipped ≤ 5%, crushed ≤ 30%.
 - One Grading Mode (HDR) and one LUT size on every tier, or tiers drift apart after grading.
 - Volume stacking in Unity 6: Graphics default profile → active URP asset's profile → scene volumes
@@ -63,8 +65,14 @@ Cost levers and GPU diagnosis → rendering-performance.md. Pipeline mechanics �
 - Subtractive = cheapest mixed mode for low-end stylized (interior set 0.67 MB vs 1.33 MB Shadowmask, observed).
 - APV leak ladder: wall thickness near probe spacing → APV biases (0.1 / 0.175) → Rendering Layer
   masks (max 4, needs Use Rendering Layers on EVERY URP asset, rebake) → Probe Adjustment Volume last.
-- GPU lightmapper only on Apple Silicon (no CPU fallback); CPU lightmapper deprecated in 6.6, OptiX
-  in 6.5. Bakes need a graphics device: `-nographics` cannot bake (verify: Windows build machine GPU).
+- GPU lightmapper only on Apple Silicon (no CPU fallback); CPU lightmapper deprecated in 6.6 (→ Unity
+  Compute Light Baker or Progressive GPU; re-check the look), OptiX in 6.5. Bakes need a graphics
+  device: `-nographics` cannot bake (verify: Windows build machine GPU).
+- Realtime GI by version: up to 6.6 Enlighten Realtime GI (BiRP/HDRP); 6.7+ Enlighten is deprecated
+  and URP gets **Surface Cache GI** (realtime indirect diffuse, no bake, no lightmap UVs; renderer
+  feature + Volume override; replaces baked GI rather than adding to it; needs Static Batching off and
+  Default Mesh Buffer Target = Raw). Choose per tier with device numbers; default stays baked on phones
+  until measured (verify: platform support in the 6.7 Manual).
 - Custom/toon shaders on lightmapped geometry must sample lightmaps, shadowmask and probes and have a
   Meta pass, or the bake vanishes (shader-recipes-urp17.md).
 
@@ -107,3 +115,5 @@ Cost levers and GPU diagnosis → rendering-performance.md. Pipeline mechanics �
 - Kyle Banks, stylized lighting https://www.youtube.com/watch?v=1agSNKuAfTM
 - Ryan Keeble, mobile/XR bandwidth https://www.youtube.com/watch?v=bl0vKZkzNOs
 - Unity e-book: Introduction to URP for advanced creators (Unity 6) https://unity.com/resources/introduction-to-urp-advanced-creators-unity-6
+- Unity Manual 6.7: New in Unity 6.7 (Surface Cache GI, Enlighten deprecation, AgX) https://docs.unity.com/en-us/engine/6000.7/manual/whats-new/unity67
+- Unity Manual: Upgrade to Unity 6.6 (CPU lightmapper deprecated) https://docs.unity.com/en-us/engine/6000.7/manual/upgrade-guides/upgrade-guide-unity66

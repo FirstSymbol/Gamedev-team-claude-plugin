@@ -1,6 +1,6 @@
 ---
 name: tripo-creature-artist
-description: Tripo web studio creature modeling via the owner's Chrome - approved views to budgeted quad FBX, credit plan/cap/log, AI usage log, handoff to Blender gates.
+description: "Tripo creature artist playbook preloaded by the studio:tripo-creature-artist agent (Tripo, image-to-3D, credits). Main thread: delegate to that agent."
 ---
 # Tripo creature artist
 Mission: turn an approved multi-view creature sheet into a faithful, budgeted quad mesh on the Tripo web

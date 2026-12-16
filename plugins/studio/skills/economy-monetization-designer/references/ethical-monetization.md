@@ -47,10 +47,29 @@ Design-side review only. Whether a practice is lawful in a market → compliance
   minors and aggressive marketing; asks for a ban on deceptive design, extra protection for
   minors and transactional transparency, with a paid loot box ban as fallback.
 - UK DCMS (2023-07-18): industry principles (Ukie) - no paid loot boxes for under-18s without
-  parent or guardian consent, clear probability disclosure, spending controls; 12-month adoption
-  review. Status and other markets: compliance-advisor (loot-boxes-and-monetization-law).
+  parent or guardian consent, clear probability disclosure, spending controls. Review outcome
+  (2026-12-04): guidance "not fully effective"; Ukie four-point plan (age assurance, awareness,
+  transparent information, monitoring), implementation plan due late January 2027, progress
+  reports at 6 and 12 months, legislation considered if progress is insufficient (as of 2026-12;
+  verify: gov.uk loot-boxes research page). Design now: parental controls that work by default,
+  odds and spend information in flow. Law by market: `studio:compliance-advisor` (loot-box law).
 - EU CPC 2025 virtual-currency principles (real-money price display, no forced leftovers,
   vulnerable consumers): monetization-models.md store rules.
+
+## EU Digital Fairness Act - proposal, not law (design to it for the EU now)
+Commission proposal COM(2026) 1100 of 2026-11-11; Parliament and Council must still adopt it;
+would apply 12 months after entry into force (as of 2026-12; verify: EUR-Lex procedure
+2026/0356 (COD)). Design consequences for EU builds:
+- Show the real-money value (or estimate) next to every price in paid virtual currency (Art. 14(1)).
+- Products directed at or known to be used by minors: paid virtual currency off by default,
+  enabled only by a parent or guardian (Art. 14(2)).
+- Paid random rewards: show item types and probabilities; give every player a setting to turn
+  them off; none for minors (Art. 15).
+- No pay-to-progress or pay-to-win offers to minors (Art. 16) - keep progression free-completable.
+- Engagement features that can drive compulsive use (e.g. penalties for not logging in): an
+  easy opt-out for everyone (Art. 17); prefer generous windows and earned streak freezes.
+- Age signal: rules bite when the trader knows "with reasonable certainty" the player is a
+  minor - keep a declared-age/age-assurance flag per account; legal scope → compliance-advisor.
 
 ## Review procedure (per monetization spec)
 1. Run the full-information test on each purchase point; list what the player cannot see.
@@ -65,7 +84,8 @@ Design-side review only. Whether a practice is lawful in a market → compliance
 - Deterding, Stenros, Montola, "Against 'Dark Game Design Patterns'" (DiGRA 2020) https://eprints.whiterose.ac.uk/156460/1/DiGRA_2020_paper_189.pdf
 - Lovell, "The Pyramid of Free-to-Play Game Design" (Game Developer, 2013-09) https://gamedeveloper.com/design/the-pyramid-of-free-to-play-game-design
 - Norwegian Consumer Council, "Insert Coin" (2022) https://www.forbrukerradet.no/siste-nytt/loot-boxes-how-the-gaming-industry-manipulates-and-exploits-consumers/
-- DCMS, loot boxes industry-led protections (2023) https://www.gov.uk/guidance/loot-boxes-in-video-games-update-on-improvements-to-industry-led-protections
+- DCMS, loot boxes industry-led protections (2023) https://www.gov.uk/guidance/loot-boxes-in-video-games-update-on-improvements-to-industry-led-protections ; review outcome (2026-12-04) https://www.gov.uk/guidance/loot-boxes-independent-research-into-industry-led-principles
+- European Commission, Digital Fairness Act proposal COM(2026) 1100 (2026-11-11) https://commission.europa.eu/document/download/0575d59f-554f-4a9e-b54b-e6b717175809_en?filename=Proposal+for+a+Digital+Fairness+Act_0.pdf
 - FTC, Epic Games settlements (2022) https://www.ftc.gov/news-events/news/press-releases/2022/12/fortnite-video-game-maker-epic-games-pay-more-half-billion-dollars-over-ftc-allegations
 - FTC business blog on HoYoverse/Genshin settlement (2025-01) https://ftc.gov/business-guidance/blog/2025/01/level-tips-businesses-ftcs-settlement-genshin-impact-developer-hoyoverse
 - CPC Network key principles on in-game virtual currencies (2025), summary https://www.zwillgen.com/gaming/cpcn-announces-virtual-currency-consumer-protection-guidelines/

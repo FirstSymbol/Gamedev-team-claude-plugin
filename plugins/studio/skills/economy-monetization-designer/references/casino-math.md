@@ -1,12 +1,8 @@
 # Casino math (practitioner reference)
-Regulated real-money math must be certified by an accredited lab — see studio:domain-igaming
-(references/rng-and-game-certification.md). This file is the designer's math toolkit.
-GLI editions (checked 2026-11, gaminglabs.com/gli-standards, free download): GLI-11 v3.0 Gaming
-Devices (2016, land-based EGMs), GLI-19 v4.0 Interactive Gaming Systems (posted 2026-11; replaces
-v3.0 of 2020). Section numbers below are v3.0. v4.0 was reorganized into chapters (public
-comment draft 2026-07-07, exec summary), so v3.0 numbers will not match; confirm which edition
-the lab and regulator apply (verify: v4.0 section numbers - the v4.0 PDF and revision history
-on gaminglabs.com were not text-extractable with the available tools, 2026-11).
+Regulated real-money math must be certified by an accredited lab — see `studio:domain-igaming`
+(rng-and-game-certification). This file is the designer's math toolkit.
+GLI-19 section numbers below are v3.0; v4.0 is current - editions and the v3.0→v4.0 map:
+`studio:domain-igaming` (rng-and-game-certification, edition map).
 
 ## Definitions
 | Term | Definition |
@@ -71,6 +67,9 @@ on gaminglabs.com were not text-extractable with the available tools, 2026-11).
   insufficient as RTP evidence for high-volatility titles; use 10^8-10^10 (numpy/C#/parallel).
 - Pass rule for regression tests: |RTP_mc - RTP_exact| ≤ z_0.995·σ/√N (99%); fail = bug in
   reels, paytable, evaluator or RNG mapping.
+- Credit-funded crash/survival games: derive level success from survival-weighted paid actions
+  (actions stop at death), never nominal duration x action rate; verify with a bot before
+  choosing knobs (G-382).
 
 ## RTP composition and near-miss weighting (lessons from real PAR sheets)
 - Small frequent pays carry most of the RTP. Worked 3-reel example (easy.vegas, 2025): total

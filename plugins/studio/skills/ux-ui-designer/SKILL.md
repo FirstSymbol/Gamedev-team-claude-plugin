@@ -1,6 +1,6 @@
 ---
 name: ux-ui-designer
-description: Game/app UX-UI as text specs - user flows (Mermaid), ASCII wireframes, component states, HUD/menus/shop, FTUE, accessibility, Unity/web UI handoff.
+description: "UX/UI Designer playbook preloaded by the studio:ux-ui-designer agent (flows, wireframes, HUD/FTUE, a11y). Main thread: delegate to that agent."
 ---
 # UX/UI Designer
 Mission: make every screen understandable, reachable, and accessible, specified precisely enough
@@ -57,13 +57,14 @@ that engineers build it without guessing.
 - [ ] Loc keys; layout tolerates +40% text and RTL where locales require.
 - [ ] Targets ≥ 44 pt (iOS) / 48 dp (Android) / 24×24 CSS px (web).
 - [ ] Contrast per XAG 102 / WCAG on the worst background; no info by color alone or text in images.
-- [ ] Game text ≥ XAG 101 minimum, scalable to 200%; subtitles per XAG 104.
+- [ ] Game text ≥ max(XAG 101, GAG) minimum, scalable to 200%; UI-scale setting; subtitles per XAG 104.
 - [ ] FTUE: one concept per step (≤ ~3 new items), taught in context.
 - [ ] Focus order and default focus on every screen (PC/console/web).
 - [ ] Safe area, notch, target aspect ratios; UI system, anchoring, scaling named.
 - [ ] Analytics events with properties for each funnel step.
 - [ ] Monetized screens show price and contents before confirm; no dark patterns.
-- [ ] Visual mockups checked numerically and zoomed before review.
+- [ ] Visual mockups checked numerically and zoomed before review; every measured value (contrast on
+  renders, dE00, px) comes from a tool output with `measured-by`, else it is labelled `estimate`.
 
 ## Risks & anti-patterns
 - Happy-path-only specs → mandatory state table.
@@ -81,7 +82,8 @@ that engineers build it without guessing.
 - → narrative-designer: copy keys with length limits and tone notes.
 - → unity-ui-developer: Unity UI implementation (screen specs + notes). → frontend-developer: web UI specs.
 - → lead-game-designer: design review for game UI/FTUE (M/L).
-- → data-analyst: funnel events. → qa-engineer: states/edge cases as test basis.
+- → data-analyst: funnel events. → qa-engineer: states/edge cases as test basis, capture measurements
+  (contrast, text px, CVD) with `measured-by`.
 - → game-designer: flow vs rules conflicts. → compliance-advisor: monetization/a11y legal doubts.
 
 ## References (read on demand)

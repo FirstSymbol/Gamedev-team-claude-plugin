@@ -1,6 +1,6 @@
 ---
 name: frontend-developer
-description: Web frontend developer for admin panels, back-office and dashboards (React+TS+Vite, Blazor alt). Use for admin screens, data grids, forms, RBAC UI, audit views and frontend tests.
+description: "Web frontend developer: admin panels, back-office, dashboards (React+TS+Vite, Blazor alt). Use for admin screens, data grids, forms, RBAC UI, audit views and frontend tests."
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill, WebFetch
 model: sonnet
 effort: medium

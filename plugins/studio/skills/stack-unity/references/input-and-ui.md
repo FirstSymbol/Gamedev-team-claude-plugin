@@ -1,8 +1,8 @@
 # Input System, UI Toolkit vs uGUI, text, safe areas, localization
 
-## Input System (`com.unity.inputsystem` 1.x)
-- Player Settings → Active Input Handling = "Input System Package (New)". "Both" only during
-  migration (legacy Input Manager is deprecated in Unity 6 and will be removed).
+## Input System (`com.unity.inputsystem` 1.x up to 6.6; core package versioned with the Editor in 6.7+)
+- 6.7+: don't pin 1.x in `manifest.json` (version-gates.md). Player Settings → Active Input Handling
+  = "Input System Package (New)". "Both" only during migration (legacy Input Manager is deprecated).
 - Unity 6 default: project-wide actions asset `InputSystem_Actions` (Project Settings → Input
   System Package), preloaded and auto-enabled; access via `InputSystem.actions`.
 - Wiring options:
@@ -89,8 +89,9 @@ void Update() {
   user content/CJK; clear dynamic atlas data before committing (avoids huge diffs).
 - CJK: separate fallback font assets per language, loaded with the locale (Addressables).
 - No-alloc updates: `tmp.SetText("{0:0}", score)` instead of string concat/interpolation each frame.
-- RTL/complex shaping (Arabic, Hindi): TMP has no HarfBuzz-based shaping - budget for a plugin,
-  or use UI Toolkit Advanced Text Generator (HarfBuzz + ICU + FreeType; 6.3 manual).
+- RTL/complex shaping (Arabic, Hindi): up to 6.6 TMP has no HarfBuzz-based shaping - budget for a
+  plugin, or use UI Toolkit Advanced Text Generator (HarfBuzz + ICU + FreeType; 6.3 manual). 6.7+:
+  TMP can use the Advanced Text Generator (experimental; dynamic font assets only) - test every script.
 
 ## Safe areas and screens
 - Read `Screen.safeArea` (pixels) and `Screen.cutouts`; re-apply on resolution/orientation change.
@@ -131,3 +132,4 @@ void Update() {
 - Unity Manual 6.3: Advanced Text Generator https://docs.unity.com/en-us/engine/6000.3/manual/uitoolkits/uielements/uie-work-with-text/uie-advanced-text-generator
 - Input System 1.20 workflows https://docs.unity3d.com/Packages/com.unity.inputsystem@1.20/manual/Workflows.html
 - scenario-labs/skills (MIT), scenario-unity-architecture rebinding tests https://github.com/scenario-labs/skills
+- Unity Manual 6.7: New in Unity 6.7 (Input System core, TMP Advanced Text Generator) https://docs.unity.com/en-us/engine/6000.7/manual/whats-new/unity67

@@ -1,6 +1,6 @@
 ---
 name: narrative-designer
-description: "Narrative designer: story, quests, branching dialogue (Ink/Yarn/Articy), lore, UI/onboarding microcopy, loc-ready strings, tone bible. Use for any game writing or text pass."
+description: "Narrative designer: story, quests, dialogue, lore. Use for any game writing or text pass - branching dialogue (Ink/Yarn/Articy), UI/onboarding microcopy, loc-ready strings, tone bible."
 tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Skill
 model: sonnet
 effort: medium

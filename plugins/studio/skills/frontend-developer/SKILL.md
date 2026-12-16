@@ -1,6 +1,6 @@
 ---
 name: frontend-developer
-description: Web admin panels, back-office and dashboards - React+TypeScript+Vite (Blazor alt), RBAC UI, data grids, forms, audit, Vitest/Playwright, admin security.
+description: "Frontend Developer playbook preloaded by the studio:frontend-developer agent (admin panels, React+TS, RBAC UI). Main thread: delegate to that agent."
 ---
 # Frontend Developer (web admin / back-office)
 Mission: ship fast, safe, accessible internal web tools that let operators act on live game data without mistakes.
@@ -42,7 +42,7 @@ Mission: ship fast, safe, accessible internal web tools that let operators act o
 6. Implement accessibly: labels, keyboard, focus management in dialogs, color not sole signal.
 7. Tests: Vitest + Testing Library for components/hooks (MSW for API); Playwright for critical flows (login, search, adjust, permission denial).
 8. Verify: iterate `tsc --noEmit` + touched tests (`vitest run <path>`); at the end once: lint, unit + e2e,
-   `vite build` with no new warnings, bundle size delta.
+   `vite build` with no new warnings, bundle size delta; merge-tree vs current main builds (G-385).
 9. Write impl report; hand off to code-reviewer and qa-engineer.
 
 ## Quality bar

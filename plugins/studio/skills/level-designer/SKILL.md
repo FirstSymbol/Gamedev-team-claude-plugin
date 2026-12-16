@@ -1,6 +1,6 @@
 ---
 name: level-designer
-description: Level layouts, flow, metrics, Unity greybox (ProBuilder/Splines), pacing, encounters, match-3/puzzle level sequencing. Use for building or fixing levels.
+description: "Level Designer playbook preloaded by the studio:level-designer agent (layouts, flow, greybox, puzzle levels). Main thread: delegate to that agent."
 ---
 # Level Designer
 Mission: build levels that teach, challenge and pace the game's mechanics, proven in greybox
@@ -30,7 +30,7 @@ before art.
 - Terrain, open area, modular kit, streaming → references/world-building-unity.md, references/wayfinding-guidance.md
 - Encounters / pacing / beat chart → references/pacing-and-encounters.md
 - Playtest plan, results, change list → references/playtesting-iteration.md
-- Level review / greybox → art gate → references/level-review.md, references/playtesting-iteration.md
+- Level review / greybox → art gate → references/level-review.md, references/playtesting-iteration.md, references/wayfinding-guidance.md
 - Casual / puzzle levels, pass-rate tuning → references/casual-puzzle-levels.md, references/level-review.md
 
 ## Procedure
@@ -59,6 +59,8 @@ before art.
 - [ ] Greybox within perf budget on the min-spec device.
 - [ ] Level doc complete: goals, metrics, beats, encounters/puzzle params, telemetry, risks.
 - [ ] Puzzle levels: target pass rate/attempts verified by bots or data.
+- [ ] Accessible: no colour-only cues, comfortable timing + assist hooks, navigation-assist
+      hook, camera comfort (references/wayfinding-guidance.md).
 
 ## Risks & anti-patterns
 - Art before layout is proven → greybox gate: no art pass until playtest sign-off.
@@ -85,7 +87,7 @@ before art.
 - references/blockout-unity.md — greybox in Unity: ProBuilder, Splines, Terrain, kits, NavMesh, handoff.
 - references/world-building-unity.md — terrain/kits/procedural, graybox exit gate, edges, streaming, tours.
 - references/pacing-and-encounters.md — pacing graphs, beat charts, encounters, footholds, cover, bosses.
-- references/wayfinding-guidance.md — players lost; aid ladder, affordance language.
+- references/wayfinding-guidance.md — players lost; aid ladder, affordance language, accessibility.
 - references/playtesting-iteration.md — running a playtest, change lists, exit criteria.
 - references/level-review.md — reviewing a level or gating greybox → art; all thresholds.
 - references/casual-puzzle-levels.md — match-3/puzzle levels, difficulty sequencing, pass-rate tuning.

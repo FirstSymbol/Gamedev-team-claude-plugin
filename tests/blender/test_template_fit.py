@@ -135,7 +135,9 @@ check("bump: other proportion rows unchanged (max dev < 3 %)", max(abs(np.array(
       max(abs(np.array([p["ratio"] for p in hr3]) - 1)))
 
 # 4. outputs -----------------------------------------------------------------
-out = os.path.join("D:/claude-temp/template_fit", "test_out")
+sys.path.insert(0, HERE)
+import _testpaths as tp  # noqa: E402
+out = os.path.join(tp.scratch("template_fit"), "test_out")
 r4 = tf.run(template_arrays=(V, F), target_arrays=(Vb, Fb), n_points=20000, nonrigid=False, out=out)
 check("outputs: png json md exist", all(os.path.getsize(r4["files"][k]) > 500 for k in ("png", "json", "md")), r4["files"])
 print("total %.1f s" % (time.time() - t0))

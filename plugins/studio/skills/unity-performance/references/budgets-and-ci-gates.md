@@ -17,6 +17,7 @@ Measurement rules: build type, device, scene, how measured (link a perf test or 
 - Docs/marketing claims ("zero GC", "N ms") must point to a guarding test.
 
 ## Performance Testing package (com.unity.test-framework.performance, 3.x)
+- 6.6+: a core package shipped with the Editor (`Unity.PerformanceTesting`); don't add or pin it.
 ```csharp
 using NUnit.Framework; using Unity.PerformanceTesting; using UnityEngine.TestTools;
 

@@ -91,22 +91,34 @@ hosting-and-services.md).
 - Log per-tick bytes per entity type; alert in tests when a type exceeds its budget.
 - Report in `.team/reports/net-<feature>.md`: bytes/s per client (p50/p95), egress per match, tick ms p99.
 
-## Transport and session hardening (full form of the SKILL.md Quality bar rules)
+## Transport and session hardening (full form of the SKILL.md Quality bar rules; field lessons)
 - Connection states: map every transport state explicitly, relay states too; test each one in the
-  loopback double (in-process fake transport).
+  loopback double (in-process fake transport). (G-111)
 - Per-peer limits: cap buffers and message rates per peer; disconnect on overflow. Check every
-  claimed id (player, entity, owner) against the sending connection.
+  claimed id (player, entity, owner) against the sending connection. (G-112)
 - Cross-peer ordering and ties: use sender-stamped shared-clock time, never local arrival order;
-  test with asymmetric per-link latency; a missing shared clock fails loudly (test harness included).
+  test with asymmetric per-link latency; a missing shared clock fails loudly (test harness included). (G-113)
 - Client→host RPCs are owner-only. NGO `[Rpc]` default: any client may call it on any object; set
-  the invoke permission per the installed package version; check the payload on the host.
-- Fixed send buffers: size from the largest legal payload (a named const) + a worst-case test.
+  the invoke permission per the installed package version; check the payload on the host. (G-164)
+- Fixed send buffers: size from the largest legal payload (a named const) + a worst-case test. (G-163)
 - Unreliable entity deltas forget ids by themselves: client-side expiry or a periodic Full snapshot;
-  never a Full only on connect. Test spawn, removal and id reuse over a lossy link.
+  never a Full only on connect. Test spawn, removal and id reuse over a lossy link. (G-161)
 - Connection approvals stay Pending during every scene event (first load too); before granting,
-  re-check the approval is still pending.
-- Session clocks/offsets reset at spawn/despawn; a pause freezes net-time timers.
+  re-check the approval is still pending. (G-160)
+- Session clocks/offsets reset at spawn/despawn; host-only corrections only on the server; a pause
+  freezes net-time timers. (G-162)
 - Provider/hosting SDK calls live behind one hosting adapter (no lock-in spread across code).
+
+## Replicated state lifecycle (field lessons)
+- Per-stage replicated values stay readable into the next stage: never clear them on a transition the
+  same frame's event can fire; clear at the next stage start; readers latch per stage/mission id. (G-249)
+- State-change handlers read the event args or the authority's live value, never mutable sender or
+  last-published state; publish replicated state before any synchronous side effect that fires events. (G-250)
+- Never latch a peer's standing/verdict (late joiner, spectator, preempted) while its identity is
+  unknown or after its owning input/mode changed; wait for the key or a grace timeout; every latch
+  reversible. (G-251)
+- Clients take shared sim inputs (seed, plan, config) only from the host's message; reset per-round
+  generator state when a restart begins a new round. (G-256)
 
 ## Sources
 - Glenn Fiedler, "State Synchronization", "Snapshot Compression", "Reading and Writing Packets" https://gafferongames.com/post/state_synchronization/ , https://gafferongames.com/post/snapshot_compression/

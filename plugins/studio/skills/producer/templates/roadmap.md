@@ -1,5 +1,6 @@
-# Roadmap: <project>
+# Delivery roadmap: <project>
 Owner: producer   Updated: <YYYY-MM-DD>   Baseline: v<N>   Fixed: <time|scope|cost>   Flex: <...>
+Outcome roadmap (why/what, now-next-later): `.team/specs/vision/outcome-roadmap.md` (product-manager).
 
 ## Constraints & assumptions
 - Platforms: <...>  Team/capacity: <roles, agents, human review hours/week>  Budget: <...>

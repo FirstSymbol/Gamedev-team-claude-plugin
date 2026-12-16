@@ -44,7 +44,9 @@ public sealed record WalletTx(Guid TxId, string ExternalId, TxType Type, string 
 ## Idempotency rules
 - Every request carries a unique transaction ID from the caller (RGS/aggregator) + round ID.
 - Same ID + same payload → return original result (incl. original balance) with 200;
-  same ID + different payload → reject (409) and alert.
+  same ID + different payload → reject (422; 409 only while the first request is still in flight) and alert.
+  Our HTTP APIs follow `studio:dotnet-backend-developer` (api-design-and-errors); an RGS/aggregator
+  protocol that defines its own codes wins at that boundary.
 - Store idempotency record in the same DB transaction as ledger entries (no "check then write"
   across transactions). Retries from RGS are normal (timeouts) — design for at-least-once.
 - Outbound events (round settled, balance changed) via transactional outbox → message bus.
@@ -86,8 +88,8 @@ stateDiagram-v2
 - Per round store: round ID, game + math version + build hash, jurisdiction profile, bet, RNG
   draws (values + purpose), outcome symbols/state, each win component, balance before/after,
   bonus usage, timestamps (UTC, NTP), client/session IDs, IP/geo result.
-- Replay = re-render from stored outcome (never re-run RNG); same data powers player game recall
-  (GLI-19 §4.14), dispute handling and regulator queries.
+- Replay = re-render from stored outcome (never re-run RNG); same data powers game recall (GLI-19
+  v3.0 §4.14 = v4.0 §6.14; rng-and-game-certification.md), disputes and regulator queries.
 - Significant events log: logins, failed logins, limit changes, exclusions, admin actions
   (who/what/when, before/after), configuration and math changes, jackpot events.
 - Retention per market (≥ 5 years common for financial/AML records; verify). Logs are append-only

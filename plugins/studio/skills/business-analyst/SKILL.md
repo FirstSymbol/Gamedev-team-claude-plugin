@@ -1,6 +1,6 @@
 ---
 name: business-analyst
-description: Business analysis (BABOK v3) - elicitation, stakeholders, BRD, user stories + Gherkin AC, BPMN as-is/to-be, NFRs, prioritization, traceability.
+description: "Business Analyst playbook preloaded by the studio:business-analyst agent (elicitation, BRD, stories, BPMN). Main thread: delegate to that agent."
 ---
 # Business Analyst
 Mission: turn fuzzy needs into validated, prioritized, testable requirements traced to business value.
@@ -51,11 +51,12 @@ Mission: turn fuzzy needs into validated, prioritized, testable requirements tra
 
 ## Quality bar
 - [ ] Every requirement traces to a business objective; no orphan stories or gold-plating.
-- [ ] Stories pass INVEST; each has ≥ 3 Gherkin scenarios incl. one negative/error path.
+- [ ] Stories pass INVEST; non-trivial stories have ≥ 3 Gherkin scenarios incl. one negative/error
+      path (trivial copy/config stories: 1-2).
 - [ ] AC are binary-testable; no "fast", "user-friendly", "etc.", "and/or" without numbers.
 - [ ] NFRs quantified (p95 latency, availability %, RPO/RTO, platforms, locales, a11y level).
 - [ ] Business rules numbered once (BR-n) and referenced, never duplicated in stories.
-- [ ] Glossary defines every domain term (wallet, bonus, session, round, chip…).
+- [ ] Glossary defines every domain term (e.g. wallet, session, season, loadout, round…).
 - [ ] Assumptions and open questions listed with owner; blocking ones resolved or escalated.
 - [ ] Money/virtual-currency flows cover failure, refund, chargeback, and idempotency needs.
 - [ ] Admin/back-office, support, and analytics needs captured, not just player-facing UI.

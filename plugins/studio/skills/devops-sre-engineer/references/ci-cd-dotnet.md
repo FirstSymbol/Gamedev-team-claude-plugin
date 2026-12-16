@@ -13,6 +13,11 @@
 | Deploy stage | Helm/Bicep/Terraform apply with the digest | smoke tests + synthetic check pass |
 | Deploy prod | same artifact (by digest), environment approval | SLO burn normal for 30 min post-deploy |
 Rule: build once, promote the same digest through environments; config differs, binary never does.
+- Merge gate: before review or landing, `git merge-tree --write-tree <main-tip> HEAD` against the CURRENT
+  main tip, build the merged tree and rerun the structural checks; never land a merge that needs a later
+  commit to build (stale-base merges, 3 hits; G-385). CI equivalent: require branches up to date / merge queue.
+- Lock file per build variant (e.g. per RID or config): refresh each on every central version bump,
+  verify all with `--locked-mode`. (G-204)
 
 ## Reproducibility
 - `global.json` pins SDK (`"rollForward": "latestFeature"` or `latestPatch`); `actions/setup-dotnet`
@@ -138,4 +143,5 @@ deploy_prod:
 - Microsoft Learn: Auditing package dependencies (NuGet audit) https://learn.microsoft.com/nuget/concepts/auditing-packages
 - Microsoft Learn: Testing with dotnet test (VSTest vs MTP mode) https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-with-dotnet-test
 - GitLab Docs: Deployment approvals https://docs.gitlab.com/ci/environments/deployment_approvals/
+- git merge-tree (--write-tree) https://git-scm.com/docs/git-merge-tree
 - CISA alert on tj-actions/changed-files (CVE-2025-30066) https://www.cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-tj-actionschanged-files-cve-2025-30066-and-reviewdogaction

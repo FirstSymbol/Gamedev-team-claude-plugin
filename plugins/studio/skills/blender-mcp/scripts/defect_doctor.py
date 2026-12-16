@@ -150,8 +150,7 @@ def norm_template(t):
         p95 = _num(r.get("p95_mm"), abs(mean))
         mx = _num(r.get("max_mm"), p95)
         m = dict(mean_mm=mean, abs_mean_mm=abs(mean), p95_mm=p95, max_mm=mx)
-        ctx = dict(region=name, mean_mm=mean, p95_mm=p95, max_mm=mx, dir_en="too big / outside" if mean > 0 else "too small / inside",
-                   dir_ru="больше шаблона (снаружи)" if mean > 0 else "меньше шаблона (внутри)")
+        ctx = dict(region=name, mean_mm=mean, p95_mm=p95, max_mm=mx, dir_en="too big / outside" if mean > 0 else "too small / inside")
         out.append(dict(source="template", pin="tpl:" + name, region=name, metrics=m, where="region %s" % name, ctx=ctx, key="tpl:" + name))
     return out
 
@@ -309,7 +308,7 @@ def diagnose(scan=None, diff=None, pose=None, qa=None, template=None, taste_path
             ctx = _ctx(fd)
             notes = taste_notes(entries, r.get("tag", ""))
             items.append(dict(pin=fd["pin"], rule=r["id"], source=fd["source"], severity=round(sev, 3), region=fd.get("region"),
-                              name=r["name"], what=dict(en=_fill(r["what"]["en"], ctx), ru=_fill(r["what"]["ru"], ctx)),
+                              name=r["name"], what=dict(en=_fill(r["what"]["en"], ctx)),
                               where=fd.get("where", ""), fix=r["fix"]["en"], script=r["fix"].get("script", ""), tag=r.get("tag"),
                               owner_rejected=[dict(id=e["id"], verdict=e["verdict"], asset=e.get("asset", "")) for e in notes[:2]],
                               metrics={k: round(v, 3) for k, v in fd["metrics"].items() if isinstance(v, NUM)}))
@@ -339,15 +338,14 @@ def render_md(rep, title="Defect report"):
         L += ["Owner-tuned thresholds in use: `%s`" % json.dumps(m["taste_thresholds"], ensure_ascii=False), ""]
     L += ["| # | pin | severity | defect | region | source |", "|---|---|---|---|---|---|"]
     for it in rep["items"]:
-        L.append("| %d | %s | %.2f %s | %s | %s | %s |" % (it["rank"], it["pin"], it["severity"], _bar(it["severity"]), it["name"]["ru"], it["region"], it["source"]))
+        L.append("| %d | %s | %.2f %s | %s | %s | %s |" % (it["rank"], it["pin"], it["severity"], _bar(it["severity"]), it["name"]["en"], it["region"], it["source"]))
     L.append("")
-    for it in rep["items"]:
-        L += ["## %d. %s  (pin %s, severity %.2f)" % (it["rank"], it["name"]["ru"], it["pin"], it["severity"]),
-              "*%s*" % it["name"]["en"], "",
-              "- Что: %s" % it["what"]["ru"], "- What: %s" % it["what"]["en"], "- Где / where: %s" % (it["where"] or it["region"])]
+    for it in rep["items"]:   # English only; the agent translates for the human
+        L += ["## %d. %s  (pin %s, severity %.2f)" % (it["rank"], it["name"]["en"], it["pin"], it["severity"]), "",
+              "- What: %s" % it["what"]["en"], "- Where: %s" % (it["where"] or it["region"])]
         for o in it["owner_rejected"]:
-            L.append("- Owner rejected this kind before (%s, %s): «%s»" % (o["id"], o["asset"], o["verdict"]))
-        L += ["- Как исправить / fix: %s" % it["fix"], "- Tools: `%s`" % it["script"], ""]
+            L.append("- Owner rejected this kind before (%s, %s): \"%s\"" % (o["id"], o["asset"], o["verdict"]))
+        L += ["- Fix: %s" % it["fix"], "- Tools: `%s`" % it["script"], ""]
     if m["suspect"]:
         L += ["## Suspect scan artifacts (not ranked)",
               "Depth/height beyond `implausible_depth_mm` - usually a T-pose / big-scale artefact of shape_scan (limbs, hands, feet), not a real defect. Re-scan with a smaller `--scales` or `--region` before trusting:", ""]

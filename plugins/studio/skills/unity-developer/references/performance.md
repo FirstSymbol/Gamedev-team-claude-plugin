@@ -22,23 +22,12 @@ GC modes, Burst/Collections depth, IL2CPP and thermals → `studio:unity-perform
   lowest device of each tier; higher tiers get quality toggles.
 
 ## Profiling workflow
-1. Reproduce on a **Development Build** on target device (Autoconnect Profiler / attach by IP);
-   Editor profiling only for relative comparisons (Editor overhead skews numbers).
-2. CPU Usage module → Timeline: find the bound thread.
-   - Main thread busy whole frame → CPU main-thread bound (scripts, physics, animation, UI).
-   - Main in `Gfx.WaitForPresentOnGfxThread` + render thread busy in `Camera.Render` → render-thread bound (draw calls/setup).
-   - Main in `WaitForJobGroupID` → job/worker bound or sync points.
-   - Main in `Gfx.WaitForPresentOnGfxThread` and render thread in `Gfx.PresentFrame`/`WaitForLastPresent` → GPU-bound.
-   - `WaitForTargetFPS` idle → within budget.
-3. Hierarchy view sorted by Self ms and GC Alloc; add `ProfilerMarker`s to narrow down;
-   Deep Profiling only in a second pass (it distorts relative costs).
-4. **Profile Analyzer** (package): capture 300+ frames before/after a change, compare
-   median/max per marker - report deltas, not single frames.
-5. **Memory Profiler** (package 1.1+): snapshot at menu → level → back to menu; diff for leaked
-   assets, duplicate textures, managed growth. Check "Untracked"/native vs managed split.
-6. **Frame Debugger** / platform GPU tools for GPU-bound cases (hand to technical-artist).
-7. **Project Auditor** (Unity 6 built-in module) for static code/settings issues (allocating APIs, settings).
-8. Record result in `.team/reports/perf-<area>.md`: device, build, scene, before/after ms, memory.
+- Method lives in `studio:unity-performance`: tools (profiling-tools), bound classification and
+  hitches (bound-and-hitch-attribution), A/B and noise (measurement-methodology). Read before profiling.
+- Developer specifics: reproduce on a development build on the target device; add `ProfilerMarker`s
+  around your own systems; Project Auditor for static issues (package up to 6.3, built in from 6.4
+  with the Project Auditor Rules package installed).
+- Record the result in `.team/reports/perf-<area>.md`: device, build, scene, before/after ms, memory.
 
 ```csharp
 static readonly ProfilerMarker s_Tick = new("Enemies.Tick");
@@ -67,7 +56,7 @@ void OnDisable() { _gc.Dispose(); _main.Dispose(); }
 | `new List<T>()` per call | `ListPool<T>.Get()`/`Release` (UnityEngine.Pool), reuse fields |
 | `Instantiate`/`Destroy` churn | `ObjectPool<T>` |
 | coroutine `new WaitForSeconds()` each loop | cache the yield instruction, or `Awaitable` |
-| `Debug.Log` in release | wrap in `[Conditional("DEVELOPMENT_BUILD")]` logger; strip |
+| `Debug.Log` in release | `[Conditional]` logger: `UNITY_INCLUDE_INSTRUMENTATION` on 6.6+, `DEVELOPMENT_BUILD` on ≤ 6.5 (stack-unity version-gates) |
 | `Mesh.vertices`/`material` property getters | `GetVertices(list)`, `sharedMaterial`, `MaterialPropertyBlock` (non-SRP) |
 - `tag == "x"` allocates → `CompareTag("x")`. `Camera.main` is cached since 2020.2 (cheap now).
 - No per-call array rent in hot paths; create buffers lazily and size them to the visible window
@@ -95,6 +84,7 @@ _handle = new MoveJob { Positions = _pos, Velocities = _vel, Dt = Time.deltaTime
   detection: Jobs → Leak Detection → Full Stack Traces in Editor.
 - Batch size 32-128 for cheap per-item work; `.Complete()` immediately after `Schedule` = no parallelism.
 - Burst Inspector to check vectorization; Safety Checks on in Editor, off in release automatically.
+  6.6+: Burst is a built-in module (`Unity.Burst`), not a `manifest.json` package.
 - Worth it for: 1000+ items math (boids, projectiles, grids, pathfinding cost fields, mesh gen).
   Not for: a dozen objects (scheduling overhead dominates).
 
@@ -124,6 +114,7 @@ _handle = new MoveJob { Positions = _pos, Velocities = _vel, Dt = Time.deltaTime
 - Unity blog: Use all of Unity 6's profiling tools https://unity.com/blog/use-unity-6-profiling-tools-smart-efficient
 - Unity e-book: Optimize your mobile game performance (Unity 6 ed.) tips https://unity.com/blog/games/optimize-your-mobile-game-performance-tips-on-profiling-memory-and-code-architecture-from
 - Unity how-to: Mobile optimization part 2 (animation, batching, cameras) https://unity.com/how-to/mobile-game-optimization-tips-part-2
-- Unity Manual: Project Auditor https://docs.unity3d.com/Manual/com.unity.project-auditor.html
+- Unity Manual 6.4: Project Auditor Rules package https://docs.unity3d.com/Manual/com.unity.project-auditor-rules.html
+- Unity Manual: Upgrade to Unity 6.6 (DEVELOPMENT_BUILD → Managed Code Variant, Burst built in) https://docs.unity.com/en-us/engine/6000.7/manual/upgrade-guides/upgrade-guide-unity66
 - Scripting API: ProfilerRecorder https://docs.unity3d.com/ScriptReference/Unity.Profiling.ProfilerRecorder.html
 - Burst manual https://docs.unity3d.com/Packages/com.unity.burst@latest

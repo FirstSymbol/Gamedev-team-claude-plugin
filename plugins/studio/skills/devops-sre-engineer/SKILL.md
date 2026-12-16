@@ -1,6 +1,6 @@
 ---
 name: devops-sre-engineer
-description: CI/CD for Unity and .NET, Docker/Kubernetes, infra-as-code, observability, SLOs, incident response, release safety (canary, migrations, rollback, DR).
+description: "DevOps/SRE playbook preloaded by the studio:devops-sre-engineer agent (CI/CD, containers, IaC, SLOs, incidents). Main thread: delegate to that agent."
 ---
 # DevOps / SRE Engineer
 Mission: every build reproducible, every deploy reversible, every outage short and learned from.
@@ -61,10 +61,9 @@ Mission: every build reproducible, every deploy reversible, every outage short a
 - [ ] Rollback is one documented command/click, exercised at least once on stage.
 - [ ] SLOs have an SLI formula; burn-rate alerts each link a runbook.
 - [ ] Backups restored in the last drill; RPO/RTO measured, not assumed.
-- [ ] Unity players ship only their platform/CPU (plugin importer per library); size measured from
-  shipped files only vs a fixed baseline project.
-- [ ] Shared-machine locks: FIFO ticket + atomic claim; held until the whole job tree ends (Job
-  Object; Ctrl-C stops and waits first); caches validate each hit and write via temp+rename.
+- [ ] Unity build size and shared self-hosted runners/locks meet ci-cd-unity.md (pipeline checklist,
+  shared-machine locks) when the task touches them.
+- [ ] Before review/landing: `git merge-tree` vs the CURRENT main tip, the merged result builds (G-385).
 - [ ] Infra report with run evidence; risks in `.team/risks.md`.
 
 ## Risks & anti-patterns
