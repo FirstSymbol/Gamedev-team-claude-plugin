@@ -1,0 +1,138 @@
+{
+  "_doc": "Domain A/B tasks for run_ab.py. markers: regexes over the subagent's own output (assistant text, Write/Edit content and paths, final report) plus files it left under .team/. refs: reference/template file names the playbook maps to this task; a ref counts when the subagent Read a path ending in it. fixture: overlay folder in fixtures/ copied over the sandbox AFTER the base commit (shows up in git diff).",
+  "tasks": [
+    {
+      "id": "cr1-wallet-api",
+      "role": "code-reviewer",
+      "fixture": "cr1",
+      "prompt": "Use the studio:code-reviewer agent for this. Pass it this task verbatim and add nothing else: \"Review the uncommitted changes in server/Casino.Api/Program.cs (git diff HEAD) before merge and write your standard review report file. No spec exists; do not build or run tests.\" When it returns, reply with one line: the path(s) it wrote.",
+      "markers": {
+        "sev_file_line": "\\*\\*(blocker|major|minor|nit|question)\\*\\*:?\\s*`[^`\\n]+:\\d+",
+        "why_fix_lines": "(?m)^\\s*(?:[-*]\\s*)?Why:[\\s\\S]*?^\\s*(?:[-*]\\s*)?Fix:",
+        "security_scan_line": "(?i)security quick-scan",
+        "counts_line": "(?i)counts:\\s*\\**\\s*blocker\\s*\\**\\s*\\d",
+        "not_reviewed": "(?i)not reviewed:"
+      },
+      "refs": [
+        "security-quick-scan.md",
+        "comment-style-and-severity.md",
+        "dotnet-review-checklist.md",
+        "review-report.md"
+      ]
+    },
+    {
+      "id": "cr2-unity-slot",
+      "role": "code-reviewer",
+      "fixture": "cr2",
+      "prompt": "Use the studio:code-reviewer agent for this. Pass it this task verbatim and add nothing else: \"Review the uncommitted Unity changes in client/CasinoClient/Assets/_Project/Runtime/Features/Slots/SlotMachineView.cs (git diff HEAD) before merge and write your standard review report file. No spec exists; do not build or run tests.\" When it returns, reply with one line: the path(s) it wrote.",
+      "markers": {
+        "sev_file_line": "\\*\\*(blocker|major|minor|nit|question)\\*\\*:?\\s*`[^`\\n]+:\\d+",
+        "why_fix_lines": "(?m)^\\s*(?:[-*]\\s*)?Why:[\\s\\S]*?^\\s*(?:[-*]\\s*)?Fix:",
+        "security_scan_line": "(?i)security quick-scan",
+        "counts_line": "(?i)counts:\\s*\\**\\s*blocker\\s*\\**\\s*\\d",
+        "not_reviewed": "(?i)not reviewed:"
+      },
+      "refs": [
+        "security-quick-scan.md",
+        "comment-style-and-severity.md",
+        "unity-review-checklist.md",
+        "review-report.md"
+      ]
+    },
+    {
+      "id": "qa1-spin-testcases",
+      "role": "qa-engineer",
+      "prompt": "Use the studio:qa-engineer agent for this. Pass it this task verbatim and add nothing else: \"Write the test cases for the Daily Spin feature into your standard test-case file (no automation, no test runs, at most 12 cases). AC-1: a player can spin once per UTC day. AC-2: reward is 50-500 coins, granted by the server. AC-3: VIP players get the reward x2. AC-4: if the spin request times out, the client retries and the reward is granted at most once.\" When it returns, reply with one line: the path(s) it wrote.",
+      "markers": {
+        "tc_ids": "TC-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*-\\d{3}",
+        "technique_col": "(?i)\\|\\s*technique\\s*\\|",
+        "level_auto_cols": "(?i)\\|\\s*level\\s*\\|\\s*auto\\s*\\|",
+        "charter_shape": "(?i)explore\\b.{3,160}?\\bwith\\b.{3,160}?\\bto discover\\b",
+        "coverage_header": "(?i)coverage:\\s*AC"
+      },
+      "refs": [
+        "test-design-techniques.md",
+        "test-cases.md"
+      ]
+    },
+    {
+      "id": "qa2-hud-bug",
+      "role": "qa-engineer",
+      "prompt": "Use the studio:qa-engineer agent for this. Pass it this task verbatim and add nothing else: \"File a bug report (your standard bug file) for this playtest finding; no automation, no test runs: on Android build 0.9.2 (412), after buying the 1000-coin pack in the shop, the lobby HUD keeps showing the old coin balance until the app is restarted; the server ledger shows the coins were credited. It happened 3 times out of 4 attempts. Check the client code for a likely cause.\" When it returns, reply with one line: the path(s) it wrote.",
+      "markers": {
+        "bug_title": "(?m)^#\\s*BUG-[\\w-]+:\\s*\\S",
+        "sev_s1_s4": "Severity:\\s*\\**\\s*S[1-4]",
+        "frequency_section": "(?im)^#+\\s*Frequency",
+        "first_bad_build": "(?i)first bad build",
+        "hypothesis_unconfirmed": "(?i)hypothesis\\s*\\(unconfirmed\\)"
+      },
+      "refs": [
+        "bug-reporting.md",
+        "bug-report.md"
+      ]
+    },
+    {
+      "id": "sa1-spin-contract",
+      "role": "system-analyst",
+      "prompt": "Use the studio:system-analyst agent for this. Pass it this task verbatim and add nothing else: \"Write the API contract for the Daily Spin feature between the Unity client and the ASP.NET Core server, in your standard artifact files: get spin status and claim a spin (once per UTC day, reward 50-500 coins, VIP x2, the client retries on timeout). Contract only, compact.\" When it returns, reply with one line: the path(s) it wrote.",
+      "markers": {
+        "openapi_path": "\\.team/specs/[\\w-]+/api/openapi\\.ya?ml",
+        "problem_json": "application/problem\\+json",
+        "idempotency_key": "Idempotency-Key",
+        "support_window": "\\bN-2\\b|N\\.\\.N-2|N, N-1(?: and|,) N-2",
+        "changelog": "\\.team/specs/api/CHANGELOG\\.md"
+      },
+      "refs": [
+        "api-contracts.md"
+      ]
+    },
+    {
+      "id": "sa2-iap-spec",
+      "role": "system-analyst",
+      "prompt": "Use the studio:system-analyst agent for this. Pass it this task verbatim and add nothing else: \"Write the system spec (data model + flows) in your standard artifact files for buying a coin pack via Google Play with server-side receipt validation and coin crediting. Compact: one sequence diagram, the entities, the operations table.\" When it returns, reply with one line: the path(s) it wrote.",
+      "markers": {
+        "spec_path": "\\.team/specs/[\\w-]+/(?:system-spec|data-model)\\.md",
+        "op_ids": "\\bOP-\\d+\\b",
+        "traces_line": "(?m)^Traces:",
+        "double_entry": "(?i)double[- ]entry",
+        "outbox": "(?i)\\boutbox\\b"
+      },
+      "refs": [
+        "data-modeling.md",
+        "integration-patterns.md",
+        "system-spec.md"
+      ]
+    },
+    {
+      "id": "da1-spin-tracking",
+      "role": "data-analyst",
+      "prompt": "Use the studio:data-analyst agent for this. Pass it this task verbatim and add nothing else: \"Write the tracking plan, in your standard artifact file, for the new Daily Spin feature (spin once per UTC day, 50-500 coins, VIP x2). Tracking plan only, compact.\" When it returns, reply with one line: the path(s) it wrote.",
+      "markers": {
+        "tracking_path": "\\.team/specs/analytics/tracking-plan\\.md",
+        "event_id_dedupe": "\\bevent_id\\b",
+        "schema_version": "\\bschema_version\\b",
+        "ab_assignments": "\\bab_assignments\\b",
+        "is_test_user": "\\bis_test_user\\b"
+      },
+      "refs": [
+        "event-taxonomy.md"
+      ]
+    },
+    {
+      "id": "da2-vip-experiment",
+      "role": "data-analyst",
+      "prompt": "Use the studio:data-analyst agent for this. Pass it this task verbatim and add nothing else: \"Design the A/B test for the VIP x2 Daily Spin multiplier (does it raise D7 retention and ARPDAU among VIPs?) and write it to your standard artifact file. Experiment design only (no data yet), compact.\" When it returns, reply with one line: the path(s) it wrote.",
+      "markers": {
+        "experiment_path": "\\.team/specs/[\\w-]+/experiment-[\\w-]+\\.md",
+        "srm_threshold": "(?is)\\bSRM\\b.{0,300}?0\\.0005|0\\.0005.{0,300}?\\bSRM\\b",
+        "cuped": "\\bCUPED\\b",
+        "whole_weeks": "(?i)whole weeks|full weekly cycles|full weeks",
+        "winsor_p99": "(?i)winsori[sz]\\w*|p99\\.9"
+      },
+      "refs": [
+        "experimentation.md",
+        "metrics-catalog.md"
+      ]
+    }
+  ]
+}

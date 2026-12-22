@@ -7,8 +7,9 @@ Run (costs model calls; each run may start a studio subagent):
   claude plugin eval plugins/studio --tag negative            # with the no-plugin baseline arm
 Graders (code.claude.com/docs/en/plugin-evals, "Grader types"):
   positive: tool_used Agent whose input matches "subagent_type": "studio:<expected role>", and
-            tool_used Skill on a role playbook min 0 max 0 (arm: both) = the main thread must
-            delegate, not load the playbook itself;
+            tool_used Skill on a role name min 0 max 0 (arm: both) = role names are not skills
+            (playbooks live in agent bodies since the agent-body layout); kept one release as a
+            regression guard, then drop;
   negative: tool_used Agent "studio:*" min 0 max 0 (arm: both) + the same Skill check.
 Prompts are written with \\u escapes (YAML double-quoted), so no Cyrillic lands inside the plugin.
 """

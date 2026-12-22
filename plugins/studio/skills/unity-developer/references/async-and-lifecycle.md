@@ -143,7 +143,7 @@ static void ResetStatics() { s_Score = 0; s_OnWin = null; }
 | Await hangs/throws randomly | awaited the same Awaitable twice | await once; wrap in Task for multiple consumers |
 | Same-frame rebuild finds the old children | `Object.Destroy` is deferred to end of frame | `SetActive(false)` + detach before `Destroy`; test the no-yield teardown→build path |
 
-## Field rules (full form of SKILL.md Risks)
+## Field rules (full form of playbook Risks)
 - Threads with no WebGL path: use a thread only above a size threshold and behind a switch; every
   threaded path keeps a main-thread fallback, time-sliced (~2 ms/frame).
 - Late worker jobs/callbacks acting on a reset batch: tag each batch with a generation counter;

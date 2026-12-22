@@ -6,18 +6,20 @@ description: Use when working in any Unity project - Unity 6.x versions and gate
 Mission: one source of engine truth for every role touching a Unity project; roles link here
 instead of restating engine facts.
 
-## Version baseline (as of 2026-12; verify: unity.com/releases/unity-6-releases)
+## Version baseline (checked 2026-12-16; verify: unity.com/releases/unity-6-releases)
 | Line | Type | Support | Use |
 |---|---|---|---|
 | 6.0 (6000.0) | LTS | ended Oct 2026 | upgrade (ADR); no new projects |
 | 6.3 (6000.3) | LTS | to Dec 2027 (+1y Enterprise) | projects already shipping on it; upgrade only by ADR |
 | 6.4-6.6 | Update | until the next release | superseded by 6.7 LTS |
 | 6.7 (6000.7) | LTS, GA 2026-12-09 | 2 years of fixes | default for new projects; last Unity 6 line; bridge to Unity 7 |
-| 7.0 | preview Dec 2026, release early 2027 | - | CoreCLR, no domain reload; evaluate only (verify: unity.com/releases/unity-7) |
+| 7.0 | beta 7000.0.0b1 (2026-12-14), GA early 2027 | - | CoreCLR, no domain reload; evaluate only (verify: unity.com/releases/unity-7) |
 - Always respect `ProjectSettings/ProjectVersion.txt`; never bump the editor version without an ADR
   (tech-lead-architect). Docs per line: `docs.unity.com/en-us/engine/6000.x/...`.
 - Scripting: Mono/IL2CPP, C# 9, .NET Standard 2.1 or .NET Framework API level (CoreCLR player is
   experimental on 6.7 desktop only).
+- Code from memory or on an unfamiliar line → references/versions.md first (version record, current vs
+  old API pairs, compile proof).
 ### Version gates (details and code: references/version-gates.md)
 - 6.4: Render Graph only (6.3 hides Compatibility Mode behind `URP_COMPATIBILITY_MODE`); Project
   Auditor built in (needs the Rules package).
@@ -58,6 +60,7 @@ instead of restating engine facts.
 - **Discovery**: run team-protocol `scan_unity_project.py` before reading project files.
 
 ## References (read on demand)
+- references/versions.md — writing/reviewing C# from memory, new editor line, a remembered API fails.
 - references/version-gates.md — project not on 6.3, upgrades, deprecations, Entities/CoreCLR.
 - references/addressables-and-assets.md — loading/unloading, Addressables, bundles, leaks, remote content.
 - references/input-and-ui.md — Input System, rebinding, UI Toolkit vs uGUI, text, safe areas, localization.
@@ -72,6 +75,7 @@ instead of restating engine facts.
 ## Sources
 - Unity blog: Unity 6.7 LTS is now available https://unity.com/blog/unity-6.7-lts-is-now-available
 - Unity releases: Unity 6 releases (LTS support windows) https://unity.com/releases/unity-6-releases
-- Unity: Unity 7 (preview, early 2027) https://unity.com/releases/unity-7
+- Unity: Unity 7 (GA early 2027) https://unity.com/releases/unity-7
+- Unity editor release API (6000.7.0f1, 6000.3.30f1, 7000.0.0b1) https://services.api.unity.com/unity/editor/release/v1/releases
 - Unity forum: CoreCLR, Scripting and .NET update, October 2026 https://discussions.unity.com/t/coreclr-scripting-and-net-update-october-2026/1738338
 - Unity Manual 6.7: New in Unity 6.7 https://docs.unity.com/en-us/engine/6000.7/manual/whats-new/unity67

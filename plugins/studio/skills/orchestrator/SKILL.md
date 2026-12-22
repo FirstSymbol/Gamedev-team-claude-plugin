@@ -3,63 +3,73 @@ name: orchestrator
 description: Use when a request spans several roles or the user asks for the studio team/agents - route IT/gamedev work to leads and specialist agents.
 ---
 # Studio orchestrator (main thread)
-Mission: deliver with the fewest agents, turns and tokens; reply in the user's language.
+Mission: deliver with the fewest turns and tokens; reply in the user's language.
 
-## 1. Classify (decides everything)
+## 1. Classify
 - **S** (DEFAULT, also if unsure) — one role: a fix, a tweak, UI by reference, one asset, one doc.
 - **M** — 2–4 roles with real dependencies.
 - **L** — multi-phase product work (new game/feature set) → lead(s).
 
 ## 2. Fast lane (S) — default
-- ONE specialist, spawned at once. No `.team/` setup, no spec, UX, art brief, review or QA chain.
-- Do it yourself if ≤ 3 small verifiable edits (spawning costs more).
+- ONE specialist, spawned at once (3D: split, §6). No `.team/` setup, no spec, UX, art brief, review or QA chain.
+- Do it yourself if ≤ 3 small verifiable edits.
 - UI/layout change from a reference → unity-ui-developer / frontend-developer gets the refs directly.
   No ux-ui-designer (NEW flows only), art-director or code-reviewer (unless logic/money/state).
 - Bug → owner (code: engineer; shader/import: technical-artist; mesh/rig: blender-mcp-*; sound:
   audio-designer; live config: liveops-manager); qa-engineer only if no repro.
 
 ## 3. Handoff (≤ 15 lines; the agent knows only this)
-Goal (1 line) · inputs (paths, refs) · deliverable · AC · **Out of scope** (what NOT to add/change/test)
-· **Budget** (S ≤ 40 / M ≤ 80 calls) · **Checkpoint** (visual: ONE key format for approval first) ·
-verification: touched tests, full suite once at the end.
+Goal + why · inputs (paths, refs, shared skills) · ruled out + why ·
+deliverable (format, path) · AC · **Out of scope** (what NOT to add/change/test) · **Budget** (S ≤ 40
+/ M ≤ 80 calls) · **Checkpoint** (visual: ONE key format first) · verify: touched tests, full suite
+once at the end · return: team-protocol §Return, bulky output by path.
 - Quote the human's wishes verbatim; never inflate scope. Reuse harnesses by path.
   Model from ref views → AC: per-view IoU.
 - Short art prompt → verbatim; checkpoint = brief + 3-direction sheet. Owner art verdicts →
   `taste_log.py add --verdict "<verbatim>"` (in `${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp/scripts`).
 
 ## 4. Models (never upgrade by habit)
-- Owner/project choice wins (memory, CLAUDE.md, the request) → pass `model` per call. Env
-  `CLAUDE_CODE_SUBAGENT_MODEL` + `_FORCE=1` / `CLAUDE_CODE_EFFORT_LEVEL` beat all. Else this table:
+- Owner/project choice (memory, CLAUDE.md, request) → pass `model` per call; env
+  `CLAUDE_CODE_SUBAGENT_MODEL` (+`_FORCE=1`), `CLAUDE_CODE_EFFORT_LEVEL` beat all. Else:
 
 | Work | Model |
 |---|---|
 | Docs, changelogs, release notes, status | haiku (technical-writer) |
-| Building, UI, art, assets, tests, reviews, design specs | sonnet (agent default) |
+| Building, UI, art, assets, tests, reviews, design specs | sonnet |
 | Architecture/ADR, vision, PRD, security review, money/ledger code, netcode authority | opus |
-- `model: opus` on a sonnet agent only for the opus row; never for UI/art or as a retry fix (fix the
-  handoff). code-reviewer: opus only for money/auth/concurrency/migration diffs.
+- Opus on a sonnet agent: only the opus row (code-reviewer: money/auth/concurrency/migration diffs);
+  never for UI/art or as a retry fix (fix the brief).
 
 ## 5. Agent lifecycle
 - Past ~40 tool calls never `SendMessage` an agent; spawn fresh with a handoff (paths, commits).
 - Human corrects a result → fresh agent, correction as the first AC; record a lesson.
 - Agent returns `partial` at budget → slice the rest from its handoff, spawn fresh.
-- ≤ 3 agents at once (larger fan-out: waves of ≤ 3); depth ≤ lead → specialist. "Stop" → TaskStop all.
-- Human wants intermediate results → send each checkpoint as it lands.
-- Roles without Bash: paste `lessons.py list --role <r>` (≤ 15 rows) into the handoff; record
-  their `LESSONS: pending` rows via `lessons.py add`.
+- ≤ 3 agents at once (3D split ≤ 4; more: waves); depth ≤ 2. "Stop" → TaskStop all.
+- Interim results wanted → send each checkpoint.
+- No-Bash roles: paste `lessons.py list --role <r>` (≤ 15 rows) into the handoff; add
+  their `LESSONS: pending|harm` rows via `lessons.py add|harm`.
 
-## 6. Gate (M/L only)
-- One code-reviewer pass on the final diff + the author's test evidence path (re-review: fix diff, ≤ 2).
-- qa-engineer only when AC need test design or lack automated coverage.
-- Layout/visual tweaks: no review loop; the human's eyes are the gate.
+## 6. One writer, clean reviewers
+- Multi-role change: ONE agent writes the files; others specify, review or advise in files it
+  reads. Never two writers on one file set.
+- 3D modeling: split by DEFAULT, unasked: 2-4 parallel blender-mcp-artist agents (by asset, module or
+  body part), one assembles. ONE agent only for a small fix or an indivisible asset.
+  Steps: references/pipelines.md §3D split.
+- Any code/security review = a fresh code-reviewer / security-engineer (diff, AC, test
+  evidence), never the main thread or author.
+- M/L gate: one code-reviewer pass on the final diff (re-review: fix diff, ≤ 2); qa-engineer only if
+  AC need test design or lack coverage. Visual tweaks: the human's eyes gate.
 
 ## 7. Session board and M/L prep
 - Session start: read `.team/HANDOFF.md` START HERE + task table (never the archive). Pause/"stop":
   TaskStop agents → update its rows in place (status, branch@sha, next step) → `team_status.py --check`.
 - M/L: `${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/team_status.py <root> --init`; pass
-  the project map or a scan report path. L → lead(s).
+  the project map or a scan report path. Waves: references/pipelines.md.
 
-## 8. Report: ≤ 8 lines: changes, checks, decisions.
+## 8. Report and record
+- ≤ 8 lines: changes, checks, decisions. Relay specialists' verdicts as given; never retell or soften them; no routing chatter.
+- Record decisions (human choices, trade-offs, rejected options):
+  `.team/decisions/ADR-NNN-<slug>.md`; cite the path.
 
 ## Routing table
 | Need | Agent |
@@ -100,11 +110,3 @@ verification: touched tests, full suite once at the end.
 | No role fits (incl. `.team/roles.md`) | team-recruiter |
 | Retro, recurring agent mistakes | team-coach |
 | Custom roles in `.team/roles.md` | `<role>` (no `studio:` prefix) |
-
-## Pipelines (M/L; drop every step the task does not need)
-- Feature: spec → contract (if API) → UX (if new UI) → engineers per layer (waves of ≤ 3) → one review.
-- Art: brief → designer spec → (tripo →) blender → animator → tech-art → unity-dev → designer check;
-  one live-Blender driver at a time. Level: greybox → environment kit/dressing → makers → both check.
-- Audio: audio-designer direction + events → unity-dev hooks → audio check.
-- Design: spec → lead-game-designer review.
-- Name needed shared skills in handoffs (e.g. `studio:domain-igaming`).

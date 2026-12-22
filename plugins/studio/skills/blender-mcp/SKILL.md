@@ -12,7 +12,7 @@ with numbers and `look` before anyone reports it. Preloaded by `blender-mcp-arti
 |---|---|---|
 | MCP server | `mcp-for-blender` 2.6.x (repo ahujasid/mcp-for-blender, GPLv3 since 2.4.0) | `claude mcp add blender uvx mcp-for-blender`; tools `mcp__blender__*` |
 | Add-on | "Interface: MCP for Blender" (`uvx mcp-for-blender install-addon`) | TCP localhost:9876, no auth |
-| Blender | the project's pinned line (5.2 LTS or 5.3) | `blender_version` in `get_addon_status` |
+| Blender | the project's pinned line (5.2 LTS or 5.3) | `blender_version` in `get_addon_status`; bpy from memory → references/versions.md |
 | Pack scripts | `${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp/scripts/` (vendored EL4CTEO MIT + ours) | catalogue: references/scripts.md |
 - Tools (13): `execute_blender_code`, `look`, `get_scene_info`, `get_addon_status`, `search_assets`,
   `import_asset`, `record_trajectory_feedback`, `disable_telemetry`, and the PAID ones (rule 11).
@@ -26,7 +26,8 @@ with numbers and `look` before anyone reports it. Preloaded by `blender-mcp-arti
 - Source of truth = deterministic generator scripts in git (project folder, e.g. `<blender-tools>/`)
   plus hand-authored layers saved as data (export-verify.md §Hand-authored data); the live scene is a
   preview. FBX comes from headless runs, never from the live scene.
-- Headless = `run_in_blender.py` (low priority, `--timeout`); one Blender process at a time.
+- Headless = `run_in_blender.py` (low priority, `--timeout`); one process per agent, ≤ 3 light on the
+  machine; heavy (Cycles, bake, SDF, big decimate) one at a time.
 
 ## Rules that always apply
 1. Load `mcp__blender__*` schemas with ToolSearch in ONE batched query. Not found → not wired:
@@ -81,5 +82,6 @@ with numbers and `look` before anyone reports it. Preloaded by `blender-mcp-arti
 - references/modifier-cookbook.md — modelling a form by script: form → stack → tested snippet.
 - references/editmode-cookbook.md — box/poly modelling with `polymodel.py` chains.
 - references/face-sculpt-recipes.md — face relief with `face_features.py`.
+- references/versions.md — bpy from memory, a new Blender line: version record, old vs current bpy, run proof.
 - references/api-changes-5x.md — AttributeError/KeyError/enum error, porting a 4.x snippet.
 - references/expert-loop.md — multi-stage plans, review sheets, fix rounds, delivery gate.

@@ -171,7 +171,7 @@ Run on a fixed reference device; compare medians/p95 with previous baseline (±1
 Full A/B procedure, allocation tests, `-perfTestResults`, baselines and the CI gate ladder:
 `studio:unity-performance` (measurement-methodology, budgets-and-ci-gates).
 
-Perf verdict rules (full form of the SKILL.md Quality bar/Risks):
+Perf verdict rules (full form of the playbook Quality bar/Risks):
 - Build fresh IL2CPP release players of A and B (delete old build folders first); run them
   alternately in one session; report the median of 5+ runs per side. Take counters from a dev
   build. Report every regressed row, not only the headline. Apply any harness change to all sides

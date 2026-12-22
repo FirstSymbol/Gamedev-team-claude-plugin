@@ -91,7 +91,7 @@ hosting-and-services.md).
 - Log per-tick bytes per entity type; alert in tests when a type exceeds its budget.
 - Report in `.team/reports/net-<feature>.md`: bytes/s per client (p50/p95), egress per match, tick ms p99.
 
-## Transport and session hardening (full form of the SKILL.md Quality bar rules; field lessons)
+## Transport and session hardening (full form of the playbook Quality bar rules; field lessons)
 - Connection states: map every transport state explicitly, relay states too; test each one in the
   loopback double (in-process fake transport). (G-111)
 - Per-peer limits: cap buffers and message rates per peer; disconnect on overflow. Check every

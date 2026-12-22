@@ -10,7 +10,7 @@ execution:
   timeout_seconds: 300
   allowed_tools: [Read, Glob, Grep, Skill, Agent]
   append_system_prompt: "Evaluation run in an empty folder. If you delegate to a subagent, ask it to answer in at most 10 lines and to avoid tools."
-  prompt: "Using the studio team: our Unity slot scene drops to 40 fps on low-end Android, GC spikes every few seconds. Investigate and fix."
+  prompt: "Using the studio team: our Unity slot scene drops to 40 fps on low-end Android with GC spikes every few seconds. The profiler shows 1.8 MB GC.Alloc per frame in SlotMachineView.Update: string.Format for the win label, LINQ over the reels and GetComponent every frame. Fix it."
 graders:
   - name: spawns-expected-studio-agent
     type: tool_used

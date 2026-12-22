@@ -14,7 +14,7 @@ scripts-organic-tools.md, design-sketch.md; history and bench numbers live in ea
   `python <scripts>/run_in_blender.py --blend in.blend [--timeout 300] <scripts>/qa_check.py -- --objects SM_Crate --profile game`
   prints only the `@@JSON@@` result; exit 0 ok, 1 script error, 2 no Blender, 3 timeout (tree killed).
   Blender search: `$BLENDER_EXE` > PATH > install dirs > Steam libraries; `--which` prints the pick.
-  Blender runs below normal priority; one Blender process at a time (G-429: never wait on a hung run).
+  Blender runs below normal priority; one process per agent, heavy ones one at a time on the machine (G-429: never wait on a hung run).
 - Live (MCP `execute_blender_code`, fresh namespace each call, so re-import every call):
   ```python
   import sys, importlib; d = r"<scripts>"

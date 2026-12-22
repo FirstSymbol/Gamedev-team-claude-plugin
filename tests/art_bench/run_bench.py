@@ -72,8 +72,11 @@ def ensure_inputs(blender, case, cfg=None):
 
 
 def preload_file(plugin_dir, agent, out_dir):
-    """Reproduce subagent skill preloading: a main session started with --agent does NOT get the
-    agent's `skills:` injected (verified 2026-12-02), so append those SKILL.md bodies ourselves."""
+    """Reproduce subagent skill preloading. With --agent the agent body (= the role playbook since the
+    agent-body layout) is the system prompt, but the agent's `skills:` preloads (team-protocol, the
+    MCP base such as blender-mcp) are NOT injected (verified 2026-12-02, lesson G-422), so append
+    those SKILL.md bodies ourselves. `skills:` never names a role any more; a name without a
+    SKILL.md is skipped."""
     name = agent.split(":")[-1]
     text = (Path(plugin_dir) / "agents" / f"{name}.md").read_text(encoding="utf-8")
     m = re.search(r"^skills:\s*\[(.*?)\]", text, re.M)

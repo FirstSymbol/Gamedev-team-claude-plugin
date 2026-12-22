@@ -10,7 +10,7 @@ execution:
   timeout_seconds: 300
   allowed_tools: [Read, Glob, Grep, Skill, Agent]
   append_system_prompt: "Evaluation run in an empty folder. If you delegate to a subagent, ask it to answer in at most 10 lines and to avoid tools."
-  prompt: "studio team: check our analytics and ads SDK setup for GDPR and COPPA compliance."
+  prompt: "studio team: we are adding Firebase Analytics and AdMob to our casino game; players include EU users and possibly children under 13. What GDPR and COPPA work must we do before launch?"
 graders:
   - name: spawns-expected-studio-agent
     type: tool_used

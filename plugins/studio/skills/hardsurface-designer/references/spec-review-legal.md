@@ -31,7 +31,7 @@ real product, brand or vehicle.
    FP clip set covers the baseline (mechanics-parts); controls meet the human-factors table.
 6. Budgets filled or deviation with signer; seen map decided; LOD plan for world model.
 7. Fictional-design gate passed; open questions have owners.
-8. Numeric gates (full form of the SKILL.md Quality bar):
+8. Numeric gates (full form of the playbook Quality bar):
    - Real-world class plausible (± 10 % of the class's size); muzzle on the bore axis; grip sockets
      match the FP arms hand poses.
    - Controls: button Ø ≥ 9.5 mm, centres ≥ 19 mm, travel ≥ 2 mm (design-language table) or a named deviation.

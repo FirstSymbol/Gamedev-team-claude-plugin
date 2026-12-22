@@ -68,7 +68,7 @@ Claude Code session --stdio--> MCP server `uvx mcp-for-blender` (one process per
   (executable path and working-file path go there, never into skills).
 - Not covered by this rule: a SEPARATE Blender process a pack script launches for itself (headless
   `run_in_blender.py`; `rig_capture.py` GUI with an isolated config, off-screen, quits itself). Never
-  the human's instance, one process at a time.
+  the human's instance; process limits: SKILL.md §Key concepts (Headless).
 - Before closing: save a timestamped backup copy (`save_as_mainfile(filepath=<backup dir>, copy=True)`);
   saving the working file itself needs that same permission. Quit via `bpy.ops.wm.quit_blender()` or
   ask the human if Blender hangs.

@@ -126,6 +126,8 @@ Read when: before any bake, texture write, channel packing or texture handoff.
 - Procedural node textures do NOT survive FBX/Unity. Bake every procedural look (noise, mottling,
   wear) into BaseColor/MaskMap, or keep it in vertex colours (e.g. R wear, G dirt, B wet, A emission -
   agree channel meaning with technical-artist).
+- Per-vertex wear masks: zero them on the corners of large flat faces; vertex interpolation smears a
+  corner value across the whole face (speckles on thin plates) (G-234).
 - Images from numpy: `images.new(name, w, h, alpha=True, float_buffer=False)`, `pixels.foreach_set`
   with rows bottom→top; set `colorspace_settings.name` ("sRGB"/"Non-Color"), absolute `filepath_raw`,
   `file_format="PNG"`, `save()`, then reload and `pack()` before a live push (G-127).

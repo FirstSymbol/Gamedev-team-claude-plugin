@@ -26,7 +26,9 @@ print(len(ob.data.uv_layers), "uv layers")
 ```
 - Read operator properties first: `bpy.ops.uv.smart_project.get_rna_type().properties.keys()` -
   signatures change across 4.x/5.x (pack options, angle units).
-- A stale `uv_layers[...]` reference after an edit-mode round trip silently drops writes: re-fetch.
+- A stale `uv_layers[...]` reference after an edit-mode round trip silently drops writes: re-fetch (G-155).
+- Joined or API-built meshes in Blender 5 can name the layer `Float2`, not `UVMap`: rename or assert the
+  layer name before a material samples a named UV map (G-155, G-401).
 - `smart_project` under `temp_override` without a real edit-mode selection can silently leave every face
   on the unit square (bake comes out smeared): after any unwrap assert the summed UV area is < 1 and
   islands > 1 before baking.

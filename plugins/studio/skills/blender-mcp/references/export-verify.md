@@ -10,7 +10,7 @@ Read when: before a live push, an FBX export, or reporting any visual result.
   MCP) but Cycles is enabled; the static engine enum lists only `BLENDER_EEVEE`, yet assigning
   `"CYCLES"` or `"BLENDER_WORKBENCH"` works. So Cycles bakes/renders run headless: assign the engine
   inside `try/except TypeError` (`env_report.py` confirms per machine). Run them with
-  `run_in_blender.py` (below-normal priority, `--timeout`), one Blender process at a time.
+  `run_in_blender.py` (below-normal priority, `--timeout`), one bake/render process at a time on the machine.
 - Live preview: build a scratch `.blend` headless (outside the repo or git-ignored), then append its
   collection into the live preview scene with a push script that archives the old set first.
 - QA scripts that the CHECKER runs live in the repo (`<blender-tools>/qa/`); maker numbers are hints.

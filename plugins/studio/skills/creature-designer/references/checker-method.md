@@ -9,7 +9,7 @@ Read when: writing spec §10 acceptance checks, checking a model/rig/clips again
 - Defects numbered D1..Dn with severity: blocker (breaks play/budget/content rule), major (visible at
   read distance or in a clip), minor (close-up only). Iteration N+1 re-tests every open defect first.
 
-## Spec gate (run before freeze; full form of the SKILL.md Quality bar)
+## Spec gate (run before freeze; full form of the playbook Quality bar)
 - Every number has a unit; part heights sum to the total height; metrics match the brief.
 - 3-6 real references cited with what is taken; one real analogue per invented part and behaviour.
 - Locomotion explained by support points or a stated rule (floats, rooted); ROM covers every clip pose.

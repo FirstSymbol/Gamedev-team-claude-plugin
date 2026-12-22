@@ -61,7 +61,7 @@ Mission: shared vocabulary and decision rules so design, production and engineer
 - game-designer / level-designer: designing-for-latency.md before locking combat/abilities.
 - producer / product-manager: hosting-and-services.md for cost/vendor risk; topology table for scope.
 - economy-monetization-designer / liveops-manager: server authority on all currency flows.
-- multiplayer-network-engineer: implementation playbook in `studio:multiplayer-network-engineer`.
+- multiplayer-network-engineer: implementation playbook in the `studio:multiplayer-network-engineer` agent.
 - security-engineer: client trust and anti-cheat in `studio:security-engineer`.
 
 ## References (read on demand)

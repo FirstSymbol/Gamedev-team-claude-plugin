@@ -3,7 +3,7 @@ Read when: checking a built module, dressed room or zone against its spec, or wr
 `.team/reports/art/env/<area>-check-<iter>.md`. Readability thresholds → readability-mood;
 look/style verdict → art-director; perf numbers → technical-artist. Captures from inside the app only.
 
-## Spec gate (before makers start; full form of the SKILL.md Quality bar)
+## Spec gate (before makers start; full form of the playbook Quality bar)
 - Every greybox constraint listed and untouched: clear widths, cover heights, pipe clearance, steps.
 - All pieces on the kit grid with contract pivots and sockets; new piece only if used ≥ 3 times;
   variants via markers, materials, wear, light - no unique textures.

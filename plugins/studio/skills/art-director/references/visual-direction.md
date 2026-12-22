@@ -52,7 +52,7 @@ Keep it ≤ 20 pages; every rule testable on a screenshot.
   layout only; their color and value differ from the engine's tonemapped output.
 - Tonemapper choice and exposure → `studio:technical-artist` (lighting-tiers).
 
-## Direction workflow (detail of SKILL.md Procedure)
+## Direction workflow (detail of playbook Procedure)
 - Frame: pillars, audience, platform(s), camera/view, target devices, budget (in-house vs
   outsource), deadlines. Unknown perf budgets → ask technical-artist before writing specs.
 - Research: competitor/theme teardown (what reads, what is cliché); 3-5 reference directions

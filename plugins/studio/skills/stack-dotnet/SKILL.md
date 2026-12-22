@@ -8,7 +8,7 @@ Mission: one verified, current .NET baseline for every agent that writes, review
 ## Version baseline (checked 2026-12-16; verify: dotnet.microsoft.com support policy)
 | Item | State | Rule |
 |---|---|---|
-| .NET 10 | LTS, GA 2025-11-11, support to 2028-11-14 | default target `net10.0` |
+| .NET 10 | LTS, GA 2025-11-11 (10.0.16 on 2026-12-08), support to 2028-11-14 | default target `net10.0` |
 | .NET 11 | STS, GA 2026-11-10 (11.0.1 on 2026-12-08), support to 2028-11-14; STS = 24 months | adopt only for a needed feature; same end date as 10, so 10 stays default |
 | .NET 8 LTS, .NET 9 STS | out of support since 2026-11-10 | upgrade to 10 (run all tests, diff the regenerated OpenAPI doc: `BackgroundService` start timing, `field` keyword, XML-doc summaries change); log a risk if still present |
 | C# 14 (.NET 10) | `extension(T x) { }` blocks (props, static members, operators), `field` keyword, `a?.B = x`, implicit Span conversions, `nameof(List<>)`, partial ctors/events | use freely on net10.0 |
@@ -19,8 +19,11 @@ Mission: one verified, current .NET baseline for every agent that writes, review
 | Aspire | 13.x (renamed from ".NET Aspire", aspire.dev), needs .NET 10 SDK | local orchestration default |
 | Tests | xUnit v3 on Microsoft.Testing.Platform; .NET 10 SDK runs MTP natively (runner in `global.json`) | see testing-dotnet |
 | Containers | `mcr.microsoft.com/dotnet/aspnet:10.0` = Ubuntu 24.04; `-noble-chiseled` distroless; no Debian images for 10 | see observability-and-ops |
-| Unity | Unity 6.x: Mono/IL2CPP, .NET Standard 2.1, C# 9. 6.7 LTS = last Mono; Unity 7 = CoreCLR + .NET 10/C# 14 (no release date); public experimental CoreCLR builds stay netstandard2.1/C# 9 (Unity, June 2026) | shared libs stay `netstandard2.1` |
+| Unity | Unity 6.x: Mono/IL2CPP, .NET Standard 2.1, C# 9. 6.7 LTS = last Mono; Unity 7 = CoreCLR + .NET 10/C# 14 (beta 2026-12-14, GA early 2027); public experimental CoreCLR builds stay netstandard2.1/C# 9 (Unity, June 2026) | shared libs stay `netstandard2.1` |
 | Licensing | MediatR + AutoMapper (2025), MassTransit v9 (Massient), FluentAssertions v8 (Xceed), NBomber (orgs), Duende (≥ $1M revenue): commercial | check license before adding; prefer OSS or pin last OSS major |
+
+- Code from memory or an unfamiliar TFM/package line → references/versions.md (version record,
+  current vs old API pairs, build proof).
 
 ## Rules that always apply
 - Read `global.json`, `Directory.Build.props`, `Directory.Packages.props` (Central Package
@@ -42,6 +45,7 @@ Mission: one verified, current .NET baseline for every agent that writes, review
   `netstandard2.1` availability if Unity consumes it.
 
 ## References (read on demand)
+- references/versions.md — writing/reviewing code from memory, new TFM/package line, a remembered API fails.
 - references/aspnetcore-apis.md — building/changing HTTP endpoints or outbound HTTP clients: minimal APIs,
   validation, ProblemDetails, versioning, JWT/OIDC, rate limiting, OpenAPI, cancellation, retry rules.
 - references/data-efcore.md — DbContext, migrations, query performance, concurrency, transactions,

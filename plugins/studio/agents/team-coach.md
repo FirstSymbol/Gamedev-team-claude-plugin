@@ -5,7 +5,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 model: sonnet
 effort: medium
 maxTurns: 60
-autoCompactWindow: 120000
+autoCompactWindow: 250000
 skills: [team-protocol, team-coach]
 color: yellow
 ---

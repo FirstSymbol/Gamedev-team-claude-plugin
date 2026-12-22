@@ -12,6 +12,10 @@ Usage:
   python lessons.py add  <root> --role <role> --sev <S1|S2|S3> --tags a,b \
                          --rule "<do/don't X when Y>" --evidence "<path:line, test, ADR>" [--global]
   python lessons.py bump <root> --id <L-NNN> --role <role> [--global]
+  python lessons.py harm <root> --id <ID> --role <role> --reason "<why the rule was wrong/harmful>"
+      negative vote: following the rule caused a bad result (ID in role or common file;
+      G- IDs are looked up in the global store first, L- IDs in the project)
+  python lessons.py prune <root> [--role <role>] [--stale-days 90]   deletion candidates (read-only)
   python lessons.py promote <root> --id <L-NNN> --role <role>
   python lessons.py stats <root>
   python lessons.py delete <root> --id <ID> --role <role> [--global] [--reason "<why>"]
@@ -20,7 +24,14 @@ Usage:
   python lessons.py import <dir> [--with-index]               <dir> -> global store (new machine / teammate)
   python lessons.py pending <source root>                 source rows not yet harvested (or Hits grew)
   python lessons.py mark <source root> --id L-1,L-2 --outcome <embedded|global|project|covered|dropped> [--ref G-012]
-export/import merge by rule text (Hits = max, never summed), so repeated syncs are idempotent.
+Columns: ID | Date | Sev | Tags | Rule | Evidence | Hits | Harm. Hits = times the mistake recurred
+(the rule helped); Harm = times following the rule was wrong or harmful (reasons go to Evidence).
+Old 7-column tables still parse (Harm 0); any write upgrades the file to 8 columns.
+Prune candidates (never deleted automatically; the coach runs `delete` row by row):
+  harm  - Harm >= 1 and Harm >= Hits (hurt at least as often as it helped)
+  stale - S3, Hits 1, Harm 0, Date older than --stale-days (minor mistake that never recurred)
+  dup   - project row whose rule text equals a global row of the same role or common
+export/import merge by rule text (Hits and Harm = max, never summed), so repeated syncs are idempotent.
 --replace makes <dir> an exact copy of the global store (use after curation deleted rows).
 Harvest index (~/.claude/studio/lessons/_harvested.md, local; export/import copy it only with
 --with-index, e.g. to move it to another machine by hand): which source
@@ -39,10 +50,12 @@ import subprocess
 import sys
 
 HEADER = ("# Lessons: {role}\n"
-          "| ID | Date | Sev | Tags | Rule | Evidence | Hits |\n"
-          "|---|---|---|---|---|---|---|\n")
+          "| ID | Date | Sev | Tags | Rule | Evidence | Hits | Harm |\n"
+          "|---|---|---|---|---|---|---|---|\n")
 GLOBAL_DIR = os.path.join(os.path.expanduser("~"), ".claude", "studio", "lessons")
 MAX_RULE = 220
+MAX_REASON = 120
+STALE_DAYS = 90
 INDEX = "_harvested.md"
 INDEX_HEADER = ("# Harvest index (written by team-coach via `lessons.py mark`)\n"
                 "| Project | Role | ID | Hits | Outcome | Ref | Date |\n"
@@ -72,13 +85,19 @@ def read(p):
 
 
 def rows(text):
+    """Rows as 8 cells; old 7-column rows get Harm "0"."""
     out = []
     for line in text.splitlines():
         if line.startswith("| L-") or line.startswith("| G-"):
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
             if len(cells) >= 7:
-                out.append(cells[:7])
+                harm = cells[7] if len(cells) >= 8 and cells[7].isdigit() else "0"
+                out.append(cells[:7] + [harm])
     return out
+
+
+def num(s, default):
+    return int(s) if s.isdigit() else default
 
 
 def write_rows(p, role, rs):
@@ -198,7 +217,11 @@ def harvested(root):
 
 
 def hits(r):
-    return int(r[6]) if r[6].isdigit() else 1
+    return num(r[6], 1)
+
+
+def harm(r):
+    return num(r[7], 0)
 
 
 def is_hidden(entry, row):
@@ -225,9 +248,7 @@ def cmd_list(a):
         return 0
 
     def key(x):
-        r = x[2]
-        hits = int(r[6]) if r[6].isdigit() else 1
-        return (r[2], -hits)
+        return (x[2][2], harm(x[2]) - hits(x[2]))
     found.sort(key=key)
     # Role rows first; common rows are capped so ~35 shared rules cannot crowd them out.
     own = [x for x in found if x[1] != "common" or a.role == "common"]
@@ -239,7 +260,7 @@ def cmd_list(a):
     shown = own[:n_own] + common[:n_common]
     print(f"## Lessons for {a.role} ({len(found)}; apply the relevant ones)")
     for scope, role, r in shown:
-        print(f"- {r[0]} [{r[2]}|{r[3]}|x{r[6]}] {r[4]}")
+        print(f"- {r[0]} [{r[2]}|{r[3]}|x{r[6]}" + (f"|harm {r[7]}" if harm(r) else "") + f"] {r[4]}")
     if len(found) > len(shown):
         more = [f"{len(own) - n_own} {a.role}"] if len(own) > n_own else []
         more += [f"{len(common) - n_common} common"] if len(common) > n_common else []
@@ -283,7 +304,7 @@ def cmd_add(a):
             print("WARN: --id missing; auto-assigned ID may collide with parallel worktrees (use the dispatched ID)")
     tags =",".join(t.strip().lower() for t in (a.tags or "").split(",") if t.strip()) or "-"
     rs.append([lid, datetime.date.today().isoformat(), a.sev, tags, rule,
-               clean(a.evidence or "-"), "1"])
+               clean(a.evidence or "-"), "1", "0"])
     write_rows(p, a.role, rs)
     print(f"ADDED {lid} -> {p}")
     return 0
@@ -303,6 +324,74 @@ def cmd_bump(a):
     return 1
 
 
+def cmd_harm(a):
+    reason = clean(a.reason or "")
+    if not reason:
+        print("ERROR: --reason is required (what went wrong when the rule was followed)")
+        return 1
+    reason = reason[:MAX_REASON]
+    scopes = [store(a.root, False), GLOBAL_DIR]
+    if a.id.startswith("G-"):
+        scopes.reverse()
+    for d in scopes:
+        for role in dict.fromkeys([a.role, "common"]):
+            p = path_for(d, role)
+            rs = rows(read(p))
+            r = next((x for x in rs if x[0] == a.id), None)
+            if r:
+                r[7] = str(harm(r) + 1)
+                note = f"harm {datetime.date.today().isoformat()}: {reason}"
+                r[5] = note if r[5] == "-" else f"{r[5]}; {note}"
+                write_rows(p, role, rs)
+                print(f"HARM {a.id} ({role}) now harm {r[7]} vs x{r[6]}"
+                      + (" -> prune candidate" if harm(r) >= hits(r) else ""))
+                return 0
+    print(f"ERROR: {a.id} not found for {a.role} or common in the project or global store")
+    return 1
+
+
+def prune_candidates(root, role=None, stale_days=STALE_DAYS, today=None):
+    """Deterministic deletion candidates: (scope, role, row, reason). Read-only."""
+    today = today or datetime.date.today()
+    found = []
+    glob_rules = {}
+    if os.path.isdir(GLOBAL_DIR):
+        for fn in sorted(os.listdir(GLOBAL_DIR)):
+            if is_role_file(fn):
+                glob_rules[fn[:-3]] = {norm(r[4]) for r in rows(read(os.path.join(GLOBAL_DIR, fn)))}
+    for scope, d in (("project", store(root, False)), ("global", GLOBAL_DIR)):
+        if not os.path.isdir(d):
+            continue
+        for fn in sorted(os.listdir(d)):
+            if not is_role_file(fn) or (role and fn[:-3] != role):
+                continue
+            rl = fn[:-3]
+            for r in rows(read(os.path.join(d, fn))):
+                why = None
+                try:
+                    age = (today - datetime.date.fromisoformat(r[1])).days
+                except ValueError:
+                    age = -1
+                if harm(r) >= 1 and harm(r) >= hits(r):
+                    why = f"harm: harm {harm(r)} >= hits {hits(r)}"
+                elif r[2] == "S3" and hits(r) == 1 and harm(r) == 0 and age >= stale_days:
+                    why = f"stale: S3, hits 1, {age} days old"
+                elif scope == "project" and norm(r[4]) in (glob_rules.get(rl, set()) | glob_rules.get("common", set())):
+                    why = "dup: same rule is in the global store"
+                if why:
+                    found.append((scope, rl, r, why))
+    return found
+
+
+def cmd_prune(a):
+    found = prune_candidates(a.root, a.role, a.stale_days)
+    print(f"## Prune candidates: {len(found)} (verify, then delete each: lessons.py delete <root> "
+          f"--id <ID> --role <role> [--global] --reason \"<rule>\")")
+    for scope, role, r, why in found:
+        print(f"- {scope} {role} {r[0]} [{r[2]}|x{r[6]}|harm {r[7]}] {why} | {r[4][:90]}")
+    return 0
+
+
 def cmd_promote(a):
     src = path_for(store(a.root, False), a.role)
     rs = rows(read(src))
@@ -317,7 +406,7 @@ def cmd_promote(a):
         return 0
     gid = next_id(GLOBAL_DIR, "G")
     grs.append([gid, datetime.date.today().isoformat(), hit[2], hit[3], hit[4],
-                f"from {a.id}", hit[6]])
+                f"from {a.id}", hit[6], hit[7]])
     write_rows(gp, a.role, grs)
     hit[5] = f"{hit[5]}; promoted {gid}"
     write_rows(src, a.role, rs)
@@ -349,7 +438,8 @@ def cmd_move(a):
     drs = rows(read(dst))
     same = next((x for x in drs if norm(x[4]) == norm(hit[4])), None)
     if same:
-        same[6] = str((int(same[6]) if same[6].isdigit() else 1) + (int(hit[6]) if hit[6].isdigit() else 1))
+        same[6] = str(hits(same) + hits(hit))
+        same[7] = str(harm(same) + harm(hit))
     else:
         drs.append(hit)
     write_rows(dst, a.to, drs)
@@ -442,9 +532,9 @@ def merge_dir(src, dst, replace=False, with_index=False):
             r = list(r)
             same = next((d for d in drows if norm(d[4]) == norm(r[4])), None)
             if same:
-                h = max(int(x) if x.isdigit() else 1 for x in (same[6], r[6]))
-                if str(h) != same[6]:
-                    same[6] = str(h)
+                h, hm = str(max(hits(same), hits(r))), str(max(harm(same), harm(r)))
+                if (h, hm) != (same[6], same[7]):
+                    same[6], same[7] = h, hm
                     updated += 1
                 continue
             if r[0] in taken:
@@ -486,9 +576,14 @@ def cmd_stats(a):
         for fn in sorted(os.listdir(d)):
             if is_role_file(fn):
                 rs = rows(read(os.path.join(d, fn)))
-                rep = sum(1 for r in rs if r[6].isdigit() and int(r[6]) > 1)
-                parts.append(f"{fn[:-3]}={len(rs)}" + (f"({rep} recurring)" if rep else ""))
+                rep = sum(1 for r in rs if hits(r) > 1)
+                bad = sum(1 for r in rs if harm(r))
+                notes = ([f"{rep} recurring"] if rep else []) + ([f"{bad} harmful"] if bad else [])
+                parts.append(f"{fn[:-3]}={len(rs)}" + (f"({', '.join(notes)})" if notes else ""))
         print(f"{scope}: " + (", ".join(parts) or "none"))
+    cand = prune_candidates(a.root)
+    if cand:
+        print(f"prune candidates: {len(cand)} (run `prune` for the list)")
     done = harvested(a.root)
     if done:
         print(f"harvest index for this project: {len(done)} rows processed by retro")
@@ -501,11 +596,16 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("list", "add", "bump", "promote", "stats", "export", "import", "delete", "move",
-                 "pending", "mark"):
+                 "pending", "mark", "harm", "prune"):
         s = sub.add_parser(name)
         s.add_argument("root", nargs="?", default=".")
-        if name not in ("stats", "export", "import", "pending", "mark"):
+        if name not in ("stats", "export", "import", "pending", "mark", "prune"):
             s.add_argument("--role", required=True)
+        if name == "prune":
+            s.add_argument("--role")
+            s.add_argument("--stale-days", dest="stale_days", type=int, default=STALE_DAYS)
+        if name == "harm":
+            s.add_argument("--reason", required=True)
         if name == "mark":
             s.add_argument("--id", required=True)
             s.add_argument("--outcome", required=True)
@@ -528,7 +628,7 @@ def main():
             s.add_argument("--rule", required=True)
             s.add_argument("--evidence")
             s.add_argument("--id", help="dispatched lesson ID L-NNN, used verbatim")
-        if name in ("bump", "promote", "delete", "move"):
+        if name in ("bump", "promote", "delete", "move", "harm"):
             s.add_argument("--id", required=True)
         if name == "delete":
             s.add_argument("--reason")
@@ -541,7 +641,8 @@ def main():
             "promote": cmd_promote, "stats": cmd_stats,
             "export": cmd_export, "import": cmd_import,
             "delete": cmd_delete, "move": cmd_move,
-            "pending": cmd_pending, "mark": cmd_mark}[a.cmd](a)
+            "pending": cmd_pending, "mark": cmd_mark,
+            "harm": cmd_harm, "prune": cmd_prune}[a.cmd](a)
 
 
 if __name__ == "__main__":

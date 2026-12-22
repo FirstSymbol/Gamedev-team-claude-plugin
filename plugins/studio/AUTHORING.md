@@ -1,6 +1,7 @@
 # Studio pack — authoring spec (MUST follow)
 
-Goal: maximum professional depth at minimum token cost. Every token in a SKILL.md is paid on
+Goal: maximum professional depth at minimum token cost. Role playbooks live in agent bodies: paid
+only when that agent runs, never in the main thread. Every token in a shared SKILL.md is paid on
 every invocation; every token in a description is paid on EVERY turn of EVERY session.
 
 ## Language
@@ -10,68 +11,75 @@ every invocation; every token in a description is paid on EVERY turn of EVERY se
 ## Layout per role
 ```
 plugins/studio/
-  agents/<role>.md                 # thin wrapper: identity + preloaded skills
-  skills/<role>/SKILL.md           # lean playbook (core, always loaded with the agent)
+  agents/<role>.md                 # identity + hard rules + playbook (the agent's system prompt)
   skills/<role>/references/*.md    # deep knowledge, read on demand
   skills/<role>/templates/*.md     # artifact templates (optional)
+  skills/<role>/scripts/*          # role scripts (optional)
 ```
+`skills/<role>/` has NO SKILL.md: it is the role's knowledge folder, not a skill, so it is never
+listed to the main thread (a role SKILL.md would be listed every turn; the validator rejects it).
+Workflow skills team-coach and team-recruiter are the exception: real skills plus thin agents.
 Shared skills: `team-protocol`, `orchestrator`, `stack-unity`, `stack-dotnet`,
 `domain-igaming`, `domain-f2p-liveops`, `domain-multiplayer`, `domain-pc-console`,
 `unity-performance` (cross-role perf method; loaded on demand for perf tasks, preloaded by nobody),
 `blender-mcp` (live Blender MCP base; preloaded by blender-mcp-artist, blender-mcp-animator),
 `mcp-live-apps` (rules for the owner's live apps via MCP: Unity editor, Figma, Blender; preloaded by
 the roles that drive them — see each agent's `skills:` line).
-Do NOT duplicate shared knowledge in role skills — link to it by skill + topic name, never by
+Do NOT duplicate shared knowledge in role playbooks — link to it by skill + topic name, never by
 path: "see `studio:stack-unity` (addressables-and-assets)". Paths like `references/x.md` in a
-SKILL.md always mean files of THAT skill (the validator checks them).
+SKILL.md mean files of THAT skill; in a role agent body, files of `skills/<role>/` (the files line
+names the folder). The validator checks both.
 Shared knowledge skills (stack-*, domain-*, unity-performance) use sections: Mission / Version
 baseline (stack) or Key concepts (domain, unity-performance) / Rules that always apply / References (read on demand).
 
 ## Descriptions (frontmatter) — why they are so strict
-- Every role exists twice: a model-visible skill `studio:<role>` (preloaded into the agent) and an
-  agent `studio:<role>`. Both listings are paid on every main-thread turn.
+- A role exists once, as an agent `studio:<role>`; agent and skill listings are paid on every
+  main-thread turn, so every description is trigger-first and short.
 - The skill listing gets ~1% of the context window; on overflow Claude Code drops descriptions of
   the least-used skills (as of 2026-12; verify: code.claude.com/docs/en/skills "Skill descriptions
   are cut short"). In crowded sessions entries were observed cut at ~130-140 chars: put the trigger first.
-- So role-skill descriptions do not compete with the agent; they send the main thread to it.
 
 | Kind | Shape | Limit |
 |---|---|---|
 | Agent `agents/<role>.md` | `<Role title>: <domain>. Use for <triggers>.` — "Use for" starts within the first 100 chars | ≤ 200 chars |
-| Role skill (name = an agent name) | `<Role title> playbook preloaded by the studio:<role> agent (<3-6 domain keywords>). Main thread: delegate to that agent.` | ≤ 150 chars |
 | Shared/knowledge/workflow skill (stack-*, domain-*, unity-performance, blender-mcp, mcp-live-apps, team-protocol, orchestrator, team-coach, team-recruiter) | trigger-first: "Use when/for ..." within the first 100 chars | ≤ 160 chars |
 | Command skill (`disable-model-invocation: true`) | one line, what the command runs (not in the model's listing) | ≤ 160 chars |
 No fluff words, third person, no angle brackets (they render as `&lt;`).
 
-## SKILL.md (role) — budget: ≤ 130 lines, ≤ 7,000 chars (validator limits; aim lower)
-Frontmatter:
-```yaml
----
-name: <role>                 # kebab-case, equals folder name
-description: <see Descriptions>
----
-```
-Body sections, in this order (use exactly these headings; terse bullets, no prose padding):
-1. `# <Role title>` + one-line **Mission**.
-2. `## Owns` / `## Not mine` — responsibilities and explicit boundaries (who owns instead).
-3. `## Inputs → Outputs` — what it needs, what artifacts it writes (paths under `.team/`).
-3a. `## Read before you work` — MUST-read map: `- <task type> → references/a.md, references/b.md`
-   (2–8 rows covering the role's usual tasks). The agent Reads the mapped files before writing an
-   artifact and lists them in `REFS READ` (team-protocol §Return). Agents skip unmapped
-   references, so numbers, checklists and how-to live in references; SKILL.md keeps only rules,
-   steps and routes. Growing knowledge → new/longer references, not a fuller SKILL.md (aim ≤ 6,000 chars).
-4. `## Procedure` — numbered default workflow (5–12 steps), each step actionable.
-5. `## Quality bar` — checklist of the definition of done for this role (5–12 items).
-6. `## Risks & anti-patterns` — top 6–10 failure modes with a one-line mitigation each.
-7. `## Handoffs` — `→ role: what` lines (only roles that exist in the roster).
-8. `## References (read on demand)` — `- references/<file>.md — <when to read it>`.
-   Every reference file MUST be listed here with a concrete trigger condition.
+## Agent body (role playbook) — budget: ≤ 140 lines, ≤ 10,000 chars (validator warns; error > 170 / 12,000; aim ≤ 8,500)
+The body is the agent's system prompt, so it cannot be missing. Order (exact headings; terse bullets,
+no prose padding):
+1. Identity (1 line: "You are the <Role title> of the studio team. ...") + `Mission: ...` (1 line).
+2. "Your playbook is below (plus preloaded `<x>`)." + routing notes (e.g. which stack skill to load).
+3. Files line: "Playbook files (references/, templates/, scripts/) live in
+   `${CLAUDE_PLUGIN_ROOT}/skills/<role>/`; a relative `references/...` path below means that folder
+   (if the variable shows unexpanded, use the folder `<role>` next to the team-protocol skill's
+   Base directory)."
+4. "Preloads `<skill>`: <why>" and "No `tools:` line on purpose ..." lines when they apply.
+5. `Hard rules:` — ≤ 6 bullets, role-specific, the S1 rules.
+6. `## Inputs → Outputs` — what it needs, what artifacts it writes (paths under `.team/`).
+7. `## Read before you work` — MUST-read map: `- <task type> → ${CLAUDE_PLUGIN_ROOT}/skills/<role>/references/a.md, ...`
+   (full paths; 2–8 rows covering the role's usual tasks). The agent Reads the mapped files before
+   writing an artifact and lists them in `REFS READ` (team-protocol §Return). Agents skip unmapped
+   references, so numbers, checklists and how-to live in references; the body keeps only rules,
+   steps and routes. Growing knowledge → new/longer references, not a fuller body.
+8. `## Procedure` — numbered default workflow (5–12 steps), each step actionable.
+9. `## Quality bar` — checklist of the definition of done for this role (5–12 items).
+10. `## Risks & anti-patterns` — top 6–10 failure modes with a one-line mitigation each.
+11. `## Owns` / `## Not mine` — responsibilities and explicit boundaries (who owns instead).
+12. `## Handoffs` — `→ role: what` lines (only roles that exist in the roster).
+13. `## References (read on demand)` — `- references/<file>.md — <when to read it>`.
+    Every reference/template file MUST be named in the body with a concrete trigger condition.
+14. Last line: the return contract ("Return per team-protocol §Return.").
+The validator checks headings and order, the files line, every path, and that each reference file is named.
 
 ## Path variables
-- `${CLAUDE_PLUGIN_ROOT}` is substituted in SKILL.md, agent bodies and hooks; `${CLAUDE_SKILL_DIR}` in
-  SKILL.md. Neither is in the Bash environment, and a reference read with the Read tool is not
-  substituted. So: script paths with a variable live in SKILL.md or the agent body only; references
-  say "the scripts path given in `studio:<skill>` SKILL.md" (as of 2026-12; verify:
+- `${CLAUDE_PLUGIN_ROOT}` is substituted in SKILL.md, agent bodies and hooks (agent bodies verified
+  2026-12-16, CLI 2.1.349); `${CLAUDE_SKILL_DIR}` only in SKILL.md — it is NOT substituted in agent
+  bodies, never use it there (validator error). Neither is in the Bash environment, and a reference
+  read with the Read tool is not substituted. So: script paths with a variable live in SKILL.md or
+  the agent body only; references say "the scripts path given in the `studio:<role>` agent body"
+  (or "in `studio:<skill>` SKILL.md" for a shared skill) (as of 2026-12; verify:
   code.claude.com/docs/en/plugins-reference "Where each variable resolves", docs/en/skills).
 - Name every script with its skill folder (`${CLAUDE_PLUGIN_ROOT}/skills/<skill>/scripts/<x>.py`), never bare.
 
@@ -85,6 +93,8 @@ Body sections, in this order (use exactly these headings; terse bullets, no pros
 - Prefer 3–6 focused files per role over one giant file.
 
 ## Single source of truth (others link: "see `studio:<skill>` (<topic>)", never copy)
+A link to role knowledge keeps the form `studio:<role>` (<topic>) and means the file
+`skills/<role>/references/<topic>.md` (rule in team-protocol §Reading; roles are not skills).
 | Topic | Owner |
 |---|---|
 | Store fee tables, F2P KPI benchmarks | domain-f2p-liveops |
@@ -97,7 +107,7 @@ Body sections, in this order (use exactly these headings; terse bullets, no pros
 | Audio direction, audio bible, loudness targets, audio import presets | audio-designer (art-director approves mood/style only) |
 | Naming convention rule / naming validators | art-director / technical-artist |
 | Severity mapping (lessons S1-S3, review labels, QA bug S1-S4) | team-protocol `## Severity map` |
-| Blender gate thresholds (IoU, rounds, stall/cap) | blender-mcp-artist `## Gates` |
+| Blender gate thresholds (IoU, rounds, stall/cap) | blender-mcp-artist (reference-to-model `## Gates`) |
 | Idempotency status codes (400 missing key, 409 in flight, 422 reused with another body) | dotnet-backend-developer (api-design-and-errors) |
 
 ## Owner-specific content
@@ -112,7 +122,9 @@ Body sections, in this order (use exactly these headings; terse bullets, no pros
 ## templates/*.md
 - Fill-in skeletons with `<placeholders>`; short; the agent copies into `.team/…` then fills.
 
-## agents/<role>.md — thin wrapper (≤ 32 lines body)
+## agents/<role>.md — frontmatter
+Role agents carry the playbook in the body (section above). Workflow agents (team-coach,
+team-recruiter) stay thin wrappers (≤ 32 lines body) around their skill.
 ```yaml
 ---
 name: <role>
@@ -121,8 +133,8 @@ tools: <minimal allowlist, comma-separated>   # designers: Read, Write, Edit, Gl
 model: <opus|sonnet|haiku>                     # leads + architecture/security opus, everyone else sonnet, routine haiku
 effort: <low|medium|high|xhigh|max>            # medium by default; high only for architecture
 maxTurns: <10..150>                            # hard stop: builders 100-120, designers/analysts 50-60, reviewers/docs 40-50
-autoCompactWindow: <100000..200000>            # builders 150000, others 120000
-skills: [team-protocol, <role>, <exceptions: see Work budget>]
+autoCompactWindow: <100000..250000>            # 250000 for every role (owner, 2026-12-22)
+skills: [team-protocol, <MCP base>, <justified exceptions: see Work budget>]   # never a role name
 color: <red|blue|green|yellow|purple|orange|pink|cyan>
 ---
 ```
@@ -132,9 +144,8 @@ color: <red|blue|green|yellow|purple|orange|pink|cyan>
   not a context cap and has no effect above the inherited window. Needs Claude Code v2.1.296+; older
   CLIs ignore it silently (as of 2026-12; verify: code.claude.com/docs/en/sub-agents).
 - Unknown frontmatter keys are ignored without an error, so a typo silently drops a limit.
-Body: identity (1–2 lines), "Your playbook is the preloaded `<role>` skill; if it is not in
-context, invoke Skill `studio:<role>` first.", role-specific hard rules (≤ 6 bullets),
-and the return contract reminder ("Return per team-protocol §Return").
+- `skills:` never names a role: role playbooks are not skills, Claude Code would skip the name
+  silently (validator error). Another role's knowledge → Read its files or delegate.
 Leads additionally list which specialists they may spawn (`Agent` tool) and when.
 Tool allowlist guide: engineers `Read, Write, Edit, Glob, Grep, Bash, Skill` (+ WebSearch,
 WebFetch if docs lookups needed); reviewers read-only `Read, Glob, Grep, Bash, Skill`;
@@ -176,7 +187,7 @@ leads add `Agent`.
 - Cost of a run ≈ turns × context per turn. Runs of 300-450 calls with 500-780k context were
   the whole bill, not the preloads. Hence: maxTurns + autoCompactWindow on every agent (validator),
   team-protocol §Scope/§Work budget, orchestrator fast lane, no opus escalation for UI/art.
-- Preload policy: `skills:` = `team-protocol`, the role skill, and an MCP base skill for MCP roles.
+- Preload policy: `skills:` = `team-protocol` and an MCP base skill for MCP roles (the playbook is the body).
   Stack/perf/domain skills load on demand. Exception only when EVERY task of the role needs it, with
   a one-line reason in the agent body ("Preloads `<skill>`: <why>"). Current exceptions:
   unity-developer → stack-unity; dotnet-backend-developer → stack-dotnet; multiplayer-network-engineer
@@ -208,5 +219,6 @@ Opus specialists: security-engineer, tripo-creature-artist (spends the owner's c
 code-reviewer and multiplayer-network-engineer run sonnet; the orchestrator passes `model: opus`
 only for money/auth/concurrency/migration work (orchestrator §4).
 Main thread: orchestrator (skill, not an agent)
-Custom project roles (created by team-recruiter) live in the target project's `.claude/agents/`
-and `.claude/skills/`, follow this spec, and are registered in `.team/roles.md`.
+Custom project roles (created by team-recruiter) live in the target project's `.claude/agents/<role>.md`
+(body = playbook) and `.claude/skills/<role>/references/` (no SKILL.md), follow this spec with
+project-relative paths (`${CLAUDE_PLUGIN_ROOT}` is plugin-only), and are registered in `.team/roles.md`.

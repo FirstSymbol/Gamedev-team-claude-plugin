@@ -35,6 +35,12 @@ SHARED = ["team-protocol", "orchestrator", "stack-unity", "stack-dotnet", "domai
           "blender-mcp", "mcp-live-apps"]
 # workflow skills that share a name with an agent: described trigger-first, not as role playbooks
 WORKFLOW_ROLES = {"team-coach", "team-recruiter"}
+# roles whose playbook lives in the agent body (agents/<role>.md); skills/<role>/ keeps only
+# references/, templates/, scripts/ (no SKILL.md: never listed to the main thread)
+ROLES = [r for r in ROSTER if r not in WORKFLOW_ROLES]
+ROLE_SECTIONS = ["Inputs → Outputs", "Read before you work", "Procedure", "Quality bar",
+                 "Risks & anti-patterns", "Owns", "Not mine", "Handoffs", "References (read on demand)"]
+TP_ROLE_LINK_RULE = "roles are agents, not skills"
 PRELOAD_NEEDS_WHY = re.compile(r"^(?:stack-|domain-)|^unity-performance$")
 MCP_BASE = {"blender-mcp", "mcp-live-apps"}  # agents that inherit tools must preload one
 WORKFLOWS = ["kickoff", "feature", "bugfix", "release", "status", "risk-review", "retro", "onboard"]
@@ -164,6 +170,86 @@ def check_plugin_paths(text, path):
     return pat.sub("", text)
 
 
+def check_folder_files(sdir, s, body, owner):
+    """references/ + templates/ of skill folder s: each .md is named in `body` (the SKILL.md body, or the
+    agent body for a role), within size, has ## Sources, no path variables, case-file header."""
+    for sub in ("references", "templates"):
+        d = os.path.join(sdir, s, sub)
+        if not os.path.isdir(d):
+            continue
+        for fn in os.listdir(d):
+            fp = os.path.join(d, fn)
+            if os.path.isdir(fp):
+                continue
+            is_md = fn.endswith(".md")
+            if is_md and f"{sub}/{fn}" not in body:
+                warn(f"skills/{s}/{sub}/{fn}: not listed in {owner} (unreachable)")
+            if not is_md:
+                continue  # data files (json, csv...) are read by scripts, not listed or sourced
+            t = read(fp)
+            n = t.count("\n") + 1
+            if sub == "references":
+                if n > 450:
+                    err(f"{rel(fp)}: {n} lines > 450")
+                elif n > 350:
+                    warn(f"{rel(fp)}: {n} lines > 350")
+                if "## Sources" not in t:
+                    warn(f"{rel(fp)}: no '## Sources' section")
+                if PATH_VAR.search(t):
+                    new(f"{rel(fp)}: ${{CLAUDE_PLUGIN_ROOT}}/${{CLAUDE_SKILL_DIR}} is not substituted in "
+                        f"references (Read tool) nor set in Bash; put the path in SKILL.md / agent body")
+                if fn.startswith("case-") and not t.startswith("Read when:"):
+                    new(f"{rel(fp)}: case file must start with 'Read when: <condition>'")
+                check_plugin_paths(t, rel(fp))
+
+
+def check_local_paths(sdir, s, body, path):
+    """Plugin-root paths anywhere, then relative references|templates|scripts paths of folder s."""
+    local = check_plugin_paths(body, path)
+    for ref in set(re.findall(r"\b((?:references|templates|scripts)/[\w./-]+\.(?:md|py|json|cs|yml|yaml|txt))", local)):
+        if not os.path.isfile(os.path.join(sdir, s, ref)) and \
+                not os.path.isfile(os.path.join(sdir, "team-protocol", ref)):
+            err(f"{path}: references missing file {ref}")
+
+
+def check_handoffs(body, path):
+    hm = re.search(r"## Handoffs\n(.*?)(\n## |\Z)", body, re.S)
+    if hm:
+        for tgt in re.findall(r"→\s*([a-z][a-z-]+)", hm.group(1)):
+            if tgt not in ROSTER and tgt not in ("orchestrator", "human", "user"):
+                err(f"{path}: handoff to unknown role '{tgt}'")
+
+
+def check_role_body(a, body, path):
+    """Agent body of a role = its playbook (AUTHORING "Agent body (role playbook)")."""
+    files = "${CLAUDE_PLUGIN_ROOT}/skills/%s/" % a
+    if not re.search(r"^Playbook files .*" + re.escape(files), body, re.M):
+        err(f"{path}: no 'Playbook files ... `{files}`' line (relative paths unresolvable)")
+    if "${CLAUDE_SKILL_DIR}" in body:
+        err(f"{path}: ${{CLAUDE_SKILL_DIR}} is not substituted in agent bodies; use {files}")
+    heads = re.findall(r"^## (.+)$", body, re.M)
+    pos = []
+    for h in ROLE_SECTIONS:
+        i = next((k for k, x in enumerate(heads) if x == h or x.startswith(h + " ")), None)
+        if i is None:
+            err(f"{path}: missing section '## {h}'")
+        else:
+            pos.append(i)
+    if pos != sorted(pos):
+        err(f"{path}: sections out of order (want {' / '.join(ROLE_SECTIONS)})")
+    if os.path.isdir(os.path.join(PLUGIN, "skills", a, "references")):
+        m = re.search(r"^## Read before you work\n(.*?)(?=^## )", body, re.S | re.M)
+        if not m:
+            warn(f"{path}: no '## Read before you work' map")
+        elif not re.search(r"references/[\w.-]+\.md", m.group(1)):
+            warn(f"{path}: 'Read before you work' maps no references")
+    lines, chars = body.count("\n"), len(body)
+    if lines > 170 or chars > 12000:
+        err(f"{path}: role body {lines} lines / {chars} chars > 170 / 12,000")
+    elif lines > 140 or chars > 10000:
+        warn(f"{path}: role body {lines} lines / {chars} chars > 140 / 10,000")
+
+
 def check_description_skill(s, desc, hidden, path):
     if hidden:
         if len(desc) > 160:
@@ -171,20 +257,12 @@ def check_description_skill(s, desc, hidden, path):
         return
     if "<" in desc or ">" in desc:
         new(f"{path}: angle brackets in description (render as &lt; &gt;)")
-    if s in ROSTER and s not in WORKFLOW_ROLES:
-        if len(desc) > 150:
-            new(f"{path}: role-skill description {len(desc)} chars > 150")
-        if not re.match(rf"^.+ playbook preloaded by the studio:{re.escape(s)} agent \(.+\)\. "
-                        r"Main thread: delegate to that agent\.?$", desc):
-            new(f"{path}: role-skill description must read '<Role title> playbook preloaded by the "
-                f"studio:{s} agent (<keywords>). Main thread: delegate to that agent.'")
-    else:
-        if len(desc) > 160:
-            new(f"{path}: shared/workflow skill description {len(desc)} chars > 160")
-        m = USE_CLAUSE.search(desc)
-        if not m or m.start() > 100:
-            new(f"{path}: 'Use when/for' must start within the first 100 chars "
-                f"(found at {m.start() if m else 'none'})")
+    if len(desc) > 160:
+        new(f"{path}: shared/workflow skill description {len(desc)} chars > 160")
+    m = USE_CLAUSE.search(desc)
+    if not m or m.start() > 100:
+        new(f"{path}: 'Use when/for' must start within the first 100 chars "
+            f"(found at {m.start() if m else 'none'})")
 
 
 def check_description_agent(desc, path):
@@ -349,6 +427,16 @@ def main():
 
     for s in skills:
         p = os.path.join(sdir, s, "SKILL.md")
+        if s in ROLES:
+            if os.path.isfile(p):
+                err(f"{rel(p)}: role playbook must live in agents/{s}.md (a role SKILL.md is listed "
+                    f"to the main thread every turn)")
+            if s in agents:
+                _, abody = frontmatter(read(os.path.join(adir, s + ".md")), f"agents/{s}.md")
+                check_folder_files(sdir, s, abody, f"agents/{s}.md")
+            else:
+                err(f"skills/{s}: role folder without agents/{s}.md")
+            continue
         if not os.path.isfile(p):
             err(f"skills/{s}: no SKILL.md")
             continue
@@ -378,57 +466,14 @@ def main():
             err(f"{rel(p)}: {len(text)} chars > 9000")
         elif len(text) > 7000:
             warn(f"{rel(p)}: {len(text)} chars > 7000")
-        # role skills with references need a MUST-read map (agents skip unmapped references)
-        if s in ROSTER and os.path.isdir(os.path.join(sdir, s, "references")):
-            m = re.search(r"^## Read before you work\n(.*?)(?=^## )", body, re.S | re.M)
-            if not m:
-                warn(f"{rel(p)}: no '## Read before you work' map")
-            elif not re.search(r"references/[\w.-]+\.md", m.group(1)):
-                warn(f"{rel(p)}: 'Read before you work' maps no references")
         # referenced files exist: plugin-root paths into any skill, then this skill's relative paths
-        local = check_plugin_paths(body, rel(p))
-        for ref in set(re.findall(r"\b((?:references|templates|scripts)/[\w./-]+\.(?:md|py|json|cs|yml|yaml|txt))", local)):
-            if not os.path.isfile(os.path.join(sdir, s, ref)) and \
-                    not os.path.isfile(os.path.join(sdir, "team-protocol", ref)):
-                err(f"{rel(p)}: references missing file {ref}")
-        for sub in ("references", "templates"):
-            d = os.path.join(sdir, s, sub)
-            if not os.path.isdir(d):
-                continue
-            for fn in os.listdir(d):
-                fp = os.path.join(d, fn)
-                if os.path.isdir(fp):
-                    continue
-                is_md = fn.endswith(".md")
-                if is_md and f"{sub}/{fn}" not in body:
-                    warn(f"skills/{s}/{sub}/{fn}: not listed in SKILL.md (unreachable)")
-                if not is_md:
-                    continue  # data files (json, csv...) are read by scripts, not listed or sourced
-                t = read(fp)
-                n = t.count("\n") + 1
-                if sub == "references":
-                    if n > 450:
-                        err(f"{rel(fp)}: {n} lines > 450")
-                    elif n > 350:
-                        warn(f"{rel(fp)}: {n} lines > 350")
-                    if "## Sources" not in t:
-                        warn(f"{rel(fp)}: no '## Sources' section")
-                    if PATH_VAR.search(t):
-                        new(f"{rel(fp)}: ${{CLAUDE_PLUGIN_ROOT}}/${{CLAUDE_SKILL_DIR}} is not substituted in "
-                            f"references (Read tool) nor set in Bash; put the path in SKILL.md / agent body")
-                    if fn.startswith("case-") and not t.startswith("Read when:"):
-                        new(f"{rel(fp)}: case file must start with 'Read when: <condition>'")
-                    check_plugin_paths(t, rel(fp))
+        check_local_paths(sdir, s, body, rel(p))
+        check_folder_files(sdir, s, body, "SKILL.md")
         # cross-skill refs
         for x in set(re.findall(r"studio:([a-z0-9-]+)", body)):
             if x not in skills and x not in agents:
                 err(f"{rel(p)}: unknown studio:{x}")
-        # handoff targets
-        hm = re.search(r"## Handoffs\n(.*?)(\n## |\Z)", body, re.S)
-        if hm:
-            for tgt in re.findall(r"→\s*([a-z][a-z-]+)", hm.group(1)):
-                if tgt not in ROSTER and tgt not in ("orchestrator", "human", "user"):
-                    err(f"{rel(p)}: handoff to unknown role '{tgt}'")
+        check_handoffs(body, rel(p))
 
     # cyrillic + machine paths scan
     for dp, _, fns in os.walk(PLUGIN):
@@ -470,8 +515,8 @@ def main():
         mt, acw = fm.get("maxTurns", ""), fm.get("autoCompactWindow", "")
         if not mt.isdigit() or not 10 <= int(mt) <= 150:
             err(f"{rel(p)}: maxTurns '{mt}' missing or outside 10..150")
-        if not acw.isdigit() or not 100000 <= int(acw) <= 200000:
-            err(f"{rel(p)}: autoCompactWindow '{acw}' missing or outside 100000..200000")
+        if not acw.isdigit() or not 100000 <= int(acw) <= 250000:
+            err(f"{rel(p)}: autoCompactWindow '{acw}' missing or outside 100000..250000")
         tools = parse_list(fm.get("tools", ""))
         bad = [t for t in tools if t not in TOOLS and not MCP_TOOL.match(t)]
         if bad:
@@ -494,7 +539,10 @@ def main():
             warn(f"{rel(p)}: lead without Agent tool")
         preloads = parse_list(fm.get("skills", ""))
         for sk in preloads:
-            if sk not in skills:
+            if sk in ROLES:
+                err(f"{rel(p)}: preloads role '{sk}': role playbooks live in agent bodies, there is no "
+                    f"such skill (Claude Code skips it silently)")
+            elif sk not in skills:
                 err(f"{rel(p)}: preloads unknown skill '{sk}'")
             elif skill_meta.get(sk, {}).get("disable-model-invocation", "").lower() == "true":
                 err(f"{rel(p)}: preloads '{sk}' which has disable-model-invocation")
@@ -504,7 +552,10 @@ def main():
             err(f"{rel(p)}: more than 32 preloaded skills (rest ignored)")
         if "team-protocol" not in preloads:
             err(f"{rel(p)}: does not preload team-protocol")
-        if body.count("\n") > 32:
+        if a in ROLES:
+            check_role_body(a, body, rel(p))
+            check_handoffs(body, rel(p))
+        elif body.count("\n") > 32:
             warn(f"{rel(p)}: body {body.count(chr(10))} lines > 32")
         hrm = re.search(r"^Hard rules:\n((?:- .*\n(?:  .*\n)*)+)", body, re.M)
         if hrm and len(re.findall(r"^- ", hrm.group(1), re.M)) > 6:
@@ -513,7 +564,10 @@ def main():
             err(f"{rel(p)}: agent not in roster")
         if orch and f"| {a}" not in orch and f" {a} " not in orch:
             err(f"{rel(p)}: agent missing from orchestrator routing table")
-        check_plugin_paths(body, rel(p))
+        if a in ROLES:
+            check_local_paths(sdir, a, body, rel(p))
+        else:
+            check_plugin_paths(body, rel(p))
         for x in set(re.findall(r"studio:([a-z0-9-]+)", body)):
             if x not in skills and x not in agents:
                 err(f"{rel(p)}: unknown studio:{x}")
@@ -524,11 +578,16 @@ def main():
         run_cli()
 
     missing_agents = [r for r in ROSTER if r not in agents]
-    missing_skills = [r for r in ROSTER + SHARED + WORKFLOWS if r not in skills]
+    missing_skills = [r for r in SHARED + WORKFLOWS + sorted(WORKFLOW_ROLES) if r not in skills]
+    tp = os.path.join(sdir, "team-protocol", "SKILL.md")
+    if os.path.isfile(tp) and TP_ROLE_LINK_RULE not in read(tp):
+        err("skills/team-protocol/SKILL.md: lost the role knowledge-link rule ('studio:<role>' (<topic>) "
+            "-> skills/<role>/references/<topic>.md); ~90 links would dangle")
     (err if STRICT else warn)(f"missing agents: {missing_agents}") if missing_agents else None
     (err if STRICT else warn)(f"missing skills: {missing_skills}") if missing_skills else None
 
-    print(f"skills: {len(skills)}  agents: {len(agents)}")
+    n_sk = sum(os.path.isfile(os.path.join(sdir, s, "SKILL.md")) for s in skills)
+    print(f"skills: {n_sk} (+ {len(skills) - n_sk} role knowledge folders)  agents: {len(agents)}")
     print(f"listing cost: skills ~{listing_chars} chars (~{listing_chars // 4} tok), "
           f"agents ~{agent_listing} chars (~{agent_listing // 4} tok) per turn")
     if not quiet:

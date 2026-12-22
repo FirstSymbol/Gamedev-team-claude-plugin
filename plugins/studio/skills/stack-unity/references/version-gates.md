@@ -93,7 +93,7 @@ Graph Viewer or Rendering Debugger resources: set Checked on platforms where you
 ## Entities and CoreCLR readiness
 - Choose Entities early (large CPU-driven counts, determinism, competitive netcode) and only with
   unmanaged components; GameObject code works on `EntityId`, never `int` ids.
-- Unity 7 (preview Dec 2026, release early 2027) is CoreCLR-based with no domain reload: code that
+- Unity 7 (beta 7000.0.0b1 on 2026-12-14, GA early 2027) is CoreCLR-based with no domain reload: code that
   resets statics explicitly and has no Mono-only behaviour moves cleanly.
 - On 6.7: run Project Auditor "Migrate to CoreCLR", fix its list, smoke an experimental CoreCLR
   desktop player on a branch; keep shared libraries `netstandard2.1` until Unity 7 documents its .NET.
