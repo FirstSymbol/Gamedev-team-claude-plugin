@@ -3,6 +3,12 @@ Read when: planning an M/L task, before spawning the first wave, or any 3D model
 Drop every step the task does not need; S tasks never use a pipeline (fast lane; 3D split is the
 exception). One writer per file set (SKILL.md §6) holds in every row.
 
+## Art handoff
+- Model from ref views → AC: per-view IoU.
+- Short art prompt → verbatim; checkpoint = brief + 3-direction sheet.
+- Owner art verdicts → `taste_log.py add --verdict "<verbatim>"` (in the
+  `blender-mcp` skill folder next to this skill, `scripts/`).
+
 ## 3D split (owner, 2026-12-22: one agent took modeling tasks that three or four could share)
 1. Cut into 2-4 pieces that need nothing from each other: separate assets; kit modules; parts of one
    model (head / torso / arms / legs, hull / turret / tracks). Mirrored or repeated parts = one piece.

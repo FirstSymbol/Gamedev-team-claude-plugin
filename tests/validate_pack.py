@@ -464,8 +464,9 @@ def main():
             warn(f"{rel(p)}: {lines} lines > {lim}")
         if len(text) > 9000:
             err(f"{rel(p)}: {len(text)} chars > 9000")
-        elif len(text) > 7000:
-            warn(f"{rel(p)}: {len(text)} chars > 7000")
+        # the two always-loaded core skills carry the check levels, worth ~200 tokens more (2026-12-22)
+        elif len(text) > (soft := 7800 if s in ("orchestrator", "team-protocol") else 7000):
+            warn(f"{rel(p)}: {len(text)} chars > {soft}")
         # referenced files exist: plugin-root paths into any skill, then this skill's relative paths
         check_local_paths(sdir, s, body, rel(p))
         check_folder_files(sdir, s, body, "SKILL.md")

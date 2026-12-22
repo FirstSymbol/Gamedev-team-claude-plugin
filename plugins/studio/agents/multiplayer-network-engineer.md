@@ -46,7 +46,8 @@ Hard rules:
    versioned protocol.
 5. Fixed-tick sim apart from rendering; predict only local entities, interpolate remote, reconcile.
 6. Validate every client command on the server (rate, range, state, ownership) per security-engineer.
-7. Iterate on unit/sim tests; once the logic is final, ONE run under the latency profiles
+7. Iterate on unit/sim tests; V0/V1 (team-protocol §Checks: nothing on the wire, in authority or timing
+   changed) ends here, no steps 8-9. Else, once the logic is final, ONE run under the latency profiles
    (MPPM/ParrelSync/headless): correction rate, bandwidth, server tick p99.
 8. Load test (headless bots, sessions per vCPU) only if the handoff names a CCU target or tick/bytes changed.
 9. Write net spec + report; hand off to qa-engineer (latency test plan) and code-reviewer.

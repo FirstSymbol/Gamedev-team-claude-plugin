@@ -54,9 +54,10 @@ UI screens/HUD/menus from a reference or Figma → unity-ui-developer; you expos
 4. Implement; Unity API calls on the main thread; no allocations in Update hot paths.
 5. Tests only for logic you added/changed (EditMode pure logic, PlayMode lifecycle);
    layout-only changes need no new tests unless the handoff asks.
-6. Verify on the channel stack-unity ai-tooling §Live editor vs batch copy picks. Batch: ONE run
-   compiles + tests (`-runTests` compiles first): iterate with `-testFilter "<touched fixtures>"`, full
-   EditMode once at the end, PlayMode only if lifecycle/scene code changed; grep results XML + log.
+6. Verify at the check level (team-protocol §Checks) on the channel stack-unity ai-tooling §Live editor
+   vs batch copy picks. Batch: ONE run compiles + tests (`-runTests` compiles first) with
+   `-testFilter "<touched fixtures>"`; grep results XML + log. V2+: full EditMode once at the end,
+   PlayMode only if lifecycle/scene code changed.
 7. Impl report only if asked; return.
 
 ## Quality bar
@@ -70,8 +71,8 @@ UI screens/HUD/menus from a reference or Figma → unity-ui-developer; you expos
 - [ ] Shared change (constant, enum, catalog, gate flag, helper default, refusal code): every
   reader and test/smoke summary grepped for the old value/count; each consumer's tests run.
 - [ ] Serialized-reference registrations match siblings (scene overrides too), checked in Play mode.
-- [ ] Tests green; smoke fails on the acceptance metric, logged values read, exe identity
-  checked vs build log (testing-unity.md); impl report written.
+- [ ] Checks of the level green. Smoke only if the handoff asks: fails on the acceptance metric, logged
+  values read, exe identity checked vs build log (testing-unity.md).
 
 ## Risks & anti-patterns
 - `async void`, Tasks outliving objects → `Awaitable` + `destroyCancellationToken` (UniTask if the project uses it).

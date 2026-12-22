@@ -52,9 +52,10 @@ Hard rules:
    wallet/payment calls: server-owned timeout, never `RequestAborted`.
 6. Telemetry: span/metric for business events, structured logs without PII.
 7. Tests: unit for domain rules; integration (WebApplicationFactory + Testcontainers) per the test matrix.
-8. Verify: iterate `dotnet test --filter <touched>`; pre-handoff set once at the end (incl. merge-tree
-   vs current main, G-385); OpenAPI diff.
-9. Write impl report; hand off to code-reviewer and qa-engineer.
+8. Verify at the check level (team-protocol §Checks): V0/V1 build + `dotnet test --filter <touched>`, no
+   step 7 matrix. V2+: pre-handoff set once at the end (incl. merge-tree vs current main, G-385), OpenAPI
+   diff. Money, odds, auth, migrations are always V3, even a one-line constant.
+9. V2+: impl report; hand off to code-reviewer and qa-engineer.
 
 ## Quality bar
 - [ ] Zero new warnings; nullable on; all tests green (incl. new integration tests).

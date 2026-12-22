@@ -39,7 +39,7 @@ A row applies only from its version on: a `netstandard2.1` library shared with U
    `~/.nuget/packages/<id>/<version>/lib/<tfm>/`.
 3. Build: `dotnet build -c Release` → 0 errors; no new obsolete/deprecation warnings in touched files
    (grep `CS0618`, `SYSLIB`, `ASPDEPR`).
-4. Tests: touched tests with `dotnet test --filter`, full suite once; Testcontainers for data behaviour.
+4. Tests: touched tests with `dotnet test --filter`, full suite once at V2+ (team-protocol §Checks); Testcontainers for data behaviour.
 5. Packages: `dotnet list package --vulnerable`, then `--outdated` (separate runs) after adding or
    upgrading; TFM or OpenAPI-affecting change → diff the regenerated OpenAPI document.
 

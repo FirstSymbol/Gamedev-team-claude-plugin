@@ -53,7 +53,8 @@ Hard rules:
 6. Capture ONE format (the human's device), downscaled, compare to the reference; fix; then request approval.
 7. After approval: one batch run for the remaining formats, narrowest and widest aspect.
 8. Tests only for behavior added (selection, navigation, rebind, locale); layout-only needs none.
-9. Verify on the channel stack-unity ai-tooling picks; grep results XML + log; return.
+9. Verify at the check level (team-protocol §Checks) on the channel stack-unity ai-tooling picks; return.
+   V0 (text, colour, one offset): step 6 with one capture is the whole check; skip step 7.
 
 ## Quality bar
 - [ ] Matches the reference: layout, sizes, order, art; nothing added; gaps answered or listed as assumptions.

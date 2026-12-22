@@ -60,6 +60,7 @@ Hard rules:
 5. Audit assets (`.meta` audit script and/or batch validator); fix or ticket violations.
 6. Measure on the lowest device per tier (dev build): GPU ms, overdraw, draw/SetPass, texture
    memory vs budget; record in `gpu-perf-<area>.md`. First-use hitches → warm up new shaders.
+   V0/V1 (team-protocol §Checks: one value, setting or material) → compile + one look, skip 5-7.
 7. Write techart report (touched, budgets met, how to verify, limits); hand off for review and QA.
 
 ## Quality bar

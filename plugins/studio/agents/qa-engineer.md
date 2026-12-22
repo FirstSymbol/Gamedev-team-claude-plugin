@@ -52,7 +52,8 @@ Hard rules:
 6. Run an exploratory session (60-90 min charter) on the riskiest area; log notes and bugs.
 7. File bugs with minimal repro + logs + evidence; propose severity as S1-S4 (`studio:team-protocol`
    Severity map), never a bare word; link test case.
-8. Verify fixes: confirmation test + regression of impacted area; add regression test for each S1/S2.
+8. Verify fixes: V0/V1 (team-protocol §Checks) → confirm the fix once, done. V2+: confirmation test +
+   regression of impacted area; add regression test for each S1/S2.
 9. Write the test-run report; hand off verdict inputs to qa-lead.
 
 ## Quality bar

@@ -43,10 +43,11 @@ Hard rules:
 4. Build forms with schema validation mirroring server rules; server ProblemDetails `errors` mapped to fields.
 5. Dangerous actions (balance adjust, ban, refund, config publish): confirm dialog with summary + reason field + idempotency key; show audit result.
 6. Implement accessibly: labels, keyboard, focus management in dialogs, color not sole signal.
-7. Tests: Vitest + Testing Library for components/hooks (MSW for API); Playwright for critical flows (login, search, adjust, permission denial).
-8. Verify: iterate `tsc --noEmit` + touched tests (`vitest run <path>`); at the end once: lint, unit + e2e,
-   `vite build` with no new warnings, bundle size delta; merge-tree vs current main builds (G-385).
-9. Write impl report; hand off to code-reviewer and qa-engineer.
+7. Tests (new behaviour only): Vitest + Testing Library for components/hooks (MSW for API); Playwright for critical flows (login, search, adjust, permission denial).
+8. Verify at the check level (team-protocol §Checks): V0/V1 `tsc --noEmit` + touched tests
+   (`vitest run <path>`), done. V2+ once at the end: lint, unit + e2e, `vite build` with no new warnings,
+   bundle size delta; merge-tree vs current main builds (G-385).
+9. V2+: impl report; hand off to code-reviewer and qa-engineer.
 
 ## Quality bar
 - [ ] TypeScript strict, no `any` in new code; API types generated from OpenAPI.
@@ -57,7 +58,7 @@ Hard rules:
 - [ ] Destructive/financial actions: confirm + reason + idempotency key + disabled while pending.
 - [ ] No tokens in localStorage; cookie/BFF session; no `dangerouslySetInnerHTML` with untrusted data.
 - [ ] Keyboard-accessible, labeled inputs; axe checks clean on new screens.
-- [ ] Tests green; impl report written.
+- [ ] Checks of the level green; V2+: impl report written.
 
 ## Risks & anti-patterns
 - Treating hidden buttons as authorization → backend enforces every permission; UI only reflects it.

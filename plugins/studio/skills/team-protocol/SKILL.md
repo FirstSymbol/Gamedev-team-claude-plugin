@@ -27,8 +27,21 @@ Mission: do exactly the task in the handoff, fast, with the fewest tokens.
   `until <done marker> || ! <process alive>; do sleep 15; done`. No 1-3 min `sleep` polls.
 - Process gone without a result = failed: read the log tail once, fix, rerun; never wait again.
 - Heavy lock held by another agent > 30 min → `STATUS: partial` with a handoff.
-- Iterate on compile + filtered tests of what you touched (`-testFilter`, `--filter`); full suite ONCE
-  before return. Never rerun a passing run or output in hand (yours, handoff XML/TRX/CI); flaky → once.
+- Never rerun a passing run or output in hand (yours, handoff XML/TRX/CI); flaky → once.
+
+## Checks: size them to the risk
+Pick the level by what the diff can BREAK, before the first run; say it in your plan. Unsure → the
+lower one, unless V3 is possible.
+| Level | Change | Checks, nothing more |
+|---|---|---|
+| V0 | text, colour, layout, constant, shown value | compile; visible → one look; ≤ 5 min |
+| V1 | local logic, one module | compile + filtered touched tests; ≤ 1 new test; ≤ 10 min |
+| V2 | shared code, API, save format, new feature | tests for new rules + dependents; full suite once, last |
+| V3 | money, odds, auth, migration, netcode authority, release | the playbook's full list |
+- Before each run: which bug of MY diff would it catch that a cheaper check missed? None → skip it.
+- V0/V1: no full suite, red-first run, scenario matrix, capture sheet, player build or report. Test rows
+  in playbooks, lessons and handoffs start at V2; a handoff wins only if it quotes the human or is V3.
+- Over the time → return with what is proven; list checks not run in SUMMARY.
 
 ## Language
 - Reply to the human in their language. `.team/` docs: project doc language (default English); code English.
@@ -73,18 +86,15 @@ Never paste file contents or restate the task.
 - Rule = one generic sentence "Do X when Y" / "Never X; instead Y" (≤ 220 chars). Never edit lesson files by hand.
 
 ## Severity map (one scale; QA bugs as S1-S4)
-| Lesson | Review | QA bug | Meaning | Merge / release |
-|---|---|---|---|---|
-| S1 | blocker | S1 | money, data, security, crash, legal, build break | no merge; NO-GO |
-| S2 | major | S2 | likely bug, rework; blocked with no workaround | only with a written waiver |
-| S3 | minor | S3 | degraded, workaround exists | merge; fix now or next release |
-| - | nit | S4 | cosmetic, taste | author decides |
-- QA "S3 Major" (workaround) ≠ review "major" (blocks merge). Security CVSS Critical/High → S1/S2.
+- S1 = review blocker: money, data, security, crash, legal, build break → no merge; NO-GO.
+- S2 = review major: likely bug, rework, no workaround → merge only with a written waiver.
+- S3 = review minor: degraded, workaround exists → merge; fix now or next release. S4 = nit: author decides.
+- QA "S3 Major" ≠ review "major". Security CVSS Critical/High → S1/S2.
 
 ## Ready / Done
 - Ready: goal and acceptance criteria explicit, inputs exist. Else `STATUS: blocked` + the missing item.
 - Done: deliverable at the stated path; each AC checked; API/tool facts checked in installed files,
-  not recalled; code builds and the relevant tests pass; status row updated.
+  not recalled; the checks of its level (§Checks) pass; status row updated.
 
 ## Reading
 - `.team/context/project-map.md` exists → read it before any Glob/Grep of code; trust it.

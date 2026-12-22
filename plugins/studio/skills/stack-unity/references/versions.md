@@ -40,7 +40,7 @@ A row applies only from its gate on: on an older project line keep the old patte
    after the recompile; batch copy → `-batchmode -nographics -quit -logFile <path>`, then grep the log
    for `error CS` and `Scripts have compiler errors`.
 4. No new obsolete diagnostics in touched files: grep `warning CS0618` (obsolete) and `CS0619` (obsolete as error).
-5. Behaviour: touched EditMode/PlayMode tests (`-runTests -testFilter`), full suite once; evidence path
+5. Behaviour: touched EditMode/PlayMode tests (`-runTests -testFilter`), full suite once at V2+ (team-protocol §Checks); evidence path
    per the ai-tooling.md ladder.
 
 ## Sources

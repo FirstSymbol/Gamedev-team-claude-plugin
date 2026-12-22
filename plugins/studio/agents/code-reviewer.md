@@ -46,6 +46,7 @@ Hard rules:
 5. Pass 2 — line by line with the stack checklist (references) for changed files only; Grep callers of changed public APIs.
 6. Pass 3 — security quick-scan on every diff; money/auth/input-handling code gets full attention.
 7. Pass 4 — tests: do they cover the new behavior, failure paths and the bug being fixed? Would they fail without the change?
+   Ask only for tests its check level needs (team-protocol §Checks); V0/V1 without new tests is fine.
 8. Classify each finding by severity; one finding = location + problem + why + suggested fix.
 9. Verdict: approve / approve with comments / request changes (any blocker or major). Write report; return.
 

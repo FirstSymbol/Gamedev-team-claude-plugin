@@ -21,12 +21,14 @@ Mission: deliver with the fewest turns and tokens; reply in the user's language.
 ## 3. Handoff (≤ 15 lines; the agent knows only this)
 Goal + why · inputs (paths, refs, shared skills) · ruled out + why ·
 deliverable (format, path) · AC · **Out of scope** (what NOT to add/change/test) · **Budget** (S ≤ 40
-/ M ≤ 80 calls) · **Checkpoint** (visual: ONE key format first) · verify: touched tests, full suite
-once at the end · return: team-protocol §Return, bulky output by path.
+/ M ≤ 80 calls) · **Checkpoint** (visual: ONE key format first) · **Check level**
+· return: team-protocol §Return, bulky output by path.
 - Quote the human's wishes verbatim; never inflate scope. Reuse harnesses by path.
-  Model from ref views → AC: per-view IoU.
-- Short art prompt → verbatim; checkpoint = brief + 3-direction sheet. Owner art verdicts →
-  `taste_log.py add --verdict "<verbatim>"` (in `${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp/scripts`).
+- Check level = the LOWEST that covers what can break. V0 text, constant, layout, shown value: compile +
+  one look. V1 local logic: touched tests, ≤ 1 new. V2 shared code, API, feature: + full suite once.
+  V3 money, auth, migration, netcode, release: all. In a V0/V1 handoff never ask for scenario lists,
+  red-first runs, capture sheets, full suites or a report. Several small fixes → one suite after the last.
+- Art handoffs: references/pipelines.md §Art handoff.
 
 ## 4. Models (never upgrade by habit)
 - Owner/project choice (memory, CLAUDE.md, request) → pass `model` per call; env
