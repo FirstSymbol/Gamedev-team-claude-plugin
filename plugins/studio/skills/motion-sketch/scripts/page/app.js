@@ -158,7 +158,7 @@ function tipAt(pose, source) {
 function ringTarget() {
   if (!model || !selected || !shown) return null;
   const att = sample(current().keys, time).att;
-  const limb = (model.rig.limbs || []).find((l) => l.end === selected || l.end === parentOf(att, selected));
+  const limb = (model.rig.limbs || []).find((l) => l.end === selected || l.bend === selected || l.end === parentOf(att, selected));
   if (!limb) return null;
   const child = Object.keys(model.info).find((id) => model.info[id].tip && parentOf(att, id) === limb.end);
   return { limb, child, part: knifeOnly && child ? child : limb.end };
@@ -908,7 +908,7 @@ function refresh() {
   $('pin').setAttribute('aria-pressed', String(!!motion.pins[selected]));
   $('blockBox').hidden = !motion.blocks.some((b) => b.id === selected);
   $('addBox').hidden = task.blocks === false;
-  $('turnBox').hidden = !selected || !rotatable(selected);
+  $('turnBox').hidden = !selected || (!rotatable(selected) && !ringTarget());
   $('views').hidden = eye && !side;
   const target = ringTarget();
   $('turnBox').classList.toggle('model', !!model);
