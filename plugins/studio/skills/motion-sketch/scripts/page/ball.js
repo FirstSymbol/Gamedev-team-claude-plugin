@@ -357,7 +357,9 @@ export function createBall({ stage, t, begin, turn }) {
     b.addEventListener('click', (e) => { if (!e.detail) { begin(); step(i, true); } });     // the keyboard
     b.addEventListener('pointerleave', stop);
   });
-  addEventListener('pointerup', stop);
+  // On the way down to the target: the box stops these events from bubbling up to the page.
+  addEventListener('pointerup', stop, true);
+  addEventListener('pointercancel', stop, true);
   addEventListener('blur', stop);
 
   return {
