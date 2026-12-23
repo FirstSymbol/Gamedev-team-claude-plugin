@@ -109,12 +109,15 @@ function instantiate(glb) {
 const mirrorP = (a, i = 0) => [a[i], a[i + 1], -a[i + 2]];
 const mirrorQ = (a, i = 0) => [-a[i], -a[i + 1], a[i + 2], a[i + 3]];
 
+export const DOT_FROM_HAND = 0.09;
 export function prepare(rig, clip) {
   const info = Object.fromEntries(rig.parts.map((p) => [p.id, p]));
   const frames = Object.fromEntries(Object.entries(clip.parts).map(([id, list]) => [id,
     list.map((a) => ({ p: mirrorP(a), q: mirrorQ(a, 3) }))]));
   const bones = Object.fromEntries(Object.entries(clip.bones || {}).map(([name, list]) => [name, list.map((a) => mirrorQ(a))]));
-  return { rig, info, frames, bones, length: clip.length, count: Object.values(frames)[0].length, hang: clip.hang || [] };
+  // The elbow dot sits on the sleeve, DOT_FROM_HAND up from the wrist: clear of the hand and still in sight.
+  const reach = Object.fromEntries((rig.limbs || []).map((l) => [l.bend, V(frames[l.end][0].p).distanceTo(V(frames[l.bend][0].p))]));
+  return { rig, info, frames, bones, reach, length: clip.length, count: Object.values(frames)[0].length, hang: clip.hang || [] };
 }
 
 function between(model, t) {
@@ -154,6 +157,8 @@ function difference(model, key, id) {
 }
 
 // The bend handle is the root of the last bone: it keeps its distance to the end and turns to face it.
+// The forearm takes its roll from the hand, so that the sleeve turns with the palm.
+const SHARE = 0.6;
 function aim(model, pose, base) {
   for (const limb of model.rig.limbs || []) {
     const end = V(pose.parts[limb.end].p);
@@ -161,21 +166,27 @@ function aim(model, pose, base) {
     const to = end.clone().sub(V(pose.parts[limb.bend].p));
     const length = from.length();
     if (length < 1e-6 || to.length() < 1e-6) continue;
-    const turn = new THREE.Quaternion().setFromUnitVectors(from.normalize(), to.normalize());
-    const angle = 2 * Math.acos(Math.min(1, Math.abs(turn.w)));
-    const most = THREE.MathUtils.degToRad(limb.swing ?? 180);
-    if (angle > most) turn.slerp(new THREE.Quaternion(), 1 - most / angle);
-    const dir = from.clone().applyQuaternion(turn);
-    const own = Q(pose.parts[limb.bend].q).multiply(Q(base.parts[limb.bend].q).invert());
-    // Only the direction and the change of roll count; the roll of the original is kept.
-    const along = dir.dot(new THREE.Vector3(own.x, own.y, own.z));
-    const roll = new THREE.Quaternion(dir.x * along, dir.y * along, dir.z * along, own.w);
-    if (roll.lengthSq() < 1e-8) roll.identity();
+    to.normalize();
+    const turn = new THREE.Quaternion().setFromUnitVectors(from.normalize(), to);
+    // The hand's own turn beyond the forearm's, and of that the part that goes about the forearm.
+    const own = Q(pose.parts[limb.end].q).multiply(turn.clone().multiply(Q(base.parts[limb.end].q)).invert());
+    if (own.w < 0) own.set(-own.x, -own.y, -own.z, -own.w);
+    const angle = 2 * Math.atan2(to.dot(new THREE.Vector3(own.x, own.y, own.z)), own.w);
     pose.parts[limb.bend] = {
-      p: end.addScaledVector(dir, -length).toArray(),
-      q: roll.normalize().multiply(turn).multiply(Q(base.parts[limb.bend].q)).toArray(),
+      p: end.addScaledVector(to, -length).toArray(),
+      q: new THREE.Quaternion().setFromAxisAngle(to, angle * SHARE).multiply(turn).multiply(Q(base.parts[limb.bend].q)).toArray(),
     };
   }
+}
+
+/** How far the wrist and the elbow are from the clip, in degrees. */
+export function strain(model, pose, t, limb) {
+  const base = original(model, t);
+  const from = V(base.parts[limb.end].p).sub(V(base.parts[limb.bend].p)).normalize();
+  const to = V(pose.parts[limb.end].p).sub(V(pose.parts[limb.bend].p)).normalize();
+  const carried = new THREE.Quaternion().setFromUnitVectors(from, to).multiply(Q(base.parts[limb.end].q));
+  return { wrist: THREE.MathUtils.radToDeg(carried.angleTo(Q(pose.parts[limb.end].q))),
+    elbow: THREE.MathUtils.radToDeg(from.angleTo(to)) };
 }
 
 /** Original plus the changes held by the keys: {att, parts}. */
@@ -222,34 +233,22 @@ export function compose(model, keys, t) {
 
 // ---------- editing ----------
 const angleOf = (q) => 2 * Math.acos(Math.min(1, Math.abs(q.w)));
-// q held within `degrees` of `home`.
-function within(q, home, degrees) {
-  const away = angleOf(q.clone().multiply(home.clone().invert()));
-  const most = THREE.MathUtils.degToRad(degrees);
-  return away > most ? home.clone().slerp(q, most / away) : q;
-}
 
-/** Keeps a key inside the limits of the rig: reach and turn of a part, bend of the joint before an end. */
+/** Keeps a hand within its reach and the elbow at the forearm's length. Turning is free: the page only warns. */
 export function limit(model, key) {
   const base = original(model, key.t);
+  const bends = new Set((model.rig.limbs || []).map((l) => l.bend));
   for (const info of model.rig.parts) {
     const s = key.parts[info.id];
+    const move = info.limits?.move;
+    if (!s || move === undefined || bends.has(info.id)) continue;
     const home = base.parts[info.id];
-    const l = info.limits || {};
-    if (!s) continue;
     const off = V(s.p).sub(V(home.p));
-    if (l.move !== undefined && off.length() > l.move) s.p = off.setLength(l.move).add(V(home.p)).toArray();
-    if (l.turn !== undefined) s.q = within(Q(s.q), Q(home.q), l.turn).toArray();
+    if (off.length() > move) s.p = off.setLength(move).add(V(home.p)).toArray();
   }
   const posed = { att: key.att, parts: Object.fromEntries(Object.entries(key.parts).map(([id, s]) => [id, { p: [...s.p], q: [...s.q] }])) };
   aim(model, posed, base);
-  for (const limb of model.rig.limbs || []) {
-    key.parts[limb.bend] = posed.parts[limb.bend];
-    if (limb.wrist === undefined) continue;
-    const bend = Q(posed.parts[limb.bend].q);
-    const home = bend.clone().multiply(Q(base.parts[limb.bend].q).invert()).multiply(Q(base.parts[limb.end].q));
-    key.parts[limb.end].q = within(Q(key.parts[limb.end].q), home, limb.wrist).toArray();
-  }
+  for (const limb of model.rig.limbs || []) key.parts[limb.bend] = posed.parts[limb.bend];
 }
 
 /** Keys at both ends of the blend range around t, so that a change at t fades out there and nowhere else. */
@@ -295,7 +294,8 @@ export function buildModel(model, glb, ghost) {
   for (const name of model.rig.hide || []) if (byName[name]) byName[name].scale.setScalar(0);
   if (ghost) {
     scene.traverse((o) => {
-      if (o.material) o.material = new THREE.MeshBasicMaterial({ color: 0x8fd0ff, transparent: true, opacity: 0.22, depthWrite: false });
+      if (o.material) o.material = new THREE.MeshBasicMaterial({ color: 0x8fd0ff, transparent: true, opacity: 0.22, depthWrite: false,
+        polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });     // unchanged surfaces stay untinted
     });
   }
   const groups = {};
@@ -310,7 +310,7 @@ export function buildModel(model, glb, ghost) {
       g.add(m);
       root.add(g);
       groups[info.id] = g;
-      grabs[info.id] = V(mirrorP(info.grab || [0, 0, 0]));
+      grabs[info.id] = V(mirrorP(model.reach[info.id] ? [0, 0, model.reach[info.id] - DOT_FROM_HAND] : info.grab || [0, 0, 0]));
     }
   }
 
