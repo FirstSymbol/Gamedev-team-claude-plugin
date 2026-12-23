@@ -1,5 +1,6 @@
 {
  "hint_model": "Drag a coloured dot.",
+  "hint_grip": "Drag the hand or a fingertip. Drag an empty place to look around.",
   "lang": "en",
   "title": "Motion sketch",
   "tasks": "Task",

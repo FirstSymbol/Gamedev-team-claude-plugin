@@ -1,6 +1,8 @@
 :root { --bg:#0b0d0f; --panel:#14181c; --line:#2c343b; --text:#e6e9ec; --dim:#9aa5ae; --accent:#e0a640; --ok:#6fce8a; --bad:#ff7a6b; }
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
+.still :is(#track, #play, #clock, #slow, #loop, #delKey, #drawPath, #copyPose, #paste, h2[data-t="pose_tools"]) { display:none !important; }
+.still #compare { margin-right:auto; }
 html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--text); font:16px/1.35 system-ui, sans-serif; }
 body { display:flex; flex-direction:column; height:100vh; height:100dvh; }
 header { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:6px 12px; background:var(--panel); border-bottom:1px solid var(--line); }

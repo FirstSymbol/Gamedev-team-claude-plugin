@@ -95,7 +95,7 @@ function rebuild() {
   rig = model ? buildModel(model, model.glb, false) : buildRig(current(), false);
   ghost = model ? buildModel(model, model.glb, true) : buildRig(current(), true);
   scene.add(ghost.root, rig.root);
-  floor.visible = !isEye();
+  floor.visible = !isEye() && !still();
   $('bg').hidden = !(isEye() && $('bg').getAttribute('src'));
   layout();
 }
@@ -152,12 +152,13 @@ function drawPath() {
   for (const c of dots) c.material.dispose();
   dots = [];
   if (!selected || !shown.parts[selected]) return;
+  if (still() && info(selected).finger) return;
   const keys = current().keys;
   const source = pathSource();
   const end = total(keys);
   const points = [];
   for (let i = 0; i <= 90; i++) points.push(tipAt(sample(keys, end * i / 90), source));
-  if (points.some((p) => p.distanceTo(points[0]) > 0.005)) {
+  if (!still() && points.some((p) => p.distanceTo(points[0]) > 0.005)) {
     pathLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({ color: 0xffd36a, depthTest: false, transparent: true }));
     overlay.add(pathLine);
     for (const i of [15, 40, 65, 88]) {
@@ -180,7 +181,7 @@ function drawPath() {
     overlay.add(m);
     dots.push(m);
   };
-  const posed = keys.filter((k) => !k.h);
+  const posed = still() ? [] : keys.filter((k) => !k.h);
   posed.forEach((k, i) => {
     addDot(tipAt(sample(keys, k.t), source), k.t, Math.abs(k.t - time) < EPS ? 0xffffff : 0xffa53a, 6);
     const next = posed[i + 1];
@@ -239,6 +240,7 @@ function render() {
 }
 
 // ---------- editing ----------
+const still = () => !!(model && model.rig.still);     // one pose: no time
 const rotatable = (p) => (model ? info(p).turn !== false && info(p).drag !== false : !/^(elbow|knee)/.test(p));
 const movable = (p) => (!task.move || task.move.includes(p)) && info(p).drag !== false;
 const partIds = () => Object.keys(motion.keys[0].parts);
@@ -269,6 +271,7 @@ function editKey() {
 }
 
 function changed() {
+  if (still()) for (const k of motion.keys.slice(1)) k.parts = clone(motion.keys[0].parts);
   ready = false;
   storeDraft();
   autosave();
@@ -346,6 +349,7 @@ const handle = (k, name) => {
 };
 
 function moveBy(delta) {
+  if (info(selected).finger) return;
   const k = editKey();
   const name = handle(k, selected);
   place(k, name, { p: V(k.parts[name].p).add(delta).toArray() });
@@ -463,7 +467,11 @@ stage.addEventListener('pointerdown', (e) => {
     drag = { kind: 'ring', centre: h.centre, angle: Math.atan2(at.y - h.centre.y, at.x - h.centre.x) };
     return;
   }
-  if (h.kind === 'dot') {
+  if (h.kind === 'part' && info(h.name).finger) {
+    selected = h.name;
+    const tip = screen(rig.groups[h.name].position);
+    drag = { kind: 'curl', id: h.name, off: { x: tip.x - at.x, y: tip.y - at.y } };
+  } else if (h.kind === 'dot') {
     time = h.dot.userData.time;
     drag = { kind: 'move', source: pathSource(), through: h.dot.position.clone() };
   } else {
@@ -471,7 +479,7 @@ stage.addEventListener('pointerdown', (e) => {
     const pose = sample(motion.keys, time);
     drag = { kind: 'move', through: model || /^(elbow|knee)/.test(h.name) ? rig.groups[h.name].position.clone() : V(pose.parts[h.name].p) };
   }
-  drag.last = onPlane(at, drag.through);
+  if (drag.kind === 'move') drag.last = onPlane(at, drag.through);
   refresh();
 });
 
@@ -492,6 +500,9 @@ stage.addEventListener('pointermove', (e) => {
     const angle = Math.atan2(at.y - drag.centre.y, at.x - drag.centre.x);
     turnBy(new THREE.Quaternion().setFromAxisAngle(camera.getWorldDirection(new THREE.Vector3()), angle - drag.angle));
     drag.angle = angle;
+  } else if (drag.kind === 'curl') {
+    curl(drag.id, { x: at.x + drag.off.x, y: at.y + drag.off.y });
+    dismissHint();
   } else if (drag.kind === 'move') {
     const now = onPlane(at, drag.through);
     if (!now || !drag.last || now.distanceTo(drag.last) < 1e-5) return;
@@ -510,6 +521,23 @@ stage.addEventListener('pointermove', (e) => {
     paintStroke();
   }
 });
+
+// The fingertip follows the pointer: the curl whose tip lands nearest to it on screen.
+function curl(id, want) {
+  const k = editKey();
+  const was = k.parts[id].p[0];
+  const most = info(id).limits?.move ?? 60;
+  let best = was;
+  let score = Infinity;
+  for (let c = -most; c <= most; c += 1) {
+    rig.update({ ...k.parts, [id]: { ...k.parts[id], p: [c, 0, 0] } }, time);
+    const s = screen(rig.groups[id].position);
+    const d = Math.hypot(s.x - want.x, s.y - want.y) + Math.abs(c - was) * 0.05;
+    if (d < score) [best, score] = [c, d];
+  }
+  k.parts[id] = { ...k.parts[id], p: [best, 0, 0] };
+  changed();
+}
 
 function release(e) {
   if (!pointers.delete(e.pointerId)) return;
@@ -571,7 +599,8 @@ function finishStroke() {
 function zoom(factor) {
   if (isEye()) stepDepth((factor - 1) * 0.5);
   else {
-    orbit.radius = Math.min(8, Math.max(1, orbit.radius * factor));
+    const near_ = still() ? model.rig.orbit.radius : 0;
+    orbit.radius = Math.min(near_ ? near_ * 2.5 : 8, Math.max(near_ ? near_ * 0.4 : 1, orbit.radius * factor));
     draw();
   }
 }
@@ -609,7 +638,7 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 function play() {
-  if (total(current().keys) <= 0) return;
+  if (still() || total(current().keys) <= 0) return;
   playing = true;
   setDrawing(false);
   time = 0;
@@ -751,6 +780,7 @@ function syncTime() {
 
 function hintText() {
   if (drawing) return t('hint_draw');
+  if (still()) return t('hint_grip');
   if (model) return t('hint_model');
   if (motion.keys.length < 3) return t('hint_first');
   return '';
@@ -972,7 +1002,17 @@ function present() {
   }
   if (model) {
     const marks = keys.filter((k) => !k.h);
-    time = marks[Math.floor((marks.length - 1) / 2)].t;
+    time = still() ? 0 : marks[Math.floor((marks.length - 1) / 2)].t;
+  }
+  document.body.classList.toggle('still', still());
+  if (still() && model.rig.orbit) {
+    // Start by looking at the hand from where the player's eye is.
+    const [x, y, z] = model.rig.orbit.target;
+    orbit.target.set(x, y, -z);
+    orbit.radius = model.rig.orbit.radius;
+    const from = orbit.target.clone().negate().normalize();
+    orbit.yaw = Math.atan2(from.x, from.z);
+    orbit.pitch = Math.asin(from.y);
   }
   rebuild();
   refresh();

@@ -295,7 +295,8 @@ export function buildModel(model, glb, ghost) {
   for (const name of model.rig.hide || []) if (byName[name]) byName[name].scale.setScalar(0);
   if (ghost) {
     scene.traverse((o) => {
-      if (o.material) o.material = new THREE.MeshBasicMaterial({ color: 0x8fd0ff, transparent: true, opacity: 0.22, depthWrite: false });
+      if (o.material) o.material = new THREE.MeshBasicMaterial({ color: 0x8fd0ff, transparent: true, opacity: 0.22, depthWrite: false,
+        polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });     // unchanged surfaces stay untinted
     });
   }
   const groups = {};
@@ -307,6 +308,7 @@ export function buildModel(model, glb, ghost) {
       const m = new THREE.Mesh(dot, new THREE.MeshBasicMaterial({ color: COLOR[info.color] || 0xffffff, depthTest: false, transparent: true, opacity: 0.85 }));
       m.scale.setScalar(0.008);
       m.renderOrder = 2;
+      if (info.finger) m.scale.setScalar(0.006);
       g.add(m);
       root.add(g);
       groups[info.id] = g;
@@ -318,6 +320,16 @@ export function buildModel(model, glb, ghost) {
     const [a, b, u] = between(model, t);
     for (const [name, list] of Object.entries(model.bones)) if (byName[name]) byName[name].quaternion.copy(Q(list[a]).slerp(Q(list[b]), u));
     root.updateMatrixWorld(true);
+    // A finger holds one number, its extra curl in degrees, shared between its bones.
+    for (const info of model.rig.parts) {
+      if (!info.finger || !parts[info.id]) continue;
+      const axis = V(mirrorP(info.finger.axis)).negate();     // a mirrored rotation turns about the opposite axis
+      info.finger.bones.forEach((name, k) => {
+        if (byName[name]) byName[name].quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(axis,
+          THREE.MathUtils.degToRad(parts[info.id].p[0] * (info.finger.share?.[k] ?? 1))));
+      });
+    }
+    root.updateMatrixWorld(true);
     for (const info of order) {
       const s = parts[info.id];
       if (!s) continue;
@@ -326,7 +338,13 @@ export function buildModel(model, glb, ghost) {
       above.multiply(new THREE.Matrix4().compose(V(s.p), Q(s.q), new THREE.Vector3(1, 1, 1))).decompose(o.position, o.quaternion, new THREE.Vector3());
       o.updateMatrixWorld(true);
     }
-    for (const [id, g] of Object.entries(groups)) g.position.copy(grabs[id]).applyQuaternion(Q(parts[id].q)).add(V(parts[id].p));
+    root.updateMatrixWorld(true);
+    for (const [id, g] of Object.entries(groups)) {
+      const finger = model.info[id].finger;
+      const last = finger && byName[finger.bones[finger.bones.length - 1]];
+      if (last) g.position.copy(last.localToWorld(V(mirrorP(finger.tip))));
+      else g.position.copy(grabs[id]).applyQuaternion(Q(parts[id].q)).add(V(parts[id].p));
+    }
     root.updateMatrixWorld(true);
   }
 

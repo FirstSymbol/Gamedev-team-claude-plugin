@@ -451,8 +451,10 @@ def sampled(doc, clip=None, fps=60):
     frames = []
     for f in range(int(round(end * fps)) + 1):
         parts = clip.compose(keys, f / fps)['parts'] if clip else sample(keys, min(end, f / fps))
+        fingers = clip.fingers if clip else {}
         frames.append(dict(frame=f, t=round(f / fps, 5),
-                           parts={n: blender(s) for n, s in parts.items()},
+                           parts={n: dict(curl=round(s['p'][0], 2), bones=fingers[n]['bones'], axis=fingers[n]['axis'],
+                                          share=fingers[n]['share']) if n in fingers else blender(s) for n, s in parts.items()},
                            joints={} if clip else {n: [blender_point(p) for p in pts]
                                                    for n, pts in joints(doc['scene'], parts).items()}))
     return dict(task=doc.get('task'), scene=doc['scene'], fps=fps,
@@ -470,6 +472,11 @@ def changes(doc, clip=None):
         a, b = (clip.original(t)['parts'], clip.compose(new, t)['parts']) if clip else (sample(old, t), sample(new, t))
         rows = []
         for part in b:
+            if clip and part in clip.fingers:
+                bend = b[part]['p'][0] - a[part]['p'][0]
+                if abs(bend) >= 1:
+                    rows.append(f'{part} curled {bend:+.0f} deg')
+                continue
             if part not in a:
                 rows.append(f'{part}: new')
                 continue

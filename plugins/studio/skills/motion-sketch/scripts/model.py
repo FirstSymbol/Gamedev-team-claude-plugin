@@ -3,10 +3,15 @@
 Rig description (JSON, saved space: x right, y up, z forward; metres, degrees):
   {"view": "eye" | "free", "blend": 0.2,
    "parts": [{"id", "node", "color": "R"|"L", "grab": [x,y,z], "drag": false, "turn": false, "lead": true,
-              "tip": [x,y,z], "limits": {"move": m, "turn": deg}}],
+              "tip": [x,y,z], "limits": {"move": m, "turn": deg},
+              "finger": {"bones": [node, ...], "axis": [x,y,z], "share": [w, ...], "tip": [x,y,z]}}],
+   "still": true, "orbit": {"target": [x,y,z], "radius": m},
    "limbs": [{"end": id, "bend": id, "wrist": deg, "swing": deg}], "hide": [node, ...]}
 `node` names a GLB node. `grab` is where the dot sits, local to the part. A limb's `bend` part is the bone that keeps
 its distance to `end` and turns to face it (a forearm). `lead`: dragging it drags what holds it.
+`finger`: the part is one finger; its value p[0] is the extra curl in degrees about `axis` (bone space), split over `bones`
+by `share`; its dot is the fingertip `tip` in the last bone's space (clip frames: all zeros). `limits.move` is in degrees.
+`still`: one pose, no time bar, orbit view around `orbit`.
 Clip (JSON): {"length": s, "parts": {id: [[px,py,pz,qx,qy,qz,qw], ...]}, "bones": {node: [[qx,qy,qz,qw], ...]},
               "hang": [{"t": 0, "on": {child id: holder id}}]} - frames evenly spread over the length, camera/world space.
 """
@@ -43,6 +48,7 @@ class Clip:
         self.frames = {n: [dict(p=f[:3], q=f[3:]) for f in v] for n, v in clip['parts'].items()}
         self.count = len(next(iter(self.frames.values())))
         self.hang = clip.get('hang', [])
+        self.fingers = {p['id']: p['finger'] for p in rig['parts'] if 'finger' in p}
 
     def original(self, t):
         f = min(1, max(0, t / self.length)) * (self.count - 1) if self.length > 0 else 0
@@ -175,6 +181,9 @@ def rest(glb, rig):
 
     parts = {}
     for info in rig['parts']:
+        if 'finger' in info:
+            parts[info['id']] = [[0, 0, 0, 0, 0, 0, 1]]
+            continue
         found = [i for i, n in enumerate(nodes) if n.get('name') == info['node']]
         if not found:
             raise SystemExit(f'--rig: the model has no node "{info["node"]}"')
