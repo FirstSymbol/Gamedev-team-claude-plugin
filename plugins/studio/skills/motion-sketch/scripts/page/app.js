@@ -287,17 +287,23 @@ function place(k, name, next) {
   const old = parts[name];
   parts[name] = { ...old, ...next };
   if (motion.scene === 'body') follow(parts, name, old);
-  const done = new Set([name]);
-  const settle = (child) => {
-    if (done.has(child)) return;
-    done.add(child);
-    const parent = parentOf(k.att, child);
-    if (!parent || !locals[child]) return;
-    settle(parent);
-    parts[child] = toWorld(parts[parent], locals[child]);
+  const settle = () => {
+    const done = new Set([name]);
+    const one = (child) => {
+      if (done.has(child)) return;
+      done.add(child);
+      const parent = parentOf(k.att, child);
+      if (!parent || !locals[child]) return;
+      one(parent);
+      parts[child] = toWorld(parts[parent], locals[child]);
+    };
+    Object.keys(locals).forEach(one);
   };
-  Object.keys(locals).forEach(settle);
+  settle();
   if (model) {
+    // A limit may pull a holder back; what hangs on it must come along, then the elbows follow again.
+    limit(model, k);
+    settle();
     limit(model, k);
     if (motion.keys.includes(k)) share(model, motion.keys, k, was);
   }
@@ -333,8 +339,11 @@ function follow(parts, name, old) {
   }
 }
 
-// A weapon held by a hand is moved by that hand.
-const handle = (k, name) => ((model ? info(name).lead : name === 'weapon') ? parentOf(k.att, name) || name : name);
+// A weapon held by a hand is moved by that hand; so is anything that hangs on such a weapon.
+const handle = (k, name) => {
+  const up = (model ? info(name).lead : name === 'weapon') && parentOf(k.att, name);
+  return up ? handle(k, up) : name;
+};
 
 function moveBy(delta) {
   const k = editKey();
