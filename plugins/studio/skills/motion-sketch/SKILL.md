@@ -47,6 +47,15 @@ The human drags hands, a figure or plain blocks into a few poses; you get positi
 `D/saved/<id>.json` = `{rev, doc}`; `doc`: `scene` (eye, body, free), `weapon`, `blocks`, `keys` and `start`
 (`t`, `att`, `parts{p, r, s}`, `joints`), `note`, `ready`, `savedAt`. `--motion` takes such a file.
 
+## Their own model and current animation
+`add ... --model arm.glb --rig rig.json [--clip clip.json]` (both formats: header of `scripts/model.py`). Write a
+converter in the project so one command turns a game clip into a task; always load the current clip when one exists.
+- The clip is kept whole; the human's changes are a layer on it, so untouched spans stay exact and a change fades
+  into the neighbouring `blend` seconds. The poses on the bar are a few moments of the clip; a see-through copy
+  shows the original.
+- GLB: plain export (translation/rotation/scale, embedded PNG/JPEG, no Draco, no morphs); keep textures small.
+- `read` prints only what changed; `--sample` gives the composed 60 fps result.
+
 ## Not yet
-Your own GLB models with a rig description, imported clips with key reduction, finger posing.
+Finger posing, a single pose without the time bar, two-bone limbs (the joint before an end is one bone).
 The page's store adapter also works with `claude.use("db")` when published as a private artifact (not tested).

@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.min.js';
-import { V, Q, clone, EPS, SPEEDS, BODY, sample, keyAt, total, part, parentOf, toLocal, toWorld,
+import { V, Q, clone, EPS, SPEEDS, BODY, sample as curve, keyAt, total, part, parentOf, toLocal, toWorld,
   exportMotion, exportKeys, importKeys, importMotion, valid, validKeys } from './motion.js';
+import { loadGlb, prepare, compose, limit, anchors, spread as share, buildModel, localPoint } from './model.js';
 import { BUILTIN, supportGrip, magSeat, palmSeat } from './examples.js';
 import { buildRig } from './rigs.js';
 import { openStore } from './store.js';
@@ -51,6 +52,9 @@ let problem = '';        // '', 'load', 'nodb', 'offline', 'conflict'
 const snapshot = () => JSON.stringify({ motion, ready });
 const docText = () => JSON.stringify([exportMotion(motion), ready]);
 const current = () => (showBefore ? original : motion);
+let model = null;        // the task's GLB rig and clip, when it has one
+const sample = (keys, at) => (model ? compose(model, keys, at) : curve(keys, at));
+const info = (id) => (model && model.info[id]) || {};
 const draftKey = () => 'motion-draft:' + task.id;
 
 // ---------- three ----------
@@ -88,8 +92,8 @@ function setCamera() {
 
 function rebuild() {
   for (const r of [rig, ghost]) if (r) { scene.remove(r.root); r.dispose(); }
-  rig = buildRig(current(), false);
-  ghost = buildRig(current(), true);
+  rig = model ? buildModel(model, model.glb, false) : buildRig(current(), false);
+  ghost = model ? buildModel(model, model.glb, true) : buildRig(current(), true);
   scene.add(ghost.root, rig.root);
   floor.visible = !isEye();
   $('bg').hidden = !(isEye() && $('bg').getAttribute('src'));
@@ -132,11 +136,13 @@ function pixel(point) {
 // The path follows the muzzle or blade point when the chosen hand holds the weapon.
 function pathSource() {
   const att = sample(current().keys, time).att;
+  if (model) return Object.keys(model.info).find((id) => model.info[id].tip && parentOf(att, id) === selected) || selected;
   return isEye() && motion.weapon !== 'none' && parentOf(att, 'weapon') === selected ? 'weapon' : selected;
 }
 function tipAt(pose, source) {
   const s = pose.parts[source];
-  const offset = (source === 'weapon' && TIPS[motion.weapon]) || [0, 0, 0];
+  const offset = model ? localPoint(info(source).tip || info(source).grab || [0, 0, 0])
+    : (source === 'weapon' && TIPS[motion.weapon]) || [0, 0, 0];
   return V(offset).applyQuaternion(Q(s.q)).add(V(s.p));
 }
 
@@ -174,16 +180,17 @@ function drawPath() {
     overlay.add(m);
     dots.push(m);
   };
-  keys.forEach((k, i) => {
-    addDot(tipAt(k, source), k.t, Math.abs(k.t - time) < EPS ? 0xffffff : 0xffa53a, 6);
-    const next = keys[i + 1];
+  const posed = keys.filter((k) => !k.h);
+  posed.forEach((k, i) => {
+    addDot(tipAt(sample(keys, k.t), source), k.t, Math.abs(k.t - time) < EPS ? 0xffffff : 0xffa53a, 6);
+    const next = posed[i + 1];
     if (next) {
       const mid = (k.t + next.t) / 2;
       const at = tipAt(sample(keys, mid), source);
-      if (at.distanceTo(tipAt(k, source)) > pixel(at) * 24) addDot(at, mid, 0x8fd0ff, 4);
+      if (at.distanceTo(tipAt(sample(keys, k.t), source)) > pixel(at) * 24) addDot(at, mid, 0x8fd0ff, 4);
     }
   });
-  const centre = V(shown.parts[selected].p);
+  const centre = model && rig.groups[selected] ? rig.groups[selected].position.clone() : V(shown.parts[selected].p);
   if (rotatable(selected) && !showBefore) {
     const c = screen(centre);
     // Up and to the left of the part; to the other side near an edge.
@@ -214,18 +221,26 @@ function render() {
   setCamera();
   const keys = current().keys;
   shown = sample(keys, time);
-  rig.update(shown.parts);
-  const before = [...keys].reverse().find((k) => k.t < time - EPS);
-  ghost.root.visible = !!before && !playing;
-  if (before) ghost.update(before.parts);
+  rig.update(shown.parts, time);
+  if (model) {
+    // The ghost is the game's own animation at the same moment.
+    const own = sample(original.keys, time).parts;
+    ghost.root.visible = !showBefore && Object.entries(own).some(([id, s]) => V(s.p).distanceTo(V(shown.parts[id].p)) > 0.002
+      || Q(s.q).angleTo(Q(shown.parts[id].q)) > 0.02);
+    if (ghost.root.visible) ghost.update(own, time);
+  } else {
+    const before = [...keys].reverse().find((k) => k.t < time - EPS);
+    ghost.root.visible = !!before && !playing;
+    if (before) ghost.update(before.parts);
+  }
   drawPath();
   renderer.render(scene, camera);
   syncTime();
 }
 
 // ---------- editing ----------
-const rotatable = (p) => !/^(elbow|knee)/.test(p);
-const movable = (p) => !task.move || task.move.includes(p);
+const rotatable = (p) => (model ? info(p).turn !== false && info(p).drag !== false : !/^(elbow|knee)/.test(p));
+const movable = (p) => (!task.move || task.move.includes(p)) && info(p).drag !== false;
 const partIds = () => Object.keys(motion.keys[0].parts);
 
 function remember() {
@@ -237,6 +252,11 @@ function remember() {
 // The pose at the current time; made from the curve when there is none yet.
 function editKey() {
   let i = keyAt(motion.keys, time);
+  if (model) {
+    if (i >= 0) delete motion.keys[i].h;
+    anchors(model, motion.keys, i < 0 ? Math.round(time * 100) / 100 : motion.keys[i].t);
+    i = keyAt(motion.keys, time);
+  }
   if (i < 0) {
     const pose = sample(motion.keys, time);
     const k = { t: Math.round(time * 100) / 100, att: pose.att, parts: pose.parts };
@@ -258,6 +278,7 @@ function changed() {
 // Put one part of a pose at a new place; whatever hangs on it goes along.
 function place(k, name, next) {
   const parts = k.parts;
+  const was = model ? clone(parts) : null;
   const locals = {};
   for (const child of Object.keys(parts)) {
     const parent = parentOf(k.att, child);
@@ -276,6 +297,10 @@ function place(k, name, next) {
     parts[child] = toWorld(parts[parent], locals[child]);
   };
   Object.keys(locals).forEach(settle);
+  if (model) {
+    limit(model, k);
+    if (motion.keys.includes(k)) share(model, motion.keys, k, was);
+  }
 }
 
 // The figure: hips carry the body, the chest carries head and arms, the floor stops everything.
@@ -309,7 +334,7 @@ function follow(parts, name, old) {
 }
 
 // A weapon held by a hand is moved by that hand.
-const handle = (k, name) => (name === 'weapon' ? parentOf(k.att, 'weapon') || 'weapon' : name);
+const handle = (k, name) => ((model ? info(name).lead : name === 'weapon') ? parentOf(k.att, name) || name : name);
 
 function moveBy(delta) {
   const k = editKey();
@@ -382,6 +407,15 @@ const near = (at, point, pixels) => {
 
 function hit(at, finger) {
   const reach = finger ? 24 : 13;
+  if (model) {
+    // Models are pulled by their dots only: the nearest one within reach wins.
+    const away = (g) => { const s = screen(g.position); return Math.hypot(s.x - at.x, s.y - at.y); };
+    if (knob.parent && near(at, knob.position, finger ? 30 : 22)) return { kind: 'ring', centre: screen(mark.position) };
+    const found = Object.entries(rig.groups).filter(([n]) => movable(n)).sort((a, b) => away(a[1]) - away(b[1]))[0];
+    if (found && away(found[1]) <= (finger ? 60 : 45)) return { kind: 'part', name: found[0] };
+    const step = dots.find((d) => d.userData.time !== undefined && near(at, d.position, reach));
+    return step ? { kind: 'dot', dot: step } : null;
+  }
   const joint = Object.keys(rig.groups).find((n) => /^(elbow|knee)/.test(n) && movable(n) && near(at, rig.groups[n].position, reach));
   if (joint) return { kind: 'part', name: joint };
   const dot = dots.find((d) => d.userData.time !== undefined && near(at, d.position, reach));
@@ -426,7 +460,7 @@ stage.addEventListener('pointerdown', (e) => {
   } else {
     selected = h.name;
     const pose = sample(motion.keys, time);
-    drag = { kind: 'move', through: /^(elbow|knee)/.test(h.name) ? rig.groups[h.name].position.clone() : V(pose.parts[h.name].p) };
+    drag = { kind: 'move', through: model || /^(elbow|knee)/.test(h.name) ? rig.groups[h.name].position.clone() : V(pose.parts[h.name].p) };
   }
   drag.last = onPlane(at, drag.through);
   refresh();
@@ -587,7 +621,8 @@ function jump(to) {
   time = to;
   refresh();
 }
-const span = () => Math.max(task.length || 0, 2, total(current().keys) + (playing ? 0 : 0.8));
+// A game clip has its own length (often well under a second); the bar shows just that.
+const span = () => (model ? total(current().keys) * 1.04 : Math.max(task.length || 0, 2, total(current().keys) + (playing ? 0 : 0.8)));
 
 // The movement that ends at the current pose, or the one that contains the current moment.
 function segment() {
@@ -685,20 +720,20 @@ function syncTime() {
   const scrub = $('scrub');
   scrub.max = String(length);
   scrub.value = String(time);
-  $('clock').textContent = time.toFixed(1) + ' ' + t('seconds');
+  $('clock').textContent = time.toFixed(model ? 2 : 1) + ' ' + t('seconds');
   const marks = $('marks');
   const chosen = keyAt(keys, time);
-  const signature = keys.map((k) => k.t).join() + '|' + length + '|' + chosen;
+  const signature = keys.map((k) => k.t + (k.h ? 'h' : '')).join() + '|' + length + '|' + chosen;
   if (marks.dataset.sig !== signature) {
     marks.dataset.sig = signature;
     marks.textContent = '';
-    keys.forEach((k, i) => {
+    keys.filter((k) => !k.h).forEach((k, i) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = String(i + 1);
       b.style.left = (k.t / length * 100) + '%';
       b.setAttribute('aria-label', t('pose') + ' ' + (i + 1));
-      b.setAttribute('aria-pressed', String(chosen === i));
+      b.setAttribute('aria-pressed', String(keys[chosen] === k));
       b.addEventListener('click', () => jump(k.t));
       marks.append(b);
     });
@@ -707,6 +742,7 @@ function syncTime() {
 
 function hintText() {
   if (drawing) return t('hint_draw');
+  if (model) return t('hint_model');
   if (motion.keys.length < 3) return t('hint_first');
   return '';
 }
@@ -728,7 +764,7 @@ function refresh() {
   if (!partIds().includes(selected)) selected = partIds().find(movable);
   const pose = sample(view.keys, time);
   const eye = isEye();
-  const armed = eye && motion.weapon !== 'none';
+  const armed = !model && eye && motion.weapon !== 'none';
   $('holdBox').hidden = !armed || !movable('weapon');
   chips($('hold'), ['R', 'L', 'RL', 'none'].map((v) => [v, t('hold_' + v)]), pose.att.weapon, (v) => setAttach('weapon', v));
   $('magBox').hidden = !(armed && pose.parts.mag && movable('mag'));
@@ -741,7 +777,7 @@ function refresh() {
   $('views').hidden = eye;
   const i = segment();
   const length = motion.keys.length > 1 ? motion.keys[i].t - motion.keys[i - 1].t : 0;
-  $('speedBox').hidden = motion.keys.length < 2;
+  $('speedBox').hidden = !!model || motion.keys.length < 2;          // a game clip keeps its timing
   document.querySelectorAll('[data-speed]').forEach((b) => b.setAttribute('aria-pressed', String(Math.abs(length - SPEEDS[b.dataset.speed]) < 0.005)));
   if (document.activeElement !== $('note')) $('note').value = motion.note;
   $('play').textContent = playing ? t('stop') : t('play');
@@ -751,7 +787,9 @@ function refresh() {
   $('loop').setAttribute('aria-pressed', String(loop));
   $('drawPath').setAttribute('aria-pressed', String(drawing));
   $('undo').disabled = history.length === 0;
-  $('delKey').disabled = keyAt(motion.keys, time) < 0 || motion.keys.length < 2;
+  const here = keyAt(motion.keys, time);
+  $('delKey').disabled = here < 0 || motion.keys.length < 2 || !!motion.keys[here].h
+    || (!!model && (here === 0 || here === motion.keys.length - 1));
   $('paste').disabled = !clipboard;
   $('done').textContent = ready ? t('done_sent') : t('done');
   $('tag').textContent = showBefore ? t('showing_before') : '';
@@ -859,7 +897,19 @@ async function open(id) {
   const mine = ++opening;
   clearTimeout(saveTimer);
   const file = (await readJson('data/tasks/' + id + '.json')) || { example: BUILTIN[id] ? id : 'stab' };
+  let next = null;
+  if (file.model && safePath(file.model) && safePath(file.clip)) {
+    try {
+      next = prepare(file.rig, await readJson('data/' + file.clip));
+      next.glb = await loadGlb('data/' + file.model);
+    } catch (error) {
+      console.error(error);
+      if (mine === opening) $('say').textContent = t('load_failed');
+      return;
+    }
+  }
   if (mine !== opening) return;
+  model = next;
   task = { ...file, id };
   original = startMotion(task);
   motion = clone(original);
@@ -910,6 +960,10 @@ function present() {
     [orbit.yaw, orbit.pitch] = VIEWS[task.view] || (motion.scene === 'body' ? VIEWS.side : [0.25, 0.25]);
     orbit.radius = 3.6;
     orbit.target.set(0, motion.scene === 'body' ? 0.85 : 0.6, -0.1);
+  }
+  if (model) {
+    const marks = keys.filter((k) => !k.h);
+    time = marks[Math.floor((marks.length - 1) / 2)].t;
   }
   rebuild();
   refresh();

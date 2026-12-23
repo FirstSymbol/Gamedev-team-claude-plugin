@@ -18,6 +18,7 @@ export function part(p, deg = [0, 0, 0], s) {
 
 export function parentOf(att, id) {
   if (!att) return null;
+  if (att.on) return att.on[id] || null;          // models: the task's clip says what hangs on what
   if (id === 'weapon') return { R: 'handR', RL: 'handR', L: 'handL' }[att.weapon] || null;
   if (id === 'handL') return att.weapon === 'RL' ? 'weapon' : null;
   if (id === 'mag') return { W: 'weapon', L: 'handL', R: 'handR' }[att.mag] || null;
@@ -34,7 +35,7 @@ export function toWorld(parent, local) {
 }
 
 // Cubic Hermite through the keys; a part that does not move in a segment stays still, the ends ease in and out.
-function hermite(values, times, i, u) {
+export function hermite(values, times, i, u) {
   const n = values.length;
   const a = values[i];
   const b = values[i + 1];
@@ -139,9 +140,10 @@ export function exportKeys(m) {
   const flip = (p) => [round(p.x), round(p.y), round(-p.z)];
   return m.keys.map((k) => ({
     t: round(k.t, 3),
+    ...(k.h ? { h: true } : {}),
     att: k.att,
     parts: Object.fromEntries(Object.entries(k.parts).map(([id, s]) => [id, exportPart(s)])),
-    joints: Object.fromEntries(Object.entries(bodyLimbs(m.scene, k.parts)).map(([id, pts]) => [id, pts.map(flip)])),
+    joints: Object.fromEntries(Object.entries(k.att.on ? {} : bodyLimbs(m.scene, k.parts)).map(([id, pts]) => [id, pts.map(flip)])),
   }));
 }
 
@@ -151,6 +153,7 @@ export function exportMotion(m) {
 
 export const importKeys = (keys) => keys.map((k) => ({
   t: k.t,
+  ...(k.h ? { h: true } : {}),
   att: clone(k.att || {}),
   parts: Object.fromEntries(Object.entries(k.parts).map(([id, s]) => [id, importPart(s)])),
 }));

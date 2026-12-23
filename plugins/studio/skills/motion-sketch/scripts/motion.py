@@ -30,8 +30,8 @@ PAGE = Path(__file__).resolve().parent / 'page'
 APP = 'motion-sketch'
 LIMIT = 4 * 1024 * 1024
 TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-         '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp'}
-DATA_TYPES = {'.json', '.jpg', '.jpeg', '.png', '.webp'}
+         '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary'}
+DATA_TYPES = {'.json', '.jpg', '.jpeg', '.png', '.webp', '.glb'}
 EXAMPLES = ('stab', 'throw', 'fall', 'bounce', 'arms-rifle', 'arms-pistol', 'arms-knife', 'arms-empty', 'figure')
 PARTS = ('handR', 'handL', 'elbowR', 'elbowL', 'weapon', 'mag', 'pelvis', 'chest', 'head', 'footR', 'footL', 'kneeR', 'kneeL')
 CSP = "default-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
@@ -248,10 +248,13 @@ def add(a):
     path = data / 'tasks' / (a.id + '.json')
     if path.exists():
         sys.exit(f'Task "{a.id}" exists: a changed task gets a new id, so saved work stays true')
-    if not a.say or not (a.example or a.motion):
-        sys.exit('A task needs --say and either --example or --motion')
+    if not a.say or not (a.example or a.motion or a.model):
+        sys.exit('A task needs --say and either --example, --motion or --model')
     task = dict(say=a.say)
-    if a.motion:
+    if a.model:
+        import model
+        task.update(model.prepare(data, a))
+    elif a.motion:
         task['motion'] = json.loads(Path(a.motion).read_text(encoding='utf-8'))
         task['motion'] = task['motion'].get('doc', task['motion'])
     else:
@@ -330,6 +333,8 @@ def hermite(values, times, i, u):
 
 
 def parent_of(att, part):
+    if 'on' in att:                      # model tasks: the clip says what hangs on what
+        return att['on'].get(part)
     if part == 'weapon':
         return {'R': 'handR', 'RL': 'handR', 'L': 'handL'}.get(att.get('weapon'))
     if part == 'handL':
@@ -440,20 +445,21 @@ def blender(s):
     return out
 
 
-def sampled(doc, fps=60):
+def sampled(doc, clip=None, fps=60):
     keys = parsed(doc['keys'])
     end = keys[-1]['t']
     frames = []
     for f in range(int(round(end * fps)) + 1):
-        parts = sample(keys, min(end, f / fps))
+        parts = clip.compose(keys, f / fps)['parts'] if clip else sample(keys, min(end, f / fps))
         frames.append(dict(frame=f, t=round(f / fps, 5),
                            parts={n: blender(s) for n, s in parts.items()},
-                           joints={n: [blender_point(p) for p in pts] for n, pts in joints(doc['scene'], parts).items()}))
+                           joints={} if clip else {n: [blender_point(p) for p in pts]
+                                                   for n, pts in joints(doc['scene'], parts).items()}))
     return dict(task=doc.get('task'), scene=doc['scene'], fps=fps,
                 space='Blender: x right, y forward, z up, metres; quaternion w,x,y,z', frames=frames)
 
 
-def changes(doc):
+def changes(doc, clip=None):
     """What differs from the start of the task: at every moment that is a pose in either version."""
     if not doc.get('start'):
         return []
@@ -461,7 +467,7 @@ def changes(doc):
     lines = []
     times = sorted({k['t'] for k in new} | {k['t'] for k in old})
     for t in times:
-        a, b = sample(old, t), sample(new, t)
+        a, b = (clip.original(t)['parts'], clip.compose(new, t)['parts']) if clip else (sample(old, t), sample(new, t))
         rows = []
         for part in b:
             if part not in a:
@@ -480,7 +486,8 @@ def changes(doc):
             lines.append(f'  t={t}: ' + '; '.join(rows))
     for name, only in (('added', new), ('removed', old)):
         other = old if only is new else new
-        extra = [k['t'] for k in only if all(abs(k['t'] - o['t']) > .04 for o in other)]
+        hidden = {k['t'] for k in doc['keys' if only is new else 'start'] if k.get('h')}
+        extra = [k['t'] for k in only if k['t'] not in hidden and all(abs(k['t'] - o['t']) > .04 for o in other)]
         if extra:
             lines.append(f'  poses {name} at t=' + ', '.join(map(str, extra)))
     return lines
@@ -490,7 +497,7 @@ def speed(seconds):
     return 'fast' if seconds <= .22 else 'slow' if seconds >= .7 else 'normal'
 
 
-def report(doc, mid):
+def report(doc, mid, clip=None):
     lines = [f'== {mid}: "{doc.get("say", "")}" scene={doc["scene"]} weapon={doc.get("weapon")} '
              f'length={doc["keys"][-1]["t"]}s ready={"yes" if doc.get("ready") else "no"} saved={doc.get("savedAt", "?")}']
     if doc.get('note'):
@@ -498,7 +505,9 @@ def report(doc, mid):
     for b in doc.get('blocks', []):
         lines.append(f'block {b["id"]}: {b["type"]} "{b["name"]}"')
     previous = None
-    for n, k in enumerate(doc['keys'], 1):
+    if clip:
+        lines.append('a game clip with changes on top; keys at t=' + ', '.join(str(k['t']) for k in doc['keys'] if not k.get('h')))
+    for n, k in enumerate([] if clip else doc['keys'], 1):
         head = f'pose {n} t={k["t"]}'
         if previous is not None:
             head += f' (after {k["t"] - previous["t"]:.2f}s, {speed(k["t"] - previous["t"])})'
@@ -513,7 +522,7 @@ def report(doc, mid):
                 row = f'  {name:8} bends towards {s["p"]}'
             lines.append(row + (f' size={s["s"]}' if 's' in s else ''))
         previous = k
-    diff = changes(doc)
+    diff = changes(doc, clip)
     lines.append('changed from the start:' if diff else 'changed from the start: nothing')
     return '\n'.join(lines + diff)
 
@@ -530,11 +539,15 @@ def read(data, mid, out):
         if not re.fullmatch(NAME, name) or not (saved / (name + '.json')).is_file():
             sys.exit(f'No saved work "{name}"')
         doc = json.loads((saved / (name + '.json')).read_text(encoding='utf-8'))['doc']
-        print(report(doc, name))
+        clip = None
+        if any('on' in (k.get('att') or {}) for k in doc['keys']):
+            import model
+            clip = model.of_task(data, name)
+        print(report(doc, name, clip))
     print('Units: metres, seconds, degrees; x right, y up, z forward (Unity Euler). Rows equal to the pose before are left out.')
     print('This is intent: the animator finishes timing, arcs and contacts. Build only from ready=yes.')
     if out:
-        write_atomic(Path(out), json.dumps(sampled(doc), separators=(',', ':')))
+        write_atomic(Path(out), json.dumps(sampled(doc, clip), separators=(',', ':')))
         print('60 fps samples (Blender space):', Path(out).resolve())
 
 
@@ -553,6 +566,9 @@ def main():
     n.add_argument('--title', help='short name in the task list')
     n.add_argument('--example', choices=EXAMPLES, help='built-in start motion or pose')
     n.add_argument('--motion', metavar='FILE', help='start from a saved file or motion JSON of this format')
+    n.add_argument('--model', metavar='FILE.glb', help='skinned model posed by handles (see model.py)')
+    n.add_argument('--rig', metavar='FILE.json', help='handles of the model')
+    n.add_argument('--clip', metavar='FILE.json', help='current animation of the model, loaded ready to correct')
     n.add_argument('--move', metavar='PART,PART', help='only these parts can be dragged')
     n.add_argument('--view', choices=('side', 'front', 'top', 'angle'), help='start camera (figure and shapes)')
     n.add_argument('--length', type=float, help='seconds shown on the time bar')
