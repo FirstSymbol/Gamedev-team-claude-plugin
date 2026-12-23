@@ -30,6 +30,7 @@
     <canvas id="shape" role="img" hidden></canvas>
     <canvas id="three" role="img" tabindex="0" hidden></canvas>
     <p id="legend" class="only-3d"><span class="mine" data-t="legendMine"></span> <span id="legendOurs" class="ref" data-t="legendOurs"></span></p>
+    <p id="lineLegend" class="only-trace" hidden><span class="dashed" data-t="lineOurs"></span> <span data-t="lineYours"></span></p>
     <div class="ours only-trace">
       <label><input id="ours" type="checkbox"> <span data-t="ours"></span></label>
     </div>
@@ -71,6 +72,7 @@
     <p id="sectionFacts" class="pre only-levels" aria-live="polite"></p>
     <div id="fields" class="fields only-levels"></div>
     <button id="reset" type="button" class="only-levels" data-t="reset"></button>
+    <div id="restoreRow" class="own only-trace"></div>
     <div class="tools">
       <button id="undo" type="button" data-t="undo"></button>
       <button id="redo" type="button" data-t="redo"></button>

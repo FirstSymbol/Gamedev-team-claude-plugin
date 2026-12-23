@@ -13,6 +13,7 @@ page (pen by points or freehand, own named lines, notes, heights and depth, 3D p
 - Not for: one number or a yes/no question; perspective or 3/4 pictures (no scale can be set).
 
 ## Rules
+- Lay draft lines BEFORE opening the page for the human: we trace first, they only correct.
 - Ask the human yes/no BEFORE opening the page for them (`--open` or their browser). No answer is no.
 - Their saved lines outrank measured ones (reference silhouettes, IoU, our model).
 - Never write, edit or delete anything in `<data>/saved/`, and never stop a server you did not start.
@@ -44,7 +45,23 @@ folder in the project, outside the plugin.
   start shape the line moves. Without `--zone` you get side edges, front and back edge, width.
 - An id that exists is refused: new pictures or scale get a new id, so old lines stay true.
 
+## Draft lines (ours first)
+1. Take points from our measurements (outline tables, silhouettes, model parts) of the same pictures.
+2. Write `lines.json`: `{"zones": {zone: {view: [{"points": [{"mm", "h", "kind"}]}]}}, "own": [{"id": "ours-seam",
+   "name": "Seam"}]}`. A point is `{mm,h}` or `{x,y}` picture pixels; `corner` where the outline breaks. One line
+   per zone and view (pair zones: one per side; section zones: several), so join the pieces in walking order and
+   repeat the first point to close it. `own` adds named lines; their points go in `zones["ours-..."]`.
+3. `python $S draft --data <data> --object ID --lines lines.json` validates and writes `<data>/draft/ID.json`
+   (replaces the object's whole draft; never touches `saved/`).
+4. Look at every view over the picture (screenshot of the page on a COPY of `<data>`): crossed or misplaced
+   pieces are fixed before the human sees them.
+- The page shows ours dashed; a changed one becomes the human's (solid); "Restore ours" brings ours back; a
+  removed one stays removed. A new draft revision replaces unchanged lines, keeps theirs and clears `ready`.
+  Marking ready accepts the unchanged ones and writes them into `saved/`.
+
 ## Read the result
+- With a draft, `read` names each line: untouched draft, corrected draft (largest and median shift), own line,
+  or deleted draft.
 - `read` prints per zone and line: points and curve as `mm,h` (mm right of the picture axis, mm above the
   ground), `*` corner, notes, levels changed by hand, the ready flag, untraced zones.
 - `diff` appears when `objects.json` holds our model's outlines (`views[].model`): drawn minus model,

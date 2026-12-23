@@ -9,6 +9,7 @@ const clone = v => JSON.parse(JSON.stringify(v));
 
 let T = {}, objects = [], obj = null, view = null, zone = null;
 let doc = null, rev = 0, loaded = false;
+let draft = null, dropped = [];       // our draft lines of the object; saved ids of the ones the owner removed
 let changes = 0, savedChanges = 0, saving = false, saveTimer = 0, toastTimer = 0;
 let undo = [], redo = [], selected = null, selPoint = null;
 let cam = { s: 1, x: 0, y: 0 }, fitted = true, mode = 'trace', shapes = null;
@@ -47,9 +48,83 @@ function status(kind, key) {
 const emptyDoc = () => ({ object: obj.id, unit: 'mm', ready: false, zones: {}, notes: {}, hand: {}, own: [] });
 const content = () => clone({ zones: doc.zones, notes: doc.notes, hand: doc.hand, own: doc.own });
 const OWN_COLOURS = ['#e0ff4f', '#ff6b6b', '#6bffea', '#b794ff', '#ffd6a5', '#ffffff', '#ff7ad9', '#7aa2ff'];
-/* The zones of the object plus the owner's own named lines, which work in every view. */
-const zones = () => [...obj.zones, ...(doc?.own ?? []).map(o => ({ ...o, tool: 'line', custom: true,
-  views: obj.views.map(v => v.id), hint: t('ownHint') }))];
+/* The zones of the object, our named lines of the draft and the owner's own named lines (these two in every view). */
+const named = (o, custom) => ({ ...o, tool: 'line', custom, views: obj.views.map(v => v.id),
+  hint: custom ? t('ownHint') : '' });
+const zones = () => [...obj.zones, ...(draft?.own ?? []).map(o => named(o, false)),
+  ...(doc?.own ?? []).filter(o => !draft?.own.some(q => q.id === o.id)).map(o => named(o, true))];
+
+/* ---------- our draft lines ---------- */
+
+/* What a line looks like; equal to its `base` = the owner has not changed it. */
+const signature = l => [l.points.map(p => [p.x, p.y, p.kind || 'smooth']), l.depth ?? null];
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const untouched = l => !!l.draft && same(signature(l), l.base);
+const draftLines = (zid, vid) => draft?.zones[zid]?.[vid] ?? [];
+const fromDraft = line => {
+  const { id, curve, ...rest } = clone(line);
+  return { ...rest, draft: id, base: signature(line) };
+};
+const isOurs = (zid, vid, line) => draftLines(zid, vid).some(d => d.id === line.draft && same(signature(d), signature(line)));
+/* Does the owner's line `l` stand where our line `d` would be? */
+const sameSlot = (z, l, d) => !z.pair || l.side === d.side;
+
+function withoutUntouched(all) {
+  for (const [id, views] of Object.entries(all)) {
+    for (const [vid, list] of Object.entries(views)) {
+      views[vid] = list.filter(l => !untouched(l));
+      if (!views[vid].length) delete views[vid];
+    }
+    if (!Object.keys(views).length) delete all[id];
+  }
+}
+
+/* Draft ids "zone/view/key" that no line on the screen stands for: the owner removed or replaced them. */
+function removed() {
+  const out = [], known = new Set();
+  for (const [zid, views] of Object.entries(draft?.zones ?? {})) {
+    for (const [vid, list] of Object.entries(views)) {
+      for (const d of list) {
+        const id = `${zid}/${vid}/${d.id}`;
+        known.add(id);
+        if (!linesOf(zid, vid).some(l => l.draft === d.id)) out.push(id);
+      }
+    }
+  }
+  return [...dropped.filter(id => !known.has(id)), ...out];
+}
+
+/* Adds our lines where the owner has none and did not remove them; unchanged ones follow the current draft. */
+function addDraft(gone) {
+  if (!draft) return;
+  withoutUntouched(doc.zones);
+  for (const [zid, views] of Object.entries(draft.zones)) {
+    const z = zones().find(q => q.id === zid);
+    if (!z) continue;
+    for (const [vid, list] of Object.entries(views)) {
+      const mine = [...linesOf(zid, vid)];
+      for (const d of list) {
+        if (gone.includes(`${zid}/${vid}/${d.id}`) || mine.some(l => l.draft ? l.draft === d.id : sameSlot(z, l, d))) continue;
+        ((doc.zones[zid] ??= {})[vid] ??= []).push(fromDraft(d));
+      }
+    }
+  }
+}
+
+/* Our lines of this zone and view that are not on the screen exactly as we laid them. */
+const changedDrafts = () => draftLines(zone.id, view.id)
+  .filter(d => !lines().some(l => l.draft === d.id && same(signature(l), signature(d))));
+
+function restore(d) {
+  finishPen();
+  remember();
+  // A section zone holds several lines; elsewhere our line takes the place of the owner's.
+  const list = lines().filter(l => l.draft ? l.draft !== d.id : zone.tool === 'section' || !sameSlot(zone, l, d));
+  selected = list.push(fromDraft(d)) - 1;
+  selPoint = null;
+  setLines(list);
+  changed();
+}
 /* Values moved by hand, without the empty groups an Undo or a reset leaves. */
 const tidy = hand => Object.fromEntries(Object.entries(hand ?? {}).filter(([, v]) => Object.keys(v).length));
 const linesOf = (zid, vid) => doc.zones[zid]?.[vid] ?? [];
@@ -77,7 +152,9 @@ function changed() {
 function touch() {
   changes++;
   // The draft survives a reload or a crash while the server is down.
-  try { localStorage.setItem(draftKey(), JSON.stringify({ base: rev, doc })); } catch { /* storage full or off */ }
+  try {
+    localStorage.setItem(draftKey(), JSON.stringify({ base: rev, doc, dropped: removed() }));
+  } catch { /* storage full or off */ }
   status('wait', 'saving');
   schedule(300);
   refresh();
@@ -97,6 +174,10 @@ function measured() {
       groundY: v.groundY, img: v.img };
   }
   delete out.hand;
+  if (draft) {
+    out.dropped = removed();
+    out.draftRev = draft.rev;
+  }
   // Curved lines carry the kind of every point and the curve itself in mm, so a script needs no curve maths.
   for (const z of zones()) {
     if (z.tool !== 'line' && z.tool !== 'area') continue;
@@ -107,10 +188,11 @@ function measured() {
         for (const p of line.points) p.kind ??= 'smooth';
         line.curve = window.Curve.sample(line.points).map(p => [Math.round((p.x - v.axisX) / v.pxPerMetre * 1000),
           Math.round((v.groundY - p.y) / v.pxPerMetre * 1000)]);
-        if (z.custom) line.name = z.name;    // the name survives even a save by an older page
+        if (z.custom || z.id.startsWith('ours-')) line.name = z.name;    // survives even a save by an older page
       }
     }
   }
+  if (!doc.ready) withoutUntouched(out.zones);      // our unchanged lines are written only when the owner accepts them
   // `result` is what artists read; `hand` is what the page needs to build it again.
   out.levels = { hand: tidy(doc.hand), result: window.Levels.compute(obj, doc) };
   if (out.levels.result) for (const s of [...out.levels.result.levels, ...out.levels.result.tubes.flatMap(q => q.rings)]) {
@@ -162,15 +244,18 @@ function take(stored) {
   doc = emptyDoc();
   if (rev) Object.assign(doc, { ready: !!stored.ready, zones: stored.zones ?? {}, notes: stored.notes ?? {},
     hand: stored.levels?.hand ?? {}, own: stored.own ?? [] });
+  dropped = stored.dropped ?? [];
+  if (draft && stored.draftRev !== draft.rev) doc.ready = false;     // our lines changed: to be looked at again
   for (const [id, views] of Object.entries(doc.zones)) {
     for (const line of Object.values(views).flat()) {
-      if (id.startsWith('own-') && !doc.own.some(o => o.id === id)) {
+      if (/^(own|ours)-/.test(id) && !doc.own.some(o => o.id === id) && !draft?.own.some(o => o.id === id)) {
         doc.own.push({ id, name: line.name ?? id, colour: OWN_COLOURS[doc.own.length % OWN_COLOURS.length] });
       }
       delete line.curve;          // built again when saving
       delete line.name;
     }
   }
+  addDraft(dropped);
   pen = null;
   selected = selPoint = null;
   $('note').value = doc.notes[zone.id] ?? '';
@@ -184,24 +269,29 @@ async function openObject(id) {
   undo = []; redo = []; changes = savedChanges = 0;
   doc = emptyDoc();
   status('wait', 'loading');
-  const stored = await getJson('/api/state/' + obj.id);
+  const [stored, ours] = await Promise.all([getJson('/api/state/' + obj.id),
+    getJson(`/data/draft/${obj.id}.json`, true)]);
+  draft = ours.zones ? ours : null;
+  $('lineLegend').hidden = !draft;
   take(stored);
   loaded = true;
-  let draft = null;
-  try { draft = JSON.parse(localStorage.getItem(draftKey())); } catch { /* broken draft */ }
-  const same = d => JSON.stringify([d.zones, d.notes, d.ready, tidy(d.hand ?? doc.hand), d.own ?? doc.own])
-    === JSON.stringify([doc.zones, doc.notes, doc.ready, tidy(doc.hand), doc.own]);
+  let copy = null;
+  try { copy = JSON.parse(localStorage.getItem(draftKey())); } catch { /* broken copy */ }
+  const unchanged = d => same([d.zones, d.notes, d.ready, tidy(d.hand ?? doc.hand), d.own ?? doc.own],
+    [doc.zones, doc.notes, doc.ready, tidy(doc.hand), doc.own]);
   let recovered = false;
-  if (draft?.doc && !same(draft.doc)) {
-    // A draft of the first version of the page has no `hand`: keep the saved one.
-    const kept = { zones: draft.doc.zones, notes: draft.doc.notes, hand: draft.doc.hand ?? clone(doc.hand),
-      own: draft.doc.own ?? clone(doc.own) };
-    if (draft.base === rev) {
-      Object.assign(doc, kept, { ready: draft.doc.ready });
+  if (copy?.doc && (!unchanged(copy.doc) || !same(copy.dropped ?? removed(), removed()))) {
+    // A copy of the first version of the page has no `hand`: keep the saved one.
+    const mine = { zones: copy.doc.zones, notes: copy.doc.notes, hand: copy.doc.hand ?? clone(doc.hand),
+      own: copy.doc.own ?? clone(doc.own) };
+    if (copy.base === rev) {
+      Object.assign(doc, mine, { ready: copy.doc.ready });
+      dropped = copy.dropped ?? dropped;
+      addDraft(dropped);
       $('note').value = doc.notes[zone.id] ?? '';
       recovered = true;
     } else {
-      undo.push(kept);
+      undo.push(mine);
       toast(t('conflict'));
       localStorage.removeItem(draftKey());
     }
@@ -309,6 +399,7 @@ function finishPen() {
   const line = { points: p.points.map(q => ({ ...point(q.x, q.y), ...(q.kind ? { kind: q.kind } : {}) })) };
   const list = clone(lines());
   let at = p.index;
+  if (at != null && list[at].draft) Object.assign(line, { draft: list[at].draft, base: list[at].base });
   if (zone.pair) line.side = at == null ? sideOf(line.points) : list[at].side;
   if (at == null) {
     at = zone.custom ? -1 : list.findIndex(l => !zone.pair || l.side === line.side);
@@ -405,7 +496,8 @@ function facts() {
     if (zone.tool === 'section') out.push(t('factDepth', { d: line.depth }));
     return out.join('\n');
   }
-  return [t('factHeight', { a: Math.min(...hs), b: Math.max(...hs) }),
+  return [...(draft ? [t(isOurs(zone.id, view.id, line) ? 'lineOurs' : 'lineYours')] : []),
+    t('factHeight', { a: Math.min(...hs), b: Math.max(...hs) }),
     t('factAxis', { a: Math.min(...xs.map(Math.abs)), b: Math.max(...xs.map(Math.abs)) }),
     t('factPoints', { n: p.length })].join('\n');
 }
@@ -420,7 +512,13 @@ function refresh() {
     b.setAttribute('aria-pressed', z.id === zone.id);
     b.classList.toggle('done', zoneDone(z));
     b.classList.toggle('away', !z.views.includes(view.id));
+    b.classList.toggle('drafted', zoneDone(z) &&Object.entries(doc.zones[z.id])
+      .every(([vid, list]) => list.every(l => isOurs(z.id, vid, l))));
   }
+  $('restoreRow').replaceChildren(...(mode === 'trace' ? changedDrafts() : []).map(d => {
+    const which = d.side ? t('side_' + d.side) : draftLines(zone.id, view.id).length > 1 ? d.id : '';
+    return button(which ? t('restoreWhich', { which }) : t('restore'), () => restore(d));
+  }));
   $('hint').textContent = zone.views.includes(view.id) ? zone.hint : t('awayZone');
   $('facts').textContent = facts() || t(byPoints() ? 'drawPoints' : 'draw');
   const line = zone.tool === 'section' ? current() : null;
@@ -543,7 +641,7 @@ function draw() {
   for (const z of zones()) {
     if (z.id === zone.id) continue;
     ctx.globalAlpha = .45;
-    for (const line of linesOf(z.id, view.id)) { trace(shaped(line.points, z)); stroke(z.colour, width); }
+    for (const line of linesOf(z.id, view.id)) paint(line, z, width);
     ctx.globalAlpha = 1;
   }
   const dot = (p, on) => {
@@ -559,8 +657,7 @@ function draw() {
   };
   lines().forEach((line, i) => {
     if (pen && pen.index === i) return;
-    trace(shaped(line.points, zone));
-    stroke(zone.colour, width);
+    paint(line, zone, width);
     line.points.forEach((p, j) => dot(p, i === selected && j === selPoint));
   });
   if (pen) {
@@ -579,6 +676,14 @@ function draw() {
     trace(straight() ? [gesture.path[0], gesture.path.at(-1)] : gesture.path);
     stroke(zone.colour, width);
   }
+}
+
+/* Our unchanged line is dashed, the owner's is solid. */
+function paint(line, z, width) {
+  trace(shaped(line.points, z));
+  if (isOurs(z.id, view.id, line)) ctx.setLineDash([9, 7]);
+  stroke(z.colour, width);
+  ctx.setLineDash([]);
 }
 
 const shaped = (points, z) => z.tool === 'line' || z.tool === 'area' ? window.Curve.sample(points) : points;

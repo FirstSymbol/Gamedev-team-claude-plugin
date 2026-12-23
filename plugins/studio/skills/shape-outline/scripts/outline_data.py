@@ -9,6 +9,8 @@ import struct
 import sys
 from pathlib import Path
 
+import outline_draft
+
 VIEWS = {'front': ('Front', 'x', 1), 'left': ('Left', 'y', 1), 'back': ('Back', 'x', -1), 'right': ('Right', 'y', -1)}
 FRONT, SIDE = ('front', 'back'), ('left', 'right')
 COLOURS = ('#ff9f1c', '#4cc9f0', '#80ed99', '#ff5d8f', '#f9e64f', '#c77dff', '#00f5d4', '#a0c4ff')
@@ -259,13 +261,29 @@ def levels_report(doc):
     return out
 
 
-def report(obj, doc, full=False):
+def origin(line, zone, view):
+    """Whose line this is, for objects with a draft."""
+    if not line.get('draft'):
+        return 'own line'
+    moved = outline_draft.shift(line, zone.get('tool', 'line'), view['pxPerMetre']) if view else None
+    if not moved:
+        return 'untouched draft'
+    return f'corrected draft (shift largest {moved[0]} mm, median {moved[1]} mm)'
+
+
+def report(obj, doc, full=False, draft=None):
+    traced, deleted, stale = outline_draft.merge(obj, doc, draft)
+    drafted = bool(draft) or 'dropped' in doc
     ready = 'yes' if doc.get('ready') else 'NO (the human has not marked it ready; do not build from it yet)'
+    if stale:
+        ready = 'NO (our draft changed after the human marked it ready; ask them to look again)'
     out = [f'{obj["id"]}  "{obj.get("name", "")}"  rev {doc.get("rev", 0)}  {doc.get("updated", "never saved")}'
            f'  ready: {ready}']
     views = {v['id']: v for v in obj['views']}
-    traced, notes = doc.get('zones') or {}, doc.get('notes') or {}
-    own = [dict(id=o['id'], name=o.get('name', o['id']), tool='line') for o in doc.get('own') or []]
+    notes = doc.get('notes') or {}
+    own = {o['id']: dict(id=o['id'], name=o.get('name', o['id']), tool='line')
+           for o in [*(doc.get('own') or []), *((draft or {}).get('own') or [])]}
+    own = list(own.values())
     zones = obj['zones'] + own
     known = {z['id'] for z in zones}
     zones += [dict(id=zid, name=zid, tool='line') for zid in [*traced, *notes] if zid not in known]
@@ -273,17 +291,22 @@ def report(obj, doc, full=False):
     for z in zones:
         lines = [(vid, line) for vid, items in (traced.get(z['id']) or {}).items() for line in items if line['points']]
         note = notes.get(z['id'])
-        if not lines and not note:
+        gone = [d.split('/') for d in deleted if d.split('/')[0] == z['id']]
+        if not lines and not note and not gone:
             empty.append(z['id'])
             continue
-        kind = 'own line' if z['id'].startswith('own') else z.get('tool', 'line')
+        kind = ('own line' if z['id'].startswith('own-') else
+                'our named line' if z['id'].startswith('ours-') else z.get('tool', 'line'))
         out.append(f'\n[{z["id"]}] {z.get("name", "")} ({kind})')
         if note:
             out.append('  note: ' + ' '.join(note.split()))
         for vid, line in lines:
             rows = line_report(line, z, views.get(vid), full)
-            out.append(f'  {vid}{" " + line["side"] if line.get("side") else ""}: {rows[0]}')
+            whose = f'{origin(line, z, views.get(vid))}: ' if drafted else ''
+            out.append(f'  {vid}{" " + line["side"] if line.get("side") else ""}: {whose}{rows[0]}')
             out += ['  ' + row for row in rows[1:]]
+        for _, vid, key in gone:
+            out.append(f'  {vid} {key}: deleted draft (the human removed our line)')
     changed = levels_report(doc)
     out.append('\nlevels changed by hand:' if changed else '\nlevels changed by hand: none')
     out += changed
@@ -310,5 +333,5 @@ def read(data, object_id=None, full=False):
     for obj in objects:
         saved = data / 'saved' / (obj['id'] + '.json')
         doc = json.loads(saved.read_text(encoding='utf-8')) if saved.is_file() else {}
-        reports.append(report(obj, doc, full))
+        reports.append(report(obj, doc, full, outline_draft.load(data, obj['id'])))
     return '\n\n'.join(reports)
