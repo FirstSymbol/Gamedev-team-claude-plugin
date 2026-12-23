@@ -62,14 +62,13 @@ const sample = (keys, at) => (model ? compose(model, keys, at) : curve(keys, at)
 const info = (id) => (model && model.info[id]) || {};
 const draftKey = () => 'motion-draft:' + task.id;
 
-// The three wrist rings of a model hand: their size on screen never changes.
-const RINGS = [{ id: 'twist', color: 0xffd23f, px: 72 }, { id: 'flex', color: 0x3ddc84, px: 98 }, { id: 'side', color: 0xff62c8, px: 124 }];
-let rings = [];          // as drawn: {id, px, points (screen), depths, words}
+// The three turns of a wrist, as the sliders under «more» name them.
+const RINGS = [{ id: 'twist', color: 0xffd23f }, { id: 'flex', color: 0x3ddc84 }, { id: 'side', color: 0xff62c8 }];
 let pinned = {};         // bend handles that are off the picture: {id: screen point on its edge}
 let palm = null;         // the fingers' and the palm's directions in the hand's own frame
 let side = false;        // a first-person task looked at from aside
-let knifeOnly = false;   // the rings turn the knife in the fist, not the hand
-let lastTurn = null;     // the part the rings or sliders turned last
+let knifeOnly = false;   // the ball and sliders turn the knife in the fist, not the hand
+let lastTurn = null;     // the part the ball or sliders turned last
 
 // ---------- three ----------
 const stage = $('stage');
@@ -260,7 +259,6 @@ function strained(limb) {
   }
   return s.elbow > 75 ? 'elbow' : null;
 }
-const depthAt = (p) => -p.clone().applyMatrix4(camera.matrixWorldInverse).z;
 // How many screen pixels a metre is at a point.
 const perMetre = (p) => 1 / pixel(p);
 const handRadius = () => (shown && ringTarget() ? 0.085 * perMetre(V(shown.parts[ringTarget().limb.end].p)) : 90);
@@ -494,7 +492,6 @@ function showWords() {
 
 function drawPath() {
   for (const d of dots) if (d.geometry !== dotGeo && d.geometry !== coneGeo) d.geometry.dispose();
-  rings = [];
   overlay.clear();
   if (pathLine) { pathLine.geometry.dispose(); pathLine.material.dispose(); pathLine = null; }
   for (const c of dots) c.material.dispose();
@@ -855,7 +852,7 @@ function hit(at, finger) {
   if (model) {
     const away = (n) => { const s = pinned[n] || screen(rig.groups[n].position); return Math.hypot(s.x - at.x, s.y - at.y); };
     const found = Object.keys(rig.groups).filter(movable).sort((a, b) => away(a) - away(b))[0];
-    // A dot first, then the knife anywhere on it, then the hand; rings only on their own line clear of both.
+    // A dot first, then the knife anywhere on it, then the hand.
     if (found && away(found) <= (finger ? 24 : pinned[found] ? 24 : 15)) return { kind: 'part', name: found };
     const under = probe(at, finger ? 14 : 6);
     const thing = under.blue ? bodyAt(at, finger ? 14 : 6) : null;
@@ -916,10 +913,6 @@ stage.addEventListener('pointerdown', (e) => {
     drag = { kind: 'ring', centre: h.centre, angle: Math.atan2(at.y - h.centre.y, at.x - h.centre.x) };
     return;
   }
-  if (h.kind === 'ring3') {
-    drag = { kind: 'ring3', id: h.ring.id, px: h.ring.px, tx: h.tx, ty: h.ty, total: 0 };
-    return;
-  }
   if (h.kind === 'part' && info(h.name).finger) {
     selected = h.name;
     const tip = screen(rig.groups[h.name].position);
@@ -942,7 +935,7 @@ stage.addEventListener('pointermove', (e) => {
   const was = pointers.get(e.pointerId);
   if (!pointers.size && e.pointerType === 'mouse') point(at_(e));
   if (!was || !drag) return;
-  stage.style.cursor = drag.kind === 'move' || drag.kind === 'ring3' ? 'grabbing' : '';
+  stage.style.cursor = drag.kind === 'move' ? 'grabbing' : '';
   const at = at_(e);
   pointers.set(e.pointerId, at);
   if (drag.kind === 'pinch' && pointers.size === 2) {
@@ -953,15 +946,6 @@ stage.addEventListener('pointermove', (e) => {
     orbit.yaw -= (at.x - was.x) * 0.008;
     orbit.pitch = Math.min(1.5, Math.max(-0.2, orbit.pitch + (at.y - was.y) * 0.006));
     draw();
-  } else if (drag.kind === 'ring3') {
-    const degrees = THREE.MathUtils.radToDeg(((at.x - was.x) * drag.tx + (at.y - was.y) * drag.ty) / drag.px);
-    drag.total += degrees;
-    turnAbout(drag.id, degrees);
-    shown = sample(motion.keys, time);
-    angleShown = { text: `${knifeOnly && !$('knife').hidden ? $('knife').textContent : t('ring_' + drag.id)}: ${drag.total > 0 ? '+' : ''}${Math.round(drag.total)}°`,
-      x: at.x + 18, y: at.y + 18 };
-    showAngle();
-    dismissHint();
   } else if (drag.kind === 'ring') {
     const angle = Math.atan2(at.y - drag.centre.y, at.x - drag.centre.x);
     turnBy(new THREE.Quaternion().setFromAxisAngle(camera.getWorldDirection(new THREE.Vector3()), angle - drag.angle));
@@ -1028,7 +1012,7 @@ function point(at) {
     pointing = 0;
     if (!model || !motion || drag || playing || drawing) return;
     const h = pointer && hit(pointer, false);
-    const key = (x) => (x ? x.kind + (x.name || x.ring?.id || '') : '');
+    const key = (x) => (x ? x.kind + (x.name || '') : '');
     const changedHover = key(h) !== key(hover);
     hover = h;
     stage.style.cursor = !h ? (eyeView() ? 'default' : '') : h.kind === 'part' ? 'move' : h.kind === 'dot' ? 'pointer' : 'grab';
