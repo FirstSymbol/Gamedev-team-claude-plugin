@@ -6,7 +6,8 @@
 #marks button.lost { border-style:dashed; border-color:var(--accent); color:var(--accent); opacity:.8; }
 #restorePose { width:100%; margin-bottom:6px; }
 .angle { position:absolute; padding:4px 10px; border-radius:6px; background:rgba(0,0,0,.8); font-weight:600; pointer-events:none; white-space:nowrap; }
-.angle.warn { color:#ff6b6b; }
+#strain { bottom:44px; color:#ffb4a8; }
+#applyAsk p { margin:4px 0; }
 #turnBox.model > label, #turnBox.model > input { display:none; }
 #ringBox p { margin:8px 0 2px; font-weight:600; }
 .ringRow { display:flex; gap:6px; align-items:center; }
@@ -42,7 +43,7 @@ button:disabled { opacity:.4; cursor:default; }
 button[aria-pressed="true"] { border-color:var(--accent); background:#4a3a18; }
 button.main { background:var(--accent); color:#17120a; border-color:var(--accent); font-weight:700; }
 #play { min-width:120px; }
-#more > button, #delKey, #drawPath, #pin, #removeBlock { width:100%; margin-bottom:6px; }
+#more > button, #applyAll, #delKey, #drawPath, #pin, #removeBlock { width:100%; margin-bottom:6px; }
 .row { display:flex; gap:6px; margin-bottom:6px; }
 .row > * { flex:1; min-width:0; padding-left:4px; padding-right:4px; }
 .chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }

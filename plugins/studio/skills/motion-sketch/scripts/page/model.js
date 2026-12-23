@@ -220,16 +220,18 @@ export function seat(model, key) {
   for (const id of Object.keys(on).filter((x) => holderOf(model, on, x)).sort((a, b) => depthOf(model, on, a) - depthOf(model, on, b))) {
     const holder = key.parts[on[id]];
     if (!holder || !key.parts[id]) continue;
-    const own = toLocal(base.parts[on[id]], base.parts[id]);
-    const now = toLocal(holder, key.parts[id]);
+    // Saved numbers are rounded: a quaternion that is not of length one would read as a turn that never happened.
+    const unit = (s) => ({ p: s.p, q: Q(s.q).normalize().toArray() });
+    const own = toLocal(unit(base.parts[on[id]]), unit(base.parts[id]));
+    const now = toLocal(unit(holder), unit(key.parts[id]));
     const off = V(now.p).sub(V(own.p));
     if (key.slip?.includes(id)) {
       const most = slipOf(model, id);
       if (off.length() > most) key.parts[id] = toWorld(holder, { p: V(own.p).add(off.setLength(most)).toArray(), q: now.q });
-    } else if (off.length() > 0.0005 || Q(now.q).angleTo(Q(own.q)) > 0.0018) {
+    } else {
+      if (off.length() > 0.0005 || Q(now.q).angleTo(Q(own.q)) > 0.00175) moved++;
       key.parts[id] = toWorld(holder, own);
-      moved++;
-    } else key.parts[id] = toWorld(holder, own);
+    }
   }
   // At a hand-over the free hand is where the game has it, relative to the weapon.
   if (fixedAt(model, key.t)) {
@@ -260,13 +262,21 @@ function aim(model, pose, base) {
   }
 }
 
-/** How far the wrist and the elbow are from the clip, in degrees. */
+/** How far the wrist and the elbow are from the clip, in degrees. The wrist's turn is split: `twist` about the forearm
+    (the forearm's roll takes most of it) and `swing`, the bend that only the wrist itself can give. */
 export function strain(model, pose, t, limb) {
   const base = original(model, t);
   const from = V(base.parts[limb.end].p).sub(V(base.parts[limb.bend].p)).normalize();
   const to = V(pose.parts[limb.end].p).sub(V(pose.parts[limb.bend].p)).normalize();
   const carried = new THREE.Quaternion().setFromUnitVectors(from, to).multiply(Q(base.parts[limb.end].q));
-  return { wrist: THREE.MathUtils.radToDeg(carried.angleTo(Q(pose.parts[limb.end].q))),
+  const own = Q(pose.parts[limb.end].q).normalize().multiply(carried.normalize().invert());
+  if (own.w < 0) own.set(-own.x, -own.y, -own.z, -own.w);
+  const along = to.dot(new THREE.Vector3(own.x, own.y, own.z));
+  const twist = new THREE.Quaternion(to.x * along, to.y * along, to.z * along, own.w).normalize();
+  const swing = own.multiply(twist.clone().invert());
+  return { twist: THREE.MathUtils.radToDeg(2 * Math.atan2(along, own.w)),
+    swing: THREE.MathUtils.radToDeg(angleOf(swing)),
+    swingAxis: new THREE.Vector3(swing.x, swing.y, swing.z).multiplyScalar(swing.w < 0 ? -1 : 1),
     elbow: THREE.MathUtils.radToDeg(from.angleTo(to)) };
 }
 
@@ -492,7 +502,7 @@ export function buildModel(model, glb, ghost) {
   // The meshes of the things that can be grabbed anywhere, not only by the dot (the smallest first).
   const bodies = model.rig.parts.filter((p) => p.lead && byName[p.node]).sort((a, b) => depth(byName[b.node]) - depth(byName[a.node]))
     .map((p) => [p.id, byName[p.node]]);
-  return { root, groups, bodies, update, dispose };
+  return { root, groups, bodies, byName, update, dispose };
 }
 
 /** A point given in saved space, local to a part. */

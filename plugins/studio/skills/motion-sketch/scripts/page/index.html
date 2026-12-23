@@ -23,12 +23,17 @@
     <canvas id="ink"></canvas>
     <div id="tag" class="tag" hidden></div>
     <div id="angle" class="angle" hidden></div>
+    <div id="dirA" class="angle" hidden></div>
+    <div id="dirB" class="angle" hidden></div>
+    <div id="strain" class="tag" role="status" hidden></div>
     <div id="hint" class="tag" hidden></div>
   </div>
   <aside id="more" data-label="more" hidden>
     <button id="closeMore" type="button" data-t="close"></button>
     <button id="startOver" type="button" data-t="restart"></button>
     <button id="restorePose" type="button" data-t="restore_pose" hidden></button>
+    <button id="applyAll" type="button" data-t="apply_all" hidden></button>
+    <div id="applyAsk" hidden><p data-t="apply_ask"></p><div class="row"><button id="applyYes" type="button" data-t="yes"></button><button id="applyNo" type="button" data-t="no"></button></div></div>
 
     <div id="speedBox">
       <h2 data-t="speed"></h2>
@@ -105,9 +110,10 @@
     <button id="play" type="button"></button>
     <button id="compare" type="button" aria-pressed="false"></button>
     <button id="undo" type="button" data-t="undo" disabled></button>
+    <button id="redo" type="button" data-t="redo" disabled></button>
+    <button id="showWas" type="button" data-t="show_was" aria-pressed="true" hidden></button>
     <button id="sideView" type="button" hidden></button>
     <button id="knife" type="button" data-t="knife_only" aria-pressed="false" hidden></button>
-    <button id="applyAll" type="button" data-t="apply_all" hidden></button>
     <button id="knifeBack" type="button" data-t="knife_back" hidden></button>
     <span id="clock"></span>
     <button id="moreButton" type="button" data-t="more" aria-expanded="false" aria-controls="more"></button>
