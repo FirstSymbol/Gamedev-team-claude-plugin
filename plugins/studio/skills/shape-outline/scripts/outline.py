@@ -3,6 +3,7 @@
     python outline.py serve --data DIR [--port 8947] [--open]
     python outline.py init DIR            make an empty data folder
     python outline.py add --data DIR --id ID --view front=FILE --scale front=PX_PER_METRE [--size W,D,H]
+    python outline.py draft --data DIR --object ID --lines FILE|-    lay our lines in DIR/draft/<id>.json
     python outline.py read --data DIR [--object ID] [--full]
 
 Standard library only. Binds 127.0.0.1 only. Serves page/ and, under /data/, the pictures and JSON of the data folder.
@@ -24,6 +25,7 @@ from urllib.parse import unquote, urlsplit
 
 sys.dont_write_bytecode = True
 import outline_data
+import outline_draft
 
 PAGE = Path(__file__).resolve().parent / 'page'
 APP = 'shape-outline'
@@ -150,7 +152,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(500, dict(error='saved file is not valid JSON'))
             if old.get('rev', 0) != base:
                 return self.reply(409, old)
-            for key in ('levels', 'own'):                   # a page opened before these existed
+            for key in ('levels', 'own', 'dropped', 'draftRev'):    # a page opened before these existed
                 if key not in doc and key in old:
                     doc[key] = old[key]
             doc['rev'] = base + 1
@@ -244,6 +246,10 @@ def main():
     n.add_argument('--zone', action='append', metavar='ID;key=value', help='name, tool, views=front+back, pair, drives')
     n.add_argument('--size', metavar='W,D,H', help='mm; start shape for heights and 3D')
     n.add_argument('--form', metavar='FILE', help='JSON with start levels and tubes instead of --size')
+    d = sub.add_parser('draft', help='lay our lines before the human corrects them (never touches saved/)')
+    d.add_argument('--data', required=True)
+    d.add_argument('--object', required=True)
+    d.add_argument('--lines', required=True, metavar='FILE|-', help='JSON; replaces the whole draft of the object')
     r = sub.add_parser('read', help='print what was traced')
     r.add_argument('--data', required=True)
     r.add_argument('--object')
@@ -256,6 +262,11 @@ def main():
         write_atomic(index, text)
         print(f'Added {new["id"]}: views {", ".join(v["id"] for v in new["views"])}; '
               f'zones {", ".join(z["id"] for z in new["zones"])}')
+    elif a.cmd == 'draft':
+        path, new, summary = outline_draft.make(a.data, a.object, a.lines)
+        if new:
+            write_atomic(path, readable(new) + '\n')
+        print(summary)
     elif a.cmd == 'read':
         sys.stdout.reconfigure(encoding='utf-8', errors='replace')
         print(outline_data.read(a.data, a.object, a.full))

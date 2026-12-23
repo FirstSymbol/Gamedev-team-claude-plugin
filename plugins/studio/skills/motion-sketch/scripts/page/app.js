@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import { V, Q, clone, EPS, SPEEDS, BODY, sample as curve, keyAt, total, part, parentOf, toLocal, toWorld,
   exportMotion, exportKeys, importKeys, importMotion, valid, validKeys } from './motion.js';
-import { loadGlb, prepare, compose, limit, anchors, spread as share, buildModel, localPoint } from './model.js';
+import { loadGlb, prepare, compose, original as clipAt, strain, limit, anchors, spread as share, buildModel, localPoint, DOT_FROM_HAND } from './model.js';
 import { BUILTIN, supportGrip, magSeat, palmSeat } from './examples.js';
 import { buildRig } from './rigs.js';
 import { openStore } from './store.js';
@@ -57,10 +57,18 @@ const sample = (keys, at) => (model ? compose(model, keys, at) : curve(keys, at)
 const info = (id) => (model && model.info[id]) || {};
 const draftKey = () => 'motion-draft:' + task.id;
 
+// The three wrist rings of a model hand: their size on screen never changes.
+const RINGS = [{ id: 'twist', color: 0xffd23f, px: 72 }, { id: 'flex', color: 0x3ddc84, px: 98 }, { id: 'side', color: 0xff62c8, px: 124 }];
+let rings = [];          // as drawn: {id, px, points (screen)}
+let side = false;        // a first-person task looked at from aside
+let knifeOnly = false;   // the rings turn the knife in the fist, not the hand
+let lastTurn = null;     // the part the rings or sliders turned last
+
 // ---------- three ----------
 const stage = $('stage');
 const renderer = new THREE.WebGLRenderer({ canvas: $('canvas'), alpha: true, antialias: true });
 const scene = new THREE.Scene();
+const behind = new THREE.Scene();     // the see-through original, drawn before the edited model
 const camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.01, 50);
 const sun = new THREE.DirectionalLight(0xfff2e2, 2.2);
 sun.position.set(-1, 2, 1.5);
@@ -74,9 +82,10 @@ scene.add(overlay);
 
 const orbit = { yaw: Math.PI / 2, pitch: 0.12, radius: 3.6, target: new THREE.Vector3() };
 const isEye = () => motion.scene === 'eye';
+const eyeView = () => isEye() && !side;
 
 function setCamera() {
-  if (isEye()) {
+  if (eyeView()) {
     camera.fov = 55;
     camera.position.set(0, 0, 0);
     camera.rotation.set(0, 0, 0);
@@ -91,12 +100,13 @@ function setCamera() {
 }
 
 function rebuild() {
-  for (const r of [rig, ghost]) if (r) { scene.remove(r.root); r.dispose(); }
+  for (const r of [rig, ghost]) if (r) { r.root.removeFromParent(); r.dispose(); }
   rig = model ? buildModel(model, model.glb, false) : buildRig(current(), false);
   ghost = model ? buildModel(model, model.glb, true) : buildRig(current(), true);
-  scene.add(ghost.root, rig.root);
+  (model ? behind : scene).add(ghost.root);
+  scene.add(rig.root);
   floor.visible = !isEye() && !still();
-  $('bg').hidden = !(isEye() && $('bg').getAttribute('src'));
+  $('bg').hidden = !(eyeView() && $('bg').getAttribute('src'));
   layout();
 }
 
@@ -105,7 +115,7 @@ function layout() {
   const box = $('view').getBoundingClientRect();
   let w = Math.floor(box.width);
   let h = Math.floor(box.height);
-  if (isEye()) {
+  if (eyeView()) {
     w = Math.floor(Math.min(box.width, box.height * 16 / 9));
     h = Math.round(w * 9 / 16);
   }
@@ -146,7 +156,112 @@ function tipAt(pose, source) {
   return V(offset).applyQuaternion(Q(s.q)).add(V(s.p));
 }
 
+// The hand the rings belong to and the part they turn.
+function ringTarget() {
+  if (!model || !selected || !shown) return null;
+  const att = sample(current().keys, time).att;
+  const limb = (model.rig.limbs || []).find((l) => l.end === selected || l.bend === selected || l.end === parentOf(att, selected));
+  if (!limb) return null;
+  const child = Object.keys(model.info).find((id) => model.info[id].tip && parentOf(att, id) === limb.end);
+  return { limb, child, part: knifeOnly && child ? child : limb.end };
+}
+// Along the forearm, and the two ways a wrist bends; all turn about the hand.
+function ringAxes(parts, limb) {
+  const hand = parts[limb.end];
+  const twist = V(hand.p).sub(V(parts[limb.bend].p)).normalize();
+  const flex = new THREE.Vector3(0, 1, 0).applyQuaternion(Q(hand.q));
+  flex.addScaledVector(twist, -flex.dot(twist)).normalize();
+  return { twist, flex, side: new THREE.Vector3().crossVectors(twist, flex).normalize() };
+}
+function turnAbout(id, degrees) {
+  const target = ringTarget();
+  if (!target || showBefore || !degrees) return;
+  const k = editKey();
+  const axis = ringAxes(k.parts, target.limb)[id];
+  const q = new THREE.Quaternion().setFromAxisAngle(axis, THREE.MathUtils.degToRad(degrees));
+  place(k, target.part, { q: q.multiply(Q(k.parts[target.part].q)).normalize().toArray() });
+  lastTurn = target.part;
+  changed();
+}
+// The turn of this pose (against the clip) given to every pose of the clip.
+function applyToAll() {
+  const name = lastTurn;
+  if (!name) return;
+  edit(() => {
+    const k = editKey();
+    const holder = clipAt(model, k.t).att.on[name];
+    const local = (parts) => (holder ? Q(parts[holder].q).invert().multiply(Q(parts[name].q)) : Q(parts[name].q));
+    const turn = local(clipAt(model, k.t).parts).invert().multiply(local(k.parts));
+    for (const other of motion.keys) {
+      if (other === k) continue;
+      const want = local(clipAt(model, other.t).parts).multiply(turn);
+      const q = holder ? Q(other.parts[holder].q).multiply(want) : want;
+      place(other, name, { q: q.normalize().toArray() }, true);
+    }
+    lastTurn = null;
+  });
+}
+
+let angleShown = null;   // {text, x, y, warn}
+function showAngle() {
+  const el = $('angle');
+  el.hidden = !angleShown;
+  if (!angleShown) return;
+  el.textContent = angleShown.text;
+  el.classList.toggle('warn', angleShown.warn);
+  el.style.left = angleShown.x + 'px';
+  el.style.top = angleShown.y + 'px';
+}
+function strained(limb) {
+  const s = strain(model, shown, time, limb);
+  return s.wrist > 75 || s.elbow > 60;
+}
+
+function drawRings(target) {
+  const centre = V(shown.parts[target.limb.end].p);
+  // A hand near or past the edge (fetching a magazine): its rings move inside, where they can be reached.
+  if (eyeView()) pullIn(centre, 110, 130);
+  const axes = ringAxes(shown.parts, target.limb);
+  const warn = strained(target.limb);
+  for (const ring of RINGS) {
+    const unit = pixel(centre);
+    const torus = new THREE.Mesh(new THREE.TorusGeometry(ring.px * unit, 2.6 * unit, 6, 96), onTop(warn ? 0xff4040 : ring.color, 0.92));
+    torus.position.copy(centre);
+    torus.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), axes[ring.id]);
+    torus.renderOrder = 3;
+    overlay.add(torus);
+    dots.push(torus);
+    const points = [];
+    for (let i = 0; i < 96; i++) {
+      const a = i / 96 * Math.PI * 2;
+      points.push(screen(new THREE.Vector3(Math.cos(a), Math.sin(a), 0).multiplyScalar(ring.px * unit).applyQuaternion(torus.quaternion).add(centre)));
+    }
+    rings.push({ ...ring, points, centre: screen(centre) });
+  }
+}
+// The ring under the pointer and the screen direction that turns it forward there (works edge-on too).
+function ringAt(pointer) {
+  let best = null;
+  for (const ring of rings) {
+    if (Math.hypot(pointer.x - ring.centre.x, pointer.y - ring.centre.y) < 40) continue;   // there the hand is moved
+    ring.points.forEach((p, i) => {
+      const d = Math.hypot(p.x - pointer.x, p.y - pointer.y);
+      if (d <= 14 && (!best || d < best.d)) best = { d, ring, i };
+    });
+  }
+  if (!best) return null;
+  for (let step = 2; step <= 24; step += 2) {
+    const a = best.ring.points[(best.i + 96 - step) % 96];
+    const b = best.ring.points[(best.i + step) % 96];
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    if (length > 6) return { kind: 'ring3', ring: best.ring, tx: (b.x - a.x) / length, ty: (b.y - a.y) / length };
+  }
+  return null;
+}
+
 function drawPath() {
+  for (const d of dots) if (d.geometry !== dotGeo && d.geometry !== coneGeo) d.geometry.dispose();
+  rings = [];
   overlay.clear();
   if (pathLine) { pathLine.geometry.dispose(); pathLine.material.dispose(); pathLine = null; }
   for (const c of dots) c.material.dispose();
@@ -192,7 +307,9 @@ function drawPath() {
     }
   });
   const centre = model && rig.groups[selected] ? rig.groups[selected].position.clone() : V(shown.parts[selected].p);
-  if (rotatable(selected) && !showBefore) {
+  const target = ringTarget();
+  if (target && !showBefore) drawRings(target);
+  if (!model && rotatable(selected) && !showBefore) {
     const c = screen(centre);
     // Up and to the left of the part; to the other side near an edge.
     const dx = c.x > 110 ? -64 : 64;
@@ -226,7 +343,7 @@ function render() {
   if (model) {
     // The ghost is the game's own animation at the same moment.
     const own = sample(original.keys, time).parts;
-    ghost.root.visible = !showBefore && Object.entries(own).some(([id, s]) => V(s.p).distanceTo(V(shown.parts[id].p)) > 0.002
+    ghost.root.visible = !showBefore && !playing && Object.entries(own).some(([id, s]) => V(s.p).distanceTo(V(shown.parts[id].p)) > 0.002
       || Q(s.q).angleTo(Q(shown.parts[id].q)) > 0.02);
     if (ghost.root.visible) ghost.update(own, time);
   } else {
@@ -234,9 +351,51 @@ function render() {
     ghost.root.visible = !!before && !playing;
     if (before) ghost.update(before.parts);
   }
+  const outside = model && eyeView() ? keepInFrame() : [];
   drawPath();
+  for (const o of outside) edgeArrow(o);
+  renderer.autoClear = false;
+  renderer.clear();
+  // The original first, the edited model over it: it shows only where the model does not cover it.
+  renderer.render(behind, camera);
+  renderer.clearDepth();
   renderer.render(scene, camera);
   syncTime();
+}
+
+// From the eyes a handle can be outside the picture (the elbows, below): it waits at the edge, where it can be grabbed.
+function keepInFrame() {
+  const made = [];
+  for (const g of Object.values(rig.groups)) {
+    const dot_ = g.children[0];
+    dot_.userData.size ??= dot_.scale.x;
+    const way = pullIn(g.position, 30, 75);     // clear of the hint line at the bottom
+    dot_.scale.setScalar(way ? pixel(g.position) * 10 : dot_.userData.size);
+    if (way) made.push({ at: g.position.clone(), way });
+  }
+  return made;
+}
+// Moves a point of the first-person view (camera space) inside the frame, the given pixels from its edges.
+// Returns the screen direction towards where it really is, or null when it was inside already.
+function pullIn(point, marginX, marginY) {
+  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const depth = -point.z > 0.12 ? -point.z : 0.4;
+  const n = { x: point.x / (depth * tan * camera.aspect), y: point.y / (depth * tan) };
+  const over = Math.max(Math.abs(n.x) / (1 - 2 * marginX / stage.clientWidth), Math.abs(n.y) / (1 - 2 * marginY / stage.clientHeight));
+  if (over <= 1 && -point.z > 0.12) return null;
+  const s = Math.max(1, over);
+  point.set(n.x / s * depth * tan * camera.aspect, n.y / s * depth * tan, -depth);
+  return new THREE.Vector3(n.x * camera.aspect, n.y, 0).normalize();
+}
+function edgeArrow({ at, way }) {
+  const cone = new THREE.Mesh(coneGeo, onTop(0xffffff));
+  const unit = pixel(at);
+  cone.position.copy(at).addScaledVector(way, 20 * unit);
+  cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), way);
+  cone.scale.setScalar(14 * unit);
+  cone.renderOrder = 3;
+  overlay.add(cone);
+  dots.push(cone);
 }
 
 // ---------- editing ----------
@@ -279,7 +438,7 @@ function changed() {
 }
 
 // Put one part of a pose at a new place; whatever hangs on it goes along.
-function place(k, name, next) {
+function place(k, name, next, quiet) {
   const parts = k.parts;
   const was = model ? clone(parts) : null;
   const locals = {};
@@ -308,7 +467,7 @@ function place(k, name, next) {
     limit(model, k);
     settle();
     limit(model, k);
-    if (motion.keys.includes(k)) share(model, motion.keys, k, was);
+    if (!quiet && motion.keys.includes(k)) share(model, motion.keys, k, was);
   }
 }
 
@@ -425,7 +584,11 @@ function hit(at, finger) {
     const away = (g) => { const s = screen(g.position); return Math.hypot(s.x - at.x, s.y - at.y); };
     if (knob.parent && near(at, knob.position, finger ? 30 : 22)) return { kind: 'ring', centre: screen(mark.position) };
     const found = Object.entries(rig.groups).filter(([n]) => movable(n)).sort((a, b) => away(a[1]) - away(b[1]))[0];
-    if (found && away(found[1]) <= (finger ? 60 : 45)) return { kind: 'part', name: found[0] };
+    // Right on a dot: move. On a ring: turn. Near a dot: move.
+    if (found && away(found[1]) <= (finger ? 24 : 16)) return { kind: 'part', name: found[0] };
+    const onRing = ringAt(at);
+    if (onRing) return onRing;
+    if (found && away(found[1]) <= (finger ? 50 : 38)) return { kind: 'part', name: found[0] };
     const step = dots.find((d) => d.userData.time !== undefined && near(at, d.position, reach));
     return step ? { kind: 'dot', dot: step } : null;
   }
@@ -460,11 +623,15 @@ stage.addEventListener('pointerdown', (e) => {
     return;
   }
   const h = hit(at, e.pointerType !== 'mouse');
-  if (!h) { drag = isEye() ? null : { kind: 'orbit' }; return; }
+  if (!h) { drag = eyeView() ? null : { kind: 'orbit' }; return; }
   if (showBefore) look();
   remember();
   if (h.kind === 'ring') {
     drag = { kind: 'ring', centre: h.centre, angle: Math.atan2(at.y - h.centre.y, at.x - h.centre.x) };
+    return;
+  }
+  if (h.kind === 'ring3') {
+    drag = { kind: 'ring3', id: h.ring.id, px: h.ring.px, tx: h.tx, ty: h.ty, total: 0 };
     return;
   }
   if (h.kind === 'part' && info(h.name).finger) {
@@ -496,6 +663,16 @@ stage.addEventListener('pointermove', (e) => {
     orbit.yaw -= (at.x - was.x) * 0.008;
     orbit.pitch = Math.min(1.5, Math.max(-0.2, orbit.pitch + (at.y - was.y) * 0.006));
     draw();
+  } else if (drag.kind === 'ring3') {
+    const degrees = THREE.MathUtils.radToDeg(((at.x - was.x) * drag.tx + (at.y - was.y) * drag.ty) / drag.px);
+    drag.total += degrees;
+    turnAbout(drag.id, degrees);
+    const target = ringTarget();
+    shown = sample(motion.keys, time);
+    angleShown = { text: `${t('ring_' + drag.id)}: ${drag.total > 0 ? '+' : ''}${Math.round(drag.total)}°`,
+      x: at.x + 18, y: at.y - 36, warn: !!target && strained(target.limb) };
+    showAngle();
+    dismissHint();
   } else if (drag.kind === 'ring') {
     const angle = Math.atan2(at.y - drag.centre.y, at.x - drag.centre.x);
     turnBy(new THREE.Quaternion().setFromAxisAngle(camera.getWorldDirection(new THREE.Vector3()), angle - drag.angle));
@@ -508,6 +685,8 @@ stage.addEventListener('pointermove', (e) => {
     if (!now || !drag.last || now.distanceTo(drag.last) < 1e-5) return;
     const delta = now.clone().sub(drag.last);
     drag.last = now;
+    // The elbow goes farther than its dot, so that the dot stays under the pointer.
+    if (!drag.source && model && model.reach[selected]) delta.multiplyScalar(model.reach[selected] / DOT_FROM_HAND);
     if (drag.source) {
       // A dot on the path: move whatever carries the drawn point, at that moment.
       const k = editKey();
@@ -544,6 +723,8 @@ function release(e) {
   if (drag && drag.kind === 'stroke') finishStroke();
   if (pointers.size === 0) {
     drag = null;
+    angleShown = null;
+    showAngle();
     if (history[history.length - 1] === snapshot()) history.pop();
     if (motion) refresh();
   }
@@ -597,10 +778,10 @@ function finishStroke() {
 }
 
 function zoom(factor) {
-  if (isEye()) stepDepth((factor - 1) * 0.5);
+  if (eyeView()) stepDepth((factor - 1) * 0.5);
   else {
     const near_ = still() ? model.rig.orbit.radius : 0;
-    orbit.radius = Math.min(near_ ? near_ * 2.5 : 8, Math.max(near_ ? near_ * 0.4 : 1, orbit.radius * factor));
+    orbit.radius = Math.min(near_ ? near_ * 2.5 : 8, Math.max(near_ ? near_ * 0.4 : model ? 0.35 : 1, orbit.radius * factor));
     draw();
   }
 }
@@ -615,7 +796,7 @@ stage.addEventListener('wheel', (e) => {
   e.preventDefault();
   if (!motion) return;
   stop();
-  if (!isEye()) return zoom(1 + Math.sign(e.deltaY) * 0.08);
+  if (!eyeView()) return zoom(1 + Math.sign(e.deltaY) * 0.08);
   if (showBefore) return;
   if (!wheelTimer) remember();
   clearTimeout(wheelTimer);
@@ -684,6 +865,16 @@ function deleteKey() {
     const first = motion.keys[0].t;
     for (const k of motion.keys) k.t = Math.round((k.t - first) * 100) / 100;
     time = motion.keys[Math.max(0, i - 1)].t;
+  });
+}
+// Poses the task came with and that are no longer on the bar.
+const NEAR = 0.045;
+const lost = () => original.keys.filter((o) => !o.h && !motion.keys.some((k) => !k.h && Math.abs(k.t - o.t) < NEAR));
+function restorePose(pose) {
+  if (!pose) return;
+  edit(() => {
+    motion.keys = motion.keys.filter((k) => Math.abs(k.t - pose.t) >= NEAR).concat(clone(pose)).sort((a, b) => a.t - b.t);
+    time = pose.t;
   });
 }
 function undo() {
@@ -761,7 +952,8 @@ function syncTime() {
   $('clock').textContent = time.toFixed(model ? 2 : 1) + ' ' + t('seconds');
   const marks = $('marks');
   const chosen = keyAt(keys, time);
-  const signature = keys.map((k) => k.t + (k.h ? 'h' : '')).join() + '|' + length + '|' + chosen;
+  const gone = lost();
+  const signature = keys.map((k) => k.t + (k.h ? 'h' : '')).join() + '|' + length + '|' + chosen + '|' + gone.map((k) => k.t).join();
   if (marks.dataset.sig !== signature) {
     marks.dataset.sig = signature;
     marks.textContent = '';
@@ -775,6 +967,17 @@ function syncTime() {
       b.addEventListener('click', () => jump(k.t));
       marks.append(b);
     });
+    for (const k of gone) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lost';
+      b.textContent = '↩';
+      b.style.left = (k.t / length * 100) + '%';
+      b.title = t('restore_pose');
+      b.setAttribute('aria-label', t('restore_pose'));
+      b.addEventListener('click', () => restorePose(k));
+      marks.append(b);
+    }
   }
 }
 
@@ -812,8 +1015,18 @@ function refresh() {
   $('pin').setAttribute('aria-pressed', String(!!motion.pins[selected]));
   $('blockBox').hidden = !motion.blocks.some((b) => b.id === selected);
   $('addBox').hidden = task.blocks === false;
-  $('turnBox').hidden = !selected || !rotatable(selected);
-  $('views').hidden = eye;
+  $('turnBox').hidden = !selected || (!rotatable(selected) && !ringTarget());
+  $('views').hidden = eye && !side;
+  const target = ringTarget();
+  $('turnBox').classList.toggle('model', !!model);
+  $('ringBox').hidden = !target;
+  $('sideView').hidden = !model || !eye;
+  $('sideView').textContent = side ? t('eye_view') : t('side_view');
+  $('restorePose').hidden = !lost().length;
+  $('knife').hidden = !(target && target.child);
+  $('knife').textContent = model && model.info.Part_Mag ? t('weapon_only') : t('knife_only');
+  $('knife').setAttribute('aria-pressed', String(knifeOnly));
+  $('applyAll').hidden = !lastTurn || showBefore;
   const i = segment();
   const length = motion.keys.length > 1 ? motion.keys[i].t - motion.keys[i - 1].t : 0;
   $('speedBox').hidden = !!model || motion.keys.length < 2;          // a game clip keeps its timing
@@ -957,6 +1170,9 @@ async function open(id) {
   savedText = null;
   problem = store ? '' : 'nodb';
   history = [];
+  side = false;
+  knifeOnly = false;
+  lastTurn = null;
   playing = false;
   showBefore = false;
   setDrawing(false);
@@ -1113,6 +1329,7 @@ document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('clic
   [orbit.yaw, orbit.pitch] = VIEWS[b.dataset.view];
   draw();
 }));
+$('restorePose').addEventListener('click', () => restorePose(lost().sort((a, b) => Math.abs(a.t - time) - Math.abs(b.t - time))[0]));
 $('startOver').addEventListener('click', () => {
   edit(() => { motion = clone(original); time = motion.keys[0].t; });
   rebuild();
@@ -1154,6 +1371,53 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// ---------- wrist ----------
+$('knife').addEventListener('click', () => { knifeOnly = !knifeOnly; lastTurn = null; refresh(); });
+$('applyAll').addEventListener('click', applyToAll);
+$('sideView').addEventListener('click', () => {
+  side = !side;
+  if (side) {
+    const target = ringTarget();
+    orbit.target.copy(V(shown.parts[target ? target.limb.end : selected].p));
+    [orbit.yaw, orbit.pitch, orbit.radius] = [Math.PI / 2, 0.1, 0.9];
+  }
+  rebuild();
+  refresh();
+});
+// The same three turns as rows: a spring slider and steps of 5 degrees.
+function ringRows() {
+  for (const ring of RINGS) {
+    const label = document.createElement('p');
+    label.textContent = t('ring_' + ring.id);
+    label.style.color = '#' + ring.color.toString(16).padStart(6, '0');
+    const row = document.createElement('div');
+    row.className = 'ringRow';
+    const slider = document.createElement('input');
+    Object.assign(slider, { type: 'range', min: '-120', max: '120', value: '0' });
+    slider.id = 'ring_' + ring.id;
+    slider.setAttribute('aria-label', label.textContent);
+    let was = 0;
+    let held = false;
+    slider.addEventListener('input', () => {
+      look();
+      if (!held) { remember(); held = true; }
+      turnAbout(ring.id, Number(slider.value) - was);
+      was = Number(slider.value);
+    });
+    slider.addEventListener('change', () => { held = false; was = 0; slider.value = '0'; });
+    const step = (degrees) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = (degrees > 0 ? '+' : '−') + Math.abs(degrees) + '°';
+      b.dataset.step = ring.id + degrees;
+      b.addEventListener('click', () => { look(); remember(); turnAbout(ring.id, degrees); });
+      return b;
+    };
+    row.append(step(-5), slider, step(5));
+    $('ringBox').append(label, row);
+  }
+}
+
 // ---------- start ----------
 async function start() {
   T = (await readJson('strings.en.json')) || {};
@@ -1165,6 +1429,7 @@ async function start() {
   document.documentElement.lang = t('lang');
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
   for (const el of document.querySelectorAll('[data-label]')) el.setAttribute('aria-label', t(el.dataset.label));
+  ringRows();
   if (safePath(project.background)) $('bg').src = 'data/' + project.background;
   for (const x of tasks) $('tasks').append(new Option(x.title || x.id, x.id));
   $('tasks').hidden = tasks.length < 2;

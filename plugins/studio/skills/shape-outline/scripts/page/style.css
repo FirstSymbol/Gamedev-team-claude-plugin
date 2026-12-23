@@ -86,3 +86,11 @@ button:disabled[data-mode] { display: none; }
   .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
   .chips button { flex: none; }
 }
+#lineLegend { position: absolute; left: 8px; top: 8px; margin: 0; display: flex; gap: 14px; padding: 4px 10px;
+  border-radius: 8px; background: #1d2026e6; font-size: 13px; pointer-events: none; }
+#lineLegend span::before { content: ""; display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle;
+  border-top: 3px solid var(--text); }
+#lineLegend .dashed::before { border-top-style: dashed; }
+#restoreRow:empty { display: none; }
+#restoreRow button { flex: 1 1 auto; }
+.chips button.drafted.done::after { color: var(--dim); }

@@ -3,6 +3,14 @@
 [hidden] { display:none !important; }
 .still :is(#track, #play, #clock, #slow, #loop, #delKey, #drawPath, #copyPose, #paste, h2[data-t="pose_tools"]) { display:none !important; }
 .still #compare { margin-right:auto; }
+#marks button.lost { border-style:dashed; border-color:var(--accent); color:var(--accent); opacity:.8; }
+#restorePose { width:100%; margin-bottom:6px; }
+.angle { position:absolute; padding:4px 10px; border-radius:6px; background:rgba(0,0,0,.8); font-weight:600; pointer-events:none; white-space:nowrap; }
+.angle.warn { color:#ff6b6b; }
+#turnBox.model > label, #turnBox.model > input { display:none; }
+#ringBox p { margin:8px 0 2px; font-weight:600; }
+.ringRow { display:flex; gap:6px; align-items:center; }
+.ringRow input { flex:1; min-width:0; height:34px; }
 html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--text); font:16px/1.35 system-ui, sans-serif; }
 body { display:flex; flex-direction:column; height:100vh; height:100dvh; }
 header { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:6px 12px; background:var(--panel); border-bottom:1px solid var(--line); }
