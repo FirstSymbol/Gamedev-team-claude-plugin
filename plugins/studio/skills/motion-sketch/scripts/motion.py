@@ -356,7 +356,7 @@ def to_world(parent, local):
 def parsed(keys):
     def state(raw):
         return dict(p=raw['p'], q=quat(raw['r']), **({'s': raw['s']} if 's' in raw else {}))
-    return [dict(t=k['t'], att=k.get('att') or {}, parts={n: state(v) for n, v in k['parts'].items()}) for k in keys]
+    return [dict(t=k['t'], att=k.get('att') or {}, slip=k.get('slip') or [], parts={n: state(v) for n, v in k['parts'].items()}) for k in keys]
 
 
 def sample(keys, t):

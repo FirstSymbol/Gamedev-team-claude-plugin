@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import { V, Q, clone, EPS, SPEEDS, BODY, sample as curve, keyAt, total, part, parentOf, toLocal, toWorld,
   exportMotion, exportKeys, importKeys, importMotion, valid, validKeys } from './motion.js';
-import { loadGlb, prepare, compose, original as clipAt, strain, limit, anchors, spread as share, buildModel, localPoint, DOT_FROM_HAND } from './model.js';
+import { loadGlb, prepare, compose, original as clipAt, strain, limit, anchors, spread as share, buildModel, localPoint, DOT_FROM_HAND, seat, slipNear } from './model.js';
 import { BUILTIN, supportGrip, magSeat, palmSeat } from './examples.js';
 import { buildRig } from './rigs.js';
 import { openStore } from './store.js';
@@ -373,6 +373,8 @@ function editKey() {
   if (i < 0) {
     const pose = sample(motion.keys, time);
     const k = { t: Math.round(time * 100) / 100, att: pose.att, parts: pose.parts };
+    const slip = model ? slipNear(model, motion.keys, k.t) : [];
+    if (slip.length) k.slip = slip;
     motion.keys.push(k);
     motion.keys.sort((a, b) => a.t - b.t);
     i = motion.keys.indexOf(k);
@@ -382,6 +384,9 @@ function editKey() {
 }
 
 function changed() {
+  // Whatever the edit was, what a hand holds stays in it.
+  if (model) for (const k of motion.keys) seat(model, k);
+  repaired = 0;
   ready = false;
   storeDraft();
   autosave();
@@ -399,6 +404,8 @@ function place(k, name, next, quiet) {
   }
   const old = parts[name];
   parts[name] = { ...old, ...next };
+  // Moving a held thing itself (the «only the knife» mode) is the one change of its place that is kept.
+  if (model && info(name).lead && parentOf(k.att, name)) k.slip = [...new Set([...(k.slip || []), name])];
   if (motion.scene === 'body') follow(parts, name, old);
   const done = new Set([name]);
   const settle = (child) => {
@@ -447,7 +454,7 @@ function follow(parts, name, old) {
 }
 
 // A weapon held by a hand is moved by that hand.
-const handle = (k, name) => ((model ? info(name).lead : name === 'weapon') ? parentOf(k.att, name) || name : name);
+const handle = (k, name) => ((model ? info(name).lead && !(knifeOnly && info(name).tip) : name === 'weapon') ? parentOf(k.att, name) || name : name);
 
 function moveBy(delta) {
   const k = editKey();
@@ -529,6 +536,12 @@ function hit(at, finger) {
     if (found && away(found[1]) <= (finger ? 24 : 16)) return { kind: 'part', name: found[0] };
     const onRing = ringAt(at);
     if (onRing) return onRing;
+    // The knife (or magazine) itself, anywhere on it.
+    for (const [ox, oy] of [[0, 0], [7, 0], [-7, 0], [0, 7], [0, -7]]) {
+      cast({ x: at.x + ox, y: at.y + oy });
+      const body = rig.bodies.find(([id, node]) => movable(id) && ray.intersectObject(node, true).length);
+      if (body) return { kind: 'part', name: body[0] };
+    }
     if (found && away(found[1]) <= (finger ? 50 : 38)) return { kind: 'part', name: found[0] };
     const step = dots.find((d) => d.userData.time !== undefined && near(at, d.position, reach));
     return step ? { kind: 'dot', dot: step } : null;
@@ -935,8 +948,10 @@ function refresh() {
     || (!!model && (here === 0 || here === motion.keys.length - 1));
   $('paste').disabled = !clipboard;
   $('done').textContent = ready ? t('done_sent') : t('done');
-  $('tag').textContent = showBefore ? t('showing_before') : '';
-  $('tag').hidden = !showBefore;
+  const line = showBefore ? t('showing_before') : knifeOnly && !$('knife').hidden ? t('knife_mode') : repaired ? t('knife_repaired') : '';
+  $('tag').textContent = line;
+  $('tag').hidden = !line;
+  $('knifeBack').hidden = showBefore || !motion.keys.some((k) => k.slip?.length);
   showHint();
   showSaveState();
   draw();
@@ -1030,8 +1045,11 @@ function startMotion(file) {
   for (const b of m.blocks) b.name = b.name || t('block_' + b.type);
   return m;
 }
+let repaired = 0;     // keys of the opened work whose knife had left the hand
+// Work saved by an earlier version could leave the knife beside the hand; it goes back, the arm stays as it was made.
+const inHand = (m) => ({ m, moved: model ? m.keys.reduce((n, k) => n + (seat(model, k) ? 1 : 0), 0) : 0 });
 function fromDoc(doc) {
-  motion = importMotion(doc);
+  ({ m: motion, moved: repaired } = inHand(importMotion(doc)));
   ready = !!doc.ready;
 }
 
@@ -1081,12 +1099,14 @@ async function open(id) {
     if (mine !== opening) return;
     const usable = doc && valid(doc) ? doc : null;
     if (usable && validKeys(usable.start)) original = { ...original, keys: importKeys(usable.start) };
-    savedText = usable ? JSON.stringify([exportMotion(importMotion(usable)), !!usable.ready]) : null;
+    // A repair on opening is not a change of theirs: it is not written until they change something.
+    const raw = usable ? JSON.stringify([exportMotion(importMotion(usable)), !!usable.ready]) : null;
+    savedText = usable ? JSON.stringify([exportMotion(inHand(importMotion(usable)).m), !!usable.ready]) : null;
     readId = id;
     problem = '';
     // Unsaved work wins only if nothing newer was saved since it was made.
     const touched = history.length > 0;
-    if (usable && !touched && !(draft && draft.base === savedText)) { fromDoc(usable); present(); }
+    if (usable && !touched && !(draft && (draft.base === savedText || draft.base === raw))) { fromDoc(usable); present(); }
     else { refresh(); if (draft || touched) autosave(); }
   } catch (error) {
     if (mine !== opening) return;
@@ -1254,6 +1274,7 @@ document.addEventListener('keydown', (e) => {
 // ---------- wrist ----------
 $('knife').addEventListener('click', () => { knifeOnly = !knifeOnly; lastTurn = null; refresh(); });
 $('applyAll').addEventListener('click', applyToAll);
+$('knifeBack').addEventListener('click', () => edit(() => { knifeOnly = false; for (const k of motion.keys) delete k.slip; }));
 $('sideView').addEventListener('click', () => {
   side = !side;
   if (side) {

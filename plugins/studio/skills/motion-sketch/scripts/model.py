@@ -73,7 +73,7 @@ class Clip:
             own = m.qmul(pose['parts'][end]['q'], m.qconj(m.qmul(turn, base['parts'][end]['q'])))
             if own[3] < 0:
                 own = [-v for v in own]
-            half = .6 * math.atan2(sum(x * y for x, y in zip(b, own[:3])), own[3])
+            half = .85 * math.atan2(sum(x * y for x, y in zip(b, own[:3])), own[3])
             roll = [v * math.sin(half) for v in b] + [math.cos(half)]
             pose['parts'][bend] = dict(p=sub(pose['parts'][end]['p'], [v * la for v in b]),
                                        q=m.qmul(roll, m.qmul(turn, base['parts'][bend]['q'])))
@@ -104,14 +104,24 @@ class Clip:
             if name in out:
                 return out[name]
             local = held(base, name, on)
+            # A held thing differs from the clip only where it was moved in the fist on purpose (15 mm at most).
+            grip = on.get(name) in base['parts'] and any(x['id'] == name and x.get('lead') for x in self.rig['parts'])
+
+            def of(n):
+                if grip and name not in keys[n].get('slip', []):
+                    return dict(p=[0, 0, 0], q=[0, 0, 0, 1])
+                return delta(n, name)
+
             if not last:
-                d = delta(0, name)
+                d = of(0)
                 p, q = d['p'], d['q']
             else:
                 first = max(0, i - 1)
                 near = times[first:i + 3]
-                p = m.hermite([delta(first + n, name)['p'] for n in range(len(near))], near, i - first, u)
-                q = m.slerp(delta(i, name)['q'], delta(i + 1, name)['q'], u)
+                p = m.hermite([of(first + n)['p'] for n in range(len(near))], near, i - first, u)
+                q = m.slerp(of(i)['q'], of(i + 1)['q'], u)
+            if grip and math.hypot(*p) > .015:
+                p = [v * .015 / math.hypot(*p) for v in p]
             changed = dict(p=add_(local['p'], p), q=m.qmul(q, local['q']))
             holder = on.get(name)
             out[name] = m.to_world(solve(holder), changed) if holder in base['parts'] else changed

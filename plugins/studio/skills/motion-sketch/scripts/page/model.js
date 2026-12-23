@@ -158,7 +158,35 @@ function difference(model, key, id) {
 
 // The bend handle is the root of the last bone: it keeps its distance to the end and turns to face it.
 // The forearm takes its roll from the hand, so that the sleeve turns with the palm.
-const SHARE = 0.6;
+const SHARE = 0.85;     // less left for the wrist skin to take: it narrows like a sweet wrapper when twisted
+
+// ---------- what a hand holds ----------
+// A held thing (a `lead` part that hangs on another) keeps the clip's place in its holder, whatever is done to the arm.
+// Only a key that names it in `slip` (moved on purpose in the fist) may differ, and by no more than SLIP.
+export const SLIP = 0.015;
+const holderOf = (model, on, id) => (model.info[id]?.lead && on[id] && model.frames[on[id]] ? on[id] : null);
+const short = (p) => { const v = V(p); return (v.length() > SLIP ? v.setLength(SLIP) : v).toArray(); };
+const depthOf = (model, on, id) => (holderOf(model, on, id) ? 1 + depthOf(model, on, on[id]) : 0);
+/** Puts every held thing of a key back into its holder. Returns how many had moved (0.5 mm, 0.1 degrees) unasked. */
+export function seat(model, key) {
+  const base = original(model, key.t);
+  const on = base.att.on;
+  let moved = 0;
+  for (const id of Object.keys(on).filter((x) => holderOf(model, on, x)).sort((a, b) => depthOf(model, on, a) - depthOf(model, on, b))) {
+    const holder = key.parts[on[id]];
+    if (!holder || !key.parts[id]) continue;
+    const own = toLocal(base.parts[on[id]], base.parts[id]);
+    const now = toLocal(holder, key.parts[id]);
+    const off = V(now.p).sub(V(own.p));
+    if (key.slip?.includes(id)) {
+      if (off.length() > SLIP) key.parts[id] = toWorld(holder, { p: V(own.p).add(off.setLength(SLIP)).toArray(), q: now.q });
+    } else if (off.length() > 0.0005 || Q(now.q).angleTo(Q(own.q)) > 0.0018) {
+      key.parts[id] = toWorld(holder, own);
+      moved++;
+    } else key.parts[id] = toWorld(holder, own);
+  }
+  return moved;
+}
 function aim(model, pose, base) {
   for (const limb of model.rig.limbs || []) {
     const end = V(pose.parts[limb.end].p);
@@ -211,15 +239,19 @@ export function compose(model, keys, t) {
     const local = inHolder(base, id, on);
     let p;
     let q;
-    if (last === 0) ({ p, q } = delta(0, id));
+    // A held thing differs from the clip only where it was moved in the fist on purpose.
+    const grip = holderOf(model, on, id);
+    const of = (n) => (grip && !keys[n].slip?.includes(id) ? { p: [0, 0, 0], q: [0, 0, 0, 1] } : delta(n, id));
+    if (last === 0) ({ p, q } = of(0));
     else {
       // hermite() looks at one key on each side only.
       const from = Math.max(0, i - 1);
       const near = times.slice(from, i + 3);
-      const values = near.map((x, n) => delta(from + n, id).p);
+      const values = near.map((x, n) => of(from + n).p);
       p = hermite(values, near, i - from, u);
-      q = Q(delta(i, id).q).slerp(Q(delta(i + 1, id).q), u).toArray();
+      q = Q(of(i).q).slerp(Q(of(i + 1).q), u).toArray();
     }
+    if (grip) p = short(p);
     const changed = { p: V(local.p).add(V(p)).toArray(), q: Q(q).multiply(Q(local.q)).normalize().toArray() };
     const holder = on[id];
     out[id] = holder && base.parts[holder] ? toWorld(solve(holder), changed) : changed;
@@ -249,7 +281,12 @@ export function limit(model, key) {
   const posed = { att: key.att, parts: Object.fromEntries(Object.entries(key.parts).map(([id, s]) => [id, { p: [...s.p], q: [...s.q] }])) };
   aim(model, posed, base);
   for (const limb of model.rig.limbs || []) key.parts[limb.bend] = posed.parts[limb.bend];
+  seat(model, key);     // after the clamp: the hand may just have been pulled back without what it holds
 }
+
+/** What keys near t moved in the fist on purpose: a key made between them keeps it. */
+export const slipNear = (model, keys, t) => [...new Set(keys.filter((k) => Math.abs(k.t - t) <= (model.rig.blend ?? 0.2) + 1e-3)
+  .flatMap((k) => k.slip || []))];
 
 /** Keys at both ends of the blend range around t, so that a change at t fades out there and nowhere else. */
 export function anchors(model, keys, t) {
@@ -258,6 +295,10 @@ export function anchors(model, keys, t) {
   const made = [t - range, t + range]
     .filter((x) => x > 0 && x < total(keys) && keys.every((k) => Math.abs(k.t - x) >= 0.045))
     .map((x) => ({ t: Math.round(x * 1000) / 1000, h: true, ...compose(model, keys, Math.round(x * 1000) / 1000) }));
+  for (const k of made) {
+    const slip = slipNear(model, keys, k.t);
+    if (slip.length) k.slip = slip;
+  }
   keys.push(...made);
   keys.sort((a, b) => a.t - b.t);
 }
@@ -331,7 +372,10 @@ export function buildModel(model, glb, ghost) {
   }
 
   const dispose = () => root.traverse((o) => { if (o.material) o.material.dispose(); });
-  return { root, groups, update, dispose };
+  // The meshes of the things that can be grabbed anywhere, not only by the dot (the smallest first).
+  const bodies = model.rig.parts.filter((p) => p.lead && byName[p.node]).sort((a, b) => depth(byName[b.node]) - depth(byName[a.node]))
+    .map((p) => [p.id, byName[p.node]]);
+  return { root, groups, bodies, update, dispose };
 }
 
 /** A point given in saved space, local to a part. */
