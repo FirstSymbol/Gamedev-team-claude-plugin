@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import { V, Q, clone, EPS, SPEEDS, BODY, sample as curve, keyAt, total, part, parentOf, toLocal, toWorld,
   exportMotion, exportKeys, importKeys, importMotion, valid, validKeys } from './motion.js';
-import { loadGlb, prepare, compose, original as clipAt, strain, limit, anchors, spread as share, buildModel, localPoint, DOT_FROM_HAND } from './model.js';
+import { loadGlb, prepare, compose, original as clipAt, strain, limit, anchors, spread as share, buildModel, localPoint, DOT_FROM_HAND, seat, slipNear, holderOf, anchorOf, fixedAt } from './model.js';
 import { BUILTIN, supportGrip, magSeat, palmSeat } from './examples.js';
 import { buildRig } from './rigs.js';
 import { openStore } from './store.js';
@@ -163,7 +163,10 @@ function ringTarget() {
   const limb = (model.rig.limbs || []).find((l) => l.end === selected || l.bend === selected || l.end === parentOf(att, selected));
   if (!limb) return null;
   const child = Object.keys(model.info).find((id) => model.info[id].tip && parentOf(att, id) === limb.end);
-  return { limb, child, part: knifeOnly && child ? child : limb.end };
+  // A hand on the weapon: the rings turn the weapon with both hands, or the hand alone under the switch.
+  const grip = !child && onGun(att, limb.end);
+  const part = grip ? (knifeOnly ? limb.end : att.on.weapon || limb.end) : knifeOnly && child ? child : limb.end;
+  return { limb, child, grip, part };
 }
 // Along the forearm, and the two ways a wrist bends; all turn about the hand.
 function ringAxes(parts, limb) {
@@ -179,8 +182,14 @@ function turnAbout(id, degrees) {
   const k = editKey();
   const axis = ringAxes(k.parts, target.limb)[id];
   const q = new THREE.Quaternion().setFromAxisAngle(axis, THREE.MathUtils.degToRad(degrees));
-  place(k, target.part, { q: q.multiply(Q(k.parts[target.part].q)).normalize().toArray() });
-  lastTurn = target.part;
+  const next = { q: q.clone().multiply(Q(k.parts[target.part].q)).normalize().toArray() };
+  // Turning the weapon by the hand on it: about that hand.
+  if (target.part !== target.limb.end && target.grip) {
+    const pivot = V(k.parts[target.limb.end].p);
+    next.p = V(k.parts[target.part].p).sub(pivot).applyQuaternion(q).add(pivot).toArray();
+  }
+  place(k, target.part, next);
+  lastTurn = target.grip && !knifeOnly ? null : target.part;
   changed();
 }
 // The turn of this pose (against the clip) given to every pose of the clip.
@@ -193,7 +202,7 @@ function applyToAll() {
     const local = (parts) => (holder ? Q(parts[holder].q).invert().multiply(Q(parts[name].q)) : Q(parts[name].q));
     const turn = local(clipAt(model, k.t).parts).invert().multiply(local(k.parts));
     for (const other of motion.keys) {
-      if (other === k) continue;
+      if (other === k || (!knifeOnly && holderOf(model, other.att.on, name))) continue;
       const want = local(clipAt(model, other.t).parts).multiply(turn);
       const q = holder ? Q(other.parts[holder].q).multiply(want) : want;
       place(other, name, { q: q.normalize().toArray() }, true);
@@ -421,6 +430,8 @@ function editKey() {
   if (i < 0) {
     const pose = sample(motion.keys, time);
     const k = { t: Math.round(time * 100) / 100, att: pose.att, parts: pose.parts };
+    const slip = model ? slipNear(model, motion.keys, k.t) : [];
+    if (slip.length) k.slip = slip;
     motion.keys.push(k);
     motion.keys.sort((a, b) => a.t - b.t);
     i = motion.keys.indexOf(k);
@@ -431,6 +442,9 @@ function editKey() {
 
 function changed() {
   if (still()) for (const k of motion.keys.slice(1)) k.parts = clone(motion.keys[0].parts);
+  // Whatever the edit was, what a hand holds stays in it.
+  if (model) for (const k of motion.keys) seat(model, k);
+  repaired = 0;
   ready = false;
   storeDraft();
   autosave();
@@ -443,18 +457,20 @@ function place(k, name, next, quiet) {
   const was = model ? clone(parts) : null;
   const locals = {};
   for (const child of Object.keys(parts)) {
-    const parent = parentOf(k.att, child);
+    const parent = model ? anchorOf(model, k.att.on, child) : parentOf(k.att, child);
     if (parent && parts[parent]) locals[child] = toLocal(parts[parent], parts[child]);
   }
   const old = parts[name];
   parts[name] = { ...old, ...next };
+  // Moving a held thing itself (the «only the knife» mode) is the one change of its place that is kept.
+  if (model && holderOf(model, k.att.on, name)) k.slip = [...new Set([...(k.slip || []), name])];
   if (motion.scene === 'body') follow(parts, name, old);
   const settle = () => {
     const done = new Set([name]);
     const one = (child) => {
       if (done.has(child)) return;
       done.add(child);
-      const parent = parentOf(k.att, child);
+      const parent = model ? anchorOf(model, k.att.on, child) : parentOf(k.att, child);
       if (!parent || !locals[child]) return;
       one(parent);
       parts[child] = toWorld(parts[parent], locals[child]);
@@ -501,11 +517,15 @@ function follow(parts, name, old) {
   }
 }
 
-// A weapon held by a hand is moved by that hand; so is anything that hangs on such a weapon.
+// What is held is moved by what holds it: a magazine by its hand, the weapon (and the hand on it) by the right hand.
+// The switch «only ...» moves the knife, or the hand on the weapon, by itself.
 const handle = (k, name) => {
-  const up = (model ? info(name).lead : name === 'weapon') && parentOf(k.att, name);
+  if (!model) return (name === 'weapon' && parentOf(k.att, name)) || name;
+  if (knifeOnly && (info(name).tip || model.followers.includes(name))) return name;
+  const up = holderOf(model, k.att.on, name);
   return up ? handle(k, up) : name;
 };
+const onGun = (att, id) => !!model && model.followers.includes(id) && att.on[id] === 'weapon';
 
 function moveBy(delta) {
   if (info(selected).finger) return;
@@ -588,6 +608,12 @@ function hit(at, finger) {
     if (found && away(found[1]) <= (finger ? 24 : 16)) return { kind: 'part', name: found[0] };
     const onRing = ringAt(at);
     if (onRing) return onRing;
+    // The knife (or magazine) itself, anywhere on it.
+    for (const [ox, oy] of [[0, 0], [7, 0], [-7, 0], [0, 7], [0, -7]]) {
+      cast({ x: at.x + ox, y: at.y + oy });
+      const body = rig.bodies.find(([id, node]) => movable(id) && ray.intersectObject(node, true).length);
+      if (body) return { kind: 'part', name: body[0] };
+    }
     if (found && away(found[1]) <= (finger ? 50 : 38)) return { kind: 'part', name: found[0] };
     const step = dots.find((d) => d.userData.time !== undefined && near(at, d.position, reach));
     return step ? { kind: 'dot', dot: step } : null;
@@ -1023,8 +1049,8 @@ function refresh() {
   $('sideView').hidden = !model || !eye;
   $('sideView').textContent = side ? t('eye_view') : t('side_view');
   $('restorePose').hidden = !lost().length;
-  $('knife').hidden = !(target && target.child);
-  $('knife').textContent = model && model.info.Part_Mag ? t('weapon_only') : t('knife_only');
+  $('knife').hidden = !(target && (target.child || target.grip));
+  $('knife').textContent = target?.grip ? t('hand_only') : model && model.info.Part_Mag ? t('weapon_only') : t('knife_only');
   $('knife').setAttribute('aria-pressed', String(knifeOnly));
   $('applyAll').hidden = !lastTurn || showBefore;
   const i = segment();
@@ -1044,8 +1070,14 @@ function refresh() {
     || (!!model && (here === 0 || here === motion.keys.length - 1));
   $('paste').disabled = !clipboard;
   $('done').textContent = ready ? t('done_sent') : t('done');
-  $('tag').textContent = showBefore ? t('showing_before') : '';
-  $('tag').hidden = !showBefore;
+  const two = !!model?.followers.length;
+  const fixed = two && !playing && fixedAt(model, time) && (model.followers.includes(selected) || selected === 'Part_Mag');
+  const line = showBefore ? t('showing_before') : knifeOnly && !$('knife').hidden ? t(two ? 'hold_mode' : 'knife_mode')
+    : repaired ? t(two ? 'hold_repaired' : 'knife_repaired') : fixed ? t('hold_handover') : '';
+  $('knifeBack').textContent = t(two ? 'hold_back' : 'knife_back');
+  $('tag').textContent = line;
+  $('tag').hidden = !line;
+  $('knifeBack').hidden = showBefore || !motion.keys.some((k) => k.slip?.length);
   showHint();
   showSaveState();
   draw();
@@ -1139,8 +1171,11 @@ function startMotion(file) {
   for (const b of m.blocks) b.name = b.name || t('block_' + b.type);
   return m;
 }
+let repaired = 0;     // keys of the opened work whose knife had left the hand
+// Work saved by an earlier version could leave the knife beside the hand; it goes back, the arm stays as it was made.
+const inHand = (m) => ({ m, moved: model ? m.keys.reduce((n, k) => n + (seat(model, k) ? 1 : 0), 0) : 0 });
 function fromDoc(doc) {
-  motion = importMotion(doc);
+  ({ m: motion, moved: repaired } = inHand(importMotion(doc)));
   ready = !!doc.ready;
 }
 
@@ -1190,12 +1225,14 @@ async function open(id) {
     if (mine !== opening) return;
     const usable = doc && valid(doc) ? doc : null;
     if (usable && validKeys(usable.start)) original = { ...original, keys: importKeys(usable.start) };
-    savedText = usable ? JSON.stringify([exportMotion(importMotion(usable)), !!usable.ready]) : null;
+    // A repair on opening is not a change of theirs: it is not written until they change something.
+    const raw = usable ? JSON.stringify([exportMotion(importMotion(usable)), !!usable.ready]) : null;
+    savedText = usable ? JSON.stringify([exportMotion(inHand(importMotion(usable)).m), !!usable.ready]) : null;
     readId = id;
     problem = '';
     // Unsaved work wins only if nothing newer was saved since it was made.
     const touched = history.length > 0;
-    if (usable && !touched && !(draft && draft.base === savedText)) { fromDoc(usable); present(); }
+    if (usable && !touched && !(draft && (draft.base === savedText || draft.base === raw))) { fromDoc(usable); present(); }
     else { refresh(); if (draft || touched) autosave(); }
   } catch (error) {
     if (mine !== opening) return;
@@ -1374,6 +1411,7 @@ document.addEventListener('keydown', (e) => {
 // ---------- wrist ----------
 $('knife').addEventListener('click', () => { knifeOnly = !knifeOnly; lastTurn = null; refresh(); });
 $('applyAll').addEventListener('click', applyToAll);
+$('knifeBack').addEventListener('click', () => edit(() => { knifeOnly = false; for (const k of motion.keys) delete k.slip; }));
 $('sideView').addEventListener('click', () => {
   side = !side;
   if (side) {

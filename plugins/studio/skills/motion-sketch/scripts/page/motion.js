@@ -142,6 +142,7 @@ export function exportKeys(m) {
     t: round(k.t, 3),
     ...(k.h ? { h: true } : {}),
     att: k.att,
+    ...(k.slip?.length ? { slip: k.slip } : {}),
     parts: Object.fromEntries(Object.entries(k.parts).map(([id, s]) => [id, exportPart(s)])),
     joints: Object.fromEntries(Object.entries(k.att.on ? {} : bodyLimbs(m.scene, k.parts)).map(([id, pts]) => [id, pts.map(flip)])),
   }));
@@ -155,6 +156,7 @@ export const importKeys = (keys) => keys.map((k) => ({
   t: k.t,
   ...(k.h ? { h: true } : {}),
   att: clone(k.att || {}),
+  ...(k.slip ? { slip: [...k.slip] } : {}),
   parts: Object.fromEntries(Object.entries(k.parts).map(([id, s]) => [id, importPart(s)])),
 }));
 
