@@ -101,7 +101,11 @@ export function createBall({ stage, t, begin, turn }) {
       const tip = look(state.tip).normalize();
       return [1, -1].map((way) => {
         const goes = axis.clone().multiplyScalar(way).cross(tip);
-        if (goes.length() < 0.35) return t(axis.z * way < 0 ? 'dir_cw' : 'dir_ccw');
+        // Mostly a roll about its own length. Said as «clockwise» only while the tip does not visibly go the other way.
+        const tipGoes = tip.x * goes.y - tip.y * goes.x;                              // positive: the tip goes ccw
+        if (goes.length() < 0.35 && (Math.abs(tipGoes) < 0.02 || Math.sign(tipGoes) === Math.sign(axis.z * way))) {
+          return t(axis.z * way < 0 ? 'dir_cw' : 'dir_ccw');
+        }
         const side = Math.abs(goes.y) >= Math.abs(goes.x) ? (goes.y >= 0 ? 'up' : 'down') : (goes.x >= 0 ? 'right' : 'left');
         return t(`dir_${state.kind}_${side}`);
       });
@@ -279,6 +283,14 @@ export function createBall({ stage, t, begin, turn }) {
     }
     return best;
   }
+  // Has something of the picture come to lie under it?
+  function covers() {
+    const { cell, cols, data } = state.occupied();
+    return data.some((on, i) => {
+      const [x, y] = [(i % cols) * cell + cell / 2, Math.floor(i / cols) * cell + cell / 2];
+      return !!on && x > placed.x && x < placed.x + WIDTH && y > placed.y && y < placed.y + HEIGHT;
+    });
+  }
   function connect() {
     const c = { x: placed.x + WIDTH / 2, y: placed.y + 22 + C };
     const [dx, dy] = [c.x - state.wrist.x, c.y - state.wrist.y];
@@ -362,16 +374,28 @@ export function createBall({ stage, t, begin, turn }) {
   addEventListener('pointercancel', stop, true);
   addEventListener('blur', stop);
 
-  return {
-    /** null hides it. It moves only when the key changes (another pose, part or picture). */
+  let over = false;                     // the pointer is on it: it must not run away
+  box.addEventListener('pointerenter', () => { over = true; });
+  box.addEventListener('pointerleave', () => { over = false; if (state && !drag) api.show(state); });
+
+  const api = {
+    /** null hides it. It moves when the key changes (another pose, part or picture), or, with the pointer away from it,
+     *  when the hand or the thing has come to lie under it and there is a free place. */
     show(next) {
       state = next;
       box.hidden = !next;
       line.hidden = !next;
       box.style.display = next ? 'block' : 'none';
-      if (!next) { line.style.display = 'none'; stop(); return; }
-      if (!placed || (placed.key !== next.key && !drag && !held)) {
-        placed = { key: next.key, ...place() };
+      if (!next) { line.style.display = 'none'; over = false; stop(); return; }
+      const busy = drag || held;
+      let best = null;
+      if (!placed || (placed.key !== next.key && !busy)) best = place();
+      else if (!busy && !over && !next.busy && covers()) {
+        const free = place();
+        if (free.score < 1e5) best = free;
+      }
+      if (best) {
+        placed = { key: next.key, ...best };
         box.style.left = placed.x + 'px';
         box.style.top = placed.y + 'px';
       }
@@ -406,4 +430,5 @@ export function createBall({ stage, t, begin, turn }) {
         rings: rings().map((ring) => ({ id: ring.id, points: ring.points.map((p) => ({ x: r.left + p.x, y: r.top + p.y })) })) };
     },
   };
+  return api;
 }

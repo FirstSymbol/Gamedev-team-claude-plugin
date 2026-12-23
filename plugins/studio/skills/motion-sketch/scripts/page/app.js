@@ -318,6 +318,7 @@ function showBall() {
     n: palmOf(shown.parts, target.limb),
     tip: thing ? V(pointOf(target.part)).applyQuaternion(Q(shown.parts[target.part].q)) : null,
     strain: strained(target.limb),
+    busy: !!drag,       // something is being dragged on the picture
     wrist: { x: Math.min(stage.clientWidth - 4, Math.max(4, wrist.x)), y: Math.min(stage.clientHeight - 4, Math.max(4, wrist.y)) },
     occupied,
   });
