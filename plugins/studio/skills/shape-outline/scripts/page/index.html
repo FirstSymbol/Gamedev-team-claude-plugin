@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title></title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body data-mode="trace">
+<header>
+  <div class="brand">
+    <h1 data-t="title"></h1>
+    <span id="status" role="status" data-kind="wait"></span>
+  </div>
+  <label class="object"><span class="sr" data-t="objectLabel"></span><select id="object"></select></label>
+  <button id="ready" type="button" data-t="ready" aria-pressed="false"></button>
+</header>
+<nav class="switches">
+  <div id="modes" class="segments" role="group">
+    <button type="button" data-mode="trace" data-t="modeTrace" aria-pressed="true"></button>
+    <button type="button" data-mode="levels" data-t="modeLevels" aria-pressed="false"></button>
+    <button type="button" data-mode="3d" data-t="mode3d" aria-pressed="false"></button>
+  </div>
+  <div id="views" class="segments" role="group"></div>
+</nav>
+<main>
+  <section id="stage">
+    <canvas id="canvas" role="img"></canvas>
+    <canvas id="shape" role="img" hidden></canvas>
+    <canvas id="three" role="img" tabindex="0" hidden></canvas>
+    <p id="legend" class="only-3d"><span class="mine" data-t="legendMine"></span> <span id="legendOurs" class="ref" data-t="legendOurs"></span></p>
+    <div class="ours only-trace">
+      <label><input id="ours" type="checkbox"> <span data-t="ours"></span></label>
+    </div>
+    <div class="ours only-3d">
+      <label id="oursShapeRow"><input id="oursShape" type="checkbox" checked> <span data-t="ours"></span></label>
+    </div>
+    <div class="zoom">
+      <button id="zoomIn" type="button" data-t-label="zoomIn">+</button>
+      <button id="zoomOut" type="button" data-t-label="zoomOut">&minus;</button>
+      <button id="zoomFit" type="button" data-t="zoomFit"></button>
+    </div>
+  </section>
+  <aside id="panel">
+    <div class="pen only-trace">
+      <div id="drawMode" class="segments" role="group">
+        <button type="button" data-draw="curve" data-t="drawCurve"></button>
+        <button type="button" data-draw="free" data-t="drawFree"></button>
+      </div>
+      <div id="penRow" hidden>
+        <button id="penDone" type="button" class="primary" data-t="penDone"></button>
+        <button id="penCancel" type="button" data-t="penCancel"></button>
+      </div>
+    </div>
+    <div id="zones" class="chips only-trace" role="group"></div>
+    <div class="own only-trace">
+      <button id="addOwn" type="button" data-t="addOwn"></button>
+      <button id="renameOwn" type="button" data-t="renameOwn" hidden></button>
+      <button id="deleteOwn" type="button" data-t="deleteOwn" hidden></button>
+    </div>
+    <div id="nameRow" class="own only-trace" hidden>
+      <label class="name"><span data-t="ownName"></span><input id="name" type="text" maxlength="60" autocomplete="off"></label>
+      <button id="nameOk" type="button" class="primary" data-t="ok"></button>
+      <button id="nameCancel" type="button" data-t="cancel"></button>
+    </div>
+    <p id="hint" class="only-trace"></p>
+    <p id="facts" class="only-trace" aria-live="polite"></p>
+    <label class="depth only-trace" id="depthRow" hidden><span id="depthText"></span><input id="depth" type="range" min="20" max="500" step="1"></label>
+    <div id="sections" class="chips only-levels" role="group"></div>
+    <p id="sectionFacts" class="pre only-levels" aria-live="polite"></p>
+    <div id="fields" class="fields only-levels"></div>
+    <button id="reset" type="button" class="only-levels" data-t="reset"></button>
+    <div class="tools">
+      <button id="undo" type="button" data-t="undo"></button>
+      <button id="redo" type="button" data-t="redo"></button>
+      <button id="delPoint" type="button" class="only-trace" data-t="delPoint"></button>
+      <button id="delLine" type="button" class="only-trace" data-t="delLine"></button>
+      <button id="kind" type="button" class="only-trace" data-t="toCorner"></button>
+      <button id="extend" type="button" class="only-trace" data-t="extend"></button>
+    </div>
+    <label class="width only-trace"><span data-t="lineWidth"></span><input id="lineWidth" type="range" min="1" max="10" step="1" value="3"></label>
+    <label class="note-row only-trace"><span data-t="note"></span><textarea id="note" rows="2" maxlength="2000"></textarea></label>
+    <button id="next" type="button" class="primary only-trace" data-t="next"></button>
+    <p class="help only-trace" data-t="help"></p>
+    <p class="help only-levels" data-t="helpLevels"></p>
+    <p class="help only-3d" data-t="help3d"></p>
+  </aside>
+</main>
+<div id="toast" role="alert" hidden></div>
+<script src="curve.js"></script>
+<script src="levels.js"></script>
+<script src="shape.js"></script>
+<script src="app.js"></script>
+<script type="module" src="view3d.js"></script>
+</body>
+</html>
