@@ -5,6 +5,7 @@ import { loadGlb, prepare, compose, original as clipAt, strain, limit, anchors, 
 import { BUILTIN, supportGrip, magSeat, palmSeat } from './examples.js';
 import { buildRig } from './rigs.js';
 import { openStore } from './store.js';
+import { createBall } from './ball.js';
 
 const $ = (id) => document.getElementById(id);
 const TIPS = { long: [0, 0.055, -0.52], short: [0, 0.045, -0.14], blade: [0, 0.004, -0.26] };
@@ -207,7 +208,9 @@ function turnAbout(id, degrees) {
   if (!target || showBefore || !degrees) return;
   const k = editKey();
   const axis = ringAxes(k.parts, target.limb)[id];
-  const q = new THREE.Quaternion().setFromAxisAngle(axis, THREE.MathUtils.degToRad(degrees));
+  applyTurn(k, target, new THREE.Quaternion().setFromAxisAngle(axis, THREE.MathUtils.degToRad(degrees)));
+}
+function applyTurn(k, target, q) {
   const next = { q: q.clone().multiply(Q(k.parts[target.part].q)).normalize().toArray() };
   // Turning the weapon by the hand on it: about that hand.
   if (target.part !== target.limb.end && target.grip) {
@@ -257,128 +260,69 @@ function strained(limb) {
   }
   return s.elbow > 75 ? 'elbow' : null;
 }
-// The word for turning a ring the positive way, and the word for the other way.
-function ringWords(id, axis, limb) {
-  const f = fingersOf(shown.parts, limb);
-  const n = palmOf(shown.parts, limb);
-  if (!f) return ['', ''];
-  const pair = (yes, a, b) => (yes ? [t(a), t(b)] : [t(b), t(a)]);
-  const part = ringTarget()?.part;
-  if (part !== limb.end) {
-    // Only the knife turns: say where its blade goes, as seen.
-    const blade = V(pointOf(part)).applyQuaternion(Q(shown.parts[part].q)).normalize();
-    const goes = axis.clone().cross(blade);
-    const x = goes.dot(new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion));
-    const y = goes.dot(new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion));
-    if (goes.length() < 0.35) return pair(axis.dot(blade) < 0, 'dir_cw', 'dir_ccw');
-    const k = 'dir_' + kindOf(part);
-    return Math.abs(y) >= Math.abs(x) ? pair(y >= 0, k + '_up', k + '_down') : pair(x >= 0, k + '_right', k + '_left');
-  }
-  if (id === 'twist') return pair(axis.clone().cross(n).y >= 0, 'dir_up', 'dir_down');
-  if (id === 'flex') return pair(axis.clone().cross(f).dot(n) > 0, 'dir_flex', 'dir_extend');
-  return pair(axis.clone().cross(f).dot(new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion)) >= 0, 'dir_right', 'dir_left');
-}
 const depthAt = (p) => -p.clone().applyMatrix4(camera.matrixWorldInverse).z;
 // How many screen pixels a metre is at a point.
 const perMetre = (p) => 1 / pixel(p);
 const handRadius = () => (shown && ringTarget() ? 0.085 * perMetre(V(shown.parts[ringTarget().limb.end].p)) : 90);
 
-function drawRings(target) {
-  const centre = V(shown.parts[target.limb.end].p);
-  // A hand near or past the edge (fetching a magazine): its rings move inside, where they can be reached.
-  if (eyeView()) pullIn(centre, 110, 130);
-  const axes = ringAxes(shown.parts, target.limb);
-  const warn = strained(target.limb);
-  const [w, h] = [stage.clientWidth, stage.clientHeight];
-  // Smaller on a small picture, and pulled inside it when the hand is near an edge.
-  const scale = Math.min(1.1, Math.max(0.62, h / 870));
-  const room = RINGS[RINGS.length - 1].px * scale * 1.2 + 16;     // a circle near the edge is drawn wider than its radius
-  const wrist = screen(centre);
-  const middle = { x: Math.min(Math.max(wrist.x, room), Math.max(room, w - room)), y: Math.min(Math.max(wrist.y, room), Math.max(room, h - room)) };
-  const moved = Math.hypot(middle.x - wrist.x, middle.y - wrist.y) > 2;
-  const at = moved ? onPlane(middle, centre) || centre : centre;
-  if (moved) {
-    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([centre, at]), new THREE.LineBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true, opacity: 0.6 }));
-    overlay.add(line);
-    dots.push(line);
-  }
-  const unit = pixel(at);
-  const hot = drag?.kind === 'ring3' ? drag.id : hover?.kind === 'ring3' ? hover.ring.id : null;
-  for (const ring of RINGS) {
-    const radius = ring.px * scale;
-    const tube = hot === ring.id ? 4.6 : 2.4;
-    const torus = new THREE.Mesh(new THREE.TorusGeometry(radius * unit, tube * unit, 6, 96), onTop(ring.color, hot && hot !== ring.id ? 0.4 : hot ? 1 : 0.92));
-    torus.position.copy(at);
-    torus.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), axes[ring.id]);
-    torus.renderOrder = 3;
-    overlay.add(torus);
-    dots.push(torus);
-    const world = [];
-    for (let i = 0; i < 96; i++) {
-      const a = i / 96 * Math.PI * 2;
-      world.push(new THREE.Vector3(Math.cos(a), Math.sin(a), 0).multiplyScalar(radius * unit).applyQuaternion(torus.quaternion).add(at));
-    }
-    rings.push({ ...ring, px: radius, points: world.map(screen), depths: world.map(depthAt), world, torusAxis: axes[ring.id], centre: screen(at) });
-  }
-  const taken = [];
-  for (const ring of rings) {
-    const { points, depths, world } = ring;
-    // The two arrows sit on the near half, off the hand, the knife and the other rings, inside the picture.
-    let best = 0;
-    let score = -Infinity;
-    for (let i = 0; i < 96; i += 6) {
-      const p = points[i];
-      const free = !probe(p, 9).red && !probe(p, 9).blue;
-      const inside = p.x > 70 && p.x < w - 70 && p.y > 30 && p.y < h - 30;
-      const clear = (q) => Math.hypot(q.x - p.x, q.y - p.y);
-      const crossed = [i, (i + 5) % 96, (i + 91) % 96].some((j) => rings.some((r) => r !== ring && r.points.some((q) => Math.hypot(q.x - points[j].x, q.y - points[j].y) < 14)));
-      const value = (inside ? 8000 : 0) + (crossed ? 0 : 4000) + (free ? 2000 : 0) + (depths[i] <= depthAt(at) + 1e-3 ? 1000 : 0)
-        + Math.min(120, ...taken.map(clear)) * 8 - p.y * 0.3 + p.x * 0.2;
-      if (value > score) [best, score] = [i, value];
-    }
-    taken.push(points[best]);
-    const words = ringWords(ring.id, ring.torusAxis, target.limb);
-    const arrows = [1, -1].map((way, n) => {
-      const i = (best + way * 5 + 96) % 96;
-      const cone = new THREE.Mesh(coneGeo, onTop(ring.color));
-      cone.position.copy(world[i]);
-      cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), world[(i + way + 96) % 96].clone().sub(world[i]).normalize());
-      cone.scale.setScalar(unit * (hot === ring.id ? 17 : 11));
-      cone.renderOrder = 4;
-      overlay.add(cone);
-      dots.push(cone);
-      return { at: points[i], word: words[n] };
-    });
-    ring.arrows = arrows;
-    if (warn === ring.id) {
-      const spot = new THREE.Mesh(dotGeo, onTop(0xff3b30));
-      spot.position.copy(world[best]);
-      spot.scale.setScalar(unit * 8);
-      spot.renderOrder = 5;
-      overlay.add(spot);
-      dots.push(spot);
-    }
-  }
+// Turns the hand (or the thing in it) by a turn given in the world, as the ball does.
+function turnHand(q) {
+  const target = ringTarget();
+  if (!target || showBefore) return;
+  applyTurn(editKey(), target, q);
 }
-// The ring under the pointer and the screen direction that turns it forward there (works edge-on too).
-function ringAt(pointer) {
-  let best = null;
-  for (const ring of rings) {
-    ring.points.forEach((p, i) => {
-      const d = Math.hypot(p.x - pointer.x, p.y - pointer.y);
-      // Where two halves of a ring lie over each other, the near one is what the eye holds.
-      const score = d + ring.depths[i] * 40;
-      if (d <= 11 && (!best || score < best.score)) best = { score, ring, i };
-    });
+const ball = createBall({ stage, t: (key) => t(key), begin: () => { look(); remember(); }, turn: (q) => { turnHand(q); dismissHint(); } });
+window.__ball = ball;
+// For the checks: where a handle is on the page.
+window.__dot = (id) => {
+  const g = rig?.groups[id];
+  if (!g) return null;
+  const s = pinned[id] || screen(g.position);
+  const r = stage.getBoundingClientRect();
+  return { x: r.left + s.x, y: r.top + s.y };
+};
+// What of the picture is taken: the arms, what is held, the handles. On a coarse grid, read once a pose.
+function occupied() {
+  const cell = 8;
+  const [w, h] = [mask.width, mask.height];
+  const pixels = new Uint8Array(w * h * 4);
+  renderer.readRenderTargetPixels(mask, 0, 0, w, h, pixels);
+  const [cols, rows] = [Math.ceil(w / cell), Math.ceil(h / cell)];
+  const data = new Uint8Array(cols * rows);
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+    const i = ((h - 1 - y) * w + x) * 4;
+    if (pixels[i] > 127 || pixels[i + 2] > 127) data[(y / cell | 0) * cols + (x / cell | 0)] = 1;
   }
-  if (!best) return null;
-  for (let step = 2; step <= 24; step += 2) {
-    const a = best.ring.points[(best.i + 96 - step) % 96];
-    const b = best.ring.points[(best.i + step) % 96];
-    const length = Math.hypot(b.x - a.x, b.y - a.y);
-    if (length > 6) return { kind: 'ring3', ring: best.ring, tx: (b.x - a.x) / length, ty: (b.y - a.y) / length };
+  for (const g of Object.values(rig.groups)) {
+    const s = screen(g.position);
+    const [x, y] = [s.x / cell | 0, s.y / cell | 0];
+    if (x >= 0 && x < cols && y >= 0 && y < rows) data[y * cols + x] = 1;
   }
-  return null;
+  return { cell, cols, rows, data };
+}
+function showBall() {
+  const target = model && !showBefore && !playing ? ringTarget() : null;
+  if (!target || !rotatable(target.part) || !rig.groups[target.limb.end] || !handFrame(target.limb)) { ball.show(null); return; }
+  const thing = target.part !== target.limb.end;
+  const centre = V(shown.parts[target.limb.end].p);
+  const wrist = screen(centre);
+  // The view as the eye meets the hand: the picture's own turn, then the line of sight to it.
+  const inverse = camera.quaternion.clone().invert();
+  const sight = centre.clone().sub(camera.position).applyQuaternion(inverse).normalize();
+  ball.show({
+    key: [task.id, Math.round(time * 100), selected, side, stage.clientWidth, stage.clientHeight].join(' '),
+    view: new THREE.Quaternion().setFromUnitVectors(sight, new THREE.Vector3(0, 0, -1)).multiply(inverse),
+    thing,
+    kind: thing ? kindOf(target.part) : 'hand',
+    left: target.limb.end.endsWith('L'),
+    axes: ringAxes(shown.parts, target.limb),
+    f: fingersOf(shown.parts, target.limb),
+    n: palmOf(shown.parts, target.limb),
+    tip: thing ? V(pointOf(target.part)).applyQuaternion(Q(shown.parts[target.part].q)) : null,
+    strain: strained(target.limb),
+    wrist: { x: Math.min(stage.clientWidth - 4, Math.max(4, wrist.x)), y: Math.min(stage.clientHeight - 4, Math.max(4, wrist.y)) },
+    occupied,
+  });
 }
 
 // ---------- what is where on the picture ----------
@@ -518,10 +462,10 @@ function pinHandles() {
     if (!g || !shown.parts[id]) continue;
     const seen = g.position.clone().applyMatrix4(camera.matrixWorldInverse);
     const s = seen.z < -0.05 ? screen(g.position) : { x: w / 2 + seen.x * w * 9, y: h / 2 - seen.y * h * 9 };
-    const inside = s.x >= 24 && s.x <= w - 24 && s.y >= 24 && s.y <= h - 24;
+    const inside = s.x >= 24 && s.x <= w - 24 && s.y >= 24 && s.y <= h - 70;     // above the hint line
     g.visible = inside;
     if (inside) continue;
-    const at = { x: Math.min(w - 30, Math.max(30, s.x)), y: Math.min(h - 30, Math.max(30, s.y)) };
+    const at = { x: Math.min(w - 30, Math.max(30, s.x)), y: Math.min(h - 70, Math.max(30, s.y)) };
     pinned[id] = at;
     const through = V(shown.parts[model.rig.limbs.find((l) => l.bend === id).end].p);
     const world = onPlane(at, through);
@@ -539,20 +483,9 @@ function pinHandles() {
   }
 }
 
-// The words of the ring under the pointer, at its arrows; the name of the part otherwise; the strain sentence below.
+// The strain sentence, and the ball beside the hand.
 function showWords() {
-  const ring = !playing && !showBefore && (drag?.kind === 'ring3' ? rings.find((r) => r.id === drag.id) : hover?.kind === 'ring3' ? rings.find((r) => r.id === hover.ring.id) : null);
-  ['dirA', 'dirB'].forEach((id, n) => {
-    const el = $(id);
-    el.hidden = !ring;
-    if (!ring) return;
-    el.textContent = ring.arrows[n].word;
-    // Each word outward from the other arrow, so that the two never cross.
-    const [mine, other] = [ring.arrows[n].at, ring.arrows[1 - n].at];
-    const left = mine.x < other.x || (mine.x === other.x && n === 1);
-    el.style.left = Math.min(stage.clientWidth - el.offsetWidth - 4, Math.max(4, mine.x + (left ? -el.offsetWidth - 10 : 12))) + 'px';
-    el.style.top = Math.min(stage.clientHeight - 32, Math.max(4, mine.y - (mine.y <= other.y ? 30 : 4))) + 'px';
-  });
+  showBall();
   const target = ringTarget();
   const warn = !!target && !showBefore && !playing && !!strained(target.limb);
   $('strain').hidden = !warn;
@@ -609,7 +542,6 @@ function drawPath() {
   });
   const centre = model && rig.groups[selected] ? rig.groups[selected].position.clone() : V(shown.parts[selected].p);
   const target = ringTarget();
-  if (target && !showBefore) drawRings(target);
   if (!model && rotatable(selected) && !showBefore) {
     const c = screen(centre);
     // Up and to the left of the part; to the other side near an edge.
@@ -932,8 +864,6 @@ function hit(at, finger) {
     const limbs = arm ? model.rig.limbs || [] : [];
     const hand = limbs.map((l) => l.end).filter((id) => movable(id) && away(id) <= handRadius()).sort((a, b) => away(a) - away(b))[0];
     if (hand) return { kind: 'part', name: hand };
-    const onRing = ringAt(at);
-    if (onRing) return onRing;
     // The forearm: of two, the one whose line from the wrist passes nearer to the pointer.
     const off = (l) => {
       const [a, b] = [l.end, l.bend].map((id) => screen(V(shown.parts[id].p)));
@@ -1665,6 +1595,7 @@ $('done').addEventListener('click', () => {
   look();
   if (!ready) remember();
   ready = true;
+  repaired = 0;     // the repaired work is what is written
   storeDraft();
   refresh();
   save();

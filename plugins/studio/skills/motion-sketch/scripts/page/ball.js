@@ -380,7 +380,28 @@ export function createBall({ stage, t, begin, turn }) {
     probe() {
       if (!state) return null;
       const r = canvas.getBoundingClientRect();
-      return { box: box.getBoundingClientRect(), rings: rings().map((ring) => ({ id: ring.id, points: ring.points.map((p) => ({ x: r.left + p.x, y: r.top + p.y })) })) };
+      const seen = (a) => (a ? look(a).normalize().toArray() : null);
+      const b = box.getBoundingClientRect();
+      const s = stage.getBoundingClientRect();
+      const { cell, cols, data } = state.occupied();
+      let taken = 0;
+      data.forEach((on, i) => {
+        const [x, y] = [s.left + (i % cols) * cell + cell / 2, s.top + Math.floor(i / cols) * cell + cell / 2];
+        if (on && x > b.left && x < b.right && y > b.top && y < b.bottom) taken++;
+      });
+      const arrows = [];
+      rings().forEach((ring, k) => {
+        const near = ring.points.map((p, i) => ({ i, score: p.z + 0.35 * Math.cos(i / 96 * Math.PI * 2 - k * 2.1) })).reduce((c, d) => (d.score > c.score ? d : c)).i;
+        const names = ringWords(ring.id, ring.axis);
+        [1, -1].forEach((way, n) => {
+          const i = (near + way * 7 + 96) % 96;
+          const d = tangent(ring, i);
+          arrows.push({ ring: ring.id, x: r.left + ring.points[i].x, y: r.top + ring.points[i].y, dx: d.x * way, dy: d.y * way, word: names[n] });
+        });
+      });
+      return { box: b, stage: s, taken, thing: state.thing, n: seen(state.n), f: seen(state.f), tip: seen(state.tip), arrows,
+        six: six().map((c) => ({ key: c.key, word: c.there ? t('dir_more') : t(c.key), there: c.there, off: !!c.off })),
+        rings: rings().map((ring) => ({ id: ring.id, points: ring.points.map((p) => ({ x: r.left + p.x, y: r.top + p.y })) })) };
     },
   };
 }
