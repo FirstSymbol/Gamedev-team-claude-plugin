@@ -110,7 +110,8 @@ class Clip:
         """Hands that take hold of the weapon at some moment, and when such a hand must be where the game has it."""
         if getattr(self, '_holds', None) is None:
             hang = [(h['t'], h['on']) for h in self.hang]
-            followers = [x['end'] for x in self.rig.get('limbs', []) if any(on.get(x['end']) == 'weapon' for _, on in hang)]
+            followers = [] if self.rig.get('still') else [     # a one-pose grip task ties nothing
+                x['end'] for x in self.rig.get('limbs', []) if any(on.get(x['end']) == 'weapon' for _, on in hang)]
             windows = []
             if followers:
                 for (_, was), (t, now) in zip(hang, hang[1:]):

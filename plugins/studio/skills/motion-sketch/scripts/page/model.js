@@ -119,7 +119,8 @@ export function prepare(rig, clip) {
   const reach = Object.fromEntries((rig.limbs || []).map((l) => [l.bend, V(frames[l.end][0].p).distanceTo(V(frames[l.bend][0].p))]));
   const model = { rig, info, frames, bones, reach, length: clip.length, count: Object.values(frames)[0].length, hang: clip.hang || [] };
   // Hands that take hold of the weapon at some moment (the other hand of a two-handed gun).
-  model.followers = (rig.limbs || []).map((l) => l.end).filter((id) => model.hang.some((h) => h.on[id] === 'weapon'));
+  // A one-pose grip task is about where the hand goes on the gun, so nothing ties it there.
+  model.followers = rig.still ? [] : (rig.limbs || []).map((l) => l.end).filter((id) => model.hang.some((h) => h.on[id] === 'weapon'));
   model.windows = windows(model);
   return model;
 }
