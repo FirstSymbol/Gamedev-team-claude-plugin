@@ -915,7 +915,8 @@ function wire() {
     openObject($('object').value).catch(() => status('unsaved', 'loadFailed'));
   });
   document.addEventListener('keydown', e => {
-    if (!loaded || e.target.matches('textarea, select, input[type=number]')) return;
+    // Delete and Ctrl+Z typed into a field edit the text, never the drawing.
+    if (!loaded || e.target.matches('textarea, select, input[type=number], input[type=text]')) return;
     const key = e.code;
     if ((e.ctrlKey || e.metaKey) && key === 'KeyZ') { e.preventDefault(); $(e.shiftKey ? 'redo' : 'undo').click(); }
     else if ((e.ctrlKey || e.metaKey) && key === 'KeyY') { e.preventDefault(); $('redo').click(); }

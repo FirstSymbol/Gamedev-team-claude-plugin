@@ -2,6 +2,8 @@
 
     python outline.py serve --data DIR [--port 8947] [--open]
     python outline.py init DIR            make an empty data folder
+    python outline.py add --data DIR --id ID --view front=FILE --scale front=PX_PER_METRE [--size W,D,H]
+    python outline.py read --data DIR [--object ID] [--full]
 
 Standard library only. Binds 127.0.0.1 only. Serves page/ and, under /data/, the pictures and JSON of the data folder.
 Results are written to DIR/saved/<object id>.json (the previous version stays next to it as .bak).
@@ -19,6 +21,9 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+
+sys.dont_write_bytecode = True
+import outline_data
 
 PAGE = Path(__file__).resolve().parent / 'page'
 APP = 'shape-outline'
@@ -227,9 +232,33 @@ def main():
     s.add_argument('--port', type=int, default=8947)
     s.add_argument('--open', action='store_true')
     sub.add_parser('init').add_argument('data')
+    n = sub.add_parser('add', help='put a new object into the data folder (never touches saved/)')
+    n.add_argument('--data', required=True)
+    n.add_argument('--id', required=True)
+    n.add_argument('--name')
+    n.add_argument('--view', action='append', required=True, metavar='VIEW=FILE', help='front, left, back, right')
+    n.add_argument('--scale', action='append', metavar='VIEW=PX_PER_METRE')
+    n.add_argument('--ruler', action='append', metavar='VIEW=x1,y1,x2,y2,MM', help='two points and their distance')
+    n.add_argument('--origin', action='append', metavar='VIEW=X,Y',
+                   help='pixel of the object axis on the ground (default: middle of the bottom edge)')
+    n.add_argument('--zone', action='append', metavar='ID;key=value', help='name, tool, views=front+back, pair, drives')
+    n.add_argument('--size', metavar='W,D,H', help='mm; start shape for heights and 3D')
+    n.add_argument('--form', metavar='FILE', help='JSON with start levels and tubes instead of --size')
+    r = sub.add_parser('read', help='print what was traced')
+    r.add_argument('--data', required=True)
+    r.add_argument('--object')
+    r.add_argument('--full', action='store_true', help='every curve point')
     a = ap.parse_args()
     if a.cmd == 'init':
         init(a.data)
+    elif a.cmd == 'add':
+        index, text, new = outline_data.add(a)
+        write_atomic(index, text)
+        print(f'Added {new["id"]}: views {", ".join(v["id"] for v in new["views"])}; '
+              f'zones {", ".join(z["id"] for z in new["zones"])}')
+    elif a.cmd == 'read':
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+        print(outline_data.read(a.data, a.object, a.full))
     else:
         serve(a.data, a.port, a.open)
 

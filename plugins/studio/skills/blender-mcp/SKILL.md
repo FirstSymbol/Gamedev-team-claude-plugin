@@ -57,6 +57,7 @@ with numbers and `look` before anyone reports it. Preloaded by `blender-mcp-arti
     (editmode-cookbook.md), over vertex formulas; unsure of a name: `api_index.py`, don't recall.
     Pass explicit `objects=`; pack rules (Unity FBX axis, LOD caps) override script defaults.
 14. Geometry changed → `qa_check.py` (profile `game`) passes before any handoff; rigs add `rig_check.py`.
+Shape disputed or refs unclear → `studio:shape-outline` (the human traces; ask them first).
 
 ## Who does what
 | Concern | Owner |
