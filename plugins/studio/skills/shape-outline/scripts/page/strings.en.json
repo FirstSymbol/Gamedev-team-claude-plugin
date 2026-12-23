@@ -82,6 +82,7 @@
   "lineYours": "Your line",
   "restore": "Restore ours",
   "restoreWhich": "Restore ours: {which}",
+  "lineTaken": "There is already a line here. To draw a new one, press Delete line first.",
   "side_his_left": "their left",
   "side_his_right": "their right",
   "side_front": "front",

@@ -390,6 +390,17 @@ function deleteOwn() {
 const curved = () => zone.tool === 'line' || zone.tool === 'area';
 const byPoints = () => curved() && drawMode === 'curve';
 
+/* A view holds one line (a pair zone: one per side); own lines and sections pile up. A new line never
+   writes over an old one: the old one is deleted first. */
+const single = () => !zone.custom && zone.tool !== 'section';
+const taken = side => single() && lines().some(l => !zone.pair || l.side === side);
+const full = () => single() && lines().length >= (zone.pair ? 2 : 1);
+
+function refuse() {
+  toast(t('lineTaken'));
+  refresh();
+}
+
 /* Puts the unfinished line into the document; one point is not a line. */
 function finishPen() {
   if (!pen) return;
@@ -402,9 +413,8 @@ function finishPen() {
   if (at != null && list[at].draft) Object.assign(line, { draft: list[at].draft, base: list[at].base });
   if (zone.pair) line.side = at == null ? sideOf(line.points) : list[at].side;
   if (at == null) {
-    at = zone.custom ? -1 : list.findIndex(l => !zone.pair || l.side === line.side);
-    if (at < 0) at = list.push(line) - 1;
-    else list[at] = line;
+    if (taken(line.side)) return refuse();
+    at = list.push(line) - 1;
   } else list[at] = line;
   remember();
   setLines(list);
@@ -741,19 +751,14 @@ function addStroke(path) {
   if (straight()) {
     const p = [point(path[0].x, path[0].y), point(path.at(-1).x, path.at(-1).y)];
     const line = { points: p, length: lengthMm(p) };
-    if (zone.tool === 'section') {
-      line.depth = Math.min(500, Math.max(20, line.length));
-      at = list.push(line) - 1;
-    } else {
-      list.splice(0, list.length, line);
-      at = 0;
-    }
+    if (zone.tool === 'section') line.depth = Math.min(500, Math.max(20, line.length));
+    else if (taken()) return refuse();
+    at = list.push(line) - 1;
   } else {
     const line = { points: simplify(path).map(p => point(p.x, p.y)) };
     if (zone.pair) line.side = sideOf(line.points);
-    at = zone.custom ? -1 : list.findIndex(l => !zone.pair || l.side === line.side);
-    if (at < 0) at = list.push(line) - 1;
-    else list[at] = line;
+    if (taken(line.side)) return refuse();
+    at = list.push(line) - 1;
   }
   remember();
   setLines(list);
@@ -824,7 +829,7 @@ canvas.addEventListener('pointerdown', e => {
     selected = hit.i; selPoint = hit.j;
     gesture = { kind: 'drag', start: s, moved: false, before: content() };
   } else if (zone.views.includes(view.id)) {
-    if (byPoints() && !hitLine(picture(s), radius)) {
+    if (byPoints() && !full() && !hitLine(picture(s), radius)) {
       pen = { index: null, points: [picture(s)] };
       selected = selPoint = null;
       gesture = { kind: 'pen', j: 0 };
@@ -894,7 +899,8 @@ function release(e, cancelled) {
     } else {
       if (hit) selected = hit.i;
       selPoint = null;
-      refresh();
+      if (!hit && full()) refuse();
+      else refresh();
     }
   } else refresh();
 }

@@ -143,7 +143,7 @@ def build(obj, given):
         for vid, lines in per_view.items():
             if vid not in zone['views']:
                 fail(f'zone {zid}: not traced in view "{vid}" (views: {", ".join(zone["views"])})')
-            # A new stroke of the human replaces the whole line there; only section zones hold several.
+            # The page takes no new line over an existing one; only section zones hold several.
             if len(lines) > (99 if tool == 'section' else 2 if zone.get('pair') else 1):
                 fail(f'zone {zid}/{vid}: one line per view (a pair zone: one per side); join the pieces into one')
             keys = set()
