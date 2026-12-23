@@ -1,5 +1,12 @@
 {
- "hint_model": "Drag a coloured dot.",
+ "hint_model": "Drag a dot to move, a ring to turn the hand.",
+  "ring_twist": "Palm up / down",
+  "ring_flex": "Bend the wrist",
+  "ring_side": "Tilt sideways",
+  "side_view": "From the side",
+  "eye_view": "From the eyes",
+  "knife_only": "Only the knife",
+  "apply_all": "Apply to all",
   "lang": "en",
   "title": "Motion sketch",
   "tasks": "Task",

@@ -1,6 +1,12 @@
 :root { --bg:#0b0d0f; --panel:#14181c; --line:#2c343b; --text:#e6e9ec; --dim:#9aa5ae; --accent:#e0a640; --ok:#6fce8a; --bad:#ff7a6b; }
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
+.angle { position:absolute; padding:4px 10px; border-radius:6px; background:rgba(0,0,0,.8); font-weight:600; pointer-events:none; white-space:nowrap; }
+.angle.warn { color:#ff6b6b; }
+#turnBox.model > label, #turnBox.model > input { display:none; }
+#ringBox p { margin:8px 0 2px; font-weight:600; }
+.ringRow { display:flex; gap:6px; align-items:center; }
+.ringRow input { flex:1; min-width:0; height:34px; }
 html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--text); font:16px/1.35 system-ui, sans-serif; }
 body { display:flex; flex-direction:column; height:100vh; height:100dvh; }
 header { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:6px 12px; background:var(--panel); border-bottom:1px solid var(--line); }

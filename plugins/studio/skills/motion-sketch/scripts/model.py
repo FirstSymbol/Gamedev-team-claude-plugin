@@ -69,18 +69,14 @@ class Clip:
                     1 + sum(x * y for x, y in zip(a, b))]
             n = math.hypot(*turn)
             turn = [v / n for v in turn] if n > 1e-9 else [0, 0, 0, 1]
-            angle, most = 2 * math.acos(min(1, abs(turn[3]))), math.radians(limb.get('swing', 180))
-            if angle > most:
-                turn = m.slerp(turn, [0, 0, 0, 1], 1 - most / angle)
-            d = m.rotate(turn, a)
-            home = base['parts'][bend]['q']
-            own = m.qmul(pose['parts'][bend]['q'], m.qconj(home))
-            along = sum(x * y for x, y in zip(d, own[:3]))
-            roll = [d[0] * along, d[1] * along, d[2] * along, own[3]]
-            n = math.hypot(*roll)
-            roll = [v / n for v in roll] if n > 1e-4 else [0, 0, 0, 1]
-            pose['parts'][bend] = dict(p=sub(pose['parts'][end]['p'], [v * la for v in d]),
-                                       q=m.qmul(roll, m.qmul(turn, home)))
+            # The forearm takes a share (as in model.js) of the hand's turn about it.
+            own = m.qmul(pose['parts'][end]['q'], m.qconj(m.qmul(turn, base['parts'][end]['q'])))
+            if own[3] < 0:
+                own = [-v for v in own]
+            half = .6 * math.atan2(sum(x * y for x, y in zip(b, own[:3])), own[3])
+            roll = [v * math.sin(half) for v in b] + [math.cos(half)]
+            pose['parts'][bend] = dict(p=sub(pose['parts'][end]['p'], [v * la for v in b]),
+                                       q=m.qmul(roll, m.qmul(turn, base['parts'][bend]['q'])))
 
     def compose(self, keys, t):
         """keys as returned by motion.parsed(); original plus the changes they hold."""
