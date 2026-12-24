@@ -3,7 +3,7 @@
   "ball_title": "Turn the hand",
   "ball_title_thing": "Turn what is held",
   "dir_more": "further",
-  "hint_grip": "Drag an empty place to look around, the wheel comes closer. The dots on the fingers bend them.",
+  "hint_grip": "Drag an empty place to turn the view, the right button shifts it, the wheel comes closer, W A S D moves. The dots on the fingers bend them.",
   "hint_hold": "Drag the dots: the white one moves the weapon with both hands, the coloured ones a hand or an elbow. Fingers: the 3D view.",
   "hover_finger": "Bend the finger",
   "look_left": "Left hand",

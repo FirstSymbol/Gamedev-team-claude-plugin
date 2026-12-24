@@ -924,7 +924,42 @@ const spread = () => {
   return Math.hypot(a.x - b.x, a.y - b.y);
 };
 
+// Moves the 3D view itself: to the right, up and forward as seen now, in metres.
+function pan(x, y, z = 0) {
+  orbit.target.add(new THREE.Vector3(x, y, -z).applyQuaternion(camera.quaternion));
+  draw();
+}
+stage.addEventListener('contextmenu', (e) => { if (!eyeView()) e.preventDefault(); });
+// Held keys fly the camera until they are let go.
+const FLY = { KeyD: [1, 0, 0], KeyA: [-1, 0, 0], KeyE: [0, 1, 0], KeyQ: [0, -1, 0], KeyW: [0, 0, 1], KeyS: [0, 0, -1] };
+const flying = new Set();
+let flownAt = 0;
+function fly(now) {
+  if (!flying.size || !motion || eyeView()) { flying.clear(); flownAt = 0; return; }
+  const step = Math.min(0.05, flownAt ? (now - flownAt) / 1000 : 0.016) * Math.max(0.25, orbit.radius) * 0.9;
+  flownAt = now;
+  const way = [0, 0, 0];
+  for (const code of flying) FLY[code].forEach((v, i) => { way[i] += v * step; });
+  pan(...way);
+  requestAnimationFrame(fly);
+}
+document.addEventListener('keydown', (e) => {
+  if (!FLY[e.code] || e.ctrlKey || e.metaKey || e.altKey || !motion || eyeView() || e.target.matches('input, textarea, select')) return;
+  e.preventDefault();
+  if (!flying.size) requestAnimationFrame(fly);
+  flying.add(e.code);
+});
+document.addEventListener('keyup', (e) => flying.delete(e.code));
+window.addEventListener('blur', () => flying.clear());
+
 stage.addEventListener('pointerdown', (e) => {
+  if (e.button > 0 && motion && !eyeView() && !pointers.size) {
+    e.preventDefault();
+    stage.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, at_(e));
+    drag = { kind: 'pan' };
+    return;
+  }
   if (e.button > 0 || !motion) return;
   e.preventDefault();
   stage.setPointerCapture(e.pointerId);
@@ -975,6 +1010,9 @@ stage.addEventListener('pointermove', (e) => {
     const d = spread();
     if (drag.d > 0 && d > 0) zoom(drag.d / d);
     drag.d = d;
+  } else if (drag.kind === 'pan') {
+    const metres = pixel(orbit.target);
+    pan((was.x - at.x) * metres, (at.y - was.y) * metres);
   } else if (drag.kind === 'orbit') {
     orbit.yaw -= (at.x - was.x) * 0.008;
     orbit.pitch = Math.min(1.5, Math.max(model ? -1.5 : -0.2, orbit.pitch + (at.y - was.y) * 0.006));     // a hand is looked at from below too
