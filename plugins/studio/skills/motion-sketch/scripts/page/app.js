@@ -1049,7 +1049,10 @@ stage.addEventListener('pointermove', (e) => {
 function curl(id, want) {
   const k = editKey();
   const was = k.parts[id].p;
-  const most = [info(id).limits?.move ?? 60, info(id).finger.spread?.most || 0];
+  const { range, spread } = info(id).finger;
+  const bend = info(id).limits?.move ?? 60;
+  const aside = spread?.most || 0;
+  const reach = [range || [-bend, bend], spread?.range || [-aside, aside]];
   const miss = (p) => {
     rig.update({ ...k.parts, [id]: { ...k.parts[id], p } }, time);
     const s = screen(rig.groups[id].position);
@@ -1060,9 +1063,9 @@ function curl(id, want) {
   for (let step = 16; step >= 0.5;) {
     let better = false;
     for (const [i, sign] of [[0, 1], [0, -1], [1, 1], [1, -1]]) {
-      if (!most[i]) continue;
+      if (reach[i][0] === reach[i][1]) continue;
       const p = [...best];
-      p[i] = Math.min(most[i], Math.max(-most[i], p[i] + sign * step));
+      p[i] = Math.min(reach[i][1], Math.max(reach[i][0], p[i] + sign * step));
       const d = miss(p);
       if (d < score - 1e-6) [best, score, better] = [p, d, true];
     }

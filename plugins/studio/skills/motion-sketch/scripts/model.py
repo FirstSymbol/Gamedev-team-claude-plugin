@@ -12,6 +12,7 @@ its distance to `end` and turns to face it (a forearm). `lead`: dragging it drag
 `finger`: the part is one finger; its value p[0] is the extra curl in degrees about `axis` (bone space), split over `bones`
 by `share`; its dot is the fingertip `tip` in the last bone's space (clip frames: all zeros). `limits.move` is in degrees.
 Optional `spread`: {"axis": [x,y,z], "most": deg}: p[1] turns the first bone sideways, after the curl.
+`range`: [lowest, highest] degrees, in `finger` for the curl and in `spread`, when the two directions differ (then give a big `move`).
 `still`: one pose, no time bar, orbit view around `orbit`.
 Clip (JSON): {"length": s, "parts": {id: [[px,py,pz,qx,qy,qz,qw], ...]}, "bones": {node: [[qx,qy,qz,qw], ...]},
               "hang": [{"t": 0, "on": {child id: holder id}}]} - frames evenly spread over the length, camera/world space.
