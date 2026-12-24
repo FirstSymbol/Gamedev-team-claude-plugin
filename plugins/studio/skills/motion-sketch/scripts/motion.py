@@ -356,7 +356,7 @@ def to_world(parent, local):
 def parsed(keys):
     def state(raw):
         return dict(p=raw['p'], q=quat(raw['r']), **({'s': raw['s']} if 's' in raw else {}))
-    return [dict(t=k['t'], att=k.get('att') or {}, parts={n: state(v) for n, v in k['parts'].items()}) for k in keys]
+    return [dict(t=k['t'], att=k.get('att') or {}, slip=k.get('slip') or [], parts={n: state(v) for n, v in k['parts'].items()}) for k in keys]
 
 
 def sample(keys, t):
@@ -451,8 +451,10 @@ def sampled(doc, clip=None, fps=60):
     frames = []
     for f in range(int(round(end * fps)) + 1):
         parts = clip.compose(keys, f / fps)['parts'] if clip else sample(keys, min(end, f / fps))
+        fingers = clip.fingers if clip else {}
         frames.append(dict(frame=f, t=round(f / fps, 5),
-                           parts={n: blender(s) for n, s in parts.items()},
+                           parts={n: dict(curl=round(s['p'][0], 2), bones=fingers[n]['bones'], axis=fingers[n]['axis'],
+                                          share=fingers[n]['share']) if n in fingers else blender(s) for n, s in parts.items()},
                            joints={} if clip else {n: [blender_point(p) for p in pts]
                                                    for n, pts in joints(doc['scene'], parts).items()}))
     return dict(task=doc.get('task'), scene=doc['scene'], fps=fps,
@@ -466,10 +468,23 @@ def changes(doc, clip=None):
     new, old = parsed(doc['keys']), parsed(doc['start'])
     lines = []
     times = sorted({k['t'] for k in new} | {k['t'] for k in old})
+
+    def alone(only, other, key):
+        hidden = {k['t'] for k in doc[key] if k.get('h')}
+        return [k['t'] for k in only if k['t'] not in hidden and all(abs(k['t'] - o['t']) > .04 for o in other)]
+
+    gone = set(alone(old, new, 'start'))
     for t in times:
+        if t in gone:          # a removed pose is reported as removed, not as a change there too
+            continue
         a, b = (clip.original(t)['parts'], clip.compose(new, t)['parts']) if clip else (sample(old, t), sample(new, t))
         rows = []
         for part in b:
+            if clip and part in clip.fingers:
+                bend = b[part]['p'][0] - a[part]['p'][0]
+                if abs(bend) >= 1:
+                    rows.append(f'{part} curled {bend:+.0f} deg')
+                continue
             if part not in a:
                 rows.append(f'{part}: new')
                 continue
@@ -484,10 +499,7 @@ def changes(doc, clip=None):
                 rows.append(f'{part} ' + ', '.join(text))
         if rows:
             lines.append(f'  t={t}: ' + '; '.join(rows))
-    for name, only in (('added', new), ('removed', old)):
-        other = old if only is new else new
-        hidden = {k['t'] for k in doc['keys' if only is new else 'start'] if k.get('h')}
-        extra = [k['t'] for k in only if k['t'] not in hidden and all(abs(k['t'] - o['t']) > .04 for o in other)]
+    for name, extra in (('added', alone(new, old, 'keys')), ('removed', alone(old, new, 'start'))):
         if extra:
             lines.append(f'  poses {name} at t=' + ', '.join(map(str, extra)))
     return lines

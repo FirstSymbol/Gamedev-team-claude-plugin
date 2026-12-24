@@ -55,7 +55,11 @@ converter in the project so one command turns a game clip into a task; always lo
   shows the original.
 - GLB: plain export (translation/rotation/scale, embedded PNG/JPEG, no Draco, no morphs); keep textures small.
 - `read` prints only what changed; `--sample` gives the composed 60 fps result.
+- A thing a hand takes and lets go (a magazine): its own part with `lead: true` and `clip.hang` entries saying who holds
+  it from which moment; pulling either one moves both.
+- One pose with fingers (a grip): rig `"still": true`, `orbit`, and a `finger` part per finger (format in
+  `scripts/model.py`). `read` reports the extra curl of each finger in degrees.
 
 ## Not yet
-Finger posing, a single pose without the time bar, two-bone limbs (the joint before an end is one bone).
+Two-bone limbs (the joint before an end is one bone); fingers bend but do not spread.
 The page's store adapter also works with `claude.use("db")` when published as a private artifact (not tested).
