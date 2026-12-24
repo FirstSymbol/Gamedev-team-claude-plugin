@@ -7,7 +7,8 @@
     python outline.py read --data DIR [--object ID] [--full]
 
 Standard library only. Binds 127.0.0.1 only. Serves page/ and, under /data/, the pictures and JSON of the data folder.
-Results are written to DIR/saved/<object id>.json (the previous version stays next to it as .bak).
+Results are written to DIR/saved/<object id>.json (the previous version stays next to it as .bak);
+sketches to DIR/saved/sketch/<object id>.json with older versions in DIR/saved/history/.
 """
 import argparse
 import json
@@ -26,6 +27,7 @@ from urllib.parse import unquote, urlsplit
 sys.dont_write_bytecode = True
 import outline_data
 import outline_draft
+import outline_sketch
 
 PAGE = Path(__file__).resolve().parent / 'page'
 APP = 'shape-outline'
@@ -101,12 +103,56 @@ class Handler(BaseHTTPRequestHandler):
         m = re.fullmatch(r'/api/state/([A-Za-z0-9_-]{1,64})', url)
         return self.data / 'saved' / (m.group(1) + '.json') if m else None
 
+    def get_sketch(self, path):
+        with LOCK:
+            try:
+                return self.reply(200, outline_sketch.load(path))
+            except ValueError:
+                return self.reply(500, dict(error='saved file is not valid JSON'))
+
+    def put_sketch(self, path):
+        body = self.json_body(outline_sketch.LIMIT)
+        if body is None:
+            return
+        problem = outline_sketch.problem(body)
+        if problem:
+            return self.reply(400, dict(error=problem))
+        with LOCK:
+            try:
+                old = outline_sketch.load(path)
+                if old.get('rev', 0) != body['base']:
+                    return self.reply(409, old)
+                doc = outline_sketch.save(path, old, body['doc'], write_atomic)
+            except ValueError:
+                return self.reply(500, dict(error='saved file is not valid JSON'))
+            except OSError as e:
+                return self.reply(500, dict(error=str(e)))
+        self.reply(200, dict(rev=doc['rev'], updated=doc['updated']))
+
+    def json_body(self, limit):
+        """The JSON of a request, or None when the refusal is already sent."""
+        if not (self.headers.get('Content-Type') or '').startswith('application/json'):
+            self.reply(415, dict(error='json only'))
+            return None
+        try:
+            size = int(self.headers.get('Content-Length', ''))
+            if not 0 < size <= limit:
+                self.reply(413, dict(error='too large'))
+                return None
+            return json.loads(self.rfile.read(size).decode('utf-8'))
+        except ValueError:
+            self.reply(400, dict(error='bad request'))
+            return None
+
     def do_GET(self):
         if not self.local():
             return self.reply(403, dict(error='foreign host'))
         url = unquote(urlsplit(self.path).path)
         if url == '/api/ping':
             return self.reply(200, dict(app=APP, data=str(self.data)))
+        sketch = outline_sketch.path_of(self.data, url)
+        if sketch:
+            return self.get_sketch(sketch)
         state = self.state_path(url)
         if state:
             with LOCK:
@@ -131,16 +177,16 @@ class Handler(BaseHTTPRequestHandler):
     def do_PUT(self):
         if not self.local():
             return self.reply(403, dict(error='foreign origin'))
+        sketch = outline_sketch.path_of(self.data, urlsplit(self.path).path)
+        if sketch:
+            return self.put_sketch(sketch)
         state = self.state_path(urlsplit(self.path).path)
         if not state:
             return self.reply(404, dict(error='not found'))
-        if not (self.headers.get('Content-Type') or '').startswith('application/json'):
-            return self.reply(415, dict(error='json only'))
+        body = self.json_body(LIMIT)
+        if body is None:
+            return
         try:
-            size = int(self.headers.get('Content-Length', ''))
-            if not 0 < size <= LIMIT:
-                return self.reply(413, dict(error='too large'))
-            body = json.loads(self.rfile.read(size).decode('utf-8'))
             base, doc = int(body['base']), body['doc']
             assert isinstance(doc, dict) and isinstance(doc.get('zones'), dict)
         except (ValueError, KeyError, TypeError, AssertionError):
