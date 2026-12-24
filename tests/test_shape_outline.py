@@ -135,7 +135,7 @@ def test_page():
         run_page(tmp, data, drive)
 
 
-def run_page(tmp, data, scenario):
+def run_page(tmp, data, scenario, size="1440,900", lang="en-US"):
     try:
         import websockets
     except ImportError:
@@ -150,7 +150,8 @@ def run_page(tmp, data, scenario):
         url = server.stdout.readline().split()[1]
         profile = os.path.join(tmp, "profile")
         chrome = subprocess.Popen([CHROME, "--headless=new", "--remote-debugging-port=0", "--no-first-run",
-                                   "--window-size=1440,900", "--user-data-dir=" + profile, "about:blank"],
+                                   "--window-size=" + size, "--lang=" + lang, "--accept-lang=" + lang,
+                                   "--user-data-dir=" + profile, "about:blank"],
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         port_file = os.path.join(profile, "DevToolsActivePort")
         for _ in range(200):

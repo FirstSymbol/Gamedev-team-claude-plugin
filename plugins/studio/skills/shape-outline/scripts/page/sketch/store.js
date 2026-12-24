@@ -63,6 +63,7 @@ class Store {
     this.done.push(step);
     if (this.done.length > STEPS) this.done.shift();
     this.undone = [];
+    this.on.steps?.();
   }
 
   undo() {

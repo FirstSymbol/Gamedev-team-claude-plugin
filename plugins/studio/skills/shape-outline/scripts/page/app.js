@@ -12,7 +12,7 @@ let doc = null, rev = 0, loaded = false;
 let draft = null, dropped = [];       // our draft lines of the object; saved ids of the ones the owner removed
 let changes = 0, savedChanges = 0, saving = false, saveTimer = 0, toastTimer = 0;
 let undo = [], redo = [], selected = null, selPoint = null;
-let cam = { s: 1, x: 0, y: 0 }, fitted = true, mode = 'trace', shapes = null;
+let cam = { s: 1, x: 0, y: 0 }, fitted = true, mode = 'trace', shapes = null, sketch = null;
 let pen = null;               // the unfinished curve: { index: line being continued or null, points, hover }
 let drawMode = localStorage.getItem('outline-draw-mode') || (matchMedia('(pointer: fine)').matches ? 'curve' : 'free');
 const images = {}, pointers = new Map();
@@ -298,8 +298,8 @@ async function openObject(id) {
   } else localStorage.removeItem(draftKey());
   buildViews();
   shapes.reset();
-  for (const b of $('modes').children) b.disabled = b.dataset.mode !== 'trace' && !obj.form;
-  if (!obj.form) setMode('trace');
+  for (const b of $('modes').children) b.disabled = !['trace', 'sketch'].includes(b.dataset.mode) && !obj.form;
+  if (!obj.form && mode !== 'sketch') setMode('trace');
   setView(view.id);
   if (recovered) touch();
   else status('saved', 'saved');
@@ -466,6 +466,7 @@ function setView(id) {
   image(view);
   fit();
   refresh();
+  if (mode === 'sketch') sketch.sync();
 }
 
 function image(v) {
@@ -577,6 +578,8 @@ function setMode(next) {
   $('views').hidden = mode === 'levels';
   for (const id of ['zoomIn', 'zoomOut', 'zoomFit']) $(id).hidden = mode === 'levels';
   if (!view) return;
+  if (mode === 'sketch') return sketch.show();
+  sketch.hide();
   refresh();
   if (mode === 'trace' && fitted) fit();
 }
@@ -1023,7 +1026,10 @@ function wire() {
   $('object').addEventListener('change', async () => {
     finishPen();
     await save();
-    openObject($('object').value).catch(() => status('unsaved', 'loadFailed'));
+    openObject($('object').value).catch(() => {
+      status('unsaved', 'loadFailed');
+      if (mode === 'sketch') { toast(t('loadFailed')); sketch.sync(); }
+    });
   });
   document.addEventListener('keydown', e => {
     // Delete and Ctrl+Z typed into a field edit the text, never the drawing.
@@ -1039,7 +1045,9 @@ function wire() {
 }
 
 async function start() {
-  T = { ...await getJson('strings.en.json'), ...await getJson('/data/strings.json', true) };
+  const own = await getJson('/data/strings.json', true);
+  const russian = (own.lang ?? navigator.language).toLowerCase().startsWith('ru');
+  T = { ...await getJson('strings.en.json'), ...russian ? await getJson('strings.ru.json') : {}, ...own };
   document.documentElement.lang = T.lang || 'en';
   document.title = t('title');
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
@@ -1056,6 +1064,9 @@ async function start() {
   shapes = window.ShapeScreen({ t, image, remember, changed, refresh, content, obj: () => obj, doc: () => doc,
     loaded: () => loaded, push: before => { undo.push(before); redo = []; },
     live: () => { shapes.panel(); shapes.draw(); } });
+  sketch = window.Sketch.start({ t, image, setMode, setView, objects: () => objects, obj: () => obj, view: () => view,
+    modes: () => [...$('modes').children].filter(b => !b.disabled).map(b => ({ id: b.dataset.mode, name: b.textContent })),
+    pickObject: id => { $('object').value = id; $('object').dispatchEvent(new Event('change')); } });
   wire();
   await openObject(objects[0].id);
 }

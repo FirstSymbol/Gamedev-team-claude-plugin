@@ -139,10 +139,12 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size <= limit:
                 self.reply(413, dict(error='too large'))
                 return None
-            return json.loads(self.rfile.read(size).decode('utf-8'))
+            body = json.loads(self.rfile.read(size).decode('utf-8'))
         except ValueError:
+            body = None
+        if body is None:
             self.reply(400, dict(error='bad request'))
-            return None
+        return body
 
     def do_GET(self):
         if not self.local():
