@@ -87,9 +87,18 @@ let ghost = null;
 const overlay = new THREE.Group();   // path, dots, ring: always on top
 scene.add(overlay);
 
+// In the 3D view of a model a light goes with the viewer: a hand is looked at from below too.
+const lamp = new THREE.DirectionalLight(0xffffff, 0);
+scene.add(lamp, lamp.target);
+
 const orbit = { yaw: Math.PI / 2, pitch: 0.12, radius: 3.6, target: new THREE.Vector3() };
 const isEye = () => motion.scene === 'eye';
 const eyeView = () => isEye() && !side;
+// The hand a finger belongs to, and the hand chosen now (by itself, its elbow or a finger).
+const handOf = (id) => (info(id).finger ? (model.rig.limbs || []).find((l) => info(l.end).color === info(id).color)?.end : null);
+const chosenHand = () => handOf(selected) || (model?.rig.limbs || []).find((l) => l.end === selected || l.bend === selected)?.end;
+// Fingers are too small from the eyes, and twenty dots are too many: only those of the chosen hand, in the 3D view.
+const usable = (id) => !info(id).finger || (!eyeView() && handOf(id) === chosenHand());
 
 function setCamera() {
   if (eyeView()) {
@@ -584,6 +593,18 @@ function render() {
     ghost.root.visible = false;
     handFrame(model.rig.limbs[0]);
     paintMask(was);
+    // In the 3D view the dots keep a small size on the screen, so that they do not cover what the fingers touch.
+    for (const [id, g] of Object.entries(rig.groups)) {
+      g.visible = usable(id);
+      const dot_ = g.children[0];
+      dot_.userData.size ??= dot_.scale.x;
+      if (!eyeView()) dot_.scale.setScalar(Math.min(dot_.userData.size, pixel(g.position) * (info(id).finger ? 6 : 10)));
+      else if (model.reach[id]) dot_.scale.setScalar(dot_.userData.size);
+    }
+    lamp.intensity = eyeView() ? 0 : 1.6;
+    lamp.position.copy(camera.position);
+    lamp.target.position.copy(orbit.target);
+    lamp.target.updateMatrixWorld();
   } else {
     const before = [...keys].reverse().find((k) => k.t < time - EPS);
     ghost.root.visible = !!before && !playing;
@@ -606,7 +627,7 @@ function render() {
 function keepInFrame() {
   const made = [];
   for (const [id, g] of Object.entries(rig.groups)) {
-    if (model.reach[id]) continue;     // elbows wait at the edge: see pinHandles
+    if (model.reach[id] || !usable(id)) continue;     // elbows wait at the edge: see pinHandles
     const dot_ = g.children[0];
     dot_.userData.size ??= dot_.scale.x;
     const way = pullIn(g.position, 30, 75);     // clear of the hint line at the bottom
@@ -863,7 +884,7 @@ function hit(at, finger) {
   const reach = finger ? 24 : 13;
   if (model) {
     const away = (n) => { const s = pinned[n] || screen(rig.groups[n].position); return Math.hypot(s.x - at.x, s.y - at.y); };
-    const found = Object.keys(rig.groups).filter(movable).sort((a, b) => away(a) - away(b))[0];
+    const found = Object.keys(rig.groups).filter((id) => movable(id) && usable(id)).sort((a, b) => away(a) - away(b))[0];
     // A dot first, then the knife anywhere on it, then the hand.
     if (found && away(found) <= (finger ? 24 : pinned[found] ? 24 : 15)) return { kind: 'part', name: found };
     const under = probe(at, finger ? 14 : 6);
@@ -956,7 +977,7 @@ stage.addEventListener('pointermove', (e) => {
     drag.d = d;
   } else if (drag.kind === 'orbit') {
     orbit.yaw -= (at.x - was.x) * 0.008;
-    orbit.pitch = Math.min(1.5, Math.max(-0.2, orbit.pitch + (at.y - was.y) * 0.006));
+    orbit.pitch = Math.min(1.5, Math.max(model ? -1.5 : -0.2, orbit.pitch + (at.y - was.y) * 0.006));     // a hand is looked at from below too
     draw();
   } else if (drag.kind === 'ring') {
     const angle = Math.atan2(at.y - drag.centre.y, at.x - drag.centre.x);
@@ -1030,7 +1051,7 @@ function point(at) {
     stage.style.cursor = !h ? (eyeView() ? 'default' : '') : h.kind === 'part' ? 'move' : h.kind === 'dot' ? 'pointer' : 'grab';
     let text = '';
     if (h?.kind === 'part') {
-      text = t(info(h.name).lead ? `hover_${{ mag: 'mag', gun: 'weapon', knife: 'knife' }[kindOf(h.name)]}${knifeOnly ? '_only' : ''}` : model.reach[h.name] ? 'hover_elbow' : 'hover_hand');
+      text = t(info(h.name).lead ? `hover_${{ mag: 'mag', gun: 'weapon', knife: 'knife' }[kindOf(h.name)]}${knifeOnly ? '_only' : ''}` : info(h.name).finger ? 'hover_finger' : model.reach[h.name] ? 'hover_elbow' : 'hover_hand');
     }
     angleShown = text ? { text, x: pointer.x + 18, y: pointer.y + 18 } : null;
     showAngle();
@@ -1090,7 +1111,7 @@ function zoom(factor) {
   if (eyeView()) stepDepth((factor - 1) * 0.5);
   else {
     const near_ = still() ? model.rig.orbit.radius : 0;
-    orbit.radius = Math.min(near_ ? near_ * 2.5 : 8, Math.max(near_ ? near_ * 0.4 : model ? 0.35 : 1, orbit.radius * factor));
+    orbit.radius = Math.min(near_ ? near_ * 2.5 : 8, Math.max(model ? 0.15 : 1, orbit.radius * factor));
     draw();
   }
 }
@@ -1314,7 +1335,7 @@ function syncTime() {
 
 function hintText() {
   if (drawing) return t('hint_draw');
-  if (still()) return t('hint_grip');
+  if (still()) return t(eyeView() ? 'hint_hold' : 'hint_grip');
   if (model) return t('hint_model');
   if (motion.keys.length < 3) return t('hint_first');
   return '';
@@ -1353,6 +1374,10 @@ function refresh() {
   $('ringBox').hidden = !target;
   $('sideView').hidden = !model || !eye;
   $('sideView').textContent = side ? t('eye_view') : t('side_view');
+  for (const [button, end] of [['lookL', 'handL'], ['lookR', 'handR']]) {
+    $(button).hidden = !model || eyeView() || !(model.rig.limbs || []).some((l) => l.end === end) || !movable(end);
+    $(button).setAttribute('aria-pressed', String(chosenHand() === end));
+  }
   $('restorePose').hidden = !lost().length;
   // Only when «put the pose back» would bring their version is the task's one a second choice.
   $('restoreTask').hidden = !(nearestLost() && theirs(nearestLost()));
@@ -1741,12 +1766,22 @@ $('sideView').addEventListener('click', () => {
   side = !side;
   if (side) {
     const target = ringTarget();
-    orbit.target.copy(V(shown.parts[target ? target.limb.end : selected].p));
+    orbit.target.copy(V(shown.parts[handOf(selected) || (target ? target.limb.end : selected)].p));
     [orbit.yaw, orbit.pitch, orbit.radius] = [Math.PI / 2, 0.1, 0.9];
   }
   rebuild();
   refresh();
 });
+// The 3D view goes to one hand: its fingers get their dots.
+function lookAt(end) {
+  stop();
+  selected = end;
+  orbit.target.copy(V(shown.parts[end].p)).add(V(localPoint(info(end).grab || [0, 0, 0])).applyQuaternion(Q(shown.parts[end].q)));
+  orbit.radius = 0.4;
+  refresh();
+}
+$('lookL').addEventListener('click', () => lookAt('handL'));
+$('lookR').addEventListener('click', () => lookAt('handR'));
 // The same three turns as rows: a spring slider and steps of 5 degrees.
 function ringRows() {
   for (const ring of RINGS) {
