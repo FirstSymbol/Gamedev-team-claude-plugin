@@ -1,10 +1,6 @@
 {
   "name": "studio",
-<<<<<<< HEAD
-  "version": "1.27.2",
-=======
   "version": "1.28.0",
->>>>>>> feat/motion-reloads
   "description": "Virtual IT + gamedev studio team: orchestrator, leads and role agents (analysis, game design, art/UX, Unity/.NET engineering, art build specs, Blender MCP art/rigging, QA, release, marketing, LiveOps, compliance) with token-lean skills, a lessons log, a role recruiter and a team coach.",
   "author": {
     "name": "FirstSymbol"
