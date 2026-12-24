@@ -8,7 +8,9 @@ const Sketch = globalThis.Sketch = globalThis.Sketch || {};
 const B = Sketch.Brushes;
 const WHOLE = 2048;             // px, long side of the whole-picture bitmap
 const SLICE = 7, CHUNK = 120;   // ms and strokes per frame while a bitmap is redrawn
-const STILL = 90;               // ms without camera movement before the sharp bitmap is redrawn
+const RECENT = 100;             // new strokes whose undo is a copy from the kept ground
+const AT_ONCE = 120;            // strokes redrawn within one frame after a change in the middle
+const STILL = 90;              // ms without camera movement before the sharp bitmap is redrawn
 
 class Engine {
   constructor({ picture, ink, live }) {
@@ -46,7 +48,7 @@ class Engine {
     if (this.drawing) return;
     Object.assign(this.cam, change);
     this.moved = performance.now();
-    if (this.next) { this.spare.push(this.next); this.next = null; }
+    if (this.next) { this.reuse(this.next); this.next = null; }
     this.need.picture = this.need.ink = true;
     this.ask();
     this.onmove?.();
@@ -130,7 +132,8 @@ class Engine {
       c.setTransform(...m);
     }
     const box = [[0, 0], [w, 0], [0, h], [w, h]].map(([x, y]) => back(m, x, y));
-    return { w, h, m, layers, at: 0, done: false,
+    const base = old?.base && Object.assign(old.base, { at: Infinity });
+    return { w, h, m, layers, base, at: 0, done: false,
       box: [Math.min(...box.map(p => p[0])), Math.min(...box.map(p => p[1])), Math.max(...box.map(p => p[0])), Math.max(...box.map(p => p[1]))] };
   }
 
@@ -154,7 +157,6 @@ class Engine {
 
   /* One slice of redrawing; true while there is more to do. */
   work(now) {
-    if (this.drawing?.st.tool === 'erase') return true;      // it works on the ready sheets, they must not be swapped
     if (!this.current()) {
       if (now - this.moved < STILL) return true;
       if (!this.next) this.next = this.sheet(this.canvas.ink.width, this.canvas.ink.height, this.matrix(this.ratio), this.spare.pop());
@@ -167,60 +169,120 @@ class Engine {
       } else if (!this.sharp && !this.wholes.get(this.key)?.done) this.need.ink = true;
       return true;
     }
-    return !this.whole().done && !this.fill(this.whole());
+    if (this.sharp.fix) { this.mend(this.sharp); return true; }
+    const whole = this.whole();
+    if (whole.fix) this.mend(whole);
+    else if (!whole.done) this.fill(whole);
+    return !whole.done || !!whole.fix;
+  }
+  /* Calls draw(stroke) for the next strokes of a list, as many as fit in a frame. */
+  some(job, list, draw) {
+    const end = performance.now() + (this.drawing ? SLICE / 2 : SLICE);
+    for (let n = 0; job.at < list.length && n < CHUNK && performance.now() < end; n++) draw(list[job.at++]);
+    return job.at >= list.length;
   }
   fill(sheet) {
-    const list = this.list(), end = performance.now() + (this.drawing ? SLICE / 2 : SLICE);
-    for (let n = 0; sheet.at < list.length && n < CHUNK && performance.now() < end; n++) this.put(sheet, list[sheet.at++]);
-    return sheet.done = sheet.at >= list.length;
+    sheet.done = this.some(sheet, this.list(), st => this.put(sheet, st));
+    if (sheet.done) this.keep(sheet);
+    return sheet.done;
   }
 
   ready() { return [this.sharp, this.wholes.get(this.key)].filter(s => s?.done); }
 
   /* A new stroke on top. Sheets still being redrawn reach it by themselves. */
   added(st) {
-    for (const s of this.ready()) { this.put(s, st); s.at = this.list().length; }
+    const list = this.list();
+    for (const s of this.ready()) {
+      this.put(s, st);
+      if (s.fix && B.meets(B.bounds(st), s.fix.box)) s.fix.hit.push(st);
+      if (s.base && list.length - s.base.at > RECENT) {
+        s.base.top = list[s.base.at++];
+        this.put(s.base, s.base.top);
+      }
+    }
     this.need.ink = true;
     this.ask();
   }
 
-  /* Strokes came or went anywhere in the order: redraws only the rectangle they cover. */
-  changed(strokes) {
-    if (this.next) { this.spare.push(this.next); this.next = null; }
+  /* A copy of the sheet without the last strokes: undo of a new stroke takes the ground from here. */
+  keep(sheet) {
+    const list = this.list(), base = sheet.base ??= { layers: new Map(), box: sheet.box };
+    base.box = sheet.box;
+    for (const [id, c] of sheet.layers) {
+      let b = base.layers.get(id);
+      if (!b) base.layers.set(id, b = new OffscreenCanvas(sheet.w, sheet.h).getContext('2d'));
+      b.setTransform(1, 0, 0, 1, 0, 0);
+      b.clearRect(0, 0, sheet.w, sheet.h);
+      b.drawImage(c.canvas, 0, 0);
+      b.setTransform(...sheet.m);
+    }
+    base.at = list.length;
+    base.top = list.at(-1);
+  }
+
+  /* Strokes came (`added`) or went (`gone`) anywhere in the order: redraws only the rectangle they cover, at once when
+     that is little work. Otherwise the change is shown roughly at once and the rectangle is redrawn in slices. */
+  changed(added, gone) {
+    if (this.next) { this.reuse(this.next); this.next = null; }
     const whole = this.wholes.get(this.key);
     if (whole && !whole.done) this.wholes.delete(this.key);
     let area = null;
-    for (const st of strokes) area = B.join(area, B.bounds(st));
+    for (const st of [...added, ...gone]) area = B.join(area, B.bounds(st));
     if (!area) return;
     const list = this.list();
     for (const s of this.ready()) {
-      const [a, b, c, d, e, f] = s.m, xs = [], ys = [];
-      for (const [x, y] of [[0, 1], [2, 1], [0, 3], [2, 3]]) {
-        xs.push(a * area[x] + c * area[y] + e);
-        ys.push(b * area[x] + d * area[y] + f);
-      }
-      const x0 = Math.max(0, Math.floor(Math.min(...xs)) - 1), x1 = Math.min(s.w, Math.ceil(Math.max(...xs)) + 1);
-      const y0 = Math.max(0, Math.floor(Math.min(...ys)) - 1), y1 = Math.min(s.h, Math.ceil(Math.max(...ys)) + 1);
-      if (x0 >= x1 || y0 >= y1) continue;
-      const corners = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => back(s.m, x, y));
+      const [x, y, w, h] = this.device(B.join(area, s.fix?.area), s.m, s);
+      if (!w || !h) continue;
+      const corners = [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].map(q => back(s.m, ...q));
       const box = [Math.min(...corners.map(p => p[0])), Math.min(...corners.map(p => p[1])),
         Math.max(...corners.map(p => p[0])), Math.max(...corners.map(p => p[1]))];
-      const hit = list.filter(st => B.meets(B.bounds(st), box));
-      for (const layer of s.layers.values()) {
+      const ground = s.base && s.base.at <= list.length && (!s.base.at || list[s.base.at - 1] === s.base.top);
+      const hit = (ground ? list.slice(s.base.at) : list).filter(st => B.meets(B.bounds(st), box));
+      if (!ground && hit.length > AT_ONCE) {
+        for (const st of gone) if (st.tool !== 'erase') B.wipe(s.layers.get(st.layer) ?? this.layerOf(s, st), st);
+        for (const st of added) this.put(s, st);
+        s.fix = { area: B.join(area, s.fix?.area), box, hit, at: 0, x, y, w, h, layers: new Map() };
+        for (const id of s.layers.keys()) {
+          const c = new OffscreenCanvas(w, h).getContext('2d');
+          c.setTransform(s.m[0], s.m[1], s.m[2], s.m[3], s.m[4] - x, s.m[5] - y);
+          s.fix.layers.set(id, c);
+        }
+        if (s.base) s.base.at = Infinity;                 // no ground until it is mended
+        continue;
+      }
+      s.fix = null;
+      for (const [id, layer] of s.layers) {
         layer.save();
         layer.setTransform(1, 0, 0, 1, 0, 0);
         layer.beginPath();
-        layer.rect(x0, y0, x1 - x0, y1 - y0);
+        layer.rect(x, y, w, h);
         layer.clip();
-        layer.clearRect(x0, y0, x1 - x0, y1 - y0);
+        layer.clearRect(x, y, w, h);
+        if (ground) layer.drawImage(s.base.layers.get(id).canvas, x, y, w, h, x, y, w, h);
         layer.setTransform(...s.m);
       }
       for (const st of hit) this.put(s, st);
       for (const layer of s.layers.values()) layer.restore();
-      s.at = list.length;
+      if (!ground) this.keep(s);
     }
     this.need.ink = true;
     this.ask();
+  }
+
+  /* Goes on with a rectangle that is redrawn aside; puts it in when it is ready. */
+  mend(sheet) {
+    const f = sheet.fix;
+    if (!this.some(f, f.hit, st => B.draw(f.layers.get(st.layer) ?? this.layerOf(f, st), st, this.unit))) return;
+    for (const [id, c] of sheet.layers) {
+      c.save();
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.clearRect(f.x, f.y, f.w, f.h);
+      c.drawImage(f.layers.get(id).canvas, f.x, f.y);
+      c.restore();
+    }
+    sheet.fix = null;
+    this.keep(sheet);
+    this.need.ink = true;
   }
 
   /* ---------- frames ---------- */
@@ -262,7 +324,20 @@ class Engine {
     c.drawImage(this.image, 0, 0, this.view.width, this.view.height);
   }
 
+  /* A live eraser line is a mask on the invisible live canvas, cut out of the ink shown; the sheets get it when it ends.
+     TODO stage B, several layers: cut it out of its own layer only. */
   paintInk() {
+    this.layInk();
+    const st = this.drawing?.st, c = this.ctx.ink;
+    if (st?.tool !== 'erase') return;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalCompositeOperation = 'destination-out';
+    c.globalAlpha = B.covers(st);
+    c.drawImage(this.canvas.live, 0, 0);
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = 'source-over';
+  }
+  layInk() {
     const c = this.ctx.ink, now = this.matrix(this.ratio);
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, c.canvas.width, c.canvas.height);
@@ -291,7 +366,7 @@ class Engine {
   begin(st) {
     this.drawing = { st, settled: 0, dab: {}, tail: null, ahead: [] };
     const live = this.canvas.live;
-    live.style.opacity = st.tool === 'shade' ? 1 : B.covers(st);
+    live.style.opacity = st.tool === 'erase' ? 0 : st.tool === 'shade' ? 1 : B.covers(st);
     for (const c of [this.buf, this.ctx.live]) {
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.clearRect(0, 0, live.width, live.height);
@@ -303,20 +378,16 @@ class Engine {
   paintLive() {
     const d = this.drawing, st = d.st, n = st.press.length, m = this.matrix(this.ratio);
     const to = Math.max(0, n - 2), erase = st.tool === 'erase';
+    const look = erase ? { ...st, tool: 'ink', color: '#000000' } : st;
     let area = d.tail;
     if (to > d.settled) {
       const s = B.samples(st, d.settled, to);
-      if (erase) {
-        for (const sheet of this.ready()) B.paint(this.layerOf(sheet, st), st, s, 1, this.unit, d.dab);
-        this.need.ink = true;
-      } else {
-        this.buf.setTransform(...m);
-        B.paint(this.buf, st, s, 1, this.unit, d.dab);
-        area = B.join(area, around(s));
-      }
+      this.buf.setTransform(...m);
+      B.paint(this.buf, look, s, 1, this.unit, d.dab);
+      area = B.join(area, around(s));
       d.settled = to;
     }
-    if (erase) return;
+    if (erase) this.need.ink = true;
     const from = Math.max(0, to - 1), rest = { ...st, points: st.points.slice(2 * from), press: st.press.slice(from), tilt: st.tilt?.slice(from) };
     for (const [x, y, p, t] of d.ahead) { rest.points.push(x, y); rest.press.push(p); rest.tilt?.push(t); }
     const tail = B.samples(rest, to - from);
@@ -327,19 +398,20 @@ class Engine {
     c.clearRect(...r);
     if (r[2] > 0 && r[3] > 0) c.drawImage(this.buffer, ...r, ...r);
     c.setTransform(...m);
-    B.paint(c, st, tail, 1, this.unit, { ...d.dab });
+    B.paint(c, look, tail, 1, this.unit, { ...d.dab });
   }
   layerOf(sheet, st) { return sheet.layers.get(st.layer) ?? sheet.layers.values().next().value; }
-  device(area, [a, b, c, d, e, f]) {
+  /* Whole bitmap pixels around an area of the picture: [x, y, width, height]. */
+  device(area, [a, b, c, d, e, f], { w, h } = { w: this.canvas.live.width, h: this.canvas.live.height }) {
     const xs = [], ys = [];
     for (const [x, y] of [[0, 1], [2, 1], [0, 3], [2, 3]]) { xs.push(a * area[x] + c * area[y] + e); ys.push(b * area[x] + d * area[y] + f); }
-    const x0 = B.clamp(Math.floor(Math.min(...xs)) - 2, 0, this.canvas.live.width), y0 = B.clamp(Math.floor(Math.min(...ys)) - 2, 0, this.canvas.live.height);
-    return [x0, y0, B.clamp(Math.ceil(Math.max(...xs)) + 2, 0, this.canvas.live.width) - x0,
-      B.clamp(Math.ceil(Math.max(...ys)) + 2, 0, this.canvas.live.height) - y0];
+    const x0 = B.clamp(Math.floor(Math.min(...xs)) - 2, 0, w), y0 = B.clamp(Math.floor(Math.min(...ys)) - 2, 0, h);
+    return [x0, y0, B.clamp(Math.ceil(Math.max(...xs)) + 2, 0, w) - x0, B.clamp(Math.ceil(Math.max(...ys)) + 2, 0, h) - y0];
   }
 
   /* Ends the live stroke. The caller adds the finished one in the same turn, so nothing blinks. */
   finish() {
+    if (this.drawing?.st.tool === 'erase') { this.need.ink = true; this.ask(); }
     this.drawing = null;
     const c = this.ctx.live;
     c.setTransform(1, 0, 0, 1, 0, 0);

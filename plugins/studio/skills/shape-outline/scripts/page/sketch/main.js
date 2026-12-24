@@ -7,7 +7,7 @@ const ERASERS = ['erase', 'whole'];
 const VIEWS = ['front', 'left', 'back', 'right'];
 const HELD = { holdPan: 'pan', holdZoom: 'zoom', holdRotate: 'rotate', holdPicker: 'picker' };
 const DEFAULTS = {
-  tool: 'pencil', lastBrush: 'pencil', eraser: 'erase', color: '#111111', second: '#ffffff', stabiliser: 2, curve: 'normal', barrel: 'pan', bare: false,
+  tool: 'pencil', lastBrush: 'pencil', eraser: 'erase', color: '#e5312b', second: '#ffffff', stabiliser: 2, curve: 'normal', barrel: 'pan', bare: false,
   brushes: { pencil: { width: 4, opacity: 1 }, ink: { width: 4, opacity: 1 }, marker: { width: 26, opacity: 1 }, shade: { width: 50, opacity: 1 },
     erase: { width: 26, opacity: 1 }, whole: { width: 8, opacity: 1 } },
 };
@@ -71,7 +71,7 @@ Sketch.start = app => {
       fainter: () => brush && c.setBrush({ opacity: B.clamp(Math.round(brush.opacity * 10 - 1) / 10, .1, 1) }),
       stronger: () => brush && c.setBrush({ opacity: B.clamp(Math.round(brush.opacity * 10 + 1) / 10, .1, 1) }),
       swap: () => { [s.color, s.second] = [s.second, s.color]; remember(); },
-      defaults: () => { s.color = DEFAULTS.color; s.second = DEFAULTS.second; remember(); },
+      defaults: () => { s.color = '#111111'; s.second = '#ffffff'; remember(); },
       undo: () => back(false),
       redo: () => back(true),
       save: () => { store.keep(); store.save(); },
@@ -162,7 +162,7 @@ Sketch.start = app => {
       edit(view, added, removed) {
         if (s === store && view === app.view().id) {
           if (added.length === 1 && !removed.length && s.strokes(view).at(-1) === added[0]) engine.added(added[0]);
-          else engine.changed([...added, ...removed]);
+          else engine.changed(added, removed);
         } else engine.wholes.delete(object + '/' + view);
         if (s === store) ui.steps(s);
       },
@@ -244,7 +244,7 @@ Sketch.start = app => {
   const cover = on => { for (const e of document.querySelectorAll('body > header, body > nav, body > main')) e.inert = on; };
   window.addEventListener('keydown', down, true);
   window.addEventListener('keyup', up, true);
-  return {
+  return Sketch.screen = {
     show() {
       active = true;
       root.hidden = false;

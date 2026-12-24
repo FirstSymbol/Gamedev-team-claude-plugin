@@ -68,4 +68,6 @@ folder in the project, outside the plugin.
 - `diff` appears when `objects.json` holds our model's outlines (`views[].model`): drawn minus model,
   `+` outside our model, `-` inside.
 - Full JSON (also the built height levels): `<data>/saved/<id>.json`, previous version in `.bak`.
+- "Sketch" mode of the page (free drawing with brushes over the pictures): strokes in `<data>/saved/sketch/<id>.json`,
+  points in 1/100 picture pixel; `read` does not print them. A server started before an update must be restarted.
 - Page texts are English; `<data>/strings.json` overrides them (same keys as `scripts/page/strings.en.json`).

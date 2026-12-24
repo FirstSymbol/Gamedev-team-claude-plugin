@@ -165,10 +165,12 @@ def run_page(tmp, data, scenario, size="1440,900", lang="en-US"):
             target = next(t for t in json.load(r) if t["type"] == "page")["webSocketDebuggerUrl"]
         asyncio.run(with_page(websockets, target, scenario, url, data))
     finally:
-        for p in (chrome, server):
+        for p in (server, chrome):          # the server first: a browser slow to end must not leave it running
             if p:
                 p.terminate()
-                p.wait(10)
+        for p in (server, chrome):
+            if p:
+                p.wait(60)
 
 
 async def with_page(websockets, target, scenario, url, data):
@@ -195,7 +197,9 @@ async def with_page(websockets, target, scenario, url, data):
                 if await js(text):
                     return
                 await asyncio.sleep(.1)
-            raise AssertionError("page never reached: " + text)
+            state = await js("[location.href, document.readyState, document.querySelector('#status')?.outerHTML,"
+                             " Math.round(performance.now()) + ' ms'].join(' | ')")
+            raise AssertionError(f"page never reached: {text}\npage: {state}\nerrors: {errors}")
 
         async def click(x, y):
             for kind in ("mousePressed", "mouseReleased"):

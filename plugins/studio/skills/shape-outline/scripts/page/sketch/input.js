@@ -99,7 +99,6 @@ function attach(canvas, host) {
     act = null;
     engine.finish();
     if (keep) host.store().add(view, st);
-    else if (st.tool === 'erase') engine.changed([st]);
   }
 
   /* ---------- the eraser of whole strokes ---------- */

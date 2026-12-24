@@ -65,7 +65,8 @@
 .sk-help p { margin: 8px 0 0; color: #cfcfcf; }
 .sk-columns { columns: 3 300px; column-gap: 26px; }
 .sk-columns section { break-inside: avoid; margin-bottom: 8px; }
-.sk-help dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; font-size: 13px; }
+.sk-columns section:first-child h3 { margin-top: 0; }
+.sk-help dl { display: grid; align-items: start; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; font-size: 13px; }
 .sk-help dt { display: flex; flex-wrap: wrap; gap: 3px; max-width: 150px; }
 .sk-help dd { margin: 0; align-self: center; }
 .sk-help kbd { padding: 1px 6px; border: 1px solid #777; border-radius: 4px; background: #3a3a3a; font: 12px system-ui, sans-serif; white-space: nowrap; }

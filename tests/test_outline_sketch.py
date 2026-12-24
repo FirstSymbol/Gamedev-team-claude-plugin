@@ -130,7 +130,9 @@ async def line(p, y, x0=.3, x1=.7, **more):
 
 
 async def ink(p, x, y):
-    """Opacity 0..255 of the ink at a share of the canvas, read from a copy."""
+    """Opacity 0..255 of the ink at a share of the canvas, read from a copy, after the page has painted."""
+    await p["call"]("Runtime.evaluate", awaitPromise=True,
+                    expression="new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
     return await p["js"](f"""(() => {{ const c = document.querySelectorAll('.sk-area canvas')[1], o = new OffscreenCanvas(1, 1).getContext('2d');
         o.drawImage(c, Math.round(c.width * {x}), Math.round(c.height * {y}), 1, 1, 0, 0, 1, 1); return o.getImageData(0, 0, 1, 1).data[3]; }})()""")
 
@@ -261,7 +263,93 @@ def test_page():
         base.run_page(tmp, data, drive)
 
 
+PIXELS = """(() => { const out = {}, e = Sketch.screen.debug().engine;
+  for (const [name, s] of [['sharp', e.sharp], ['whole', e.wholes.get(e.key)]]) {
+    const c = new OffscreenCanvas(s.w, s.h).getContext('2d');
+    c.drawImage([...s.layers.values()][0].canvas, 0, 0);
+    out[name] = c.getImageData(0, 0, s.w, s.h).data; }
+  return out; })()"""
+
+
+async def same_as_new(p):
+    """After quick undo and eraser repairs the ink must look as if all strokes were drawn anew."""
+    js, until = p["js"], p["until"]
+    ready = ("(e => e.list().length && e.current() && !e.sharp.fix && e.wholes.get(e.key)?.done && !e.wholes.get(e.key).fix)"
+             "(Sketch.screen.debug().engine)")
+    count = "Sketch.screen.debug().engine.list().length"
+
+    async def compare(what):
+        await until(ready)
+        await js(f"window.quick = {PIXELS}; Sketch.screen.debug().engine.reset()")
+        await until(ready)
+        far = await js(f"""(() => {{ const anew = {PIXELS}, out = [];
+          for (const k of ['sharp', 'whole']) {{ let n = 0, ink = 0; const a = window.quick[k], b = anew[k];
+            for (let i = 3; i < a.length; i += 4) {{ if (b[i]) ink++; if (Math.abs(a[i] - b[i]) > 24) n++; }} out.push(n, ink); }}
+          return out; }})()""")
+        assert far[1] > 5000 and far[3] > 5000, (what, "no ink", far)
+        # Chrome's own first redraw differs in 0.2 % of the pixels (line edges); a line erased twice would be about 5 %.
+        assert far[0] < far[1] * .01 and far[2] < far[3] * .01, (what, "differs [sharp, ink, whole, ink]", far)
+
+    await js("document.querySelector('#modes [data-mode=sketch]').click()")
+    await until(ready)
+    assert await js(count) == 400
+    await line(p, .4)
+    await compare("new line")
+    await key(p, "KeyE", "e", 69)
+    for _ in range(5):                                  # 50 %: erasing twice in one place would show
+        await key(p, "BracketLeft", "{", 219, SHIFT)
+    shown = """(() => { const c = document.querySelector('.sk-area canvas:nth-of-type(2)'), k = devicePixelRatio;
+      return [...c.getContext('2d').getImageData(c.width * .35 | 0, c.height * .5 | 0, c.width * .25 | 0, 1).data].filter((v, i) => i % 4 === 3); })()"""
+    r, before = await js(AREA), await js(shown)
+    send = lambda kind, x, down: p["call"]("Input.dispatchMouseEvent", type=kind, x=r[0] + r[2] * x, y=r[1] + r[3] * .5,
+                                           button="left" if down else "none", buttons=down, clickCount=1)
+    await send("mouseMoved", .3, 0)
+    await send("mousePressed", .3, 1)
+    for i in range(1, 13):
+        await send("mouseMoved", .3 + .4 * i / 12, 1)
+    await asyncio.sleep(.3)
+    live = await js(shown)
+    await send("mouseReleased", .7, 1)
+    await asyncio.sleep(.3)
+    after = await js(shown)
+    assert sum(before) > 5000 and .4 < sum(live) / sum(before) < .6, (sum(before), sum(live))
+    assert max(abs(a - b) for a, b in zip(live, after)) < 24, "the ink jumps when the eraser is lifted"
+    assert await js("(e => e.list().at(-1).tool +e.list().at(-1).opacity)(Sketch.screen.debug().engine)") == "erase0.5"
+    await compare("eraser")
+    await key(p, "KeyZ", "z", 90, CTRL)
+    assert await js(count) == 401
+    await compare("undo of eraser")
+    await key(p, "KeyZ", "z", 90, CTRL)
+    await compare("undo of line")
+    await key(p, "KeyE", "e", 69)
+    await line(p, .5)
+    left = await js(count)
+    assert left < 380, left
+    await compare("line eraser")
+    await key(p, "KeyZ", "z", 90, CTRL)
+    await key(p, "KeyB", "b", 66)
+    await line(p, .6)                                   # while the ink is still being mended
+    await until(f"{count} === 401")
+    await compare("undo of line eraser")
+
+
+def test_same_as_new():
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        data, _ = base.make_box(tmp)
+        w = h = 600 * 100                               # the front picture, in hundredths of a pixel
+        tools = (("pencil", 6), ("ink", 6), ("marker", 20), ("shade", 30), ("erase", 10))
+        views = {"front": [dict(stroke(i), tool=tools[i % 5][0], width=tools[i % 5][1],
+                                points=[int(w * (.1 + .8 * (i * 37 % 100) / 100)), int(h * (.1 + .8 * (i * 61 % 100) / 100)),
+                                        int(w * (.1 + .8 * (i * 53 % 100) / 100)), int(h * (.1 + .8 * (i * 29 % 100) / 100))],
+                                press=[200, 120]) for i in range(400)]}
+        path = os.path.join(data, "saved", "sketch", "box.json")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(dict(sketch(1), rev=1, layers=[dict(id="l1", name="", show=True, lock=False, opacity=1)], views=views), f)
+        base.run_page(tmp, data, same_as_new)
+
+
 if __name__ == "__main__":
-    for case in (test_logic, test_strings, test_saving, test_page):
+    for case in (test_logic, test_strings, test_saving, test_page, test_same_as_new):
         case()
         print("ok", case.__name__)

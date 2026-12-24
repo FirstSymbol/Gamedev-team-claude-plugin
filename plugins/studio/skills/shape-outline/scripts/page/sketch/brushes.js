@@ -170,7 +170,7 @@ function touches(st, x, y, r) {
 
 /* ---------- drawing (browser only) ---------- */
 
-const GRAIN = 256, LEVELS = [.62, .4, .12];   // paper heights the pencil reaches at light, middle and full pressure
+const GRAIN = 256, LEVELS = [.45, .24, .03], SOFT = .3;   // paper heights the pencil reaches at light, middle and full pressure
 let paper = null;
 const grains = new Map(), stamps = new Map();
 
@@ -189,7 +189,7 @@ function heights() {
   };
   const a = layer(4), b = layer(2), c = layer(1);
   paper = new Float32Array(GRAIN * GRAIN);
-  for (let y = 0; y < GRAIN; y++) for (let x = 0; x < GRAIN; x++) paper[y * GRAIN + x] = .35 * a(x, y) + .35 * b(x, y) + .3 * c(x, y);
+  for (let y = 0; y < GRAIN; y++) for (let x = 0; x < GRAIN; x++) paper[y * GRAIN + x] = .15 * a(x, y) + .35 * b(x, y) + .5 * c(x, y);
   const sorted = Float32Array.from(paper).sort();         // even spread, so LEVELS are shares of the paper
   for (let i = 0; i < paper.length; i++) {
     let lo = 0, hi = sorted.length;
@@ -209,14 +209,14 @@ function grain(ctx, color, level, scale) {
     if (grains.size > 60) grains.clear();
     tile = new OffscreenCanvas(GRAIN, GRAIN);
     const g = tile.getContext('2d'), img = g.createImageData(GRAIN, GRAIN), h = heights(), [r, gr, b] = rgb(color);
-    const reach = l => l < 0 ? () => 0 : v => clamp((v - LEVELS[l]) / .12 + .5, 0, 1);
+    const reach = l => l < 0 ? () => 0 : v => clamp((v - LEVELS[l]) / SOFT + .5, 0, 1);
     const now = reach(level), before = reach(level - 1);
     for (let i = 0; i < h.length; i++) img.data.set([r, gr, b, 255 * Math.max(0, now(h[i]) - before(h[i]))], i * 4);
     g.putImageData(img, 0, 0);
     grains.set(key, tile);
   }
   const p = ctx.createPattern(tile, 'repeat');
-  p.setTransform(new DOMMatrix([scale, 0, 0, scale, 0, 0]));
+  p.setTransform(new DOMMatrix([scale * .8, 0, 0, scale * .8, 0, 0]));
   return p;
 }
 
@@ -276,6 +276,16 @@ function draw(ctx, st, unit) {
   paint(ctx, st, null, covers(st), unit, null, paths);
 }
 
-Sketch.Brushes = { BRUSHES, CURVES, curve, radius, samples, ribbon, dabs, above, bounds, meets, join, touches,
+/* Takes the place of a stroke out at once, with whatever lies there, until the ink around it is redrawn. */
+function wipe(ctx, st) {
+  const path = new Path2D();
+  ribbon(path, samples(st));
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.fillStyle = '#000';
+  ctx.fill(path);
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+Sketch.Brushes = { wipe, BRUSHES, CURVES, curve, radius, samples, ribbon, dabs, above, bounds, meets, join, touches,
   paint, draw, covers, clamp };
 })();
