@@ -58,8 +58,9 @@ converter in the project so one command turns a game clip into a task; always lo
 - A thing a hand takes and lets go (a magazine): its own part with `lead: true` and `clip.hang` entries saying who holds
   it from which moment; pulling either one moves both.
 - One pose with fingers (a grip): rig `"still": true`, `orbit`, and a `finger` part per finger (format in
-  `scripts/model.py`). `read` reports the extra curl of each finger in degrees.
+  `scripts/model.py`; one part per joint, `spread` lets the knuckle go sideways). `read` reports extra curl and spread in degrees.
+  With `view: eye` the pose opens from the eyes; «3D view» and the hand buttons show the finger dots.
 
 ## Not yet
-Two-bone limbs (the joint before an end is one bone); fingers bend but do not spread.
+Two-bone limbs (the joint before an end is one bone).
 The page's store adapter also works with `claude.use("db")` when published as a private artifact (not tested).

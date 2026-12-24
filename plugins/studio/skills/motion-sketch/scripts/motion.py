@@ -452,9 +452,13 @@ def sampled(doc, clip=None, fps=60):
     for f in range(int(round(end * fps)) + 1):
         parts = clip.compose(keys, f / fps)['parts'] if clip else sample(keys, min(end, f / fps))
         fingers = clip.fingers if clip else {}
+
+        def finger(n, s):
+            own = fingers[n]
+            row = dict(curl=round(s['p'][0], 2), bones=own['bones'], axis=own['axis'], share=own['share'])
+            return {**row, 'spread': round(s['p'][1], 2), 'spreadAxis': own['spread']['axis']} if own.get('spread') else row
         frames.append(dict(frame=f, t=round(f / fps, 5),
-                           parts={n: dict(curl=round(s['p'][0], 2), bones=fingers[n]['bones'], axis=fingers[n]['axis'],
-                                          share=fingers[n]['share']) if n in fingers else blender(s) for n, s in parts.items()},
+                           parts={n: finger(n, s) if n in fingers else blender(s) for n, s in parts.items()},
                            joints={} if clip else {n: [blender_point(p) for p in pts]
                                                    for n, pts in joints(doc['scene'], parts).items()}))
     return dict(task=doc.get('task'), scene=doc['scene'], fps=fps,
@@ -482,8 +486,11 @@ def changes(doc, clip=None):
         for part in b:
             if clip and part in clip.fingers:
                 bend = b[part]['p'][0] - a[part]['p'][0]
+                aside = b[part]['p'][1] - a[part]['p'][1]
                 if abs(bend) >= 1:
                     rows.append(f'{part} curled {bend:+.0f} deg')
+                if abs(aside) >= 1:
+                    rows.append(f'{part} spread {aside:+.0f} deg')
                 continue
             if part not in a:
                 rows.append(f'{part}: new')

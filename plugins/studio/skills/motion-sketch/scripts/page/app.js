@@ -1007,20 +1007,30 @@ stage.addEventListener('pointermove', (e) => {
   }
 });
 
-// The fingertip follows the pointer: the curl whose tip lands nearest to it on screen.
+// The dot of a finger follows the pointer: the bend, and at the knuckle the sideways turn, that bring it nearest on screen.
 function curl(id, want) {
   const k = editKey();
-  const was = k.parts[id].p[0];
-  const most = info(id).limits?.move ?? 60;
-  let best = was;
-  let score = Infinity;
-  for (let c = -most; c <= most; c += 1) {
-    rig.update({ ...k.parts, [id]: { ...k.parts[id], p: [c, 0, 0] } }, time);
+  const was = k.parts[id].p;
+  const most = [info(id).limits?.move ?? 60, info(id).finger.spread?.most || 0];
+  const miss = (p) => {
+    rig.update({ ...k.parts, [id]: { ...k.parts[id], p } }, time);
     const s = screen(rig.groups[id].position);
-    const d = Math.hypot(s.x - want.x, s.y - want.y) + Math.abs(c - was) * 0.05;
-    if (d < score) [best, score] = [c, d];
+    return Math.hypot(s.x - want.x, s.y - want.y) + (Math.abs(p[0] - was[0]) + Math.abs(p[1] - was[1])) * 0.05;
+  };
+  let best = [...was];
+  let score = miss(best);
+  for (let step = 16; step >= 0.5;) {
+    let better = false;
+    for (const [i, sign] of [[0, 1], [0, -1], [1, 1], [1, -1]]) {
+      if (!most[i]) continue;
+      const p = [...best];
+      p[i] = Math.min(most[i], Math.max(-most[i], p[i] + sign * step));
+      const d = miss(p);
+      if (d < score - 1e-6) [best, score, better] = [p, d, true];
+    }
+    if (!better) step /= 2;
   }
-  k.parts[id] = { ...k.parts[id], p: [best, 0, 0] };
+  k.parts[id] = { ...k.parts[id], p: best };
   changed();
 }
 
