@@ -51,7 +51,7 @@ The human drags hands, a figure or plain blocks into a few poses; you get positi
 `add ... --model arm.glb --rig rig.json [--clip clip.json]` (both formats: header of `scripts/model.py`). Write a
 converter in the project so one command turns a game clip into a task; always load the current clip when one exists.
 - The clip is kept whole; the human's changes are a layer on it, so untouched spans stay exact and a change fades
-  into the neighbouring `blend` seconds. The poses on the bar are a few moments of the clip; a see-through copy
+  over `blend` seconds, but never past the next pose on the bar: editing one pose moves no other. The poses on the bar are a few moments of the clip; a see-through copy
   shows the original.
 - GLB: plain export (translation/rotation/scale, embedded PNG/JPEG, no Draco, no morphs); keep textures small.
 - `read` prints only what changed; `--sample` gives the composed 60 fps result.
