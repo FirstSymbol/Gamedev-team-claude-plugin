@@ -665,8 +665,10 @@ function editKey() {
     i = keyAt(motion.keys, time);
   }
   if (i < 0) {
-    const pose = sample(motion.keys, time);
-    const k = { t: Math.round(time * 100) / 100, att: pose.att, parts: pose.parts };
+    const at = Math.round(time * 100) / 100;
+    // A game clip: the new pose is the movement as it plays there (clip plus their change), not a curve through the poses.
+    const pose = model ? compose(model, motion.keys, at) : sample(motion.keys, time);
+    const k = { t: at, att: pose.att, parts: pose.parts };
     const slip = model ? slipNear(model, motion.keys, k.t) : [];
     if (slip.length) k.slip = slip;
     motion.keys.push(k);
