@@ -143,13 +143,15 @@ export function exportKeys(m) {
     ...(k.h ? { h: true } : {}),
     att: k.att,
     ...(k.slip?.length ? { slip: k.slip } : {}),
+    ...(k.added ? { added: k.added } : {}),            // page space, as it is: only the page reads it back
     parts: Object.fromEntries(Object.entries(k.parts).map(([id, s]) => [id, exportPart(s)])),
     joints: Object.fromEntries(Object.entries(k.att.on ? {} : bodyLimbs(m.scene, k.parts)).map(([id, pts]) => [id, pts.map(flip)])),
   }));
 }
 
 export function exportMotion(m) {
-  return { v: 1, scene: m.scene, note: m.note, weapon: m.weapon, pins: m.pins, blocks: m.blocks, keys: exportKeys(m) };
+  return { v: 1, scene: m.scene, note: m.note, weapon: m.weapon, pins: m.pins, blocks: m.blocks, keys: exportKeys(m),
+    ...(m.removed?.length ? { removed: exportKeys({ ...m, keys: m.removed }) } : {}) };
 }
 
 export const importKeys = (keys) => keys.map((k) => ({
@@ -157,6 +159,7 @@ export const importKeys = (keys) => keys.map((k) => ({
   ...(k.h ? { h: true } : {}),
   att: clone(k.att || {}),
   ...(k.slip ? { slip: [...k.slip] } : {}),
+  ...(k.added ? { added: clone(k.added) } : {}),
   parts: Object.fromEntries(Object.entries(k.parts).map(([id, s]) => [id, importPart(s)])),
 }));
 
@@ -168,6 +171,7 @@ export function importMotion(d) {
     pins: { ...(d.pins || {}) },
     blocks: clone(d.blocks || []),
     keys: importKeys(d.keys),
+    ...(d.removed ? { removed: importKeys(d.removed) } : {}),
   };
 }
 

@@ -3,7 +3,7 @@
 // the clip: at each key only the difference from the original is blended, so untouched spans stay exactly the original.
 // motion.py repeats compose() for `read`: change both together.
 import * as THREE from './vendor/three.module.min.js';
-import { V, Q, toLocal, toWorld, total, hermite } from './motion.js';
+import { V, Q, clone, toLocal, toWorld, total, hermite } from './motion.js';
 
 const COLOR = { R: 0xffa53a, L: 0x4fb4ff };
 const SIZES = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
@@ -396,6 +396,48 @@ export function anchors(model, keys, t) {
   }
   keys.push(...made);
   keys.sort((a, b) => a.t - b.t);
+}
+
+const sameTime = (a, b) => Math.abs(a - b) < 1e-6;
+const reach = (model) => (model.rig.blend ?? 0.2) - 1e-3;
+
+/** On a pose they add: what the keys were just before, so that removing it can take the whole change back. */
+export function noteAdd(model, before, keys, key) {
+  key.added = {
+    parts: clone(key.parts),
+    was: before.find((b) => sameTime(b.t, key.t)) || null,     // it was a hidden blend key
+    made: keys.filter((k) => k !== key && !before.some((b) => sameTime(b.t, k.t))).map((k) => k.t),
+    around: before.filter((b) => !sameTime(b.t, key.t) && Math.abs(b.t - key.t) < reach(model))
+      .map(({ t, parts, slip }) => ({ t, parts, slip })),
+  };
+}
+
+/** A pose they change by hand keeps what it has now: removing an added neighbour must not take it back. */
+export function ownEdit(model, keys, key) {
+  const clear = (t) => Math.abs(t - key.t) >= reach(model);
+  for (const k of keys) {
+    if (k === key || !k.added) continue;
+    k.added.around = k.added.around.filter((a) => clear(a.t));
+    k.added.made = k.added.made.filter(clear);
+  }
+}
+
+/** The keys without the added pose `key`: its fading shares are taken back and the blend keys made for it go. */
+export function withdraw(model, keys, key) {
+  const { parts, was, made, around } = key.added;
+  const had = key.parts;
+  key.parts = clone(parts);
+  spread(model, keys, key, had);
+  for (const old of around) {
+    const k = keys.find((x) => x !== key && sameTime(x.t, old.t));
+    if (!k) continue;
+    k.parts = clone(old.parts);
+    if (old.slip) k.slip = [...old.slip];
+    else delete k.slip;
+  }
+  const left = keys.filter((k) => k !== key && !(k.h && made.some((t) => sameTime(t, k.t))));
+  if (was) left.push(clone(was));
+  return left.sort((a, b) => a.t - b.t);
 }
 
 /** Gives the keys around `key` a fading share of the change it just got. */

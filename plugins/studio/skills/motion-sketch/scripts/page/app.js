@@ -1,7 +1,8 @@
 import * as THREE from './vendor/three.module.min.js';
 import { V, Q, clone, EPS, SPEEDS, BODY, sample as curve, keyAt, total, part, parentOf, toLocal, toWorld,
   exportMotion, exportKeys, importKeys, importMotion, valid, validKeys } from './motion.js';
-import { loadGlb, prepare, compose, original as clipAt, strain, limit, anchors, spread as share, buildModel, localPoint, DOT_FROM_HAND, seat, slipNear, holderOf, anchorOf, fixedAt } from './model.js';
+import { loadGlb, prepare, compose, original as clipAt, strain, limit, anchors, spread as share, buildModel, localPoint, DOT_FROM_HAND, seat, slipNear, holderOf, anchorOf, fixedAt,
+  noteAdd, ownEdit, withdraw } from './model.js';
 import { BUILTIN, supportGrip, magSeat, palmSeat } from './examples.js';
 import { buildRig } from './rigs.js';
 import { openStore } from './store.js';
@@ -227,6 +228,8 @@ function applyToAll() {
   if (!name) return;
   edit(() => {
     const k = editKey();
+    // Every pose changes below: removing an added one later must not put its neighbours back.
+    for (const other of motion.keys) if (other.added) Object.assign(other.added, { around: [], made: [] });
     const holder = clipAt(model, k.t).att.on[name];
     const local = (parts) => (holder ? Q(parts[holder].q).invert().multiply(Q(parts[name].q)) : Q(parts[name].q));
     const turn = local(clipAt(model, k.t).parts).invert().multiply(local(k.parts));
@@ -654,7 +657,9 @@ function editKey() {
     const close = motion.keys.find((k) => Math.abs(k.t - time) <= 0.021);
     if (close) { time = close.t; i = keyAt(motion.keys, time); }
   }
+  let before = null;     // the keys without the pose this edit adds
   if (model) {
+    if (i < 0 || motion.keys[i].h) before = clone(motion.keys);
     if (i >= 0) delete motion.keys[i].h;
     anchors(model, motion.keys, i < 0 ? Math.round(time * 100) / 100 : motion.keys[i].t);
     i = keyAt(motion.keys, time);
@@ -667,6 +672,10 @@ function editKey() {
     motion.keys.push(k);
     motion.keys.sort((a, b) => a.t - b.t);
     i = motion.keys.indexOf(k);
+  }
+  if (model) {
+    if (before) noteAdd(model, before, motion.keys, motion.keys[i]);
+    ownEdit(model, motion.keys, motion.keys[i]);
   }
   time = motion.keys[i].t;
   return motion.keys[i];
@@ -1159,7 +1168,15 @@ function deleteKey() {
   const i = keyAt(motion.keys, time);
   if (i < 0 || motion.keys.length < 2) return;
   edit(() => {
-    const [gone] = motion.keys.splice(i, 1);
+    const gone = motion.keys[i];
+    if (model && gone.added) motion.keys = withdraw(model, motion.keys, gone);
+    else {
+      motion.keys.splice(i, 1);
+      // A pose of the task they remove is kept as they left it, for «put the pose back».
+      if (original.keys.some((o) => !o.h && Math.abs(o.t - gone.t) < NEAR)) {
+        motion.removed = (motion.removed || []).filter((k) => Math.abs(k.t - gone.t) >= NEAR).concat(clone(gone));
+      }
+    }
     const first = motion.keys[0].t;
     for (const k of motion.keys) k.t = Math.round((k.t - first) * 100) / 100;
     const was = gone.t - first;
@@ -1170,6 +1187,8 @@ function deleteKey() {
 // Poses the task came with and that are no longer on the bar.
 const NEAR = 0.045;
 const lost = () => original.keys.filter((o) => !o.h && !motion.keys.some((k) => !k.h && Math.abs(k.t - o.t) < NEAR));
+const theirs = (o) => motion.removed?.find((k) => Math.abs(k.t - o.t) < NEAR);
+const nearestLost = () => lost().sort((a, b) => Math.abs(a.t - time) - Math.abs(b.t - time))[0];
 function restorePose(pose) {
   if (!pose) return;
   edit(() => {
@@ -1285,7 +1304,7 @@ function syncTime() {
       b.style.left = (k.t / length * 100) + '%';
       b.title = t('restore_pose');
       b.setAttribute('aria-label', t('restore_pose'));
-      b.addEventListener('click', () => restorePose(k));
+      b.addEventListener('click', () => restorePose(theirs(k) || k));
       marks.append(b);
     }
   }
@@ -1333,6 +1352,8 @@ function refresh() {
   $('sideView').hidden = !model || !eye;
   $('sideView').textContent = side ? t('eye_view') : t('side_view');
   $('restorePose').hidden = !lost().length;
+  // Only when «put the pose back» would bring their version is the task's one a second choice.
+  $('restoreTask').hidden = !(nearestLost() && theirs(nearestLost()));
   $('knife').hidden = !(target && (target.child || target.grip));
   $('knife').textContent = target?.grip ? t('hand_only') : target?.child ? t({ mag: 'mag_only', gun: 'weapon_only', knife: 'knife_only' }[kindOf(target.child)]) : '';
   $('knife').setAttribute('aria-pressed', String(knifeOnly));
@@ -1661,7 +1682,8 @@ document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('clic
   [orbit.yaw, orbit.pitch] = VIEWS[b.dataset.view];
   draw();
 }));
-$('restorePose').addEventListener('click', () => restorePose(lost().sort((a, b) => Math.abs(a.t - time) - Math.abs(b.t - time))[0]));
+$('restorePose').addEventListener('click', () => { const o = nearestLost(); if (o) restorePose(theirs(o) || o); });
+$('restoreTask').addEventListener('click', () => restorePose(nearestLost()));
 $('startOver').addEventListener('click', () => {
   edit(() => { motion = clone(original); time = motion.keys[0].t; });
   rebuild();

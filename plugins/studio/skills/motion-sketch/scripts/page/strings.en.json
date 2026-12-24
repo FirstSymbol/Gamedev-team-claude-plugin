@@ -25,6 +25,7 @@
   "weapon_only": "Move only the weapon",
   "mag_only": "Move only the magazine",
   "restore_pose": "Put the pose back",
+  "restore_task_pose": "Put back the task's pose",
   "apply_all": "Apply to all",
   "knife_mode": "Only the knife moves now, inside the fist. Switch it off to move the hand with the knife.",
   "knife_back": "Put the knife back in the palm",
