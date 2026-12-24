@@ -1,6 +1,6 @@
 ---
 name: motion-sketch
-description: "Use when the human can show a movement or pose better than describe it: they drag simple shapes on a local page. Ask before opening it."
+description: "Use when a movement, pose or grip is hard to describe or was sent back: offer the human a local page to drag simple shapes. Ask before opening it."
 ---
 
 # Motion sketch: the human shows the motion, you read the numbers
@@ -12,7 +12,8 @@ The human drags hands, a figure or plain blocks into a few poses; you get positi
 "I cannot explain how it should move", a reload, stab, throw, fall, hit or climb to agree on; your motion needs their correction.
 
 ## Rules
-- Ask the human yes/no before opening it. No answer: keep working and do not open it.
+- Offer it yourself when the signs show; ask yes/no before opening. No answer: keep working, do not open it.
+  "Not now" → stop offering. Offering, readiness check: `studio:orchestrator` (human-tools).
 - All setup is yours, through `add`. The page has no settings and one sentence on top says what to show.
 - Their sketch is intent: the animator finishes timing, arcs and contacts. Build only from `ready=yes`.
 - `read` tells what they changed; keep what they did not change. A changed task gets a new `--id`.

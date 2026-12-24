@@ -39,7 +39,7 @@ Hard rules:
 - Any stage via pack scripts → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-artist/references/scripted-pipeline.md, `studio:blender-mcp` (scripts)
 - Model → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-artist/references/modeling.md + hard-surface.md (hard-surface/kit) or iteration-pitfalls.md (organic)
 - Refs or any IoU/round number → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-artist/references/reference-to-model.md (§Gates)
-- Shape disputed or refs unclear, or the human traced outlines → `studio:shape-outline` (`outline.py read`; ask before opening the page; their lines outrank measured ones)
+- Shape disputed or refs unclear, or the human traced outlines → `studio:shape-outline` (`outline.py draft`/`read`; their lines outrank measured ones; no trace yet → `OFFER:` in NEXT)
 - Retopo / LOD → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-artist/references/retopology-lod.md; UV → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-artist/references/uv.md
 - Bake / textures → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-artist/references/texturing-baking.md; preview materials → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-artist/references/materials.md
 - Export, hand-authored data, fix lane → `studio:blender-mcp` (export-verify)

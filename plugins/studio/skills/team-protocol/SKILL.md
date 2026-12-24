@@ -69,7 +69,7 @@ DECISIONS: <made or needed, with ADR path>
 RISKS: <new/raised, with risks.md IDs, or "none">
 LESSONS: <IDs added/bumped, or "none">
 REFS READ: <references read, or "none: <why>">
-NEXT: <recommended next role + task, or "none">
+NEXT: <role + task; `OFFER: shape-outline|motion-sketch - <what>` if they could show it; "none">
 ```
 Never paste file contents or restate the task.
 
@@ -116,4 +116,4 @@ Never paste file contents or restate the task.
   Low-memory kill → report, never retry in parallel.
 - Reuse the sandbox/test copy and harness the handoff names; never rebuild them.
 - Capture only inside the app (never desktop regions); input only after focus is confirmed.
-- No scratch files in the project or `.team/`; throwaway scripts go to the temp dir.
+- Scratch: own subfolder of CLAUDE.md's temp dir (else system), never the project; delete yours after.

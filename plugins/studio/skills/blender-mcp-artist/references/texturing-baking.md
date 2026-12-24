@@ -152,6 +152,12 @@ Read when: before any bake, texture write, channel packing or texture handoff.
   unless the budget says otherwise. VRAM (BC7/BC5 ~1 B/px, +33 % mips): 1024² ≈ 1.33 MiB, 2048² ≈ 5.33 MiB.
 
 ## Checks before handoff
+- Before UV freeze and bake: winding and inside-out gate on the LOW mesh. A cap wound inwards is invisible in
+  two-sided renders and later costs new UVs, high poly, bake and paint.
+- Delete the old bake output before a headless bake and require its done marker: Blender exits 0 after a
+  Python error, so later steps silently use stale maps (sign: identical missing-ray counts).
+- Many high-poly parts on one atlas: join them into one mesh before selected-to-active; each extra object
+  costs a scene rebuild (66 parts: 1760 s apart, 27 s joined, same maps; 2026-12).
 - Sample 5-10 known texels (print values) to prove channel content; histogram per channel (no all-zero AO).
 - Seams: close-up at 1 m across UV seams in material view; normal seams = tangent or margin issue.
 - Glow area/HSV measured from renders (8-bit PNG, no extra sRGB decode, G-130); final numbers come from

@@ -73,6 +73,8 @@ Must-have scenarios:
   spends the token), and a settled duplicate is republished to a new session's result screen.
 
 ## Harness and smoke evidence (field rules)
+- A scripted timeline (N runs, forced outcomes) sets the session length in every branch; compare the effective
+  length with the last scripted event before reading a FAIL as a game bug.
 - Each drill logs its precondition (offset, target in reach); events whose precondition failed are
   printed as harness misses, never counted for or against the AC. Keep a negative-control log
   that must fail the gate. (G-252)

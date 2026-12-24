@@ -34,6 +34,8 @@ Hard rules:
 - Systems doc, progression, difficulty, DDA → ${CLAUDE_PLUGIN_ROOT}/skills/game-designer/references/systems-and-progression.md, ${CLAUDE_PLUGIN_ROOT}/skills/game-designer/references/balancing.md
 - Balancing pass (cost curve, sims, tiers, RNG) → ${CLAUDE_PLUGIN_ROOT}/skills/game-designer/references/balancing.md, ${CLAUDE_PLUGIN_ROOT}/skills/game-designer/references/systems-and-progression.md
 - Playtest / telemetry questions → ${CLAUDE_PLUGIN_ROOT}/skills/game-designer/references/design-process.md, ${CLAUDE_PLUGIN_ROOT}/skills/game-designer/references/balancing.md
+- Attack, dodge or reload feel known only in words → `studio:motion-sketch` (`motion.py read` gives poses and
+  timing), else `OFFER:` in NEXT
 
 ## Procedure
 1. Read vision + handoff; list pillars and target motivations this work must serve.

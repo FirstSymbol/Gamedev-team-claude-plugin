@@ -49,6 +49,13 @@ CTRL_Hand_IK_L/R, CTRL_Pole_L/R, CTRL_Weapon    (use_deform=False)
   upper-body clips with the same names.
 
 ## Checks before handoff
+- Grip: collect first-person shooter references BEFORE posing and compare from the player's eye. Forearm comes
+  from the lower corner, back of the hand and knuckles visible, fist closed and firm, hand large in frame,
+  crosshair free. Contact numbers only guard; the picture decides. Show it textured before engine import.
+- Held part slides in a film: measure the hand-to-part offset in the clip data first; `Camera.Render` captures can
+  draw skinned hands one frame late (`forceMatrixRecalculationPerRender` for the capture).
+- Pose differs in game: diff every bone against an offline-posed copy before changing the clip; a later stage
+  (joint limits, IK) may rewrite it.
 - Hand-to-grip distance (Hand bone tail vs grip sockets) <= 2 mm on Idle/Fire/ADS frames; mag in hand
   during the swap <= 2 mm from the palm.
 - No vertex closer to `Camera` than near clip + 0.01 m on any frame (print min distance).

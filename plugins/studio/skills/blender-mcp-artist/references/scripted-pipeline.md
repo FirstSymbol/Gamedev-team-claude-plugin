@@ -15,6 +15,8 @@ EL4CTEO/blender-skills (MIT), verified by the author on Blender 5.3; our rules w
   print(qa_check.run(objects=["SM_X"], profile="game"))
   ```
 - Scripts touch only the named objects; still archive before replace (`studio:blender-mcp`).
+- Changed a constant in a generator → grep the file for a later redefinition and print the value from the running
+  build. Changed its shape → run the real package writer once at once: shape-only checks skip its main block.
 
 ## Stage → script (with pack overrides)
 | Stage | Call | Override / note |

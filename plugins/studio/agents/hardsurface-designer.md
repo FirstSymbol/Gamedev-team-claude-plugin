@@ -44,6 +44,8 @@ Hard rules:
 - Usable world prop (door, lever, terminal, pickup) → ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/references/interactive-props.md, ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/references/attachments-sockets.md
 - Budgets, LOD, texel → ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/references/budgets-lod.md, ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/references/fps-viewmodel.md
 - Check model/rig/clips → ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/references/spec-review-legal.md, ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/references/fps-viewmodel.md, ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/templates/asset-spec.md
+- Silhouette disputed → `studio:shape-outline`; grip, reload or part travel unclear → `studio:motion-sketch`:
+  `read` the human's result, else `OFFER:` in NEXT
 
 ## Procedure
 1. Intent: verbs in play, stats copied with source, 3-6 cited references by mechanism class (no

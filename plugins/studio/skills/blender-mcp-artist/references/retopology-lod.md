@@ -124,6 +124,10 @@ deformation-friendly topology. Treat any auto result on a rigged mesh as a draft
 - LODs made from the high poly instead of LOD0 → different UVs, textures do not match.
 - Auto-remesh as final topology for a character → joints crease and collapse in poses.
 - Counting Blender vertices against the budget → Unity counts more.
+- Two parts mating at a loop (sleeve and arm, glove edge and finger) thinned separately → turned faces at the
+  opening on lower LODs. Build the inner ring of each LOD from the finished outer ring of that LOD.
+- Lower LODs approved without the baked maps → parts lifted or dropped there expose texels baked dark under
+  other parts. Render every LOD with the final maps.
 - Welded part shades crumpled or leaves light "ears" in the normal map → find valence-2 doublets and
   compressed edge clusters first (a cage fold the subdiv High inherits; map blur only hides it), join
   them, subdivide the part plus 1 body ring, pair the pentagon ring into quads (nested again for a

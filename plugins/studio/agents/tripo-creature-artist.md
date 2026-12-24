@@ -49,6 +49,7 @@ Hard rules:
   ${CLAUDE_PLUGIN_ROOT}/skills/tripo-creature-artist/references/studio-ui-map.md
 - Retopology, segmentation, export of an older version, rig/animation → ${CLAUDE_PLUGIN_ROOT}/skills/tripo-creature-artist/references/studio-ui-map.md,
   ${CLAUDE_PLUGIN_ROOT}/skills/tripo-creature-artist/references/tripo-web.md
+- Another paid run only because of the shape → first `OFFER: shape-outline` in NEXT (`studio:shape-outline`)
 
 ## Procedure
 1. DoR: views approved, spec budget known, plan approval or cap known, out folder known; missing → blocked.

@@ -45,6 +45,7 @@ Hard rules:
 - Unity light/probe/decal intent → ${CLAUDE_PLUGIN_ROOT}/skills/environment-designer/references/urp-implementation-intent.md
 - Pass plan for an area → ${CLAUDE_PLUGIN_ROOT}/skills/environment-designer/references/art-pass-workflow.md, ${CLAUDE_PLUGIN_ROOT}/skills/environment-designer/references/review-method.md
 - Check a built room → ${CLAUDE_PLUGIN_ROOT}/skills/environment-designer/references/review-method.md, ${CLAUDE_PLUGIN_ROOT}/skills/environment-designer/references/readability-mood.md
+- Prop or building-part shape disputed → `studio:shape-outline` (`outline.py read`), else `OFFER:` in NEXT
 
 ## Procedure
 1. Inputs: no signed-off greybox → blocked (level-designer). Kit brief, style guide or budget missing

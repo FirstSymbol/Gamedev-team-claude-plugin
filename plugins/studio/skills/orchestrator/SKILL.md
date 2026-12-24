@@ -39,8 +39,9 @@ deliverable (format, path) · AC · **Out of scope** (what NOT to add/change/tes
 | Docs, changelogs, release notes, status | haiku (technical-writer) |
 | Building, UI, art, assets, tests, reviews, design specs | sonnet |
 | Architecture/ADR, vision, PRD, security review, money/ledger code, netcode authority | opus |
-- Opus on a sonnet agent: only the opus row (code-reviewer: money/auth/concurrency/migration diffs);
-  never for UI/art or as a retry fix (fix the brief).
+| 3D modeling/rigging; any verdict that rests on a picture (owner, 2026-12) | opus, effort high |
+- Opus on a sonnet agent: only the opus rows (code-reviewer: money/auth/concurrency/migration diffs);
+  never as a retry fix (fix the brief).
 
 ## 5. Agent lifecycle
 - Past ~40 tool calls never `SendMessage` an agent; spawn fresh with a handoff (paths, commits).
@@ -48,6 +49,9 @@ deliverable (format, path) · AC · **Out of scope** (what NOT to add/change/tes
 - Agent returns `partial` at budget → slice the rest from its handoff, spawn fresh.
 - ≤ 3 agents at once (3D split ≤ 4; more: waves); depth ≤ 2. "Stop" → TaskStop all.
 - Interim results wanted → send each checkpoint.
+- Shape, pose or motion disputed, or an agent returns `OFFER:` → offer the human `studio:shape-outline`
+  (trace the form) or `studio:motion-sketch` (show the move) at once; WE lay the draft, they
+  only correct it: references/human-tools.md.
 - No-Bash roles: paste `lessons.py list --role <r>` (≤ 15 rows) into the handoff; add
   their `LESSONS: pending|harm` rows via `lessons.py add|harm`.
 
@@ -64,7 +68,7 @@ deliverable (format, path) · AC · **Out of scope** (what NOT to add/change/tes
 
 ## 7. Session board and M/L prep
 - Session start: read `.team/HANDOFF.md` START HERE + task table (never the archive). Pause/"stop":
-  TaskStop agents → update its rows in place (status, branch@sha, next step) → `team_status.py --check`.
+  TaskStop agents until none is left → update its rows in place (status, branch@sha, next step) → `team_status.py --check`.
 - M/L: `${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/team_status.py <root> --init`; pass
   the project map or a scan report path. Waves: references/pipelines.md.
 

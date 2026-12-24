@@ -59,6 +59,18 @@ Weights refinement, stress poses and clips: blender-mcp-animator. Anatomy and pr
 - Layering: skin → base → shirt → vest → jacket → armour; each layer offsets from the layer below
   (`--body Shirt` for a vest) but copies weights from the BODY, so layers move together.
 
+## Fit and shape rules (field, 2026-12)
+- Panel sewn on a round surface (pocket, patch): points along every long edge, chart laid out in surface
+  coordinates. A straight edge in front of a curved grid turns facets inside out and folds the UVs.
+- Widening a sleeve or limb by an offset: fade it out over at least the limb's half width at the joint; a short
+  fade leaves a ledge. Check back and 3/4 views in rest pose without gear.
+- Pushing cloth under gear near an approved outline: hold the points that form the outline, move only the
+  hidden side, measure the line deviation before the full build.
+- Skin weights picked by penetration depth: render the winner in every required pose; a part sunk in or behind
+  a limb can still score as clear.
+- Judge clothing in the engine in the pose the player sees (item in hand), close up on cuffs, collar and
+  tinted cloth: wrists centred in sleeves, tint keeps folds and dirt.
+
 ## Handoff → blender-mcp-animator
 - Garment/hair meshes parented to the rig, weights transferred and limited to 4, masks or deleted
   body faces listed, shape keys named like the body's, poke report in rest pose; ask for stress poses

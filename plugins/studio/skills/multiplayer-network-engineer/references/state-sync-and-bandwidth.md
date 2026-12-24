@@ -110,6 +110,12 @@ hosting-and-services.md).
 - Provider/hosting SDK calls live behind one hosting adapter (no lock-in spread across code).
 
 ## Replicated state lifecycle (field lessons)
+- Per-run state (player count, budgets) comes from an explicit run start, never from the host's first Update after
+  spawn; "play again" needs a host reset.
+- A client-built object relocated by late data: move every companion built at the old spot (VFX, shield, line ends)
+  and assert each position.
+- A second damage path on the host goes through the same HP-zero hook as the main path, in every mode.
+- A client visual fed by host-only data (NavMesh, AI state) falls back silently: check each source per peer role.
 - Per-stage replicated values stay readable into the next stage: never clear them on a transition the
   same frame's event can fire; clear at the next stage start; readers latch per stage/mission id. (G-249)
 - State-change handlers read the event args or the authority's live value, never mutable sender or

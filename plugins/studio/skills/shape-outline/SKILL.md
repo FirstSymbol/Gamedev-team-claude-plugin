@@ -1,6 +1,6 @@
 ---
 name: shape-outline
-description: "Use when a model's shape is disputed or refs are unclear: the human traces outlines over pictures in a local page, artists read exact mm."
+description: "Use when a model's shape is disputed or refs are unclear: offer the human a local page to trace outlines over pictures, artists read exact mm."
 ---
 # Shape outline (the human traces, artists read numbers)
 Mission: turn "that is not the shape" into measured lines. The human draws over reference pictures in a local
@@ -14,7 +14,8 @@ page (pen by points or freehand, own named lines, notes, heights and depth, 3D p
 
 ## Rules
 - Lay draft lines BEFORE opening the page for the human: we trace first, they only correct.
-- Ask the human yes/no BEFORE opening the page for them (`--open` or their browser). No answer is no.
+- Offer it yourself when the signs show; ask yes/no BEFORE opening the page (`--open` or their browser).
+  No answer is no; "not now" → stop offering. Readiness check: `studio:orchestrator` (human-tools).
 - Their saved lines outrank measured ones (reference silhouettes, IoU, our model).
 - Never write, edit or delete anything in `<data>/saved/`, and never stop a server you did not start.
 - Build only from objects with `ready: yes`; any later edit by the human clears that flag.

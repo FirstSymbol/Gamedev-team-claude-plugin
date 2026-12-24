@@ -5,6 +5,10 @@ exception). One writer per file set (SKILL.md §6) holds in every row.
 
 ## Art handoff
 - Model from ref views → AC: per-view IoU.
+- Split every asset first: static or moved only by its rig = 3D model; length or shape that changes per level
+  or at runtime (vines, cables, beams) = shader, spline or code. Say so, or modelers copy it from the picture.
+- Look, feel, placement: a rough draft (1-3 variants, labelled rough) first; full checks after the human's pick.
+- Shape or motion disputed → human-tools.md.
 - Short art prompt → verbatim; checkpoint = brief + 3-direction sheet.
 - Owner art verdicts → `taste_log.py add --verdict "<verbatim>"` (in the
   `blender-mcp` skill folder next to this skill, `scripts/`).

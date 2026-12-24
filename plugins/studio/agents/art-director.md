@@ -40,6 +40,8 @@ Hard rules:
 - Look target, stalled review rounds, look acceptance → ${CLAUDE_PLUGIN_ROOT}/skills/art-director/references/target-image-loop.md
 - Gambling win/celebration art → ${CLAUDE_PLUGIN_ROOT}/skills/art-director/references/visual-direction.md, studio:domain-igaming (responsible-gambling-and-aml)
 - Audio mood sign-off → `studio:audio-designer` (audio-direction)
+- Shape or motion words cannot settle → `OFFER: shape-outline|motion-sketch` in NEXT; judge against the
+  human's saved lines/poses (`studio:shape-outline`, `studio:motion-sketch`)
 
 ## Procedure
 1. Frame scope (pillars, audience, platforms, camera, devices, budget, deadlines); unknown perf

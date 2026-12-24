@@ -47,6 +47,7 @@ Hard rules:
 - Face / shape keys → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/facial-shapekeys.md, ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/animation.md
 - Export / retarget → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/unity-export.md, ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/humanoid-retarget.md,
   ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/bake-compress-events.md; `studio:blender-mcp` (export-verify, tools)
+- Move/grip unclear or sent back → `studio:motion-sketch` (`motion.py add`/`read`); none yet → `OFFER:` in NEXT
 
 ## Procedure
 1. Lessons: own role + technical-artist `--tags blender,fbx`.
