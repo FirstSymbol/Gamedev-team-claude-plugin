@@ -524,13 +524,14 @@ export function buildModel(model, glb, ghost) {
     for (const info of model.rig.parts) {
       if (!info.finger || !parts[info.id]) continue;
       const axis = V(mirrorP(info.finger.axis)).negate();     // a mirrored rotation turns about the opposite axis
-      const spread = info.finger.spread;
-      if (spread && byName[info.finger.bones[0]]) byName[info.finger.bones[0]].quaternion.multiply(new THREE.Quaternion()
-        .setFromAxisAngle(V(mirrorP(spread.axis)).negate(), THREE.MathUtils.degToRad(parts[info.id].p[1])));
       info.finger.bones.forEach((name, k) => {
         if (byName[name]) byName[name].quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(axis,
           THREE.MathUtils.degToRad(parts[info.id].p[0] * (info.finger.share?.[k] ?? 1))));
       });
+      // Sideways after the bend: the axis goes with the finger, so at any bend it moves aside and never twists.
+      const spread = info.finger.spread;
+      if (spread && byName[info.finger.bones[0]]) byName[info.finger.bones[0]].quaternion.multiply(new THREE.Quaternion()
+        .setFromAxisAngle(V(mirrorP(spread.axis)).negate(), THREE.MathUtils.degToRad(parts[info.id].p[1])));
     }
     root.updateMatrixWorld(true);
     for (const info of order) {
