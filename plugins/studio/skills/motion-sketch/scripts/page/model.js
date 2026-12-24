@@ -383,11 +383,19 @@ export function limit(model, key) {
 export const slipNear = (model, keys, t) => [...new Set(keys.filter((k) => Math.abs(k.t - t) <= (model.rig.blend ?? 0.2) + 1e-3)
   .flatMap((k) => k.slip || []))];
 
-/** Keys at both ends of the blend range around t, so that a change at t fades out there and nowhere else. */
+// How far a change at t reaches on one side (-1, 1): the blend range, but never past a pose shown on the bar. Those poses
+// are the human's: editing one must not move another.
+function side(model, keys, t, way) {
+  const gaps = keys.filter((k) => !k.h && (k.t - t) * way > 1e-6).map((k) => Math.abs(k.t - t));
+  return Math.min(model.rig.blend ?? 0.2, ...gaps);
+}
+
+/** Hidden keys at both ends of the blend range around t, so that a change at t fades out there and nowhere else.
+ *  Not needed on a side where a shown pose comes first: it stays as it is and ends the change. */
 export function anchors(model, keys, t) {
   const range = model.rig.blend ?? 0.2;
   if (!range) return;
-  const made = [t - range, t + range]
+  const made = [-1, 1].filter((way) => side(model, keys, t, way) >= range - 1e-6).map((way) => t + way * range)
     .filter((x) => x > 0 && x < total(keys) && keys.every((k) => Math.abs(k.t - x) >= 0.045))
     .map((x) => ({ t: Math.round(x * 1000) / 1000, h: true, ...compose(model, keys, Math.round(x * 1000) / 1000) }));
   for (const k of made) {
@@ -407,7 +415,7 @@ export function noteAdd(model, before, keys, key) {
     parts: clone(key.parts),
     was: before.find((b) => sameTime(b.t, key.t)) || null,     // it was a hidden blend key
     made: keys.filter((k) => k !== key && !before.some((b) => sameTime(b.t, k.t))).map((k) => k.t),
-    around: before.filter((b) => !sameTime(b.t, key.t) && Math.abs(b.t - key.t) < reach(model))
+    around: before.filter((b) => b.h && !sameTime(b.t, key.t) && Math.abs(b.t - key.t) < reach(model))
       .map(({ t, parts, slip }) => ({ t, parts, slip })),
   };
 }
@@ -440,13 +448,13 @@ export function withdraw(model, keys, key) {
   return left.sort((a, b) => a.t - b.t);
 }
 
-/** Gives the keys around `key` a fading share of the change it just got. */
+/** Gives the hidden keys around `key` a fading share of the change it just got. Shown poses never move with it. */
 export function spread(model, keys, key, was) {
-  const range = model.rig.blend ?? 0.2;
-  if (!range) return;
+  if (!(model.rig.blend ?? 0.2)) return;
   for (const other of keys) {
-    const x = Math.abs(other.t - key.t) / range;
-    if (other === key || x >= 0.999) continue;
+    if (other === key || !other.h) continue;
+    const x = Math.abs(other.t - key.t) / side(model, keys, key.t, Math.sign(other.t - key.t));
+    if (x >= 0.999) continue;
     const w = 1 - x * x * (3 - 2 * x);
     const on = original(model, other.t).att.on;
     const here = original(model, key.t).att.on;

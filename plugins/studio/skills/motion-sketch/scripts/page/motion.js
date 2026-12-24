@@ -52,7 +52,15 @@ export function hermite(values, times, i, u) {
 }
 
 export const total = (keys) => keys[keys.length - 1].t;
-export const keyAt = (keys, t) => keys.findIndex((k) => Math.abs(k.t - t) < EPS);
+/** The key at t: the nearest one closer than EPS (a game clip may have poses a frame apart), or -1. */
+export function keyAt(keys, t) {
+  let best = -1;
+  keys.forEach((k, i) => {
+    const d = Math.abs(k.t - t);
+    if (d < EPS && (best < 0 || d < Math.abs(keys[best].t - t))) best = i;
+  });
+  return best;
+}
 const copyKey = (k) => ({ att: clone(k.att), parts: clone(k.parts) });
 
 /** The pose at time t: {att, parts}. A new object, safe to change. */
