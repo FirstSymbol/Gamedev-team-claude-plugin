@@ -100,7 +100,7 @@ def test_read():
             "kind area, count one",
             "area, 4 pts, size 100 x 100 mm (width x height), surface 10000 mm2, centre -50,350",
             "free brush notes", "front: 1 x #e5312b", "not traced: seam", "ready: NO")
-        has(tool("read", "--data", data, "--full"), "front brush 1/2: open, 30 pts", "-210,110", "-210,300*")
+        has(tool("read", "--data", data, "--full"), "front brush 1/2: open, 31 pts", "-210,110", "-210,300*")
 
         # The same line by points too: brush first, and which file is newer.
         traced = dict(rev=1, updated="2026-01-01T10:00:00+0000", ready=True, zones=dict(rim=dict(front=[dict(points=[
@@ -148,7 +148,7 @@ def test_validation():
     assert problem(lambda d: d.update(lines={})) == "bad lines"
     for key, value in (("line", "../x"), ("line", None), ("color", "url(a)"), ("points", [1, 2, 3]), ("points", []),
                        ("points", [1.5, 2]), ("raw", [1]), ("raw", "x"), ("smooth", 11), ("smooth", "4"),
-                       ("corners", [30]), ("corners", [-1]), ("corners", 3), ("closed", 1), ("press", [1] * 30),
+                       ("corners", [31]), ("corners", [-1]), ("corners", 3), ("closed", 1), ("press", [1] * 30),
                        ("kind", "blob"), ("kind", "measure"), ("live", "yes"), ("tool", "pencil")):
         assert problem(lambda d: d["views"]["front"][0].update({key: value})) == "bad stroke", (key, value)
 
