@@ -216,7 +216,7 @@ test('redraw: replace, continue, a separate piece, either direction', () => {
   const arc = flat(truthOf(u => circle(80)(u * .9), 90)), gap = flat(truthOf(u => circle(80)(.9 + u * .1), 10));
   const shut = L.redraw(arc, gap, 6 * U);
   assert.ok(L.closes(shut, 6 * U) && shut.length > arc.length);
-  const again = flat(truthOf(u => circle(90)(u * .9), 90));
+  const again = flat(truthOf(u => circle(83)(u * .9), 90));          // 3 screen px off: drawn over it
   assert.ok(L.redraw(arc, again, 12 * U).length < arc.length + 40);
   // on a closed line only the nearer way round is replaced
   const ring = flat(truthOf(circle(80), 100)), dent = flat(truthOf(u => {
@@ -349,4 +349,28 @@ test('fast enough for 3000 points', () => {
     cut: best(() => L.cut(raw, [200 * U, 200 * U, 210 * U, 205 * U], 20 * U)),
     rub: best(() => L.rub(done.points, done.corners, done.points[600], done.points[601], 30 * U, .5)) };
   assert.ok(times.smooth < 10 && times.ten < 10 && times.cut < 2 && times.rub < 2, JSON.stringify(times));
+});
+
+test('redraw: a line drawn beside another is a new one, one drawn over it still corrects it', () => {
+  const R = 14 * U, row = (x0, x1, y) => Array.from({ length: 21 }, (_, i) => [x0 + (x1 - x0) * i / 20, y]).flat().map(Math.round);
+  const stitch = row(0, 200 * U, 0);
+  for (const gap of [7, 10, 14]) for (const [x0, x1] of [[0, 200], [5, 190], [-4, 260], [40, 150], [200, 0]]) {
+    assert.equal(L.redraw(stitch, row(x0 * U, x1 * U, gap * U), R), null, `neighbour ${gap} px, ${x0}..${x1}`);
+  }
+  const dent = [50, 2, 80, 25, 120, 25, 150, -2].map(v => v * U);
+  const fixed = L.redraw(stitch, dent, R);
+  assert.ok(Math.max(...fixed.filter((v, i) => i % 2)) > 20 * U, 'the stretch is replaced');
+  assert.deepEqual([...fixed.slice(0, 2), ...fixed.slice(-2)], [0, 0, 200 * U, 0]);
+  const on = L.redraw(stitch, row(200 * U, 300 * U, 9 * U), R);
+  assert.ok(on && on.at(-2) === 300 * U, 'still continued from a loosely met end');
+  // closed, redrawn across its start
+  const ring = Array.from({ length: 73 }, (_, i) => [100 * U * Math.cos(i * Math.PI / 36), 100 * U * Math.sin(i * Math.PI / 36)]).flat().map(Math.round);
+  ring.splice(-2, 2, ring[0], ring[1]);
+  const bulge = [-40, -15, 0, 15, 40].flatMap(deg => {
+    const r = 100 * U * (Math.abs(deg) === 40 ? 1 : 1.3), a = deg * Math.PI / 180;
+    return [Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))];
+  });
+  const shut = L.redraw(ring, bulge, R);
+  assert.ok(shut && shut[0] === shut.at(-2) && shut[1] === shut.at(-1), 'stays closed');
+  assert.ok(Math.max(...shut.filter((v, i) => !(i % 2))) > 120 * U, 'the stretch across the start is replaced');
 });

@@ -410,13 +410,27 @@ function stretch(p, s, from, to) {
   return out;
 }
 
+/* reach: so near counts as "at the line's end". To replace a stretch, a stroke must start and end ON the line. */
+const ON = .4;
+
 function redraw(points, stroke, reach) {
   const p = clean(points), q = clean(stroke);
   if (p.x.length < 2 || q.x.length < 2) return null;
   const s = lengths(p), total = s.at(-1), sq = lengths(q), len = sq.at(-1);
   const loop = isLoop(p, 0), last = q.x.length - 1, fade = Math.max(1, Math.min(2 * reach, len / 2));
   let a = nearest(p, s, q.x[0], q.y[0]), b = nearest(p, s, q.x[last], q.y[last]);
-  const nearA = a.d <= reach, nearB = b.d <= reach;
+  const nearA = a.d <= reach, nearB = b.d <= reach, on = reach * ON;
+  // most of the line has the stroke beside it
+  const alongside = () => {
+    let n = 0;
+    for (let k = 0; k <= 40; k++) {
+      const [x, y] = stretch(p, s, total * k / 40, total * k / 40)[0];
+      if (nearest(q, sq, x, y).d <= reach) n++;
+    }
+    return n > 20;
+  };
+  // a neighbour: it runs along most of the line and does not touch the end it is by
+  const beside = h => h.d > on && total > 3 * reach && alongside();
   // the stroke with its ends moved onto the given places, the shift fading along it
   const bent = (from, to) => q.x.map((x, i) => {
     const wa = from ? Math.max(0, 1 - sq[i] / fade) : 0, wb = to ? Math.max(0, 1 - (len - sq[i]) / fade) : 0;
@@ -438,6 +452,7 @@ function redraw(points, stroke, reach) {
       const way = atEnd(a) === 1 ? bent(tail, head) : bent(head, tail).reverse();
       return join(stretch(p, s, 0, total), way);
     }
+    if (a.d > on || b.d > on) return null;          // drawn next to the line: another line
     let mid = bent(a, b);
     if (a.at > b.at) { mid.reverse(); [a, b] = [b, a]; }
     if (!loop) return join(stretch(p, s, 0, a.at), mid, stretch(p, s, b.at, total));
@@ -452,11 +467,11 @@ function redraw(points, stroke, reach) {
     const out = join(stretch(p, s, a.at, b.at), mid.reverse());
     return out.concat(out[0], out[1]);
   }
-  if (nearA && atEnd(a)) {
+  if (nearA && atEnd(a) && !beside(a)) {
     return atEnd(a) > 0 ? join(stretch(p, s, 0, a.at), bent(a, null))
       : join(bent(a, null).reverse(), stretch(p, s, a.at, total));
   }
-  if (nearB && atEnd(b)) {
+  if (nearB && atEnd(b) && !beside(b)) {
     return atEnd(b) > 0 ? join(stretch(p, s, 0, b.at), bent(null, b).reverse())
       : join(bent(null, b), stretch(p, s, b.at, total));
   }

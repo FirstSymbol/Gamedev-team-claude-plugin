@@ -41,6 +41,11 @@ function toast(text) {
   toastTimer = setTimeout(() => { $('toast').hidden = true; }, 6000);
 }
 
+function hideToast() {
+  clearTimeout(toastTimer);
+  $('toast').hidden = true;
+}
+
 function status(kind, key) {
   $('status').dataset.kind = kind;
   $('status').textContent = t(key);
@@ -269,6 +274,7 @@ function take(stored) {
 
 async function openObject(id) {
   loaded = false;
+  hideToast();                     // what it said was about the object left
   obj = objects.find(o => o.id === id);
   view = obj.views[0];
   zone = obj.zones.find(z => z.views.includes(view.id)) ?? obj.zones[0];
@@ -581,7 +587,12 @@ async function toggleReady() {
   if (doc !== at) return;          // another object or version was opened meanwhile
   doc.ready = ready;
   touch();
-  if (doc.ready) toast(t('readyToast'));
+  if (!doc.ready) return hideToast();
+  // Each object is marked by itself: say which are and which are not yet.
+  const marked = await Promise.all(objects.map(async o => o === obj || (await getJson('/api/state/' + o.id, true)).ready === true));
+  if (doc !== at || !doc.ready) return;
+  const names = yes => objects.filter((o, i) => marked[i] === yes).map(o => '«' + o.name + '»').join(', ');
+  toast(t(marked.every(Boolean) ? 'readyAll' : 'readyToast').replace('{done}', names(true)).replace('{left}', names(false)));
 }
 
 /* ---------- screens ---------- */

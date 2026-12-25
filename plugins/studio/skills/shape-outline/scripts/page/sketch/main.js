@@ -107,8 +107,9 @@ Sketch.start = app => {
       const most = Math.max(0, ...strokesOf(id).map(q => q[1].filter(s => Sketch.kindOf(s) === kind).length));
       if (count === 'one' && most > (old?.pair ? 2 : 1)) say('allStay', { line: name, n: most });
     }
-    if (!old) c.pickLine(id);
-    else if (id === line().id) trace.drop();
+    // The line just made or changed is the one drawn next.
+    if (!old || id !== line().id) c.pickLine(id);
+    else trace.drop();
     remember();
     return true;
   }
