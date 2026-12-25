@@ -7,7 +7,7 @@ const ERASERS = ['erase', 'whole'];
 const VIEWS = ['front', 'left', 'back', 'right'];
 const HELD = { holdPan: 'pan', holdZoom: 'zoom', holdRotate: 'rotate', holdPicker: 'picker' };
 const DEFAULTS = {
-  tool: 'pencil', lastBrush: 'pencil', eraser: 'erase', color: '#e5312b', second: '#ffffff', stabiliser: 2, curve: 'normal', barrel: 'pan', bare: false,
+  tool: 'pencil', lastBrush: 'pencil', eraser: 'erase', color: '#e5312b', second: '#ffffff', stabiliser: 2, curve: 'normal', barrel: 'pan', bare: false, picture: 100,
   brushes: { pencil: { width: 4, opacity: 1 }, ink: { width: 4, opacity: 1 }, marker: { width: 26, opacity: 1 }, shade: { width: 50, opacity: 1 },
     erase: { width: 26, opacity: 1 }, whole: { width: 8, opacity: 1 } },
 };
@@ -15,9 +15,21 @@ const DEFAULTS = {
 /* app: { t, objects(), obj(), view(), image(view), modes(), setMode(id), setView(id), pickObject(id) } */
 Sketch.start = app => {
   const root = document.getElementById('sketch'), settings = load();
-  const stores = new Map(), cams = new Map(), holds = new Map();
-  let store = null, engine = null, input = null, ui = null, active = false, key = '', folder = null, ring = null, tap = null, used = false;
+  const stores = new Map(), cams = savedCams(), holds = new Map();
+  let store = null, engine = null, input = null, ui = null, active = false, key = '', ring = null, tap = null, used = false;
 
+  /* Zoom, place, turn and mirror of every object/view, kept over a reload. */
+  function savedCams() {
+    try {
+      const all = Object.entries(JSON.parse(localStorage.getItem('outline-sketch-cams')) ?? {});
+      return new Map(all.filter(([, q]) => ['s', 'x', 'y', 'rot', 'flip'].every(k => Number.isFinite(q?.[k]))));
+    } catch { return new Map(); }
+  }
+  function keepCams() {
+    if (active) saveCam();
+    if (!cams.size) return;
+    try { localStorage.setItem('outline-sketch-cams', JSON.stringify(Object.fromEntries(cams))); } catch { /* full or forbidden */ }
+  }
   function load() {
     let old = {};
     try { old = JSON.parse(localStorage.getItem('outline-sketch')) ?? {}; } catch { /* broken or forbidden */ }
@@ -59,8 +71,9 @@ Sketch.start = app => {
     const s = settings, brush = s.brushes[s.tool], mid = [engine.w / 2, engine.h / 2];
     const next = (list, now) => list[(list.indexOf(now) + 1) % list.length];
     const size = d => {
-      const w = brush.width, step = w + d < 10 ? 1 : w + d < 50 ? 5 : 10;
-      c.setBrush({ width: B.clamp(step === 1 ? w + d : Math.round((w + d * step) / step) * step, 1, 200) });
+      const w = brush.width, step = w + d < 1 ? .2 : w + d < 10 ? 1 : w + d < 50 ? 5 : 10;
+      const to = step < 1 ? Math.round((w + d * step) * 10) / 10 : step === 1 ? Math.max(w < 1 ? 1 : 0, w + d) : Math.round((w + d * step) / step) * step;
+      c.setBrush({ width: B.clamp(to, .2, 200) });
     };
     const actions = {
       brush: () => c.setTool(B.BRUSHES.includes(s.tool) ? next(B.BRUSHES, s.tool) : s.lastBrush),
@@ -172,9 +185,7 @@ Sketch.start = app => {
     } });
     s.hold = () => s === store && input.busy();
     stores.set(object, s);
-    folder ??= fetch('/api/ping', { cache: 'no-store' }).then(r => r.json()).then(r => r.data).catch(() => null)
-      .then(name => name ? localStorage.setItem('outline-sketch-folder', name) ?? name : localStorage.getItem('outline-sketch-folder') ?? '');
-    try { s.local = await Sketch.database(await folder, object, Sketch.newId()); } catch { /* private window: said by the status */ }
+    try { s.local = await Sketch.database(await Sketch.folderName(), object, Sketch.newId()); } catch { /* private window: said by the status */ }
     await s.open();
   }
 
@@ -190,12 +201,13 @@ Sketch.start = app => {
     store = stores.get(obj.id);
     key = obj.id + '/' + view.id;
     engine.show(key, view, img, () => stores.get(obj.id).strokes(view.id), store.doc.layers);
+    ui.place();                        // first the bars get their final size, then the kept view is exact
+    ui.size0();
     const cam = cams.get(key);
     if (cam) engine.move(cam);
     else { engine.cam.rot = 0; engine.cam.flip = 1; engine.fit(); }
     engine.moved = 0;
     if (!img.complete) img.addEventListener('load', () => { engine.need.picture = true; engine.ask(); }, { once: true });
-    ui.place();
     ui.steps(store);
     ui.saved(store.kind);
     drawRing();
@@ -239,6 +251,9 @@ Sketch.start = app => {
     });
     window.addEventListener('online', () => { for (const s of stores.values()) s.save(); });
   }
+
+  window.addEventListener('pagehide', keepCams);
+  Sketch.folderName();                  // at page load, while the program surely answers
 
   /* The covered tracing page must not take the focus. */
   const cover = on => { for (const e of document.querySelectorAll('body > header, body > nav, body > main')) e.inert = on; };

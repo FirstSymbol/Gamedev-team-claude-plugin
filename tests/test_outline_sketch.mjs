@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const PAGE = new URL('../plugins/studio/skills/shape-outline/scripts/page/', import.meta.url);
-for (const f of ['curve.js', 'sketch/brushes.js', 'sketch/keys.js', 'sketch/store.js']) await import(new URL(f, PAGE));
+for (const f of ['curve.js', 'sketch/brushes.js', 'sketch/keys.js', 'sketch/store.js', 'sketch/input.js']) await import(new URL(f, PAGE));
 const { Brushes: B, Keys: K, Store } = globalThis.Sketch;
 
 let number = 0;
@@ -255,4 +255,85 @@ test('a program older than the page: work stays local; no storage at all is said
   assert.equal(c.kind, 'unsaved');
   assert.equal(c.kept, false);
   quit(a, b, c);
+});
+
+test('a recovered stroke erased while there is no server stays erased', async () => {
+  const srv = fakeServer(), db = fakeLocal(), a = await page(srv, db);
+  srv.up = false;
+  a.add('front', stroke());
+  a.add('front', stroke());
+  await a.keep();
+  const [gone, stays] = ids(a);
+  const b = await page(srv, db);                                     // opened again, the program is still stopped
+  const step = b.sweep('front'); b.take(step, [gone]); b.end(step);
+  await b.keep();
+  const c = await page(srv, db);
+  assert.deepEqual(ids(c), [stays]);
+  srv.up = true;
+  await c.save();
+  assert.deepEqual(onServer(srv), [stays]);
+  assert.equal(db.records.length, 0);
+  assert.equal(c.delta().count, 0);
+  quit(a, b, c);
+});
+
+/* Just enough of indexedDB for Sketch.database: one store, requests answered on the next tick. */
+function fakeIndexedDB() {
+  const rows = new Map();
+  const request = value => { const q = {}; setImmediate(() => { q.result = value(); q.onsuccess(); }); return q; };
+  const store = {
+    getAll: () => request(() => structuredClone([...rows.values()])),
+    get: key => request(() => structuredClone(rows.get(key))),
+    put: row => request(() => { rows.set(row.key, structuredClone(row)); }),
+    delete: key => request(() => { rows.delete(key); }),
+  };
+  return { rows, open: () => request(() => ({ transaction: () => ({ objectStore: () => store }) })) };
+}
+
+test('work kept while the data folder was unknown comes back and moves under its name', async () => {
+  const srv = fakeServer(), rows = () => [...globalThis.indexedDB.rows.values()];
+  globalThis.indexedDB = fakeIndexedDB();
+  const open = async folder => {
+    const local = await globalThis.Sketch.database(folder, 'box', 'w' + ++number);
+    const store = new Store({ object: 'box', transport: srv.transport, local, delays: { local: 1e6, server: 1e6, retry: 1e6 } });
+    await store.open();
+    return store;
+  };
+  srv.up = false;
+  const a = await open('');
+  a.add('front', stroke());
+  await a.keep();
+  const b = await open('D:/data');
+  assert.deepEqual(ids(b), ids(a));
+  assert.ok(rows().some(r => r.folder === 'D:/data' && r.add.front.length === 1));
+  srv.up = true;
+  await b.save();
+  assert.deepEqual(onServer(srv), ids(a));
+  await new Promise(done => setTimeout(done, 30));
+  assert.equal(rows().length, 0);
+  delete globalThis.indexedDB;
+  quit(a, b);
+});
+
+/* ---------- smoothing ---------- */
+
+const drawn = (level, points, ms = 8) => {
+  const s = new globalThis.Sketch.Stabiliser(level), out = [];
+  points.forEach(([x, y], i) => out.push(...s.add(x, y, .5, 0, i * ms)));
+  return [...out, ...s.flush()];
+};
+
+test('smoothing keeps circles their size, corners in place, and ends at the pen', () => {
+  const circle = Array.from({ length: 80 }, (_, i) => [200 + 100 * Math.cos(i / 79 * 6.28), 200 + 100 * Math.sin(i / 79 * 6.28)]);
+  for (const q of drawn(10, circle)) assert.ok(Math.abs(Math.hypot(q.x - 200, q.y - 200) - 100) < 2, `radius at ${q.x},${q.y}`);
+  const corner = [...Array.from({ length: 6 }, (_, i) => [i * 30, 0]), ...Array.from({ length: 5 }, (_, i) => [150, (i + 1) * 30])];
+  const out = drawn(2, corner);
+  assert.ok(Math.min(...out.map(q => Math.hypot(q.x - 150, q.y))) < 2.5, 'the corner is cut');
+  assert.deepEqual([out.at(-1).x, out.at(-1).y], [150, 150]);
+  const shaky = Array.from({ length: 101 }, (_, i) => [i * 3, i % 2 ? 2 : -2]);
+  assert.ok(Math.max(...drawn(5, shaky).filter(q => q.x > 30 && q.x < 270).map(q => Math.abs(q.y))) < .7, 'the shake stays');
+  const still = new globalThis.Sketch.Stabiliser(10);
+  still.add(0, 0, .5, 0, 0);
+  still.add(100, 0, .5, 0, 10);
+  assert.ok(still.go(20).every(q => q.x < 75) && still.go(400).at(-1).x === 100, 'a resting pen is caught up with');
 });

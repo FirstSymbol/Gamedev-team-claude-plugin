@@ -22,7 +22,7 @@ class Store {
     this.delays = { local: 120, server: 600, retry: 5000, ...delays };
     this.doc = { version: 1, rev: 0, object, unit: 'mm', layers: [LAYER], parts: [], views: {} };
     this.synced = new Map();          // stroke id -> view: what the server is known to hold
-    this.gone = new Set();            // removals recovered while the server could not be asked
+    this.gone = new Set();            // removed ids: an older copy in the browser may still add them
     this.loaded = false;
     this.undone = []; this.done = [];
     this.saving = null; this.again = false;
@@ -52,6 +52,7 @@ class Store {
       const i = list.findIndex(s => s.id === id);
       if (i < 0) continue;
       step.remove.push([i, list[i]]);
+      this.gone.add(id);
       out.push(...list.splice(i, 1));
     }
     if (out.length) this.changed(step.view, [], out);
@@ -88,6 +89,7 @@ class Store {
     for (const [, st] of out) {
       const i = list.findIndex(s => s.id === st.id);
       if (i >= 0) removed.push(...list.splice(i, 1));
+      this.gone.add(st.id);
     }
     // Removed one after another: put back in the opposite order, so every index is right again.
     for (const [i, st] of forward ? back : [...back].reverse()) {
@@ -118,13 +120,13 @@ class Store {
         if (!this.synced.has(st.id)) { (add[view] ??= []).push(st); count++; }
       }
     }
-    const remove = [...this.synced.keys(), ...this.gone].filter(id => !here.has(id));
+    const remove = [...new Set([...this.synced.keys(), ...this.gone])].filter(id => !here.has(id));
     return { add, remove, count: count + remove.length };
   }
 
   lay({ add, remove }) {
     const out = new Set(remove);
-    for (const id of out) if (!this.loaded) this.gone.add(id);
+    for (const id of out) this.gone.add(id);
     for (const [view, list] of Object.entries(this.doc.views)) this.doc.views[view] = list.filter(s => !out.has(s.id));
     const have = new Set(Object.values(this.doc.views).flat().map(s => s.id));
     for (const [view, list] of Object.entries(add)) {
@@ -146,7 +148,6 @@ class Store {
       for (const st of list) this.synced.set(st.id, view);
     }
     this.loaded = true;
-    this.gone.clear();
     this.lay(mine);
     this.on.reset?.();
   }
@@ -158,6 +159,8 @@ class Store {
     try { records = await this.local?.read() ?? []; } catch { this.local = null; }
     await this.pull();
     for (const r of records) this.lay(r);
+    // A removal wins over another copy that still holds the stroke, in whatever order the copies are read.
+    this.lay({ add: {}, remove: records.flatMap(r => r.remove) });
     this.used = records;
     if (records.length) this.on.reset?.();
     this.opened = true;
@@ -230,6 +233,7 @@ class Store {
       if (r.status !== 200) return this.fail(r.status);
       this.doc.rev = r.body.rev;
       this.synced = sent;
+      for (const id of this.gone) if (!sent.has(id)) this.gone.delete(id);    // the server is without them now
       if (this.delta().count) { this.kept = false; this.keep(); return this.schedule(this.delays.server); }
       this.settle();
       return this.status('saved');
@@ -263,19 +267,40 @@ function server(object) {
 }
 
 const done = q => new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = q.onabort = () => no(q.error); });
+/* A promise that gives up: a silent server or database must not hold the page. */
+const within = (ms, promise) => new Promise((ok, no) => {
+  const timer = setTimeout(() => no(new Error('timeout')), ms);
+  promise.then(ok, no).finally(() => clearTimeout(timer));
+});
+
+/* The data folder the program serves; the last known one when it does not answer (asked again next time). */
+let folder = null;
+function folderName() {
+  return folder ??= within(3000, fetch('/api/ping', { cache: 'no-store' }).then(r => r.json())).then(r => r.data)
+    .catch(() => null).then(name => {
+      if (!name) folder = null;
+      try {
+        if (name) localStorage.setItem('outline-sketch-folder', name);
+        return name || localStorage.getItem('outline-sketch-folder') || '';
+      } catch { return name || ''; }
+    });
+}
+
 let base = null;
 /* One record per window and object: { key, folder, object, stamp, add, remove }. */
 async function database(folder, object, window) {
   base ??= (() => {
     const q = indexedDB.open('outline-sketch', 1);
     q.onupgradeneeded = () => q.result.createObjectStore('unsaved', { keyPath: 'key' });
-    return done(q);
-  })();
+    return within(3000, done(q));
+  })().catch(e => { base = null; throw e; });
   const db = await base, key = [folder, object, window].join('|');
   const store = mode => db.transaction('unsaved', mode).objectStore('unsaved');
   let stamp = 0;
   return {
-    read: async () => (await done(store('readonly').getAll())).filter(r => r.folder === folder && r.object === object),
+    read: async () => (await done(store('readonly').getAll()))
+      // '' = written while the folder was unknown; saved again under the folder's name, then dropped.
+      .filter(r => (r.folder === folder || r.folder === '') && r.object === object),
     write: record => done(store('readwrite').put({ ...record, key, folder, object, stamp: ++stamp })),
     // Our own record, and recovered ones unless their window has written again since.
     drop: async records => {
@@ -291,4 +316,5 @@ async function database(folder, object, window) {
 Sketch.Store = Store;
 Sketch.server = server;
 Sketch.database = database;
+Sketch.folderName = folderName;
 })();

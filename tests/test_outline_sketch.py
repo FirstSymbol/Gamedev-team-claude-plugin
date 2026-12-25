@@ -227,8 +227,12 @@ async def drive(p):
     # Reload right after a line: it is not lost although nothing was sent yet.
     await line(p, .8)
     await asyncio.sleep(.2)
+    cam = "(c => [c.s, c.x, c.y, c.rot, c.flip].map(v => +v.toFixed(2)).join())(Sketch.screen.debug().engine.cam)"
+    place = await js(cam)
     await p["open"]()
-    await enter()
+    await shown()                                       # the page itself comes back to the sketch screen
+    assert await js("document.body.dataset.mode") == "sketch" and await js(cam) == place, (await js(cam), place)
+    await js("(e => { e.move({ rot: 0, flip: 1 }); e.fit(); })(Sketch.screen.debug().engine)")
     assert len(front(data)) == 5 and await ink(p, .5, .3) > 0, [q["id"] for q in front(data)]
 
     # A finger draws, but not after the pen was seen: then it moves the picture.

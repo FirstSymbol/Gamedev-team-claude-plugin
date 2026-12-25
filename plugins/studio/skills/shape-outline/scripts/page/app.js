@@ -1044,12 +1044,33 @@ function wire() {
   window.addEventListener('online', save);
 }
 
+/* Where the page was left: object, mode, view and zoom, back after F5 or reopening. */
+function lastPlace() {
+  try { return JSON.parse(localStorage.getItem('outline-place')) ?? {}; } catch { return {}; }
+}
+function keepPlace() {
+  if (!loaded) return;
+  try {
+    localStorage.setItem('outline-place', JSON.stringify({ object: obj.id, mode, view: view.id, cam: fitted ? null : cam }));
+  } catch { /* full or forbidden */ }
+}
+function returnTo(place) {
+  if (obj.views.some(v => v.id === place.view)) setView(place.view);
+  if (['s', 'x', 'y'].every(k => Number.isFinite(place.cam?.[k]))) {
+    cam = place.cam;
+    fitted = false;
+    draw();
+  }
+  if ([...$('modes').children].some(b => b.dataset.mode === place.mode && !b.disabled)) setMode(place.mode);
+}
+
 async function start() {
   const own = await getJson('/data/strings.json', true);
   const russian = (own.lang ?? navigator.language).toLowerCase().startsWith('ru');
   T = { ...await getJson('strings.en.json'), ...russian ? await getJson('strings.ru.json') : {}, ...own };
   document.documentElement.lang = T.lang || 'en';
   document.title = t('title');
+  for (const b of $('modes').children) b.disabled = true;      // openObject enables them
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
   for (const el of document.querySelectorAll('[data-t-label]')) el.setAttribute('aria-label', t(el.dataset.tLabel));
   $('views').setAttribute('aria-label', t('views'));
@@ -1068,7 +1089,11 @@ async function start() {
     modes: () => [...$('modes').children].filter(b => !b.disabled).map(b => ({ id: b.dataset.mode, name: b.textContent })),
     pickObject: id => { $('object').value = id; $('object').dispatchEvent(new Event('change')); } });
   wire();
-  await openObject(objects[0].id);
+  const place = lastPlace(), first = objects.find(o => o.id === place.object);
+  $('object').value = (first ?? objects[0]).id;
+  await openObject($('object').value);
+  if (first) returnTo(place);
+  window.addEventListener('pagehide', keepPlace);
 }
 
 start().catch(() => status('unsaved', 'loadFailed'));
