@@ -310,6 +310,8 @@ def main():
     n.add_argument('--origin', action='append', metavar='VIEW=X,Y',
                    help='pixel of the object axis on the ground (default: middle of the bottom edge)')
     n.add_argument('--zone', action='append', metavar='ID;key=value', help='name, tool, views=front+back, pair, drives')
+    n.add_argument('--line', action='append', metavar='ID;name=..;color=#rrggbb', help='a line to paint')
+    n.add_argument('--no-scale', action='append', metavar='VIEW', help='picture without a true scale: read gives px')
     n.add_argument('--size', metavar='W,D,H', help='mm; start shape for heights and 3D')
     n.add_argument('--form', metavar='FILE', help='JSON with start levels and tubes instead of --size')
     d = sub.add_parser('draft', help='lay our lines before the human corrects them (never touches saved/)')
@@ -320,6 +322,7 @@ def main():
     r.add_argument('--data', required=True)
     r.add_argument('--object')
     r.add_argument('--full', action='store_true', help='every curve point')
+    r.add_argument('--png', metavar='DIR', help='pictures with the brush lines drawn on them (needs Pillow)')
     a = ap.parse_args()
     if a.cmd == 'init':
         init(a.data)
@@ -335,7 +338,7 @@ def main():
         print(summary)
     elif a.cmd == 'read':
         sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-        print(outline_data.read(a.data, a.object, a.full))
+        print(outline_data.read(a.data, a.object, a.full, a.png))
     else:
         serve(a.data, a.port, a.open)
 
