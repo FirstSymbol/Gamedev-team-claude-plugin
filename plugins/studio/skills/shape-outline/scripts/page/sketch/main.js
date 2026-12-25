@@ -71,9 +71,13 @@ Sketch.start = app => {
     const s = settings, brush = s.brushes[s.tool], mid = [engine.w / 2, engine.h / 2];
     const next = (list, now) => list[(list.indexOf(now) + 1) % list.length];
     const size = d => {
-      const w = brush.width, step = w + d < 1 ? .2 : w + d < 10 ? 1 : w + d < 50 ? 5 : 10;
-      const to = step < 1 ? Math.round((w + d * step) * 10) / 10 : step === 1 ? Math.max(w < 1 ? 1 : 0, w + d) : Math.round((w + d * step) / step) * step;
-      c.setBrush({ width: B.clamp(to, .2, 200) });
+      // 0.2 .4 .6 .8 1 2 ... 10 15 ... 50 60 ..., the same steps up and down.
+      const w = brush.width, under = n => d > 0 ? w < n : w <= n;
+      const step = under(1) ? .2 : under(10) ? 1 : under(50) ? 5 : 10;
+      let to = step > 1 ? Math.round((w + d * step) / step) * step : w + d * step;
+      if (d > 0 && w < 1) to = Math.min(to, 1);
+      if (d < 0 && w > 1) to = Math.max(to, 1);
+      c.setBrush({ width: B.clamp(Math.round(to * 10) / 10, .2, 200) });
     };
     const actions = {
       brush: () => c.setTool(B.BRUSHES.includes(s.tool) ? next(B.BRUSHES, s.tool) : s.lastBrush),
@@ -170,23 +174,33 @@ Sketch.start = app => {
 
   /* ---------- object and view ---------- */
 
-  async function openStore(object) {
-    const s = new Sketch.Store({ object, transport: Sketch.server(object), on: {
+  function openStore(object) {
+    const s = new Sketch.Store({ object, transport: Sketch.server(object, app.folder), on: {
       edit(view, added, removed) {
         if (s === store && view === app.view().id) {
           if (added.length === 1 && !removed.length && s.strokes(view).at(-1) === added[0]) engine.added(added[0]);
           else engine.changed(added, removed);
-        } else engine.wholes.delete(object + '/' + view);
+        } else engine?.wholes.delete(object + '/' + view);
         if (s === store) ui.steps(s);
       },
       steps() { if (s === store) ui.steps(s); },
-      reset() { if (s === store) engine.layers = s.doc.layers; engine.reset(); },
+      reset() { if (s === store) engine.layers = s.doc.layers; engine?.reset(); },
       status(kind) { if (s === store) ui.saved(kind); },
     } });
     s.hold = () => s === store && input.busy();
     stores.set(object, s);
-    try { s.local = await Sketch.database(await Sketch.folderName(), object, Sketch.newId()); } catch { /* private window: said by the status */ }
-    await s.open();
+    return s.ready = (async () => {
+      try { s.local = await Sketch.database(app.folder, object, Sketch.newId()); } catch { /* private window: said by the status */ }
+      await s.open();
+    })();
+  }
+
+  /* Is there a drawing of this object? For "ready" on the tracing page, also before this screen was ever shown. */
+  async function has(object) {
+    if (!stores.has(object)) openStore(object);
+    const s = stores.get(object);
+    await s.ready;
+    return Object.values(s.doc.views).some(list => list.some(st => st.tool !== 'erase'));
   }
 
   function saveCam() { if (key) cams.set(key, { ...engine.cam }); }
@@ -253,7 +267,6 @@ Sketch.start = app => {
   }
 
   window.addEventListener('pagehide', keepCams);
-  Sketch.folderName();                  // at page load, while the program surely answers
 
   /* The covered tracing page must not take the focus. */
   const cover = on => { for (const e of document.querySelectorAll('body > header, body > nav, body > main')) e.inert = on; };
@@ -279,6 +292,7 @@ Sketch.start = app => {
       if (store.opened) store.save();
     },
     sync,
+    has,
     debug: () => ({ engine, store, input, settings }),
   };
 };

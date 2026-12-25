@@ -163,7 +163,7 @@ def run_page(tmp, data, scenario, size="1440,900", lang="en-US"):
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         with opener.open(f"http://127.0.0.1:{port}/json/list", timeout=5) as r:
             target = next(t for t in json.load(r) if t["type"] == "page")["webSocketDebuggerUrl"]
-        asyncio.run(with_page(websockets, target, scenario, url, data))
+        asyncio.run(with_page(websockets, target, scenario, url, data, server))
     finally:
         for p in (server, chrome):          # the server first: a browser slow to end must not leave it running
             if p:
@@ -173,7 +173,7 @@ def run_page(tmp, data, scenario, size="1440,900", lang="en-US"):
                 p.wait(60)
 
 
-async def with_page(websockets, target, scenario, url, data):
+async def with_page(websockets, target, scenario, url, data, server):
     async with websockets.connect(target, max_size=None) as ws:
         errors, number = [], 0
 
@@ -217,7 +217,8 @@ async def with_page(websockets, target, scenario, url, data):
         await call("Runtime.enable")
         await call("Page.enable")
         await open_page()
-        await scenario(dict(js=js, until=until, click=click, press=press, call=call, open=open_page, data=data))
+        await scenario(dict(js=js, until=until, click=click, press=press, call=call, open=open_page, data=data,
+                            server=server, url=url))
         assert not errors, errors
 
 

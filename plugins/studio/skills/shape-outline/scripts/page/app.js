@@ -19,11 +19,14 @@ const images = {}, pointers = new Map();
 let gesture = null, noteArmed = true, depthArmed = true;
 
 const t = (key, args) => String(T[key] ?? key).replace(/\{(\w+)\}/g, (m, k) => args?.[k] ?? m);
-const draftKey = () => 'outline-draft:' + obj.id;
+// The data folder this tab was loaded from: the program at this address may later serve another one.
+let folder = '';
+const fromFolder = () => ({ 'X-Data-Folder': encodeURIComponent(folder) });
+const draftKey = () => 'outline-draft:' + folder + '|' + obj.id;
 const dirty = () => changes !== savedChanges;
 
 async function getJson(url, optional) {
-  const r = await fetch(url, { cache: 'no-store' });
+  const r = await fetch(url, { cache: 'no-store', headers: fromFolder() });
   if (!r.ok) {
     if (optional) return {};
     throw new Error(url + ' ' + r.status);
@@ -206,9 +209,12 @@ async function save() {
   saving = true;
   const sent = changes, key = draftKey(), id = obj.id;
   try {
-    const r = await fetch('/api/state/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    const r = await fetch('/api/state/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json', ...fromFolder() },
       body: JSON.stringify({ base: rev, doc: measured() }), signal: AbortSignal.timeout(8000) });
-    if (r.status === 409) {
+    if (r.status === 412) {
+      status('unsaved', 'otherFolder');
+      schedule(2000);
+    } else if (r.status === 409) {
       conflict(await r.json(), content());
     } else {
       if (!r.ok) throw new Error(r.status);
@@ -269,6 +275,12 @@ async function openObject(id) {
   undo = []; redo = []; changes = savedChanges = 0;
   doc = emptyDoc();
   status('wait', 'loading');
+  // A draft of an older page has no folder in its name: it moves to this one.
+  const old = localStorage.getItem('outline-draft:' + obj.id);
+  if (old !== null) {
+    if (localStorage.getItem(draftKey()) === null) localStorage.setItem(draftKey(), old);
+    localStorage.removeItem('outline-draft:' + obj.id);
+  }
   const [stored, ours] = await Promise.all([getJson('/api/state/' + obj.id),
     getJson(`/data/draft/${obj.id}.json`, true)]);
   draft = ours.zones ? ours : null;
@@ -999,11 +1011,13 @@ function wire() {
     const rest = [...list.slice(at + 1), ...list.slice(0, at)];
     setZone((rest.find(z => !zoneDone(z)) ?? rest[0] ?? zone).id);
   });
-  $('ready').addEventListener('click', () => {
+  $('ready').addEventListener('click', async () => {
     if (!loaded) return;
     finishPen();
-    if (!doc.ready && !zones().some(zoneDone)) return toast(t('readyEmpty'));
-    doc.ready = !doc.ready;
+    const ready = !doc.ready, at = doc;
+    if (ready && !zones().some(zoneDone) && !await sketch.has(obj.id)) return toast(t('readyEmpty'));
+    if (doc !== at) return;          // another object or version was opened meanwhile
+    doc.ready = ready;
     touch();
     if (doc.ready) toast(t('readyToast'));
   });
@@ -1076,6 +1090,7 @@ async function start() {
   $('views').setAttribute('aria-label', t('views'));
   canvas.setAttribute('aria-label', t('canvas'));
   status('wait', 'loading');
+  folder = (await getJson('/api/ping')).data;
   objects = (await getJson('/data/objects.json')).objects;
   if (!objects.length) return status('unsaved', 'noObjects');
   $('object').replaceChildren(...objects.map(o => new Option(o.name, o.id)));
@@ -1085,7 +1100,7 @@ async function start() {
   shapes = window.ShapeScreen({ t, image, remember, changed, refresh, content, obj: () => obj, doc: () => doc,
     loaded: () => loaded, push: before => { undo.push(before); redo = []; },
     live: () => { shapes.panel(); shapes.draw(); } });
-  sketch = window.Sketch.start({ t, image, setMode, setView, objects: () => objects, obj: () => obj, view: () => view,
+  sketch = window.Sketch.start({ t, folder, image, setMode, setView, objects: () => objects, obj: () => obj, view: () => view,
     modes: () => [...$('modes').children].filter(b => !b.disabled).map(b => ({ id: b.dataset.mode, name: b.textContent })),
     pickObject: id => { $('object').value = id; $('object').dispatchEvent(new Event('change')); } });
   wire();

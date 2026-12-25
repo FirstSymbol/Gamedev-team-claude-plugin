@@ -161,7 +161,7 @@ function build(root, c) {
     ui.smooth.label.hidden = !brush || tool === 'whole';
     if (brush) {
       ui.size.range.value = Math.round(100 * Math.log(brush.width / MIN) / Math.log(MAX / MIN));
-      ui.size.value.textContent = String(brush.width).replace('.', t('sk_decimal'));
+      ui.size.value.textContent = String(Math.round(brush.width * 10) / 10).replace('.', t('sk_decimal'));
       ui.opacity.range.value = Math.round(brush.opacity * 100);
       ui.opacity.value.textContent = Math.round(brush.opacity * 100) + ' %';
     }
@@ -200,7 +200,12 @@ function build(root, c) {
       return b;
     }));
   };
-  ui.saved = kind => { ui.status.textContent = t('sk_st_' + kind); ui.status.dataset.kind = kind; };
+  // The bar has one line: the text is short (and may be cut), the tip says it all.
+  ui.saved = kind => {
+    ui.status.textContent = t('sk_st_' + kind);
+    ui.status.title = ['local', 'other'].includes(kind) ? t('sk_tip_' + kind) : ui.status.textContent;
+    ui.status.dataset.kind = kind;
+  };
   ui.steps = store => { ui.undo.disabled = !store.next(false); ui.redo.disabled = !store.next(true); };
   testField(ui.test, c);
   return ui;

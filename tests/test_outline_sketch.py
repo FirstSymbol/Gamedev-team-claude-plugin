@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -353,7 +354,178 @@ def test_same_as_new():
         base.run_page(tmp, data, same_as_new)
 
 
+def start_server(data):
+    """On the port of base.run_page: the address an open tab keeps asking."""
+    p = subprocess.Popen([sys.executable, base.TOOL, "serve", "--data", data, "--port", "8961"],
+                         stdout=subprocess.PIPE, text=True)
+    url = p.stdout.readline().split()[1]
+    assert url == "http://127.0.0.1:8961/", url
+    return p, url
+
+
+def stop(server):
+    server.terminate()
+    server.wait(60)
+
+
+def files(data):
+    root = Path(data) / "saved"
+    return {str(p.relative_to(root)): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+
+def test_refusal():
+    """A tab of folder A against the program of folder B: another object, a higher rev, an equal rev."""
+    with tempfile.TemporaryDirectory() as tmp:
+        a, b = os.path.join(tmp, "a"), os.path.join(tmp, "b")
+        for d in (a, b):
+            os.makedirs(d)
+            base.make_box(d)
+        a, b = (str(Path(d, "data").resolve()) for d in (a, b))
+        of_a, of_b = ({"X-Data-Folder": urllib.parse.quote(d, safe="")} for d in (a, b))
+        server, url = start_server(b)
+        try:
+            for rev in range(3):
+                assert http(url + "api/sketch/box", "PUT", dict(base=rev, doc=sketch(rev + 1)), **of_b)[0] == 200
+            assert http(url + "api/state/box", "PUT", dict(base=0, doc=dict(zones={})), **of_b)[0] == 200
+            before = files(b)
+            for name, rev in (("only-in-a", 0), ("box", 1), ("box", 3)):
+                got = http(url + "api/sketch/" + name, "PUT", dict(base=rev, doc=sketch(9)), **of_a)
+                assert got[0] == 412, (name, rev, got)
+                assert http(url + "api/sketch/" + name, **of_a)[0] == 412
+            for name, rev in (("only-in-a", 0), ("box", 0), ("box", 1)):
+                got = http(url + "api/state/" + name, "PUT", dict(base=rev, doc=dict(zones={})), **of_a)
+                assert got[0] == 412, (name, rev, got)
+                assert http(url + "api/state/" + name, **of_a)[0] == 412
+            assert files(b) == before
+            assert http(url + "api/sketch/box", **of_b)[1]["rev"] == 3
+        finally:
+            stop(server)
+
+
+async def tap(p, selector):
+    x, y = await p["js"](f"(r => [r.x + r.width / 2, r.y + r.height / 2])(document.querySelector('{selector}').getBoundingClientRect())")
+    await p["click"](x, y)
+
+
+async def swapped_folders(p, other, shots):
+    js, until, a = p["js"], p["until"], p["data"]
+    status = "document.querySelector('.sk-status').dataset.kind"
+    plain = "document.querySelector('#status').dataset.kind"
+    servers = []
+
+    async def serve(data):
+        if servers:
+            stop(servers.pop())
+        else:
+            stop(p["server"])
+        if data:
+            servers.append(start_server(data)[0])
+
+    async def shot(name):
+        if shots:
+            import base64
+            got = await p["call"]("Page.captureScreenshot", format="png")
+            Path(shots, name + ".png").write_bytes(base64.b64decode(got["data"]))
+
+    try:
+        await tap(p, "#modes [data-mode=sketch]")
+        await until(f"{status} === 'saved'")
+        area = await js(AREA)
+        await line(p, .3)
+        await until(f"{status} === 'saved'")
+        for _ in range(100):
+            if front(a):
+                break
+            await asyncio.sleep(.1)
+        assert len(front(a)) == 1
+
+        await serve(None)
+        await line(p, .4)
+        await until(f"{status} === 'local'")
+        assert await js(AREA) == area, "the status text moved the canvas"
+        await shot("no-program")
+
+        await serve(other)                              # B: the same object id, the same rev
+        before = files(other)
+        await until(f"{status} === 'other'")
+        await line(p, .5)
+        await asyncio.sleep(6)                          # one retry
+        assert files(other) == before, "folder A's strokes reached folder B"
+        assert await js(AREA) == area
+        text, cut = await js("(e => [e.textContent, e.scrollWidth > e.clientWidth])(document.querySelector('.sk-status'))")
+        assert "другая папка" in text.lower() and not cut, (text, cut)
+        assert await js("(e => e.scrollWidth <= e.clientWidth)(document.querySelector('.sk-top'))")
+        await shot("other-folder")
+
+        await serve(a)
+        await until(f"{status} === 'saved'")            # by itself
+        assert len(front(a)) == 3 and files(other) == before
+
+        # Sizes: 0.2 .4 .6 .8 1 2 and back.
+        size = "document.querySelector('.sk-options output').textContent"
+        for _ in range(12):
+            await key(p, "BracketLeft", "[", 219)
+        seen = [await js(size)]
+        for _ in range(6):
+            await key(p, "BracketRight", "]", 221)
+            seen.append(await js(size))
+        for _ in range(6):
+            await key(p, "BracketLeft", "[", 219)
+            seen.append(await js(size))
+        assert seen == "0,2 0,4 0,6 0,8 1 2 3 2 1 0,8 0,6 0,4 0,2".split(), seen
+
+        # "Всё обвёл" with a sketch only, the sketch screen not shown since the reload.
+        x, y = await js("""(() => { const name = document.querySelector('#modes [data-mode=trace]').textContent,
+            r = [...document.querySelectorAll('.sk-top .segments button')].find(b => b.textContent === name).getBoundingClientRect();
+            return [r.x + r.width / 2, r.y + r.height / 2]; })()""")
+        await p["click"](x, y)
+        await p["open"]()
+        assert await js("!!document.querySelector('#sketch').hidden")
+        await tap(p, "#ready")
+        await until("document.querySelector('#ready').getAttribute('aria-pressed') === 'true'")
+        await asyncio.sleep(1)
+        assert base.saved_doc(a)["ready"]
+
+        # The tracing screen: the same refusal, and A's draft in the browser is not B's.
+        def edge(data):
+            return base.edge(data)
+        await serve(other)
+        before = files(other)
+        area = await js("(r => [r.x, r.y, r.width, r.height])(document.querySelector('canvas').getBoundingClientRect())")
+        for fy in (.3, .6):
+            await p["click"](area[0] + area[2] * .4, area[1] + area[3] * fy)
+        await p["press"]("Enter", 13)
+        await until(f"{plain} === 'unsaved'")
+        await asyncio.sleep(2.5)                        # one retry
+        assert files(other) == before
+        assert "другая папка" in await js("document.querySelector('#status').textContent")
+        await shot("other-folder-tracing")
+        await js("Object.defineProperty(BeforeUnloadEvent.prototype, 'returnValue', { set() {} }); Event.prototype.preventDefault = () => {}")
+        await p["open"]()                               # the tab is now B's own
+        await asyncio.sleep(1)
+        assert files(other) == before, "A's draft was saved into B"
+        await serve(a)
+        await p["open"]()
+        await asyncio.sleep(1)
+        assert edge(a), "A's draft did not come back"
+    finally:
+        for s in servers:
+            stop(s)
+
+
+def test_other_folder():
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        data, _ = base.make_box(tmp)
+        os.makedirs(os.path.join(tmp, "b"))
+        other = base.make_box(os.path.join(tmp, "b"))[0]
+        path = Path(other, "saved", "sketch", "box.json")
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps(dict(sketch(1), rev=1)), encoding="utf-8")
+        base.run_page(tmp, data, lambda p: swapped_folders(p, other, os.environ.get("SKETCH_SHOTS")),
+                      size="1366,768", lang="ru-RU")
+
+
 if __name__ == "__main__":
-    for case in (test_logic, test_strings, test_saving, test_page, test_same_as_new):
+    for case in (test_logic, test_strings, test_saving, test_refusal, test_page, test_same_as_new, test_other_folder):
         case()
         print("ok", case.__name__)

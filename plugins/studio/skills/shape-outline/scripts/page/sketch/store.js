@@ -203,9 +203,10 @@ class Store {
     return this.loaded;
   }
 
-  /* 404: the running program is older than this page. Nothing is lost, it stays in the browser. */
+  /* 404: the running program is older than this page. 412: it serves another data folder now.
+     Nothing is lost, it stays in the browser and the next try saves it. */
   fail(status) {
-    this.status(!this.local ? 'unsaved' : status === 404 ? 'old' : 'local');
+    this.status(!this.local ? 'unsaved' : status === 404 ? 'old' : status === 412 ? 'other' : 'local');
     this.schedule(this.delays.retry);
   }
 
@@ -257,11 +258,12 @@ class Store {
 /* ---------- browser side ---------- */
 
 const answer = async r => ({ status: r.status, body: await r.json().catch(() => null) });
-function server(object) {
-  const url = '/api/sketch/' + object;
+/* folder: the data folder the tab was loaded from; the program refuses (412) when it serves another one. */
+function server(object, folder) {
+  const url = '/api/sketch/' + object, from = { 'X-Data-Folder': encodeURIComponent(folder) };
   return {
-    get: async () => answer(await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(10000) })),
-    put: async parts => answer(await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    get: async () => answer(await fetch(url, { cache: 'no-store', headers: from, signal: AbortSignal.timeout(10000) })),
+    put: async parts => answer(await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json', ...from },
       body: new Blob(parts), signal: AbortSignal.timeout(30000) })),
   };
 }
@@ -272,19 +274,6 @@ const within = (ms, promise) => new Promise((ok, no) => {
   const timer = setTimeout(() => no(new Error('timeout')), ms);
   promise.then(ok, no).finally(() => clearTimeout(timer));
 });
-
-/* The data folder the program serves; the last known one when it does not answer (asked again next time). */
-let folder = null;
-function folderName() {
-  return folder ??= within(3000, fetch('/api/ping', { cache: 'no-store' }).then(r => r.json())).then(r => r.data)
-    .catch(() => null).then(name => {
-      if (!name) folder = null;
-      try {
-        if (name) localStorage.setItem('outline-sketch-folder', name);
-        return name || localStorage.getItem('outline-sketch-folder') || '';
-      } catch { return name || ''; }
-    });
-}
 
 let base = null;
 /* One record per window and object: { key, folder, object, stamp, add, remove }. */
@@ -316,5 +305,4 @@ async function database(folder, object, window) {
 Sketch.Store = Store;
 Sketch.server = server;
 Sketch.database = database;
-Sketch.folderName = folderName;
 })();

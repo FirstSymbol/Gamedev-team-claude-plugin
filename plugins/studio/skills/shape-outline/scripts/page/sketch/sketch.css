@@ -8,12 +8,14 @@
 #sketch svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
 #sketch h2 { margin: 0; font-size: 13px; font-weight: 600; color: #bdbdbd; }
 
-.sk-top { grid-area: top; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 6px 8px; border-bottom: 1px solid #1c1c1c; }
-.sk-top .segments { flex-wrap: wrap; gap: 4px; }
-.sk-top .segments button { flex: none; max-width: none; }
-.sk-status { margin-left: auto; color: #bdbdbd; font-size: 13px; max-width: 420px; }
+/* One line of fixed height: a longer status must not move the canvas under the pen. */
+.sk-top { grid-area: top; display: flex; align-items: center; gap: 8px; min-width: 0; height: 49px; box-sizing: border-box; padding: 6px 8px; border-bottom: 1px solid #1c1c1c; overflow-x: auto; overflow-y: hidden; }
+.sk-top > * { flex: none; white-space: nowrap; }
+.sk-top .segments { flex-wrap: nowrap; gap: 4px; }
+#sketch .sk-top .segments button { flex: none; max-width: none; padding: 4px 7px; }
+.sk-top > .sk-status { flex: 1 1 0; min-width: 120px; overflow: hidden; text-overflow: ellipsis; text-align: right; color: #bdbdbd; font-size: 13px; }
 .sk-status[data-kind=saved] { color: #7fdc9f; }
-.sk-status[data-kind=local], .sk-status[data-kind=old] { color: #ffc56b; }
+.sk-status[data-kind=local], .sk-status[data-kind=old], .sk-status[data-kind=other] { color: #ffc56b; }
 .sk-status[data-kind=unsaved] { color: #1a1205; background: #ffb347; padding: 1px 8px; border-radius: 6px; font-weight: 600; }
 .sk-group { display: flex; gap: 4px; }
 

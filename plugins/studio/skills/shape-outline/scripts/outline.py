@@ -99,11 +99,22 @@ class Handler(BaseHTTPRequestHandler):
         host, origin = self.headers.get('Host'), self.headers.get('Origin')
         return host in hosts and (origin is None or origin == 'http://' + host)
 
+    def other_folder(self):
+        """Refuses a tab that was loaded from another data folder served earlier at this address.
+        No header: a page older than the check."""
+        folder = self.headers.get('X-Data-Folder')
+        if folder is None or unquote(folder) == str(self.data):
+            return False
+        self.reply(412, dict(error='another data folder'))
+        return True
+
     def state_path(self, url):
         m = re.fullmatch(r'/api/state/([A-Za-z0-9_-]{1,64})', url)
         return self.data / 'saved' / (m.group(1) + '.json') if m else None
 
     def get_sketch(self, path):
+        if self.other_folder():
+            return
         with LOCK:
             try:
                 return self.reply(200, outline_sketch.load(path))
@@ -112,7 +123,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def put_sketch(self, path):
         body = self.json_body(outline_sketch.LIMIT)
-        if body is None:
+        if body is None or self.other_folder():       # after the body: unread bytes would cut the answer off
             return
         problem = outline_sketch.problem(body)
         if problem:
@@ -157,6 +168,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.get_sketch(sketch)
         state = self.state_path(url)
         if state:
+            if self.other_folder():
+                return
             with LOCK:
                 if not state.is_file():
                     return self.reply(200, dict(rev=0))
@@ -186,7 +199,7 @@ class Handler(BaseHTTPRequestHandler):
         if not state:
             return self.reply(404, dict(error='not found'))
         body = self.json_body(LIMIT)
-        if body is None:
+        if body is None or self.other_folder():
             return
         try:
             base, doc = int(body['base']), body['doc']
