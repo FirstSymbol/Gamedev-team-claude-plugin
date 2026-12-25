@@ -134,7 +134,9 @@ function findCorners(p, h, unit, loop) {
   // A shaking hand turns as sharply as a corner over a short arm, but not once the shake is averaged out.
   const calm = average(Math.max(1, Math.round(CALM * unit / h)));
   const found = [];
-  for (let i = loop ? 0 : arm; i < (loop ? n : n - arm); i++) {
+  // Closer to an open end there is too little line to tell a corner from the shake of the hand as it lets go.
+  const tip = 2 * arm;
+  for (let i = loop ? 0 : tip; i < (loop ? n : n - tip); i++) {
     const t = turn(soft, i, arm);
     if (t >= TURN && t >= HELD * turn(soft, i, far) && turn(calm, i, far) >= TURN) found.push({ i, t });
   }
@@ -596,5 +598,5 @@ function nodes(points, corners, tolerance) {
   }
 }
 
-Sketch.Lines = { smooth, settle, rub, cut,redraw, closes, nodes, close, open, join };
+Sketch.Lines = { smooth, settle, rub, cut, redraw,closes, nodes, close, open, join };
 })();

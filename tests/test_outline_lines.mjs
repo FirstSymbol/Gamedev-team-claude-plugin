@@ -102,6 +102,10 @@ test('level 10 takes a coarse shake out of a line and keeps the real corners', (
       if (u > .05 && u < .95) assert.ok(Math.abs(x / 100 - bow(u)[0]) * .58 < 1.5, `${n} samples: wave at ${u.toFixed(2)}`);
     }
   }
+  // The release point shakes as well: it must not turn the last stretch into a little foot.
+  const let_go = shaken(u => [369.6 + 60 * Math.sin(Math.PI * u), 811.8 + 516.6 * u], 50);
+  let_go.splice(-2, 2, px(369.6 - 6.8), px(1328.4 - 6.9));
+  assert.deepEqual(L.smooth(let_go, 10, unit).corners, []);
   for (const turn of [90, 60]) {
     const a = turn * Math.PI / 180;
     const bent = u => u < .5 ? [100 + 600 * u, 100] : [400 + 600 * (u - .5) * Math.cos(a), 100 + 600 * (u - .5) * Math.sin(a)];
