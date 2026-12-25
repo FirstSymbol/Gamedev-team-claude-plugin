@@ -10,20 +10,24 @@ const clone = v => JSON.parse(JSON.stringify(v));
 let T = {}, objects = [], obj = null, view = null, zone = null;
 let doc = null, rev = 0, loaded = false;
 let draft = null, dropped = [];       // our draft lines of the object; saved ids of the ones the owner removed
+let derived = 0;              // `changes` when only the heights built from the sketch wait to be saved: no question on leaving
 let changes = 0, savedChanges = 0, saving = false, saveTimer = 0, toastTimer = 0;
 let undo = [], redo = [], selected = null, selPoint = null;
-let cam = { s: 1, x: 0, y: 0 }, fitted = true, mode = 'trace', shapes = null;
+let cam = { s: 1, x: 0, y: 0 }, fitted = true, mode = 'trace', shapes = null, sketch = null;
 let pen = null;               // the unfinished curve: { index: line being continued or null, points, hover }
 let drawMode = localStorage.getItem('outline-draw-mode') || (matchMedia('(pointer: fine)').matches ? 'curve' : 'free');
 const images = {}, pointers = new Map();
 let gesture = null, noteArmed = true, depthArmed = true;
 
 const t = (key, args) => String(T[key] ?? key).replace(/\{(\w+)\}/g, (m, k) => args?.[k] ?? m);
-const draftKey = () => 'outline-draft:' + obj.id;
+// The data folder this tab was loaded from: the program at this address may later serve another one.
+let folder = '';
+const fromFolder = () => ({ 'X-Data-Folder': encodeURIComponent(folder) });
+const draftKey = () => 'outline-draft:' + folder + '|' + obj.id;
 const dirty = () => changes !== savedChanges;
 
 async function getJson(url, optional) {
-  const r = await fetch(url, { cache: 'no-store' });
+  const r = await fetch(url, { cache: 'no-store', headers: fromFolder() });
   if (!r.ok) {
     if (optional) return {};
     throw new Error(url + ' ' + r.status);
@@ -36,6 +40,11 @@ function toast(text) {
   $('toast').hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { $('toast').hidden = true; }, 6000);
+}
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  $('toast').hidden = true;
 }
 
 function status(kind, key) {
@@ -194,7 +203,7 @@ function measured() {
   }
   if (!doc.ready) withoutUntouched(out.zones);      // our unchanged lines are written only when the owner accepts them
   // `result` is what artists read; `hand` is what the page needs to build it again.
-  out.levels = { hand: tidy(doc.hand), result: window.Levels.compute(obj, doc) };
+  out.levels = { hand: tidy(doc.hand), result: window.Levels.compute(obj, whole()) };
   if (out.levels.result) for (const s of [...out.levels.result.levels, ...out.levels.result.tubes.flatMap(q => q.rings)]) {
     if (!Object.keys(s.from).length) delete s.from;
   }
@@ -206,9 +215,12 @@ async function save() {
   saving = true;
   const sent = changes, key = draftKey(), id = obj.id;
   try {
-    const r = await fetch('/api/state/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    const r = await fetch('/api/state/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json', ...fromFolder() },
       body: JSON.stringify({ base: rev, doc: measured() }), signal: AbortSignal.timeout(8000) });
-    if (r.status === 409) {
+    if (r.status === 412) {
+      status('unsaved', 'otherFolder');
+      schedule(2000);
+    } else if (r.status === 409) {
       conflict(await r.json(), content());
     } else {
       if (!r.ok) throw new Error(r.status);
@@ -263,12 +275,19 @@ function take(stored) {
 
 async function openObject(id) {
   loaded = false;
+  hideToast();                     // what it said was about the object left
   obj = objects.find(o => o.id === id);
   view = obj.views[0];
   zone = obj.zones.find(z => z.views.includes(view.id)) ?? obj.zones[0];
   undo = []; redo = []; changes = savedChanges = 0;
   doc = emptyDoc();
   status('wait', 'loading');
+  // A draft of an older page has no folder in its name: it moves to this one.
+  const old = localStorage.getItem('outline-draft:' + obj.id);
+  if (old !== null) {
+    if (localStorage.getItem(draftKey()) === null) localStorage.setItem(draftKey(), old);
+    localStorage.removeItem('outline-draft:' + obj.id);
+  }
   const [stored, ours] = await Promise.all([getJson('/api/state/' + obj.id),
     getJson(`/data/draft/${obj.id}.json`, true)]);
   draft = ours.zones ? ours : null;
@@ -298,8 +317,8 @@ async function openObject(id) {
   } else localStorage.removeItem(draftKey());
   buildViews();
   shapes.reset();
-  for (const b of $('modes').children) b.disabled = b.dataset.mode !== 'trace' && !obj.form;
-  if (!obj.form) setMode('trace');
+  for (const b of $('modes').children) b.disabled = !['trace', 'sketch'].includes(b.dataset.mode) && !obj.form;
+  if (!obj.form && ['levels', '3d'].includes(mode)) setMode('sketch');
   setView(view.id);
   if (recovered) touch();
   else status('saved', 'saved');
@@ -466,6 +485,7 @@ function setView(id) {
   image(view);
   fit();
   refresh();
+  if (mode === 'sketch') sketch.sync();
 }
 
 function image(v) {
@@ -553,6 +573,49 @@ function refresh() {
   draw();
   if (mode === 'levels') { shapes.panel(); shapes.draw(); }
   if (mode === '3d') show3d();
+  if (mode === 'sketch') sketch.refresh();
+}
+
+/* All lines of this document for the brush screen, which takes them over: see sketch/old.js. */
+const oldLines = () => loaded ? zones().flatMap(z => obj.views.flatMap(v => linesOf(z.id, v.id).map(l =>
+  ({ zone: z.id, view: v.id, points: l.points, depth: l.depth, draft: untouched(l) ? l.draft : null,
+    straight: ['width', 'section'].includes(z.tool), size: Math.max(v.width / 1.4, v.height) / 1000 })))) : null;
+/* The document as the heights and the 3D view read it: with the lines of the brush screen as they are now. */
+function whole() {
+  const drawn = obj.form && sketch?.zones(obj.id);
+  if (!drawn) return doc;
+  const tools = Object.fromEntries(zones().map(z => [z.id, z.tool]));
+  for (const [zid, views] of Object.entries(drawn)) {
+    for (const [vid, list] of Object.entries(views)) {
+      const v = obj.views.find(q => q.id === vid);
+      if (!v) continue;
+      for (const line of list) {
+        for (const p of line.points) { p.mm = Math.round((p.x - v.axisX) / v.pxPerMetre * 1000); p.h = Math.round((v.groundY - p.y) / v.pxPerMetre * 1000); }
+        // levels.js reads the size of a measure, and of a cross section its depth too.
+        if (tools[zid] !== 'width' && tools[zid] !== 'section') continue;
+        const [a, b] = [line.points[0], line.points.at(-1)];
+        line.length = Math.round(Math.hypot(b.x - a.x, b.y - a.y) / v.pxPerMetre * 1000);
+        if (tools[zid] === 'section') line.depth ??= Math.min(500, Math.max(20, line.length));
+      }
+    }
+  }
+  return { ...doc, zones: drawn };
+}
+
+async function toggleReady() {
+  if (!loaded) return;
+  finishPen();
+  const ready = !doc.ready, at = doc;
+  if (ready && !zones().some(zoneDone) && !await sketch.has(obj.id)) return toast(t('readyEmpty'));
+  if (doc !== at) return;          // another object or version was opened meanwhile
+  doc.ready = ready;
+  touch();
+  if (!doc.ready) return hideToast();
+  // Each object is marked by itself: say which are and which are not yet.
+  const marked = await Promise.all(objects.map(async o => o === obj || (await getJson('/api/state/' + o.id, true)).ready === true));
+  if (doc !== at || !doc.ready) return;
+  const names = yes => objects.filter((o, i) => marked[i] === yes).map(o => '«' + o.name + '»').join(', ');
+  toast(t(marked.every(Boolean) ? 'readyAll' : 'readyToast').replace('{done}', names(true)).replace('{left}', names(false)));
 }
 
 /* ---------- screens ---------- */
@@ -577,8 +640,11 @@ function setMode(next) {
   $('views').hidden = mode === 'levels';
   for (const id of ['zoomIn', 'zoomOut', 'zoomFit']) $(id).hidden = mode === 'levels';
   if (!view) return;
+  if (mode === 'sketch') return sketch.show();
+  sketch.hide();
   refresh();
   if (mode === 'trace' && fitted) fit();
+  else if (mode !== 'trace') sketch.has(obj.id).then(() => { if (mode === next) refresh(); });     // its lines shape the figure
 }
 
 /* A view button in 3D turns the camera instead of switching the picture. */
@@ -996,14 +1062,7 @@ function wire() {
     const rest = [...list.slice(at + 1), ...list.slice(0, at)];
     setZone((rest.find(z => !zoneDone(z)) ?? rest[0] ?? zone).id);
   });
-  $('ready').addEventListener('click', () => {
-    if (!loaded) return;
-    finishPen();
-    if (!doc.ready && !zones().some(zoneDone)) return toast(t('readyEmpty'));
-    doc.ready = !doc.ready;
-    touch();
-    if (doc.ready) toast(t('readyToast'));
-  });
+  $('ready').addEventListener('click', toggleReady);
   $('ours').addEventListener('change', draw);
   $('lineWidth').value = localStorage.getItem('outline-line-width') || 3;
   $('lineWidth').addEventListener('input', () => {
@@ -1023,7 +1082,10 @@ function wire() {
   $('object').addEventListener('change', async () => {
     finishPen();
     await save();
-    openObject($('object').value).catch(() => status('unsaved', 'loadFailed'));
+    openObject($('object').value).catch(() => {
+      status('unsaved', 'loadFailed');
+      if (mode === 'sketch') { toast(t('loadFailed')); sketch.sync(); }
+    });
   });
   document.addEventListener('keydown', e => {
     // Delete and Ctrl+Z typed into a field edit the text, never the drawing.
@@ -1034,30 +1096,78 @@ function wire() {
     else if (key === 'Delete' && mode === 'trace') $(!$('delPoint').disabled ? 'delPoint' : 'delLine').click();
   });
   new ResizeObserver(() => { if (view) { if (fitted) fit(); else draw(); } }).observe($('stage'));
-  window.addEventListener('beforeunload', e => { if (loaded) finishPen(); if (loaded && dirty()) { save(); e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', e => { if (loaded) finishPen(); if (loaded && dirty()) { save(); if (changes !== derived) { e.preventDefault(); e.returnValue = ''; } } });
   window.addEventListener('online', save);
 }
 
+/* Where the page was left: object, mode, view and zoom, back after F5 or reopening. */
+const PAGE = 2;
+function lastPlace() {
+  try { return JSON.parse(localStorage.getItem('outline-place')) ?? {}; } catch { return {}; }
+}
+function keepPlace() {
+  if (!loaded) return;
+  try {
+    localStorage.setItem('outline-place', JSON.stringify({ page: PAGE, object: obj.id, mode, view: view.id, cam: fitted ? null : cam }));
+  } catch { /* full or forbidden */ }
+}
+function returnTo(place) {
+  if (obj.views.some(v => v.id === place.view)) setView(place.view);
+  if (['s', 'x', 'y'].every(k => Number.isFinite(place.cam?.[k]))) {
+    cam = place.cam;
+    fitted = false;
+    draw();
+  }
+}
+/* The brush screen comes first. A screen left before it was there (another PAGE) is not returned to. */
+function firstMode(place) {
+  const kept = place.page === PAGE && [...$('modes').children].some(b => b.dataset.mode === place.mode && !b.disabled && !b.hidden);
+  setMode(kept ? place.mode : 'sketch');
+}
+
 async function start() {
-  T = { ...await getJson('strings.en.json'), ...await getJson('/data/strings.json', true) };
+  const own = await getJson('/data/strings.json', true);
+  const russian = (own.lang ?? navigator.language).toLowerCase().startsWith('ru');
+  T = { ...await getJson('strings.en.json'), ...russian ? await getJson('strings.ru.json') : {}, ...own };
   document.documentElement.lang = T.lang || 'en';
   document.title = t('title');
+  for (const b of $('modes').children) b.disabled = true;      // openObject enables them
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
   for (const el of document.querySelectorAll('[data-t-label]')) el.setAttribute('aria-label', t(el.dataset.tLabel));
   $('views').setAttribute('aria-label', t('views'));
   canvas.setAttribute('aria-label', t('canvas'));
   status('wait', 'loading');
+  folder = (await getJson('/api/ping')).data;
   objects = (await getJson('/data/objects.json')).objects;
   if (!objects.length) return status('unsaved', 'noObjects');
   $('object').replaceChildren(...objects.map(o => new Option(o.name, o.id)));
   $('shape').setAttribute('aria-label', t('shapeCanvas'));
   $('three').setAttribute('aria-label', t('threeCanvas'));
   $('modes').setAttribute('aria-label', t('modes'));
-  shapes = window.ShapeScreen({ t, image, remember, changed, refresh, content, obj: () => obj, doc: () => doc,
+  shapes = window.ShapeScreen({ t, image, remember, changed, refresh, content, obj: () => obj, doc: whole,
     loaded: () => loaded, push: before => { undo.push(before); redo = []; },
     live: () => { shapes.panel(); shapes.draw(); } });
+  sketch = window.Sketch.start({ t, folder, image, setMode, setView, objects: () => objects, obj: () => obj, view: () => view,
+    zones, oldLines, toggleReady, ready: () => !!doc?.ready,
+    note: id => loaded ? doc.notes[id] ?? '' : '',
+    setNote(id, text) {
+      if (!loaded) return;
+      if (text) doc.notes[id] = text;
+      else delete doc.notes[id];
+      changed();
+    },
+    // The heights are built from the lines, so they are saved again with every change.
+    unready: () => { if (loaded && doc.ready) changed(); else if (loaded && obj.form) { const clean = !dirty(); touch(); if (clean) derived = changes; } },
+    side: flat => sideOf(flat.flatMap((x, i) => i % 2 ? [] : [{ x: x / 100 }])),
+    modes: () => [...$('modes').children].filter(b => !b.disabled && !b.hidden).map(b => ({ id: b.dataset.mode, name: b.textContent })),
+    pickObject: id => { $('object').value = id; $('object').dispatchEvent(new Event('change')); } });
   wire();
-  await openObject(objects[0].id);
+  const place = lastPlace(), first = objects.find(o => o.id === place.object);
+  $('object').value = (first ?? objects[0]).id;
+  await openObject($('object').value);
+  if (first) returnTo(place);
+  firstMode(first ? place : {});
+  window.addEventListener('pagehide', keepPlace);
 }
 
 start().catch(() => status('unsaved', 'loadFailed'));

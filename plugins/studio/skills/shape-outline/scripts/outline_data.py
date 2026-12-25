@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import outline_draft
+import outline_sketch
 
 VIEWS = {'front': ('Front', 'x', 1), 'left': ('Left', 'y', 1), 'back': ('Back', 'x', -1), 'right': ('Right', 'y', -1)}
 FRONT, SIDE = ('front', 'back'), ('left', 'right')
@@ -86,6 +87,33 @@ def parse_zone(text, index, views):
     return z
 
 
+def parse_line(text, index, views):
+    """'id;name=Rim as it should be;color=#2ecc71': a line to paint."""
+    lid, *pairs = text.split(';')
+    if not re.fullmatch(r'[a-z0-9_]{1,40}', lid) or lid.startswith('own'):
+        fail(f'line id "{lid}": use a-z, 0-9 and _, not starting with "own"')
+    z = dict(id=lid, name=lid.replace('_', ' ').capitalize(), tool='line', colour=COLOURS[index % len(COLOURS)],
+             views=list(views), hint='')
+    for pair in filter(None, pairs):
+        key, sep, value = pair.partition('=')
+        if sep and key == 'name' and outline_sketch.good_name(value):
+            z['name'] = value
+        elif sep and key in ('color', 'colour') and outline_sketch.COLOUR.fullmatch(value):
+            z['colour'] = value
+        elif sep and key == 'kind' and value in outline_sketch.KINDS:
+            z['kind'] = value
+        elif sep and key == 'count' and value in outline_sketch.COUNTS:
+            z['count'] = value
+        else:
+            fail(f'line {lid}: "{pair}" (name=up to 60 characters without < >, color=#rrggbb, '
+                 'kind=line|measure|area, count=one|many)')
+    if z.get('kind') == 'area':
+        z['tool'] = 'area'
+    elif z.get('kind') == 'measure':
+        z['tool'] = 'section' if z.get('count') == 'many' else 'width'
+    return z
+
+
 def box_form(width, depth, height):
     """Start levels of a plain box of this size, standing on the ground and centred on the axis."""
     levels = [dict(h=round(height * t), L=round(-width / 2), R=round(width / 2), F=round(-depth / 2),
@@ -113,15 +141,19 @@ def add(a):
     scales = per_view(a.scale, '--scale', 1)
     rulers = per_view(a.ruler, '--ruler', 5)
     origins = per_view(a.origin, '--origin', 2)
-    stray = (set(scales) | set(rulers) | set(origins)) - set(files)
+    unscaled = set(a.no_scale or [])
+    stray = (set(scales) | set(rulers) | set(origins) | unscaled) - set(files)
     if stray:
         fail(f'no --view for {", ".join(sorted(stray))}')
 
     views, copies = [], []
     for vid, path in files.items():
-        if (vid in scales) == (vid in rulers):
-            fail(f'view {vid}: give exactly one of --scale {vid}=PX_PER_METRE or --ruler {vid}=x1,y1,x2,y2,MM')
-        if vid in scales:
+        if (vid in scales) + (vid in rulers) + (vid in unscaled) != 1:
+            fail(f'view {vid}: give exactly one of --scale {vid}=PX_PER_METRE, --ruler {vid}=x1,y1,x2,y2,MM '
+                 f'or --no-scale {vid}')
+        if vid in unscaled:
+            ppm = 1000          # nominal, so the page works: one of its "mm" is one picture px
+        elif vid in scales:
             ppm = scales[vid][0]
         else:
             x1, y1, x2, y2, mm = rulers[vid]
@@ -134,10 +166,13 @@ def add(a):
         img = f'img/{a.id}_{vid}{ext}'
         views.append(dict(id=vid, name=name, img=img, width=width, height=height, pxPerMetre=round(ppm, 3),
                           axisX=axis_x, groundY=ground_y, axis=axis, sign=sign, offset=0))
+        if vid in unscaled:
+            views[-1]['scale'] = 'none'
         copies.append((path, img))
 
-    if a.zone:
-        zones = [parse_zone(text, i, list(files)) for i, text in enumerate(a.zone)]
+    if a.zone or a.line:
+        zones = [parse_zone(text, i, list(files)) for i, text in enumerate(a.zone or [])]
+        zones += [parse_line(text, len(zones) + i, list(files)) for i, text in enumerate(a.line or [])]
     else:
         zones = []
         for i, (zid, name, tool, wanted, drives, pair) in enumerate(DEFAULT_ZONES):
@@ -271,7 +306,23 @@ def origin(line, zone, view):
     return f'corrected draft (shift largest {moved[0]} mm, median {moved[1]} mm)'
 
 
-def report(obj, doc, full=False, draft=None):
+def model_difference(stroke, zone, view):
+    """The same for a brush line: its distance from the outlines of our model, '' without them."""
+    model = [] if zone.get('compare', True) is False or view.get('scale') == 'none' else view.get('model') or []
+    polys = [m['points'] for m in model if m.get('part') == zone.get('part')] or [m['points'] for m in model]
+    if not polys or stroke.get('kind') == 'area':
+        return ''
+    ppm, points = view['pxPerMetre'], outline_sketch.pixels(stroke['points'])
+    if stroke.get('kind') == 'measure':
+        return ', diff at ends ' + ' '.join(signed(difference(x, y, polys, ppm)) for x, y in points)
+    step = max(1, len(points) // 300)
+    along = [(difference(x, y, polys, ppm), round((view['groundY'] - y) * 1000 / ppm)) for x, y in points[::step]]
+    low, high = min(along), max(along)
+    return (f', diff mean {signed(round(sum(d for d, _ in along) / len(along)))}, '
+            f'min {signed(low[0])} at h {low[1]}, max {signed(high[0])} at h {high[1]}')
+
+
+def report(obj, doc, full=False, draft=None, sketch=None):
     traced, deleted, stale = outline_draft.merge(obj, doc, draft)
     drafted = bool(draft) or 'dropped' in doc
     ready = 'yes' if doc.get('ready') else 'NO (the human has not marked it ready; do not build from it yet)'
@@ -286,27 +337,59 @@ def report(obj, doc, full=False, draft=None):
     own = list(own.values())
     zones = obj['zones'] + own
     known = {z['id'] for z in zones}
-    zones += [dict(id=zid, name=zid, tool='line') for zid in [*traced, *notes] if zid not in known]
+    sketch = sketch or {}
+    traced, deleted = outline_sketch.without_taken(sketch, traced, deleted, draft)
+    brush = outline_sketch.brush_lines(sketch)
+    entries = {item['id']: item for item in sketch.get('lines') or []}
+    for lid, item in entries.items():
+        if lid not in known:
+            zones.append(dict(id=lid, name=item.get('name', lid), tool='line', painted=True))
+            known.add(lid)
+    zones += [dict(id=zid, name=zid, tool='line') for zid in dict.fromkeys([*traced, *notes, *brush])
+              if zid not in known]
+    if sketch.get('rev'):
+        out.append(f'brush: rev {sketch["rev"]}  {sketch.get("updated", "")}')
     empty = []
     for z in zones:
         lines = [(vid, line) for vid, items in (traced.get(z['id']) or {}).items() for line in items if line['points']]
         note = notes.get(z['id'])
         gone = [d.split('/') for d in deleted if d.split('/')[0] == z['id']]
-        if not lines and not note and not gone:
+        painted = brush.get(z['id']) or {}
+        if not lines and not note and not gone and not painted:
             empty.append(z['id'])
             continue
-        kind = ('own line' if z['id'].startswith('own-') else
+        kind = ('brush line' if z.get('painted') else 'own line' if z['id'].startswith('own-') else
                 'our named line' if z['id'].startswith('ours-') else z.get('tool', 'line'))
-        out.append(f'\n[{z["id"]}] {z.get("name", "")} ({kind})')
+        entry = entries.get(z['id'], {})
+        name = ' '.join(entry.get('name', z.get('name', '')).split())
+        of_kind, count = outline_sketch.settings(z, entry)
+        out.append(f'\n[{z["id"]}] {name} ({kind}) kind {of_kind}, count {count}')
         if note:
             out.append('  note: ' + ' '.join(note.split()))
+        for vid, pieces in painted.items():
+            for i, stroke in enumerate(pieces):
+                head = f'  {vid} brush {i + 1}/{len(pieces)}: '
+                if vid not in views:
+                    out.append(head + 'no such view in objects.json')
+                    continue
+                rows = outline_sketch.piece_report(stroke, views[vid], full)
+                whose = 'untouched draft: ' if stroke.get('draft') else 'corrected draft: ' if stroke.get('ours') else ''
+                depth = f', depth {stroke["depth"]}' if 'depth' in stroke else ''
+                out.append(head + whose + rows[0] + depth + model_difference(stroke, z, views[vid]))
+                out += ['  ' + row for row in rows[1:]]
+        if painted and lines:
+            out.append(f'  traced by brush and by points: brush above, points below; the '
+                       f'{outline_sketch.later(sketch, doc)} file was saved later')
         for vid, line in lines:
             rows = line_report(line, z, views.get(vid), full)
             whose = f'{origin(line, z, views.get(vid))}: ' if drafted else ''
             out.append(f'  {vid}{" " + line["side"] if line.get("side") else ""}: {whose}{rows[0]}')
+            if views.get(vid, {}).get('scale') == 'none':
+                out.append('    no true scale: the "mm" of these points are picture px')
             out += ['  ' + row for row in rows[1:]]
         for _, vid, key in gone:
             out.append(f'  {vid} {key}: deleted draft (the human removed our line)')
+    out += outline_sketch.free_report(sketch)
     changed = levels_report(doc)
     out.append('\nlevels changed by hand:' if changed else '\nlevels changed by hand: none')
     out += changed
@@ -319,7 +402,7 @@ def report(obj, doc, full=False, draft=None):
     return '\n'.join(out)
 
 
-def read(data, object_id=None, full=False):
+def read(data, object_id=None, full=False, png=None):
     data = Path(data)
     index = data / 'objects.json'
     if not index.is_file():
@@ -333,5 +416,13 @@ def read(data, object_id=None, full=False):
     for obj in objects:
         saved = data / 'saved' / (obj['id'] + '.json')
         doc = json.loads(saved.read_text(encoding='utf-8')) if saved.is_file() else {}
-        reports.append(report(obj, doc, full, outline_draft.load(data, obj['id'])))
+        draft = outline_draft.load(data, obj['id'])
+        sketch = outline_sketch.read(data, obj['id'])
+        reports.append(report(obj, doc, full, draft, sketch))
+        if png:
+            names = {z['id']: z['name'] for z in
+                     [*obj['zones'], *(doc.get('own') or []), *((draft or {}).get('own') or []),
+                      *(sketch.get('lines') or [])] if z.get('name')}
+            written = outline_sketch.pictures(data, obj, sketch, names, png)
+            reports[-1] += '\n' + ('\n'.join('picture: ' + p for p in written) or 'picture: no brush lines yet')
     return '\n\n'.join(reports)

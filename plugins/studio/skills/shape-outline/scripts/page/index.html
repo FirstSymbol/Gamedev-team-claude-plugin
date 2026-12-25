@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title></title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="sketch/sketch.css">
 <link rel="icon" href="data:,">
 </head>
 <body data-mode="trace">
@@ -18,7 +19,8 @@
 </header>
 <nav class="switches">
   <div id="modes" class="segments" role="group">
-    <button type="button" data-mode="trace" data-t="modeTrace" aria-pressed="true"></button>
+    <button type="button" data-mode="sketch" data-t="modeSketch" aria-pressed="false"></button>
+    <button type="button" data-mode="trace" data-t="modePoints" aria-pressed="true" hidden></button>
     <button type="button" data-mode="levels" data-t="modeLevels" aria-pressed="false"></button>
     <button type="button" data-mode="3d" data-t="mode3d" aria-pressed="false"></button>
   </div>
@@ -89,8 +91,20 @@
     <p class="help only-3d" data-t="help3d"></p>
   </aside>
 </main>
+<section id="sketch" hidden></section>
 <div id="toast" role="alert" hidden></div>
 <script src="curve.js"></script>
+<script src="sketch/brushes.js"></script>
+<script src="sketch/keys.js"></script>
+<script src="sketch/store.js"></script>
+<script src="sketch/lines.js"></script>
+<script src="sketch/nodes.js"></script>
+<script src="sketch/old.js"></script>
+<script src="sketch/trace.js"></script>
+<script src="sketch/engine.js"></script>
+<script src="sketch/input.js"></script>
+<script src="sketch/ui.js"></script>
+<script src="sketch/main.js"></script>
 <script src="levels.js"></script>
 <script src="shape.js"></script>
 <script src="app.js"></script>

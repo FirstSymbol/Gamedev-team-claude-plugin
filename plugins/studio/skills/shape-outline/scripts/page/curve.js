@@ -1,7 +1,7 @@
 'use strict';
 /* Smooth curve THROUGH the points: centripetal Catmull-Rom (no overshoot between unevenly spaced points).
    A point of kind 'corner' breaks the smoothness there. Returns [{x, y, seg}], seg = index of the point before. */
-window.Curve = (() => {
+globalThis.Curve =(() => {
 const dist = (a, b) => Math.sqrt(Math.hypot(b.x - a.x, b.y - a.y));
 const mirror = (a, b) => ({ x: 2 * a.x - b.x, y: 2 * a.y - b.y });
 
@@ -30,5 +30,5 @@ function sample(points) {
   return out;
 }
 
-return { sample };
+return { sample, handle, mirror };
 })();
