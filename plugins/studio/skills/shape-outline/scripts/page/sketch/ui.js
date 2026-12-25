@@ -25,7 +25,7 @@ const TOOLS = [['pencil', 'ink', 'marker', 'shade'], ['erase', 'whole'], ['picke
 const KEY_OF = { pencil: 'brush', ink: 'brush', marker: 'brush', shade: 'brush', erase: 'eraser', whole: 'eraser', picker: 'picker',
   pan: 'holdPan', rotate: 'holdRotate', zoom: 'holdZoom' };
 const COLOURS = ['#111111', '#ffffff', '#8c8c8c', '#e5312b', '#ff8a1f', '#ffd91f', '#3ecf4a', '#16b9b0', '#2f8cff', '#8a4dff', '#ff5fc0', '#8a5a34'];
-const MAX = 200;
+const MIN = .2, MAX = 200;
 
 function el(tag, props = {}, ...children) {
   const e = document.createElement(tag);
@@ -78,7 +78,7 @@ function build(root, c) {
     return { label, range, value };
   };
   ui.name = el('strong');
-  ui.size = slider('sk_size', 0, 100, v => c.setBrush({ width: round(MAX ** (v / 100)) }), ['smaller', 'bigger']);
+  ui.size = slider('sk_size', 0, 100, v => c.setBrush({ width: round(MIN * (MAX / MIN) ** (v / 100)) }), ['smaller', 'bigger']);
   ui.opacity = slider('sk_opacity', 5, 100, v => c.setBrush({ opacity: v / 100 }), ['fainter', 'stronger']);
   ui.smooth = slider('sk_smooth', 0, 10, v => c.setSetting('stabiliser', v));
   ui.smooth.label.title = t('sk_smoothTip');
@@ -104,6 +104,7 @@ function build(root, c) {
     return { box, row: el('div', { className: 'sk-row' }, el('span', { textContent: t(name) }), box) };
   };
   ui.curve = segments('sk_curve', 'curve', [['soft', 'sk_soft'], ['normal', 'sk_normal'], ['hard', 'sk_hard']]);
+  ui.dim = slider('sk_dim', 10, 100, v => c.setSetting('picture', v));
   ui.barrel = segments('sk_barrel', 'barrel', [['pan', 'sk_barrelPan'], ['picker', 'sk_barrelPicker']]);
   ui.test = el('canvas', { className: 'sk-test', role: 'img', 'aria-label': t('sk_test') });
   const right = el('div', { className: 'sk-side' },
@@ -111,6 +112,7 @@ function build(root, c) {
     el('div', { className: 'sk-pair' }, ui.fg, btn('swap', 'sk_swap', () => c.act('swap'), icon('swap')), ui.bg,
       btn('defaults', 'sk_defaults', () => c.act('defaults'), t('sk_defaultsShort'))),
     el('div', { className: 'sk-swatches' }, ...ui.swatches),
+    ui.dim.label,
     el('h2', { textContent: t('sk_pen') }), ui.curve.row,
     el('div', { className: 'sk-row' }, el('span', { textContent: t('sk_test') }), ui.test), ui.barrel.row);
 
@@ -146,7 +148,7 @@ function build(root, c) {
   root.addEventListener('click', e => { if (e.detail && e.target.closest('button') && !ui.help.open) c.focus(); });
   root.addEventListener('pointerup', e => { if (e.target.matches('input[type=range]')) setTimeout(() => c.focus()); });
 
-  const round = v => v < 10 ? Math.round(v * 2) / 2 : Math.round(v);
+  const round = v => v < 2 ? Math.round(v * 10) / 10 : v < 10 ? Math.round(v * 2) / 2 : Math.round(v);
   const pressed = (b, on) => b.setAttribute('aria-pressed', !!on);
 
   ui.update = () => {
@@ -158,12 +160,15 @@ function build(root, c) {
     ui.opacity.label.hidden = !brush || tool === 'whole';
     ui.smooth.label.hidden = !brush || tool === 'whole';
     if (brush) {
-      ui.size.range.value = Math.round(100 * Math.log(brush.width) / Math.log(MAX));
+      ui.size.range.value = Math.round(100 * Math.log(brush.width / MIN) / Math.log(MAX / MIN));
       ui.size.value.textContent = String(brush.width).replace('.', t('sk_decimal'));
       ui.opacity.range.value = Math.round(brush.opacity * 100);
       ui.opacity.value.textContent = Math.round(brush.opacity * 100) + ' %';
     }
     ui.smooth.range.value = ui.smooth.value.textContent = s.stabiliser;
+    ui.dim.range.value = s.picture;
+    ui.dim.value.textContent = s.picture + ' %';
+    ui.picture.style.opacity = s.picture / 100;
     ui.fg.value = s.color;
     ui.bg.value = s.second;
     for (const b of ui.swatches) pressed(b, b.dataset.color === s.color);
