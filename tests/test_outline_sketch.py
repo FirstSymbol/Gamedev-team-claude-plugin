@@ -256,7 +256,7 @@ async def drive(p):
     await key(p, "Tab", "Tab", 9)
     assert await js("document.querySelector('.sk-tools').offsetParent === null")
     await key(p, "Tab", "Tab", 9)
-    await js("document.querySelector('.sk-top [data-mode=trace]').click()")
+    await js("document.querySelector('#modes [data-mode=trace]').click()")
     assert await js("document.body.dataset.mode === 'trace' && document.querySelector('#sketch').hidden")
     assert not base.edge(data) and len(front(data)) == 7
     assert "box" in base.tool("read", "--data", data)
@@ -475,7 +475,7 @@ async def swapped_folders(p, other, shots):
         assert seen == "0,2 0,4 0,6 0,8 1 2 3 2 1 0,8 0,6 0,4 0,2".split(), seen
 
         # "Всё обвёл" with a sketch only, the sketch screen not shown since the reload.
-        x, y = await js("""(() => { const name = document.querySelector('#modes [data-mode=trace]').textContent,
+        x, y = await js("""(() => { const name = document.querySelector('#modes [data-mode=levels]').textContent,
             r = [...document.querySelectorAll('.sk-top .segments button')].find(b => b.textContent === name).getBoundingClientRect();
             return [r.x + r.width / 2, r.y + r.height / 2]; })()""")
         await p["click"](x, y)
@@ -491,7 +491,9 @@ async def swapped_folders(p, other, shots):
             return base.edge(data)
         await serve(other)
         before = files(other)
-        area = await js("(r => [r.x, r.y, r.width, r.height])(document.querySelector('canvas').getBoundingClientRect())")
+        await js("document.querySelector('#modes [data-mode=trace]').click()")     # the former screen, hidden now
+        await asyncio.sleep(.3)
+        area =await js("(r => [r.x, r.y, r.width, r.height])(document.querySelector('canvas').getBoundingClientRect())")
         for fy in (.3, .6):
             await p["click"](area[0] + area[2] * .4, area[1] + area[3] * fy)
         await p["press"]("Enter", 13)

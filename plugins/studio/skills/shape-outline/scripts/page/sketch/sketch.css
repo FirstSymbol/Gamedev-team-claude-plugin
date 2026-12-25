@@ -101,8 +101,10 @@
 #sketch .sk-edit:hover { background: #474747; color: #fff; }
 .sk-away .sk-pick > * { opacity: .5; }
 .sk-add, .sk-ready { flex: none; }
-.sk-about { flex: 0 1 auto; margin: 0; min-height: 4em; max-height: 14em; overflow-y: auto; color: #cfcfcf; font-size: 13px; line-height: 1.3; }
+.sk-about { flex: 0 1 auto; margin: 0; min-height: 5.3em; max-height: 14em; overflow-y: auto; color: #cfcfcf; font-size: 13px; line-height: 1.3; }
 #sketch .sk-ready { margin-top: auto; }
+.sk-depth, .sk-line-note { display: flex; flex: none; flex-direction: column; gap: 3px; font-size: 13px; color: #cfcfcf; }
+.sk-line-note textarea { width: 100%; box-sizing: border-box; resize: vertical; max-height: 8em; background: #1f1f1f; color: inherit; border: 1px solid #505050; border-radius: 6px; font: inherit; }
 #sketch .sk-ready[aria-pressed=true] { background: #1d6b3c; border-color: #7fdc9f; }
 
 .sk-part { display: flex; flex-direction: column; gap: 10px; }

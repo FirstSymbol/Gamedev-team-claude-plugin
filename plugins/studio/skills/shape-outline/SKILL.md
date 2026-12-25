@@ -59,13 +59,14 @@ folder in the project, outside the plugin.
    (replaces the object's whole draft; never touches `saved/`).
 4. Look at every view over the picture (screenshot of the page on a COPY of `<data>`): crossed or misplaced
    pieces are fixed before the human sees them.
-- The page shows ours dashed; a changed one becomes the human's (solid); "Restore ours" brings ours back; a
-  removed one stays removed. A new draft revision replaces unchanged lines, keeps theirs and clears `ready`.
-  Marking ready accepts the unchanged ones and writes them into `saved/`.
+- One screen: brush, points and pull edit the same lines; lines saved by the former points screen open there.
+  Ours are dashed; a changed one becomes the human's (solid); a removed one stays removed (undo brings it
+  back). A new draft revision replaces unchanged lines, keeps theirs and clears `ready`. Section depth and the
+  note of a line are under the list of lines.
 
 ## Read the result
-- With a draft, `read` names each line: untouched draft, corrected draft (largest and median shift), own line,
-  or deleted draft.
+- With a draft, `read` names each line: untouched draft, corrected draft (no shift figure for lines changed on
+  this screen), own line, or deleted draft.
 - `read` prints per zone and line: points and curve as `mm,h` (mm right of the picture axis, mm above the
   ground), `*` corner, notes, levels changed by hand, the ready flag, untraced zones.
 - `diff` appears when `objects.json` holds our model's outlines (`views[].model`): drawn minus model,

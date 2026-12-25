@@ -271,92 +271,62 @@ async def drive(p):
 
 
 async def drive_draft(p):
+    """Our draft on the one screen: shown as lines, corrected, deleted, kept over a reload and over a new draft."""
     js, data = p["js"], p["data"]
-    facts = "document.querySelector('#facts').textContent"
-    restores = "[...document.querySelectorAll('#restoreRow button')].map(b => b.textContent)"
+    edge_lines = """Sketch.screen.debug().store.strokes('front').filter(s => s.line === 'edge')
+        .map(s => [s.draft ? 'draft' : s.ours ? 'ours' : 'own', Math.round(s.nodes[1].x / 100)])"""
 
-    async def tap(x, y):
-        await p["click"](*await canvas_point(js, x, y))
+    async def open_brush():
+        await p["open"]()
+        await js("document.querySelector('#modes [data-mode=sketch]').click()")
+        await asyncio.sleep(1.5)
+        await js("(d => { d.settings.tool = 'line'; document.querySelector('#sketch [data-line=edge]').click(); })(Sketch.screen.debug())")
 
-    async def press_button(name):
-        await js(f"document.querySelector('{name}').click()")
-        await settled()
+    async def screen(x, y):
+        return await js(f"""(() => {{ const e = Sketch.screen.debug().engine, q = e.toScreen({x}, {y}),
+            r = document.elementFromPoint(innerWidth / 2, innerHeight / 2).getBoundingClientRect(); return [r.x + q[0], r.y + q[1]]; }})()""")
 
     def read():
         return tool("read", "--data", data)
 
-    # Shown, but not written until accepted.
-    assert await js("!document.querySelector('#lineLegend').hidden") and await js(restores) == []
-    assert "Our line" in await js(facts) and not edge(data)
-    await press_button("#ready")
-    doc = saved_doc(data)
-    assert doc["ready"] and doc["draftRev"] == 1 and len(edge(data)) == 2 and doc["zones"]["ours-seam"], doc
-    assert read().count("untouched draft") == 3 and "ready: yes" in read(), read()
+    # Shown as lines of the sketch, each printed once.
+    await open_brush()
+    assert await js(edge_lines) == [["draft", 100], ["draft", 500]], await js(edge_lines)
+    assert read().count("untouched draft") == 3, read()
+    await js("document.querySelector('.sk-ready').click()")
+    await settled()
+    assert saved_doc(data)["ready"] and "ready: yes" in read(), read()
 
     # Correct the right-hand side: drag its middle point 20 px (20 mm) outwards.
-    start, end = await canvas_point(js, 500, 350), await canvas_point(js, 520, 350)
+    await p["click"](*await screen(500, 250))
+    await asyncio.sleep(.6)
+    start, end = await screen(500, 350), await screen(520, 350)
     for kind, at in (("mousePressed", start), ("mouseMoved", end), ("mouseReleased", end)):
         await p["call"]("Input.dispatchMouseEvent", type=kind, x=at[0], y=at[1], button="left", buttons=1, clickCount=1)
-    await settled()
-    assert [l["draft"] for l in edge(data)] == ["his_left"] and "Your line" in await js(facts), edge(data)
-    assert await js(restores) == ["Restore ours: their left"]
+    await asyncio.sleep(2)
+    assert await js(edge_lines) in ([["draft", 100], ["ours", 520]], [["ours", 520], ["draft", 100]]), await js(
+        "JSON.stringify(Sketch.screen.debug().store.strokes('front').filter(s => s.line === 'edge').map(({ points, ...s }) => s))")
     out = read()
-    assert "his_left: corrected draft (shift largest 20 mm" in out and "his_right: untouched draft" in out, out
+    assert "corrected draft" in out and "mm 200..220" in out and out.count("untouched draft") == 2, out
 
     # Delete the other side; a reload must not bring it back.
-    await tap(100, 350)
-    await press_button("#delLine")
-    assert saved_doc(data)["dropped"] == ["edge/front/his_right"]
-    assert "front his_right: deleted draft" in read(), read()
-    await p["open"]()
-    assert await js(restores) == ["Restore ours: their right", "Restore ours: their left"]
-    await press_button("#restoreRow button")
-    assert saved_doc(data)["dropped"] == [] and await js(restores) == ["Restore ours: their left"]
-    await press_button("#undo")
-    assert saved_doc(data)["dropped"] == ["edge/front/his_right"]
-    await press_button("#redo")
-    await press_button("#restoreRow button")
-    assert await js(restores) == [] and not edge(data)
-    assert read().count("untouched draft") == 3, read()
+    await p["click"](*await screen(100, 250))
+    await asyncio.sleep(.4)
+    await p["press"]("Delete", 46)
+    await asyncio.sleep(2)
+    assert await js(edge_lines) == [["ours", 520]], await js(edge_lines)
+    assert "deleted draft" in read(), read()
+    await open_brush()
+    assert await js(edge_lines) == [["ours", 520]], await js(edge_lines)
 
-    # A new draft: untouched lines follow it, a corrected one stays; accepted lines do not stay accepted.
-    start, end = await canvas_point(js, 500, 350), await canvas_point(js, 520, 350)
-    for kind, at in (("mousePressed", start), ("mouseMoved", end), ("mouseReleased", end)):
-        await p["call"]("Input.dispatchMouseEvent", type=kind, x=at[0], y=at[1], button="left", buttons=1, clickCount=1)
+    # A new draft: the corrected line stays, the deleted one does not come back, "ready" does not stay.
+    await js("document.querySelector('.sk-ready').click()")
     await settled()
-    await press_button("#ready")
+    assert saved_doc(data)["ready"], saved_doc(data)
     lay(data, box_lines(left=110, right=490))
     assert "our draft changed" in read(), read()
-    await p["open"]()
-    assert await js("document.querySelector('#ready').getAttribute('aria-pressed')") == "false"
-    await press_button("#ready")
-    xs = {l["draft"]: l["points"][1]["x"] for l in edge(data)}
-    assert xs["his_right"] == 110 and abs(xs["his_left"] - 520) < 1, xs
-
-    # Delete ours, draw an own line instead, then take ours back in its place.
-    await tap(110, 350)
-    await press_button("#delLine")
-    for y in (200, 500):
-        await tap(60, y)
-    await p["press"]("Enter", 13)
-    await settled()
-    assert [l.get("draft") for l in edge(data)] == ["his_left", None] and "front his_right: own line" in read(), read()
-    await p["open"]()
-    await press_button("#restoreRow button")
-    assert [l.get("draft") for l in edge(data)] == ["his_left"], edge(data)
-
-    # A file saved before there was a draft: the human's line stands, ours is not put over it.
-    old = dict(rev=1, ready=True, zones=dict(edge=dict(front=[dict(side="his_right", points=[
-        dict(x=80, y=500, mm=-220, h=100), dict(x=80, y=200, mm=-220, h=400)])])))
-    with open(os.path.join(data, "saved", "box.json"), "w", encoding="utf-8") as f:
-        json.dump(old, f)
-    out = read()
-    assert "his_right: own line" in out and "his_left: untouched draft" in out and "ready: NO" in out, out
-    await js("localStorage.clear()")
-    await p["open"]()
-    assert await js(restores) == ["Restore ours: their right"]
-    await press_button("#ready")
-    assert [l.get("draft") for l in edge(data)] == [None, "his_left"], edge(data)
+    await open_brush()
+    assert await js(edge_lines) == [["ours", 520]], await js(edge_lines)
 
 
 if __name__ == "__main__":

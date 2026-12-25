@@ -91,7 +91,14 @@ function build(root, c) {
   ui.about = el('p', { className: 'sk-about' });
   ui.ready = el('button', { type: 'button', className: 'sk-ready', onclick: () => c.app.toggleReady() });
   const lines = el('div', { className: 'sk-lines' }, el('h2', { textContent: t('sk_lines') }), ui.list,
-    el('button', { type: 'button', className: 'sk-add', textContent: t('sk_addLine'), onclick: () => ui.openEditor(null) }), ui.about, ui.ready);
+    el('button', { type: 'button', className: 'sk-add', textContent: t('sk_addLine'), onclick: () => ui.openEditor(null) }), ui.about);
+  /* The depth of a cross section and the note of a line of the object: small, under the list. */
+  const depthText = el('span'), depthRange = el('input', { type: 'range', min: 20, max: 500, step: 1,
+    oninput: e => { depthText.textContent = t('depthLabel', { n: ui.depth.n, d: e.target.value }); }, onchange: e => c.setDepth(+e.target.value) });
+  ui.depth = { label: el('label', { className: 'sk-depth' }, depthText, depthRange), text: depthText, range: depthRange, n: 1 };
+  const noteArea = el('textarea', { rows: 2, maxLength: 2000, oninput: e => c.app.setNote(e.target.dataset.line, e.target.value) });
+  ui.lineNote = { label: el('label', { className: 'sk-line-note' }, el('span', { textContent: t('note') }), noteArea), area: noteArea };
+  lines.append(ui.depth.label, ui.lineNote.label, ui.ready);
 
   /* options of the tool */
   const slider = (name, min, max, input, keys) => {
@@ -280,6 +287,19 @@ function build(root, c) {
     for (const [id, b] of Object.entries(ui.tools)) pressed(b, id === tool);
     showLines(all, line);
     ui.about.textContent = line.views.includes(c.app.view()?.id) ? line.hint ?? '' : t('sk_away');
+    const section = c.section();
+    ui.depth.label.hidden = !section;
+    if (section) {
+      ui.depth.n = section.n;
+      ui.depth.range.value = section.depth;
+      ui.depth.text.textContent = t('depthLabel', { n: section.n, d: section.depth });
+    }
+    ui.lineNote.label.hidden = line.own;
+    // While the note is being typed its caret stays where it is.
+    if (document.activeElement !== ui.lineNote.area || ui.lineNote.area.dataset.line !== line.id) {
+      ui.lineNote.area.dataset.line = line.id;
+      ui.lineNote.area.value = line.own ? '' : c.app.note(line.id);
+    }
     ui.dot.style.background = ui.tagDot.style.background = line.color;
     ui.dot.hidden = !outline;
     ui.tagName.textContent = line.name;

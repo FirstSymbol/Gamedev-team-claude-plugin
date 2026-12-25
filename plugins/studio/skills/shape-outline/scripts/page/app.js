@@ -10,6 +10,7 @@ const clone = v => JSON.parse(JSON.stringify(v));
 let T = {}, objects = [], obj = null, view = null, zone = null;
 let doc = null, rev = 0, loaded = false;
 let draft = null, dropped = [];       // our draft lines of the object; saved ids of the ones the owner removed
+let derived = 0;              // `changes` when only the heights built from the sketch wait to be saved: no question on leaving
 let changes = 0, savedChanges = 0, saving = false, saveTimer = 0, toastTimer = 0;
 let undo = [], redo = [], selected = null, selPoint = null;
 let cam = { s: 1, x: 0, y: 0 }, fitted = true, mode = 'trace', shapes = null, sketch = null;
@@ -583,9 +584,20 @@ const oldLines = () => loaded ? zones().flatMap(z => obj.views.flatMap(v => line
 function whole() {
   const drawn = obj.form && sketch?.zones(obj.id);
   if (!drawn) return doc;
-  for (const [vid, line] of Object.values(drawn).flatMap(q => Object.entries(q)).flatMap(([id, list]) => list.map(l => [id, l]))) {
-    const v = obj.views.find(q => q.id === vid);
-    if (v) for (const p of line.points) { p.mm = Math.round((p.x - v.axisX) / v.pxPerMetre * 1000); p.h = Math.round((v.groundY - p.y) / v.pxPerMetre * 1000); }
+  const tools = Object.fromEntries(zones().map(z => [z.id, z.tool]));
+  for (const [zid, views] of Object.entries(drawn)) {
+    for (const [vid, list] of Object.entries(views)) {
+      const v = obj.views.find(q => q.id === vid);
+      if (!v) continue;
+      for (const line of list) {
+        for (const p of line.points) { p.mm = Math.round((p.x - v.axisX) / v.pxPerMetre * 1000); p.h = Math.round((v.groundY - p.y) / v.pxPerMetre * 1000); }
+        // levels.js reads the size of a measure, and of a cross section its depth too.
+        if (tools[zid] !== 'width' && tools[zid] !== 'section') continue;
+        const [a, b] = [line.points[0], line.points.at(-1)];
+        line.length = Math.round(Math.hypot(b.x - a.x, b.y - a.y) / v.pxPerMetre * 1000);
+        if (tools[zid] === 'section') line.depth ??= Math.min(500, Math.max(20, line.length));
+      }
+    }
   }
   return { ...doc, zones: drawn };
 }
@@ -1084,7 +1096,7 @@ function wire() {
     else if (key === 'Delete' && mode === 'trace') $(!$('delPoint').disabled ? 'delPoint' : 'delLine').click();
   });
   new ResizeObserver(() => { if (view) { if (fitted) fit(); else draw(); } }).observe($('stage'));
-  window.addEventListener('beforeunload', e => { if (loaded) finishPen(); if (loaded && dirty()) { save(); e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', e => { if (loaded) finishPen(); if (loaded && dirty()) { save(); if (changes !== derived) { e.preventDefault(); e.returnValue = ''; } } });
   window.addEventListener('online', save);
 }
 
@@ -1137,8 +1149,15 @@ async function start() {
     live: () => { shapes.panel(); shapes.draw(); } });
   sketch = window.Sketch.start({ t, folder, image, setMode, setView, objects: () => objects, obj: () => obj, view: () => view,
     zones, oldLines, toggleReady, ready: () => !!doc?.ready,
+    note: id => loaded ? doc.notes[id] ?? '' : '',
+    setNote(id, text) {
+      if (!loaded) return;
+      if (text) doc.notes[id] = text;
+      else delete doc.notes[id];
+      changed();
+    },
     // The heights are built from the lines, so they are saved again with every change.
-    unready: () => { if (loaded && doc.ready) changed(); else if (loaded && obj.form) touch(); },
+    unready: () => { if (loaded && doc.ready) changed(); else if (loaded && obj.form) { const clean = !dirty(); touch(); if (clean) derived = changes; } },
     side: flat => sideOf(flat.flatMap((x, i) => i % 2 ? [] : [{ x: x / 100 }])),
     modes: () => [...$('modes').children].filter(b => !b.disabled && !b.hidden).map(b => ({ id: b.dataset.mode, name: b.textContent })),
     pickObject: id => { $('object').value = id; $('object').dispatchEvent(new Event('change')); } });

@@ -151,6 +151,24 @@ Sketch.start = app => {
       settings.tool = id;
       remember();
     },
+    /* The cross section whose depth the slider sets: the chosen measure of the chosen line, else its last one in this view. */
+    section() {
+      const id = line().id;
+      if (!store || app.zones().find(z => z.id === id)?.tool !== 'section') return null;
+      const list = store.strokes(app.view().id).filter(s => Sketch.kindOf(s) === 'measure' && s.line === id);
+      const st = list.find(s => s.id === trace.selected) ?? list.at(-1);
+      if (!st) return null;
+      const [ax, ay, bx, by] = st.points, mm = Math.round(Math.hypot(bx - ax, by - ay) / 100 / app.view().pxPerMetre * 1000);
+      return { st, n: list.indexOf(st) + 1, depth: st.depth ?? Math.min(500, Math.max(20, mm)) };
+    },
+    setDepth(depth) {
+      const q = !input.busy() && c.section();
+      if (!q || q.st.depth === depth) return;
+      const { draft, ...rest } = q.st, next = { ...rest, ...draft && { ours: draft }, id: Sketch.newId(), depth };
+      store.change(app.view().id, [{ view: app.view().id, remove: [q.st.id], add: [next] }]);
+      trace.select(next.id);
+    },
+
     /* The line to draw now. The slider and "close" no longer mean a stroke of another line. */
     pickLine(id) {
       if (input.busy()) return;
@@ -243,7 +261,7 @@ Sketch.start = app => {
       return c.focus();
     }
     // In a text field every key belongs to the text; Enter sends the form.
-    if (e.target.closest?.('#sketch input[type=text]')) return;
+    if (e.target.closest?.('#sketch input[type=text], #sketch textarea')) return;
     // With a button or a slider reached by keyboard the ordinary keys belong to it.
     if (control() && (a?.id === 'panels' || ['Space', 'Enter'].includes(e.code) || e.code.startsWith('Arrow'))) return;
     if (trace.pen && ['Enter', 'NumpadEnter'].includes(e.code)) { e.preventDefault(); if (!input.busy()) trace.endPen(); return; }

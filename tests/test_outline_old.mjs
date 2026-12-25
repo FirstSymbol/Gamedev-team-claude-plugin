@@ -29,7 +29,20 @@ function gap(a, b) {
   }
   return most;
 }
-const drawn = points => Curve.sample(points).map(p => [p.x, p.y]);
+/* The old curve itself, 60 steps a piece; the old page drew it in 4-24 straight chords. */
+function drawn(p) {
+  const out = [];
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[i], b = p[i + 1];
+    const c = Curve.handle(i && a.kind !== 'corner' ? p[i - 1] : Curve.mirror(a, b), a, b);
+    const d = Curve.handle(i + 2 < p.length && b.kind !== 'corner' ? p[i + 2] : Curve.mirror(b, a), b, a);
+    for (let s = 0; s <= 60; s++) {
+      const u = s / 60, v = 1 - u, at = k => v * v * v * a[k] + 3 * v * v * u * c[k] + 3 * v * u * u * d[k] + u * u * u * b[k];
+      out.push([at('x'), at('y')]);
+    }
+  }
+  return out;
+}
 
 test('nothing is lost or moved, corners and rings stay', () => {
   const s = store(), list = [q('edge', EDGE), q('ring', RING), q('patch', RING.slice(0, 4), { kind: 'area' }),
@@ -38,7 +51,8 @@ test('nothing is lost or moved, corners and rings stay', () => {
   const [edge, ring, patch, width] = s.strokes('front');
   assert.equal(s.strokes('front').length, 4);
   for (const [st, points] of [[edge, EDGE], [ring, RING]]) {
-    assert.ok(gap(px(st), drawn(points)) < .3 && gap(drawn(points), px(st)) < .3, [gap(px(st), drawn(points)), gap(drawn(points), px(st))]);
+    const off = Math.max(gap(px(st), drawn(points)), gap(drawn(points), px(st)));
+    assert.ok(off < .1, `off by ${off} px`);
   }
   assert.equal(edge.nodes.length, 5);
   assert.ok(ring.closed && ring.nodes.length === 4 && !edge.closed);
