@@ -216,7 +216,13 @@ async def with_page(websockets, target, scenario, url, data, server):
 
         await call("Runtime.enable")
         await call("Page.enable")
+        # The page opens on the brush screen with the outline tool. These tests begin on the screen by points, and the
+        # brush screen with a free brush, as a browser that was left there.
+        await call("Page.addScriptToEvaluateOnNewDocument", source="""if (location.protocol === 'http:' && !localStorage.getItem('outline-sketch'))
+            localStorage.setItem('outline-sketch', JSON.stringify({ tool: 'pencil', lineWidth: 3 }))""")
         await open_page()
+        assert await js("document.body.dataset.mode") == "sketch", "the brush screen is not the first one"
+        await js("document.querySelector('#modes [data-mode=trace]').click()")
         await scenario(dict(js=js, until=until, click=click, press=press, call=call, open=open_page, data=data,
                             server=server, url=url))
         assert not errors, errors

@@ -154,7 +154,7 @@ async def drive(p):
     await enter()
     assert not front(data)
     # Mouse line with the pen brush, then a pen line with growing pressure.
-    await js("document.querySelectorAll('.sk-tools button')[1].click()")
+    await js("document.querySelector('.sk-tools [data-tool=ink]').click()")
     await line(p, .3)
     assert await ink(p, .5, .3) > 200, "a finished line is not on the picture"
     await line(p, .5, pen=[.1, .2, .3, .4, .5, .6, .7, .8, .9, 1])
@@ -186,7 +186,7 @@ async def drive(p):
     await key(p, "KeyZ", "я", 90, CTRL)
 
     # Zoom at the pointer, turn, mirror: the next line lands under the pen; Space moves.
-    await key(p, "KeyB", "и", 66)
+    await key(p, "KeyN","и", 66)
     await p["call"]("Input.dispatchMouseEvent", type="mouseWheel", x=mid, y=r[1] + r[3] * .5, deltaX=0, deltaY=-240)
     await key(p, "KeyH", "р", 72)
     await key(p, "KeyR", "к", 82, kinds=("rawKeyDown",))
@@ -256,7 +256,7 @@ async def drive(p):
     await key(p, "Tab", "Tab", 9)
     assert await js("document.querySelector('.sk-tools').offsetParent === null")
     await key(p, "Tab", "Tab", 9)
-    await js("[...document.querySelectorAll('.sk-top .segments')[0].children][0].click()")
+    await js("document.querySelector('.sk-top [data-mode=trace]').click()")
     assert await js("document.body.dataset.mode === 'trace' && document.querySelector('#sketch').hidden")
     assert not base.edge(data) and len(front(data)) == 7
     assert "box" in base.tool("read", "--data", data)
@@ -332,7 +332,7 @@ async def same_as_new(p):
     assert left < 380, left
     await compare("line eraser")
     await key(p, "KeyZ", "z", 90, CTRL)
-    await key(p, "KeyB", "b", 66)
+    await key(p, "KeyN","b", 66)
     await line(p, .6)                                   # while the ink is still being mended
     await until(f"{count} === 401")
     await compare("undo of line eraser")
