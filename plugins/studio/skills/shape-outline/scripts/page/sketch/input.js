@@ -1,5 +1,5 @@
 'use strict';
-/* Pen, mouse and fingers on the canvas -> strokes, erasing, picking a colour, moving the canvas.
+/* Pen, mouse and fingers on the canvas -> strokes, outline, erasing, picking a colour, moving the canvas.
    Once a pen was seen fingers only move and zoom the canvas, and near the pen they do nothing (the palm). */
 (() => {
 const Sketch = globalThis.Sketch = globalThis.Sketch || {};
@@ -64,13 +64,14 @@ class Stabiliser {
   }
 }
 
-/* host: engine, store(), view(), tool() (with the held key), brush() -> { tool, color, width, opacity },
-   settings, held() -> held action or null, pick(color, done), used(), cursor(x, y, kind) */
+/* host: engine, trace, store(), view(), tool(), brush() -> { tool, color, width, opacity }, settings,
+   held() -> held action or null, pick(color, done), used(), cursor(x, y, kind) */
 function attach(canvas, host) {
-  const { engine } = host, fingers = new Map();
+  const { engine, trace } = host, fingers = new Map();
   let act = null, penSeen = false, penLast = -Infinity, penHere = false, moves = null;
   const place = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const penNear = () => penHere || performance.now() - penLast < PALM;
+  const notes = () => host.store().strokes(act.view).filter(st => !Sketch.isLine(st));
 
   function pressure(e) {
     if (e.pointerType !== 'pen') return MOUSE;
@@ -90,8 +91,9 @@ function attach(canvas, host) {
       opacity: brush.opacity, layer: engine.layers.find(l => !l.lock)?.id ?? engine.layers[0].id, part: null, points: [], press: [] };
     st.width = Math.round(st.width * 1000) / 1000;
     if (e.pointerType === 'pen' && tool === 'pencil') st.tilt = [];
-    act = { kind: 'stroke', st, smooth: new Stabiliser(host.settings.stabiliser), last: null, raw: null, view: host.view(),
+    act = { kind: 'stroke', st, smooth: new Stabiliser(tool === 'erase' ? 0 : host.settings.stabiliser), last: null, raw: null, view: host.view(),
       begun: performance.now(), way: 0 };
+    if (tool === 'erase') trace.start();
     engine.begin(st);
     engine.tick = tick;
     sample(e);
@@ -102,6 +104,21 @@ function attach(canvas, host) {
     const [x, y] = place(e);
     act.raw = { x, y, p: pressure(e), t: tilt(e) };
     draw(act.smooth.add(x, y, act.raw.p, act.raw.t, e.timeStamp));
+    if (act.st.tool === 'erase') rubOut(x, y);
+  }
+
+  /* The eraser cuts the outline at once. Its own line is only kept when it met a free stroke. */
+  function rubOut(x, y) {
+    const [u, v] = engine.toPicture(x, y), r = act.st.width / 2;
+    trace.sweepTo('erase', u, v, r);
+    if (!act.hit) act.hit = along(u, v, r, (a, b) => notes().some(st => st.tool !== 'erase' && B.touches(st, a, b, r)));
+  }
+  /* Calls check at places close to each other from the last place to u, v; true as soon as one says so. */
+  function along(u, v, r, check) {
+    const from = act.at ?? [u, v], n = Math.max(1, Math.ceil(Math.hypot(u - from[0], v - from[1]) / Math.max(r, .5)));
+    act.at = [u, v];
+    for (let i = 1; i <= n; i++) if (check(from[0] + (u - from[0]) * i / n, from[1] + (v - from[1]) * i / n)) return true;
+    return false;
   }
 
   const draw = points => { for (const q of points) put(q.x, q.y, q.p, q.t); };
@@ -136,29 +153,32 @@ function attach(canvas, host) {
   }
 
   function finish(keep) {
-    const { st, raw, view } = act;
+    const { st, raw, view, hit } = act;
     if (keep && raw) {                  // the smoothed line catches up with the pen along its path
       draw(act.smooth.flush());
       put(raw.x, raw.y, raw.p, raw.t, true);
     }
     act = null;
     engine.finish();
-    if (keep) host.store().add(view, st);
+    if (st.tool === 'erase') { if (keep) trace.end(hit ? [st] : []); else trace.cancel(); }
+    else if (keep) host.store().add(view, st);
   }
 
-  /* ---------- the eraser of whole strokes ---------- */
+  /* ---------- the eraser of whole strokes, the smoothing brush, the outline ---------- */
 
   function wipe(e) {
-    const [x, y] = engine.toPicture(...place(e)), r = host.brush('whole').width * engine.unit / 2;
-    const from = act.at ?? [x, y], n = Math.max(1, Math.ceil(Math.hypot(x - from[0], y - from[1]) / Math.max(r, .5)));
-    const store = host.store(), out = new Set();
-    for (let i = 1; i <= n; i++) {
-      const u = from[0] + (x - from[0]) * i / n, v = from[1] + (y - from[1]) * i / n;
-      for (const st of store.strokes(act.view)) if (st.tool !== 'erase' && !out.has(st.id) && B.touches(st, u, v, r)) out.add(st.id);
-    }
-    act.at = [x, y];
+    const r = host.brush('whole').width * engine.unit / 2, store = host.store(), out = new Set();
+    along(...engine.toPicture(...place(e)), r, (u, v) => {
+      for (const st of store.strokes(act.view)) {
+        if (st.tool !== 'erase' && !out.has(st.id) && (Sketch.isLine(st) ? trace.hits(st, u, v, r) : B.touches(st, u, v, r))) out.add(st.id);
+      }
+    });
     if (out.size) store.take(act.step, out);
   }
+
+  const rub = e => trace.sweepTo('rub', ...engine.toPicture(...place(e)), host.brush('rub').width * engine.unit / 2);
+  const every = (e, f) => { const all = e.getCoalescedEvents?.() ?? []; for (const q of all.length ? all : [e]) f(q); };
+  const lead = e => trace.move(...place(e), e.timeStamp, e.shiftKey);
 
   /* ---------- pointers ---------- */
 
@@ -172,6 +192,8 @@ function attach(canvas, host) {
     if (kind === 'pan' || kind === 'zoom' || kind === 'rotate') act = { kind, x, y, x0: x, y0: y };
     else if (kind === 'picker') { act = { kind }; host.pick(engine.colorAt(x, y), false); }
     else if (kind === 'whole') { act = { kind, view: host.view(), step: host.store().sweep(host.view()) }; wipe(e); host.used(); }
+    else if (kind === 'rub') { act = { kind }; trace.start(); rub(e); host.used(); }
+    else if (kind === 'line') { act = { kind, begun: performance.now(), way: 0, x, y }; trace.begin(x, y, e.timeStamp); host.used(); }
     else start(e, kind);
     act.pointer = e.pointerId;
     act.type = e.pointerType;
@@ -181,11 +203,14 @@ function attach(canvas, host) {
   function end(e, keep = true) {
     if (!act) return;
     if (act.kind === 'stroke') return finish(keep);
-    if (act.kind === 'whole') host.store().end(act.step);
-    if (act.kind === 'picker' && e) host.pick(engine.colorAt(...place(e)), true);
-    // Z and a click without a drag: one step closer.
-    if (act.kind === 'zoom' && e && Math.hypot(act.x - act.x0, act.y - act.y0) < 4) engine.zoom(act.x, act.y, 1.5);
+    const done = act;
     act = null;
+    if (done.kind === 'line') { if (keep) trace.finish(!!e?.altKey); else trace.cancel(); }
+    if (done.kind === 'rub') { if (keep) trace.end(); else trace.cancel(); }
+    if (done.kind === 'whole') host.store().end(done.step);
+    if (done.kind === 'picker' && e) host.pick(engine.colorAt(...place(e)), true);
+    // Z and a click without a drag: one step closer.
+    if (done.kind === 'zoom' && e && Math.hypot(done.x - done.x0, done.y - done.y0) < 4) engine.zoom(done.x, done.y, 1.5);
   }
 
   canvas.addEventListener('pointerdown', e => {
@@ -198,7 +223,7 @@ function attach(canvas, host) {
       canvas.setPointerCapture(e.pointerId);
       if (fingers.size > 1) {
         // A second finger: the beginning of a short line was no line.
-        if (act?.type === 'touch') end(null, act.kind === 'stroke' && (performance.now() - act.begun > 250 || act.way > 30));
+        if (act?.type === 'touch') end(null, ['stroke', 'line'].includes(act.kind) && (performance.now() - act.begun > 250 || act.way > 30));
         if (!act) moves = pinch();
         return;
       }
@@ -244,15 +269,17 @@ function attach(canvas, host) {
       }
     }
     if (e.pointerType !== 'touch') host.cursor(x, y, act?.kind ?? null);
+    if (!act && host.tool() === 'line') trace.over(x, y, e.shiftKey);
     if (!act || act.pointer !== e.pointerId) return;
     if (act.kind !== 'picker') engine.asked ||= e.timeStamp;
     if (act.kind === 'stroke') {
-      const all = e.getCoalescedEvents?.() ?? [];
-      for (const q of all.length ? all : [e]) sample(q);
+      every(e, sample);
       act.ahead = e.pointerType === 'pen' && !act.smooth.reach
         ? (e.getPredictedEvents?.() ?? []).slice(0, 2).map(q => { const [u, v] = place(q); return { x: u, y: v, p: act.raw.p, t: act.raw.t }; }) : null;
       engine.ask();
-    } else if (act.kind === 'whole') wipe(e);
+    } else if (act.kind === 'line') { act.way += Math.hypot(x - act.x, y - act.y); every(e, lead); }
+    else if (act.kind === 'rub') every(e, rub);
+    else if (act.kind === 'whole') wipe(e);
     else if (act.kind === 'picker') host.pick(engine.colorAt(x, y), false);
     else if (act.kind === 'pan') engine.move({ x: engine.cam.x + x - act.x, y: engine.cam.y + y - act.y });
     else if (act.kind === 'zoom') engine.zoom(act.x0, act.y0, Math.exp((x - act.x) / 160));
@@ -280,7 +307,7 @@ function attach(canvas, host) {
   canvas.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   canvas.addEventListener('wheel', e => {
     e.preventDefault();
-    if (host.open()) engine.zoom(...place(e), Math.exp(-B.clamp(e.deltaY * (e.deltaMode ? 30 : 1), e.ctrlKey ? -30 : -240, e.ctrlKey ? 30 : 240) *
+    if (host.open() && act?.kind !== 'line') engine.zoom(...place(e), Math.exp(-B.clamp(e.deltaY * (e.deltaMode ? 30 : 1), e.ctrlKey ? -30 : -240, e.ctrlKey ? 30 : 240) *
       (e.ctrlKey ? .006 : .0016)));
   }, { passive: false });
 

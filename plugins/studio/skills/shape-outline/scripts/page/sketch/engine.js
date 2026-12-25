@@ -13,9 +13,9 @@ const AT_ONCE = 120;            // strokes redrawn within one frame after a chan
 const STILL = 90;              // ms without camera movement before the sharp bitmap is redrawn
 
 class Engine {
-  constructor({ picture, ink, live }) {
-    this.canvas = { picture, ink, live };
-    this.ctx = { picture: picture.getContext('2d'), ink: ink.getContext('2d'), live: live.getContext('2d') };
+  constructor({ picture, ink, lines, live }) {
+    this.canvas = { picture, ink, lines, live };
+    this.ctx = { picture: picture.getContext('2d'), ink: ink.getContext('2d'), lines: lines.getContext('2d'), live: live.getContext('2d') };
     this.buffer = new OffscreenCanvas(1, 1);
     this.buf = this.buffer.getContext('2d');
     this.cam = { s: 1, x: 0, y: 0, rot: 0, flip: 1 };
@@ -49,7 +49,7 @@ class Engine {
     Object.assign(this.cam, change);
     this.moved = performance.now();
     if (this.next) { this.reuse(this.next); this.next = null; }
-    this.need.picture = this.need.ink = true;
+    this.need.picture = this.need.ink = this.need.lines = true;
     this.ask();
     this.onmove?.();
   }
@@ -93,6 +93,7 @@ class Engine {
       this.move({ x: this.cam.x + w / 2 - x, y: this.cam.y + h / 2 - y });
       this.paintPicture();
       this.paintInk();
+      this.paintLines();
     }
   }
   reuse(sheet) { if (sheet && sheet.w === this.canvas.ink.width && sheet.h === this.canvas.ink.height) this.spare.push(sheet); }
@@ -107,7 +108,7 @@ class Engine {
     this.sharp = this.next = null;
     this.stale = false;
     this.moved = 0;
-    this.need.picture = this.need.ink = true;
+    this.need.picture = this.need.ink = this.need.lines = true;
     this.ask();
   }
 
@@ -305,13 +306,25 @@ class Engine {
     const more = this.work(performance.now());
     if (this.need.ink) this.paintInk();
     this.need.picture = this.need.ink = false;
+    const moving = this.need.lines && this.paintLines();
     if (this.asked) {
       this.times.push(performance.now() - this.asked);
       if (this.times.length > 2000) this.times.shift();
       this.asked = 0;
     }
-    if (more || this.drawing) this.ask();
+    if (more || this.drawing || moving) this.ask();
   }
+
+  /* The outline (trace.js) is drawn anew as a whole: few lines, sharp and equally thick at any zoom. onlines(ctx,
+     picture px per screen px) returns true while something still moves by itself. */
+  paintLines() {
+    const c = this.ctx.lines;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, c.canvas.width, c.canvas.height);
+    c.setTransform(...this.matrix(this.ratio));
+    return this.need.lines = !!this.onlines?.(c, 1 / this.cam.s);
+  }
+  askLines() { this.need.lines = true; this.ask(); }
 
   paintPicture() {
     const c = this.ctx.picture;

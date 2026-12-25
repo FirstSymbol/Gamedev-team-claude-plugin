@@ -311,7 +311,7 @@ async function openObject(id) {
   buildViews();
   shapes.reset();
   for (const b of $('modes').children) b.disabled = !['trace', 'sketch'].includes(b.dataset.mode) && !obj.form;
-  if (!obj.form && mode !== 'sketch') setMode('trace');
+  if (!obj.form && ['levels', '3d'].includes(mode)) setMode('sketch');
   setView(view.id);
   if (recovered) touch();
   else status('saved', 'saved');
@@ -566,6 +566,22 @@ function refresh() {
   draw();
   if (mode === 'levels') { shapes.panel(); shapes.draw(); }
   if (mode === '3d') show3d();
+  if (mode === 'sketch') sketch.refresh();
+}
+
+/* What the brush screen shows of the lines drawn by points: [{ color, points: [x, y, ...] in picture px }]. */
+const pointLines = () => zones().flatMap(z => linesOf(z.id, view.id).map(l =>
+  ({ color: z.colour, points: shaped(l.points, z).flatMap(p => [p.x ?? p[0], p.y ?? p[1]]) })));
+
+async function toggleReady() {
+  if (!loaded) return;
+  finishPen();
+  const ready = !doc.ready, at = doc;
+  if (ready && !zones().some(zoneDone) && !await sketch.has(obj.id)) return toast(t('readyEmpty'));
+  if (doc !== at) return;          // another object or version was opened meanwhile
+  doc.ready = ready;
+  touch();
+  if (doc.ready) toast(t('readyToast'));
 }
 
 /* ---------- screens ---------- */
@@ -1011,16 +1027,7 @@ function wire() {
     const rest = [...list.slice(at + 1), ...list.slice(0, at)];
     setZone((rest.find(z => !zoneDone(z)) ?? rest[0] ?? zone).id);
   });
-  $('ready').addEventListener('click', async () => {
-    if (!loaded) return;
-    finishPen();
-    const ready = !doc.ready, at = doc;
-    if (ready && !zones().some(zoneDone) && !await sketch.has(obj.id)) return toast(t('readyEmpty'));
-    if (doc !== at) return;          // another object or version was opened meanwhile
-    doc.ready = ready;
-    touch();
-    if (doc.ready) toast(t('readyToast'));
-  });
+  $('ready').addEventListener('click', toggleReady);
   $('ours').addEventListener('change', draw);
   $('lineWidth').value = localStorage.getItem('outline-line-width') || 3;
   $('lineWidth').addEventListener('input', () => {
@@ -1059,13 +1066,14 @@ function wire() {
 }
 
 /* Where the page was left: object, mode, view and zoom, back after F5 or reopening. */
+const PAGE = 2;
 function lastPlace() {
   try { return JSON.parse(localStorage.getItem('outline-place')) ?? {}; } catch { return {}; }
 }
 function keepPlace() {
   if (!loaded) return;
   try {
-    localStorage.setItem('outline-place', JSON.stringify({ object: obj.id, mode, view: view.id, cam: fitted ? null : cam }));
+    localStorage.setItem('outline-place', JSON.stringify({ page: PAGE, object: obj.id, mode, view: view.id, cam: fitted ? null : cam }));
   } catch { /* full or forbidden */ }
 }
 function returnTo(place) {
@@ -1075,7 +1083,11 @@ function returnTo(place) {
     fitted = false;
     draw();
   }
-  if ([...$('modes').children].some(b => b.dataset.mode === place.mode && !b.disabled)) setMode(place.mode);
+}
+/* The brush screen comes first. A screen left before it was there (another PAGE) is not returned to. */
+function firstMode(place) {
+  const kept = place.page === PAGE && [...$('modes').children].some(b => b.dataset.mode === place.mode && !b.disabled);
+  setMode(kept ? place.mode : 'sketch');
 }
 
 async function start() {
@@ -1101,6 +1113,8 @@ async function start() {
     loaded: () => loaded, push: before => { undo.push(before); redo = []; },
     live: () => { shapes.panel(); shapes.draw(); } });
   sketch = window.Sketch.start({ t, folder, image, setMode, setView, objects: () => objects, obj: () => obj, view: () => view,
+    zones, pointLines, toggleReady, ready: () => !!doc?.ready, unready: () => { if (loaded && doc.ready) changed(); },
+    side: flat => sideOf(flat.flatMap((x, i) => i % 2 ? [] : [{ x: x / 100 }])),
     modes: () => [...$('modes').children].filter(b => !b.disabled).map(b => ({ id: b.dataset.mode, name: b.textContent })),
     pickObject: id => { $('object').value = id; $('object').dispatchEvent(new Event('change')); } });
   wire();
@@ -1108,6 +1122,7 @@ async function start() {
   $('object').value = (first ?? objects[0]).id;
   await openObject($('object').value);
   if (first) returnTo(place);
+  firstMode(first ? place : {});
   window.addEventListener('pagehide', keepPlace);
 }
 

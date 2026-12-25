@@ -13,6 +13,7 @@ const text = st => {
   if (!s) texts.set(st, s = JSON.stringify(st));
   return s;
 };
+const written = lines => new Map(lines.map(l => [l.id, text(l)]));
 
 /* transport: get() and put(parts) -> { status, body }, both may throw when there is no connection.
    local: read() -> records, write(record), drop(records) or null. on: edit(view, added, removed), reset(), status(kind). */
@@ -20,8 +21,9 @@ class Store {
   constructor({ object, transport, local = null, on = {}, delays = {} }) {
     Object.assign(this, { object, transport, local, on });
     this.delays = { local: 120, server: 600, retry: 5000, ...delays };
-    this.doc = { version: 1, rev: 0, object, unit: 'mm', layers: [LAYER], parts: [], views: {} };
+    this.doc = { version: 1, rev: 0, object, unit: 'mm', layers: [LAYER], parts: [], lines: [], views: {} };
     this.synced = new Map();          // stroke id -> view: what the server is known to hold
+    this.syncedLines = new Map();     // line id -> its JSON on the server
     this.gone = new Set();            // removed ids: an older copy in the browser may still add them
     this.loaded = false;
     this.undone = []; this.done = [];
@@ -60,6 +62,29 @@ class Store {
   }
   end(step) { if (step.remove.length) this.push(step); }
 
+  /* One undo step of any kind. edits: [{ view, remove: [ids], add: [strokes] }]; lines: [[id, before or null, after or
+     null]], changes of the list of lines. `view` is the one shown when the step is undone. */
+  change(view, edits, lines = []) {
+    const parts = edits.map(({ view: at, remove = [], add = [] }) => {
+      const list = this.strokes(at), out = [];
+      for (const id of remove) {
+        const i = list.findIndex(s => s.id === id);
+        if (i < 0) continue;
+        this.gone.add(id);
+        out.push([i, ...list.splice(i, 1)]);
+      }
+      return { view: at, remove: out, add: add.map(st => [list.push(st) - 1, st]) };
+    });
+    for (const [id, , after] of lines) this.setLine(id, after);
+    this.push({ view, parts, lines });
+    for (const p of parts) this.changed(p.view, p.add.map(q => q[1]), p.remove.map(q => q[1]));
+    if (!parts.length) this.changed(view, [], []);
+  }
+  setLine(id, line) {
+    const list = this.doc.lines, there = list.some(l => l.id === id);
+    this.doc.lines = !line ? list.filter(l => l.id !== id) : there ? list.map(l => l.id === id ? line : l) : [...list, line];
+  }
+
   push(step) {
     this.done.push(step);
     if (this.done.length > STEPS) this.done.shift();
@@ -71,14 +96,18 @@ class Store {
     const step = this.done.pop();
     if (!step) return null;
     this.undone.push(step);
-    this.swap(step.view, step.add, step.remove);
+    for (const [id, before] of step.lines ?? []) this.setLine(id, before);
+    for (const p of step.parts ?? [step]) this.swap(p.view, p.add, p.remove);
+    if (step.lines?.length) this.changed(step.view, [], []);
     return step.view;
   }
   redo() {
     const step = this.undone.pop();
     if (!step) return null;
     this.done.push(step);
-    this.swap(step.view, step.remove, step.add, true);
+    for (const [id, , after] of step.lines ?? []) this.setLine(id, after);
+    for (const p of step.parts ?? [step]) this.swap(p.view, p.remove, p.add, true);
+    if (step.lines?.length) this.changed(step.view, [], []);
     return step.view;
   }
   /* The view the next undo or redo happens in, to show it first. */
@@ -121,10 +150,12 @@ class Store {
       }
     }
     const remove = [...new Set([...this.synced.keys(), ...this.gone])].filter(id => !here.has(id));
-    return { add, remove, count: count + remove.length };
+    const now = this.doc.lines, set = now.filter(l => this.syncedLines.get(l.id) !== text(l));
+    const drop = [...this.syncedLines.keys()].filter(id => !now.some(l => l.id === id));
+    return { add, remove, lines: { set, drop }, count: count + remove.length + set.length + drop.length };
   }
 
-  lay({ add, remove }) {
+  lay({ add, remove, lines }) {
     const out = new Set(remove);
     for (const id of out) this.gone.add(id);
     for (const [view, list] of Object.entries(this.doc.views)) this.doc.views[view] = list.filter(s => !out.has(s.id));
@@ -132,16 +163,19 @@ class Store {
     for (const [view, list] of Object.entries(add)) {
       for (const st of list) if (!have.has(st.id)) { have.add(st.id); this.strokes(view).push(st); }
     }
+    for (const id of lines?.drop ?? []) this.setLine(id, null);
+    for (const l of lines?.set ?? []) this.setLine(l.id, l);
   }
 
   /* Takes the server's version and lays our unsaved changes over it. */
   adopt(theirs) {
-    const mine = this.delta(), layers = this.doc.layers, parts = this.doc.parts;
+    const mine = this.delta(), { layers, parts } = this.doc;
     // The file is gone or an older one was put back: that is no removal, everything of ours goes in again.
-    if ((theirs.rev ?? 0) < this.doc.rev) mine.add = this.doc.views;
-    this.doc = { ...this.doc, ...theirs, rev: theirs.rev ?? 0, object: this.object, views: {} };
+    if ((theirs.rev ?? 0) < this.doc.rev) { mine.add = this.doc.views; mine.lines = { set: this.doc.lines, drop: [] }; }
+    this.doc = { ...this.doc, ...theirs, rev: theirs.rev ?? 0, object: this.object, lines: theirs.lines ?? [], views: {} };
     this.doc.layers = [...theirs.layers ?? [], ...layers.filter(l => !theirs.layers?.some(q => q.id === l.id))];
     this.doc.parts = [...theirs.parts ?? [], ...parts.filter(p => !theirs.parts?.some(q => q.id === p.id))];
+    this.syncedLines = written(this.doc.lines);
     this.synced = new Map();
     for (const [view, list] of Object.entries(theirs.views ?? {})) {
       this.doc.views[view] = [...list];
@@ -175,7 +209,7 @@ class Store {
     const d = this.delta();
     this.kept = true;
     try {
-      if (d.count) await this.local.write({ base: this.doc.rev, add: d.add, remove: d.remove });
+      if (d.count) await this.local.write({ base: this.doc.rev, add: d.add, remove: d.remove, lines: d.lines });
       else await this.local.drop([]);
     } catch { this.kept = false; this.local = null; }
   }
@@ -226,7 +260,7 @@ class Store {
       if (!this.loaded && !await this.pull()) return;
       if (!this.delta().count) { this.settle(); return this.status('saved'); }
       this.status('saving');
-      const sent = new Map();
+      const sent = new Map(), lines = written(this.doc.lines);
       for (const [view, list] of Object.entries(this.doc.views)) for (const st of list) sent.set(st.id, view);
       let r;
       try { r = await this.transport.put(this.parts()); } catch { r = { status: 0 }; }
@@ -234,6 +268,7 @@ class Store {
       if (r.status !== 200) return this.fail(r.status);
       this.doc.rev = r.body.rev;
       this.synced = sent;
+      this.syncedLines = lines;
       for (const id of this.gone) if (!sent.has(id)) this.gone.delete(id);    // the server is without them now
       if (this.delta().count) { this.kept = false; this.keep(); return this.schedule(this.delays.server); }
       this.settle();
@@ -276,7 +311,7 @@ const within = (ms, promise) => new Promise((ok, no) => {
 });
 
 let base = null;
-/* One record per window and object: { key, folder, object, stamp, add, remove }. */
+/* One record per window and object: { key, folder, object, stamp, add, remove, lines }. */
 async function database(folder, object, window) {
   base ??= (() => {
     const q = indexedDB.open('outline-sketch', 1);

@@ -1,22 +1,43 @@
 'use strict';
-/* The sketch screen: joins store, engine, input, keys and panels, and talks to the tracing page (app.js) through `app`. */
+/* The brush screen: joins store, engine, outline, input, keys and panels, and talks to the page (app.js) through `app`. */
 (() => {
 const Sketch = globalThis.Sketch = globalThis.Sketch || {};
 const B = Sketch.Brushes, K = Sketch.Keys;
 const ERASERS = ['erase', 'whole'];
+const OUTLINE = ['line', 'rub', ...ERASERS];       // tools of the outline; the brushes only leave notes
 const VIEWS = ['front', 'left', 'back', 'right'];
 const HELD = { holdPan: 'pan', holdZoom: 'zoom', holdRotate: 'rotate', holdPicker: 'picker' };
 const DEFAULTS = {
-  tool: 'pencil', lastBrush: 'pencil', eraser: 'erase', color: '#e5312b', second: '#ffffff', stabiliser: 2, curve: 'normal', barrel: 'pan', bare: false, picture: 100,
+  tool: 'line', lastBrush: 'pencil', eraser: 'erase', color: '#e5312b', second: '#ffffff', stabiliser: 2, curve: 'normal', barrel: 'pan', bare: false, picture: 100,
+  smooth: 4, when: 'after', lineWidth: 3, points: true, lines: {},      // outline: slider, "after"/"live", thickness, lines by points, object -> chosen line
   brushes: { pencil: { width: 4, opacity: 1 }, ink: { width: 4, opacity: 1 }, marker: { width: 26, opacity: 1 }, shade: { width: 50, opacity: 1 },
-    erase: { width: 26, opacity: 1 }, whole: { width: 8, opacity: 1 } },
+    erase: { width: 26, opacity: 1 }, whole: { width: 8, opacity: 1 }, rub: { width: 60, opacity: 1 } },
 };
+const KINDS = { area: 'area', width: 'measure', section: 'measure' };       // tool of a zone in objects.json -> type of the line
+const SCISSORS = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="none" stroke-linecap="round"><g id="a" stroke="#000" stroke-width="5"><path d="M13 13L22 3M13 13L4 3"/><circle cx="8" cy="19" r="3.500"/><circle cx="18" cy="19" r="3.500"/><path d="M13 13L10 16M13 13L16 16"/></g><use href="#a"/><g stroke="#fff" stroke-width="2"><path d="M13 13L22 3M13 13L4 3"/><circle cx="8" cy="19" r="3.500"/><circle cx="18" cy="19" r="3.500"/><path d="M13 13L10 16M13 13L16 16"/></g></svg>')}") 13 13, crosshair`;
 
-/* app: { t, objects(), obj(), view(), image(view), modes(), setMode(id), setView(id), pickObject(id) } */
+/* Any CSS colour as #rrggbb. */
+const hex = (() => {
+  const known = new Map();
+  let ctx = null;
+  return v => {
+    if (!known.has(v)) {
+      ctx ??= document.createElement('canvas').getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = v;
+      known.set(v, ctx.fillStyle[0] === '#' ? ctx.fillStyle : '#ffffff');
+    }
+    return known.get(v);
+  };
+})();
+const cleanName = v => [...String(v).replace(/[<>\p{C}\s]+/gu, ' ').trim()].slice(0, 60).join('').trim();
+
+/* app: { t, objects(), obj(), view(), image(view), modes(), setMode(id), setView(id), pickObject(id), zones(), pointLines(),
+   side(points), ready(), toggleReady(), unready() } */
 Sketch.start = app => {
   const root = document.getElementById('sketch'), settings = load();
   const stores = new Map(), cams = savedCams(), holds = new Map();
-  let store = null, engine = null, input = null, ui = null, active = false, key = '', ring = null, tap = null, used = false;
+  let store = null, engine = null, trace = null, input = null, ui = null, active = false, key = '', ring = null, tap = null, used = false, under = null;
 
   /* Zoom, place, turn and mirror of every object/view, kept over a reload. */
   function savedCams() {
@@ -33,23 +54,81 @@ Sketch.start = app => {
   function load() {
     let old = {};
     try { old = JSON.parse(localStorage.getItem('outline-sketch')) ?? {}; } catch { /* broken or forbidden */ }
-    const s = { ...DEFAULTS, ...old, brushes: {} };
+    const s = { ...DEFAULTS, ...old, lines: { ...old.lines }, brushes: {} };
     for (const id of Object.keys(DEFAULTS.brushes)) s.brushes[id] = { ...DEFAULTS.brushes[id], ...old.brushes?.[id] };
-    if (!s.brushes[s.tool]) s.tool = s.lastBrush;
+    // Settings from before the outline could be drawn here: it starts with the outline.
+    if (old.lineWidth === undefined || !s.brushes[s.tool]) s.tool = 'line';
     return s;
   }
-  function remember() {
+  function keepSettings() {
     try { localStorage.setItem('outline-sketch', JSON.stringify(settings)); } catch { /* full or forbidden */ }
+  }
+  function remember() {
+    keepSettings();
     ui.update();
     drawRing();
+    engine?.askLines();
+  }
+
+  /* ---------- the lines ---------- */
+
+  /* All lines of the object: { id, name, color, kind, count, pair, hint, views, own }. What the owner changed here wins
+     over the zone, then the zone's own kind and count, then what its tool means. */
+  function lines() {
+    if (!store) return [];
+    const mine = new Map(store.doc.lines.map(l => [l.id, l])), all = app.obj().views.map(v => v.id);
+    const zones = app.zones().map(z => {
+      const l = mine.get(z.id) ?? {}, many = z.painted || /^(own|ours|brush)-/.test(z.id) || z.tool === 'section';
+      mine.delete(z.id);
+      return { id: z.id, name: l.name ?? z.name, color: hex(l.color ?? z.colour), kind: l.kind ?? z.kind ?? KINDS[z.tool] ?? 'line',
+        count: l.count ?? z.count ?? (many ? 'many' : 'one'), pair: !!z.pair, hint: z.hint ?? '', views: z.views ?? all, own: false };
+    });
+    return [...zones, ...[...mine.values()].filter(l => l.id.startsWith('brush-'))
+      .map(l => ({ kind: 'line', count: 'many', ...l, color: hex(l.color), pair: false, hint: '', views: all, own: true }))];
+  }
+  function line() {
+    const all = lines(), here = app.view().id;
+    return all.find(l => l.id === settings.lines[app.obj().id]) ?? all.find(l => l.views.includes(here)) ?? all[0] ??
+      { id: 'line', name: '', color: '#ffffff', kind: 'line', count: 'many', views: [here] };
+  }
+  const nameOf = id => lines().find(l => l.id === id)?.name ?? id;
+  const say = (what, args, warn) => ui.say(app.t('sk_say_' + what, args), warn);
+  const strokesOf = id => Object.entries(store.doc.views).map(([view, list]) => [view, list.filter(s => Sketch.isLine(s) && s.line === id)]).filter(q => q[1].length);
+
+  /* What the change means for the drawings: they follow a new colour, and nothing is deleted by a new type. */
+  function saveLine(old, draft) {
+    const name = cleanName(draft.name);
+    if (!name) return false;
+    const { color, kind, count } = draft, id = old?.id ?? 'brush-' + Sketch.newId(), next = { id, name, color, kind, count };
+    if (!old || ['name', 'color', 'kind', 'count'].some(k => old[k] !== next[k])) {
+      const edits = !old || old.color === color ? [] : strokesOf(id).map(([view, list]) =>
+        ({ view, remove: list.map(s => s.id), add: list.map(s => ({ ...s, id: Sketch.newId(), color })) }));
+      store.change(app.view().id, edits, [[id, store.doc.lines.find(l => l.id === id) ?? null, next]]);
+      const most = Math.max(0, ...strokesOf(id).map(q => q[1].filter(s => Sketch.kindOf(s) === kind).length));
+      if (count === 'one' && most > (old?.pair ? 2 : 1)) say('allStay', { line: name, n: most });
+    }
+    if (!old) c.pickLine(id);
+    else if (id === line().id) trace.drop();
+    remember();
+    return true;
+  }
+  function deleteLine(l) {
+    const edits = strokesOf(l.id).map(([view, list]) => ({ view, remove: list.map(s => s.id) }));
+    store.change(app.view().id, edits, [[l.id, store.doc.lines.find(q => q.id === l.id) ?? null, null]]);
+    say('lineGone', { line: l.name });
+    remember();
   }
 
   /* ---------- what buttons and keys do ---------- */
 
   const c = {
-    t: app.t, app, settings,
+    t: app.t, app, settings, lines, line, saveLine, deleteLine,
+    get trace() { return trace; },
+    get engine() { return engine; },
     focus: () => ui.live.focus({ preventScroll: true }),
     viewNumber: v => VIEWS.indexOf(v.id) + 1,
+    drawn: (id, everywhere) => !!store && strokesOf(id).some(([view]) => everywhere || view === app.view().id),
+    outline: () => OUTLINE.includes(settings.tool),
     setSetting(name, value) { settings[name] = value; remember(); },
     setColor(value) {
       settings.color = value;
@@ -61,30 +140,52 @@ Sketch.start = app => {
       if (input.busy()) return;
       if (B.BRUSHES.includes(id)) settings.lastBrush = id;
       if (ERASERS.includes(id)) settings.eraser = id;
+      if (id !== 'line') trace.drop();
       settings.tool = id;
       remember();
+    },
+    /* The line to draw now. The slider and "close" no longer mean a stroke of another line. */
+    pickLine(id) {
+      if (input.busy()) return;
+      settings.lines[app.obj().id] = id;
+      trace.drop();
+      trace.selected = null;
+      if (trace.find(trace.last)?.line !== id) trace.last = null;
+      c.setTool('line');
+    },
+    level(value, done) {
+      settings.smooth = value;
+      trace.smooth(value, done);
+      if (done) remember(); else keepSettings();
     },
     act,
   };
 
-  function act(id) {
+  function act(id, e) {
     const s = settings, brush = s.brushes[s.tool], mid = [engine.w / 2, engine.h / 2];
     const next = (list, now) => list[(list.indexOf(now) + 1) % list.length];
     const size = d => {
+      if (s.tool === 'line') return c.setSetting('lineWidth', B.clamp(s.lineWidth + d, 1, 10));
+      if (!brush) return;
       // 0.2 .4 .6 .8 1 2 ... 10 15 ... 50 60 ..., the same steps up and down.
-      const w = brush.width, under = n => d > 0 ? w < n : w <= n;
-      const step = under(1) ? .2 : under(10) ? 1 : under(50) ? 5 : 10;
+      const w = brush.width, below = n => d > 0 ? w < n : w <= n;
+      const step = below(1) ? .2 : below(10) ? 1 : below(50) ? 5 : 10;
       let to = step > 1 ? Math.round((w + d * step) / step) * step : w + d * step;
       if (d > 0 && w < 1) to = Math.min(to, 1);
       if (d < 0 && w > 1) to = Math.max(to, 1);
       c.setBrush({ width: B.clamp(Math.round(to * 10) / 10, .2, 200) });
     };
     const actions = {
+      line: () => c.setTool('line'),
+      pickLine: () => { const l = lines()[K.code(e).slice(-1) - 1]; if (l) c.pickLine(l.id); },
+      rub: () => c.setTool('rub'),
+      close: () => { if (input.busy()) return; if (s.tool !== 'line') c.setTool('line'); trace.toggle(); },
+      remove: () => { if (!input.busy()) trace.remove(); },
       brush: () => c.setTool(B.BRUSHES.includes(s.tool) ? next(B.BRUSHES, s.tool) : s.lastBrush),
       eraser: () => c.setTool(ERASERS.includes(s.tool) ? next(ERASERS, s.tool) : s.eraser),
       picker: () => c.setTool('picker'),
-      smaller: () => brush && size(-1),
-      bigger: () => brush && size(1),
+      smaller: () => size(-1),
+      bigger: () => size(1),
       fainter: () => brush && c.setBrush({ opacity: B.clamp(Math.round(brush.opacity * 10 - 1) / 10, .1, 1) }),
       stronger: () => brush && c.setBrush({ opacity: B.clamp(Math.round(brush.opacity * 10 + 1) / 10, .1, 1) }),
       swap: () => { [s.color, s.second] = [s.second, s.color]; remember(); },
@@ -110,7 +211,7 @@ Sketch.start = app => {
 
   /* Undo works over views: the view of the step is shown first. */
   function back(redo) {
-    if (input.busy()) return;
+    if (input.busy() || (!redo && trace.drop())) return;
     const view = store.next(redo);
     if (!view) return;
     if (view !== app.view().id && app.obj().views.some(v => v.id === view)) app.setView(view);
@@ -128,7 +229,12 @@ Sketch.start = app => {
       if (a?.id === 'help') { e.preventDefault(); ui.help.close(); }
       return;
     }
-    if (e.code === 'Escape') { c.focus(); return; }
+    if (e.code === 'Escape') {
+      if (!ui.editor.hidden) ui.closeEditor(); else trace.escape();
+      return c.focus();
+    }
+    // In a text field every key belongs to the text; Enter sends the form.
+    if (e.target.closest?.('#sketch input[type=text]')) return;
     // With a button or a slider reached by keyboard the ordinary keys belong to it.
     if (control() && (a?.id === 'panels' || ['Space', 'Enter'].includes(e.code) || e.code.startsWith('Arrow'))) return;
     if (!a) return;
@@ -138,11 +244,11 @@ Sketch.start = app => {
       return;
     }
     if (e.repeat && !a.repeat) return;
-    if (['brush', 'eraser', 'picker'].includes(a.id)) {
+    if (['line', 'rub', 'brush', 'eraser', 'picker'].includes(a.id)) {
       tap = { code: e.code, tool: settings.tool, time: performance.now() };
       used = false;
     }
-    act(a.id);
+    act(a.id, e);
   }
   /* A tool key held while drawing was only borrowed: the former tool comes back. */
   function up(e) {
@@ -159,32 +265,48 @@ Sketch.start = app => {
 
   /* ---------- cursor ---------- */
 
-  const kindNow = () => [...holds.values()].at(-1) ?? settings.tool;
+  /* Alt held while drawing an outline keeps it open; it is no colour picker there. */
+  const held = () => { const h = [...holds.values()].at(-1) ?? null; return h === 'picker' && c.outline() ? null : h; };
   function drawRing() {
     if (!ui || !engine.view) return;
-    const kind = ring?.kind && ring.kind !== 'stroke' ? ring.kind : kindNow(), brush = settings.brushes[kind];
-    const d = brush ? brush.width * engine.unit * engine.cam.s : 0, show = !!ring && d >= 6;
+    const kind = ['pan', 'zoom', 'rotate', 'picker'].includes(ring?.kind) ? ring.kind : held() ?? settings.tool, brush = settings.brushes[kind];
+    const d = brush ? brush.width * engine.unit * engine.cam.s : 0, show = !!ring && d >= 6, tag = !!ring && !ring.kind && kind === 'line' && !trace.opening;
     ui.ring.hidden = !show;
     if (show) {
       ui.ring.style.width = ui.ring.style.height = d + 'px';
       ui.ring.style.transform = `translate(${ring.x - d / 2}px, ${ring.y - d / 2}px)`;
     }
-    ui.live.style.cursor = { pan: ring?.kind ? 'grabbing' : 'grab', rotate: ring?.kind ? 'grabbing' : 'grab', zoom: 'zoom-in' }[kind] ?? 'crosshair';
+    ui.tag.hidden = !tag;
+    if (tag) ui.tag.style.transform = `translate(${ring.x + 16}px, ${ring.y + 18}px)`;
+    ui.live.style.cursor = kind === 'line' && trace.opening ? SCISSORS
+      : { pan: ring?.kind ? 'grabbing' : 'grab', rotate: ring?.kind ? 'grabbing' : 'grab', zoom: 'zoom-in' }[kind] ?? 'crosshair';
   }
 
   /* ---------- object and view ---------- */
 
+  const free = list => list.filter(st => !Sketch.isLine(st));
   function openStore(object) {
     const s = new Sketch.Store({ object, transport: Sketch.server(object, app.folder), on: {
       edit(view, added, removed) {
+        const more = free(added), less = free(removed);
         if (s === store && view === app.view().id) {
-          if (added.length === 1 && !removed.length && s.strokes(view).at(-1) === added[0]) engine.added(added[0]);
-          else engine.changed(added, removed);
-        } else engine?.wholes.delete(object + '/' + view);
-        if (s === store) ui.steps(s);
+          if (more.length === 1 && !less.length && free(s.strokes(view)).at(-1) === more[0]) engine.added(more[0]);
+          else if (more.length || less.length) engine.changed(more, less);
+          trace.follow(added, removed);
+          engine.askLines();
+        } else if (more.length || less.length) engine?.wholes.delete(object + '/' + view);
+        if (s !== store) return;
+        app.unready();
+        ui.hush();                       // a notice belongs to the last step only; its own comes after this
+        ui.steps(s);
+        ui.update();
       },
       steps() { if (s === store) ui.steps(s); },
-      reset() { if (s === store) engine.layers = s.doc.layers; engine?.reset(); },
+      reset() {
+        if (s === store) engine.layers = s.doc.layers;
+        engine?.reset();
+        if (s === store) { engine.askLines(); ui.update(); }
+      },
       status(kind) { if (s === store) ui.saved(kind); },
     } });
     s.hold = () => s === store && input.busy();
@@ -205,7 +327,7 @@ Sketch.start = app => {
 
   function saveCam() { if (key) cams.set(key, { ...engine.cam }); }
 
-  /* Shows the object and view chosen on the tracing page. */
+  /* Shows the object and view chosen on the page. */
   function sync() {
     if (!active) return;
     input.stop();
@@ -214,7 +336,10 @@ Sketch.start = app => {
     if (!stores.has(obj.id)) openStore(obj.id);
     store = stores.get(obj.id);
     key = obj.id + '/' + view.id;
-    engine.show(key, view, img, () => stores.get(obj.id).strokes(view.id), store.doc.layers);
+    under = null;
+    trace.clear();
+    ui.closeEditor();
+    engine.show(key, view, img, () => free(stores.get(obj.id).strokes(view.id)), store.doc.layers);
     ui.place();                        // first the bars get their final size, then the kept view is exact
     ui.size0();
     const cam = cams.get(key);
@@ -224,16 +349,29 @@ Sketch.start = app => {
     if (!img.complete) img.addEventListener('load', () => { engine.need.picture = true; engine.ask(); }, { once: true });
     ui.steps(store);
     ui.saved(store.kind);
+    ui.update();
     drawRing();
+  }
+
+  /* The length of a measure: mm, or per cent of the picture's width when nobody knows its scale. */
+  function text([ax, ay, bx, by]) {
+    const v = app.view(), d = Math.hypot(bx - ax, by - ay) / 100, scaled = v.pxPerMetre && v.scale !== 'none';
+    const n = scaled ? d / v.pxPerMetre * 1000 : d / v.width * 100;
+    return app.t(scaled ? 'sk_mm' : 'sk_percent', { n: String(n < 100 ? Math.round(n * 10) / 10 : Math.round(n)).replace('.', app.t('sk_decimal')) });
   }
 
   function setup() {
     ui = Sketch.build(root, c);
-    engine = new Sketch.Engine({ picture: ui.picture, ink: ui.ink, live: ui.live });
-    engine.onmove = () => { ui.camera(engine.cam); drawRing(); };
+    engine = new Sketch.Engine({ picture: ui.picture, ink: ui.ink, lines: ui.lines, live: ui.live });
+    trace = new Sketch.Trace({ engine, settings, store: () => store, view: () => app.view().id, line, name: nameOf, side: app.side, text, say,
+      pointLines: () => under ??= app.pointLines(),
+      choose(id) { if (lines().some(l => l.id === id)) { settings.lines[app.obj().id] = id; keepSettings(); } },
+      update() { ui.update(); drawRing(); } });
+    engine.onlines = (ctx, px) => trace.paint(ctx, px);
+    engine.onmove = () => { ui.camera(engine.cam); ui.placeNear(); drawRing(); };
     input = Sketch.attach(ui.live, {
-      engine, settings, focus: c.focus, open: () => active && !ui.help.open && key === app.obj().id + '/' + app.view().id,       // not while another object loads
-      store: () => store, view: () => app.view().id, tool: () => settings.tool, held: () => [...holds.values()].at(-1) ?? null,
+      engine, trace, settings, focus: c.focus, open: () => active && !ui.help.open && key === app.obj().id + '/' + app.view().id,       // not while another object loads
+      store: () => store, view: () => app.view().id, tool: () => settings.tool, held,
       brush: tool => ({ ...settings.brushes[tool], color: tool === 'erase' ? '#000000' : settings.color }),
       pick(color, done) {
         settings.color = color;
@@ -247,7 +385,6 @@ Sketch.start = app => {
     const size = () => { if (active) engine.resize(ui.area.clientWidth, ui.area.clientHeight, devicePixelRatio); };
     new ResizeObserver(size).observe(ui.area);
     ui.size0 = size;
-    ui.update();
     window.addEventListener('blur', release);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) return;
@@ -268,7 +405,7 @@ Sketch.start = app => {
 
   window.addEventListener('pagehide', keepCams);
 
-  /* The covered tracing page must not take the focus. */
+  /* The covered page must not take the focus. */
   const cover = on => { for (const e of document.querySelectorAll('body > header, body > nav, body > main')) e.inert = on; };
   window.addEventListener('keydown', down, true);
   window.addEventListener('keyup', up, true);
@@ -291,9 +428,11 @@ Sketch.start = app => {
       cover(false);
       if (store.opened) store.save();
     },
+    /* Something of the page's own document changed: "ready" or the lines drawn by points. */
+    refresh() { if (active && ui && store) { under = null; ui.update(); engine.askLines(); } },
     sync,
     has,
-    debug: () => ({ engine, store, input, settings }),
+    debug: () => ({ engine, store, input, settings, trace, lines: lines() }),
   };
 };
 })();

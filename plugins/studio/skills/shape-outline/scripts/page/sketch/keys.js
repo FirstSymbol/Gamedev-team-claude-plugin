@@ -5,8 +5,13 @@
 const Sketch = globalThis.Sketch = globalThis.Sketch || {};
 
 const ACTIONS = [
-  { id: 'brush', group: 'tools', keys: ['KeyB'] },
+  { id: 'line', group: 'tools', keys: ['KeyB', 'KeyL'] },
+  { id: 'pickLine', group: 'tools', keys: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => 'Digit' + n), show: '1 ... 9' },
+  { id: 'rub', group: 'tools', keys: ['KeyS'] },
   { id: 'eraser', group: 'tools', keys: ['KeyE'] },
+  { id: 'close', group: 'tools', keys: ['KeyC'] },
+  { id: 'remove', group: 'tools', keys: ['Delete', 'Backspace'] },
+  { id: 'brush', group: 'tools', keys: ['KeyN'] },
   { id: 'picker', group: 'tools', keys: ['KeyI'] },
   { id: 'holdPicker', group: 'tools', hold: true, keys: ['AltLeft'] },
   { id: 'smaller', group: 'tools', repeat: true, keys: ['BracketLeft'] },
@@ -25,7 +30,7 @@ const ACTIONS = [
   { id: 'zoomIn', group: 'canvas', repeat: true, keys: ['Ctrl+Equal', 'Ctrl+Shift+Equal'] },
   { id: 'zoomOut', group: 'canvas', repeat: true, keys: ['Ctrl+Minus'] },
   { id: 'fit', group: 'canvas', keys: ['Digit0', 'Ctrl+Digit0'] },
-  { id: 'full', group: 'canvas', keys: ['Digit1'] },
+  { id: 'full', group: 'canvas', keys: ['Shift+Digit1'] },
   { id: 'flip', group: 'canvas', keys: ['KeyH'] },
   { id: 'panels', group: 'screen', keys: ['Tab'] },
   { id: 'view1', group: 'screen', keys: ['Alt+Digit1'] },
