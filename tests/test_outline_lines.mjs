@@ -86,6 +86,45 @@ test('a shaky hand at 60-120 Hz: level 4 cuts the jitter three times and keeps t
   }
 });
 
+/* A zoomed-out picture (58 %): a shake of 7 picture px is 4 px on the screen, as sharp over 8 px as a corner. */
+test('level 10 takes a coarse shake out of a line and keeps the real corners', () => {
+  const unit = 100 / .58, px = a => Math.round(a * 100);
+  const shaken = (shape, n) => Array.from({ length: n + 1 }, (_, i) => {
+    const [x, y] = shape(i / n), k = i === 0 || i === n ? 0 : 7;
+    return [px(x + k * Math.sin(i * 2.1)), px(y + k * Math.cos(i * 1.7))];
+  }).flat();
+  const bow = u => [370 + 60 * Math.sin(Math.PI * u), 812 + 516 * u];
+  for (const n of [50, 100, 200]) {
+    const { points, corners } = L.smooth(shaken(bow, n), 10, unit);
+    assert.ok(corners.length <= 1, `${n} samples: false corners ${corners}`);
+    for (const [x, y] of pairs(points)) {
+      const u = (y / 100 - 812) / 516;
+      if (u > .05 && u < .95) assert.ok(Math.abs(x / 100 - bow(u)[0]) * .58 < 1.5, `${n} samples: wave at ${u.toFixed(2)}`);
+    }
+  }
+  for (const turn of [90, 60]) {
+    const a = turn * Math.PI / 180;
+    const bent = u => u < .5 ? [100 + 600 * u, 100] : [400 + 600 * (u - .5) * Math.cos(a), 100 + 600 * (u - .5) * Math.sin(a)];
+    const { points, corners } = L.smooth(shaken(bent, 100), 10, unit);
+    const near = corners.map(i => Math.hypot(points[2 * i] / 100 - 400, points[2 * i + 1] / 100 - 100));
+    assert.ok(near.length === 1 && near[0] < 8, `${turn} degrees: corners ${corners} off ${near}`);
+  }
+});
+
+/* "While drawing": the live line runs smooth and drops onto the shaking hand path just before its ends. */
+test('settle: the ends of a line smoothed while drawn lose their hook, the middle and the end points stay', () => {
+  const clean = x => [x * 100, 10000], raw = [], live = [];
+  for (let x = 100; x <= 400; x += 2) raw.push(x * 100, x === 400 ? 10000 : Math.round((100 + 3 * Math.sin(x * 1.05)) * 100));
+  for (let x = 100; x <= 400; x += 2) live.push(...(x > 112 && x < 388 ? clean(x) : raw.slice(x - 100, x - 98)));
+  const out = L.settle(live, L.smooth(raw, 10, 100).points, 3000);
+  const worst = (p, from, to) => Math.max(...pairs(p).filter(([x]) => x >= from * 100 && x <= to * 100).map(([, y]) => Math.abs(y - 10000)));
+  assert.ok(worst(live, 388, 400) > 250);
+  assert.ok(worst(out, 385, 400) < 120, `hook ${worst(out, 385, 400)}`);
+  assert.deepEqual(out.slice(-2), raw.slice(-2));
+  assert.deepEqual(out.slice(100, 200), live.slice(100, 200));
+  assert.deepEqual(L.settle([0, 0, 100, 0], [], 3000), [0, 0, 100, 0]);
+});
+
 test('level 10 is smoother than 4, level 0 is as drawn without duplicates', () => {
   for (const [, shape, length] of SHAPES) {
     const raw = flat(hand(shape, length, 2.5, 7, 1.2, 1));

@@ -225,7 +225,7 @@ class Trace {
     else if (line.kind === 'measure') this.work = { kind: 'measure', p, a: this.first ?? p, b: p };
     else {
       this.work = { kind: 'free', p, raw: [...p], path: [...p], smooth: settings.when === 'live' && settings.smooth ? new Sketch.Stabiliser(settings.smooth) : null };
-      this.work.smooth?.add(x, y, 1, 0, time);
+      this.work.smooth?.add(x, y, 1, 0, 0);
     }
     this.show();
   }
@@ -238,7 +238,8 @@ class Trace {
         w.raw.push(...p);
         if (!w.smooth) w.path.push(...p);
       }
-      if (w.smooth) this.lead(w.smooth.add(x, y, 1, 0, time));
+      // Time stands still for the stabiliser: a line that catches up while the hand rests would follow its shake.
+      if (w.smooth) this.lead(w.smooth.add(x, y, 1, 0, 0));
       w.home = this.host.line().kind === 'line' && Sketch.Lines.closes(w.raw, REACH * unit);
     } else if (w.kind === 'measure') w.b = level ? this.level(w.a, p) : p;
     else if (w.kind === 'end' && w.moved) {
@@ -317,6 +318,7 @@ class Trace {
     mine.sort((a, b) => (b.id === this.selected) - (a.id === this.selected));
     if (w.smooth) for (const q of w.smooth.flush()) w.path.push(...this.at(q.x, q.y));
     let { raw, path } = w;
+    if (w.smooth) path = L.settle(path, L.smooth(raw, level, unit).points, 3 * level * unit);
     // An area is first tried as a correction of its rim, then closed.
     const loop = !open && !area && L.closes(raw, reach);
     let met = loop ? null : meet(mine, w.smooth ? path : L.smooth(raw, level, unit).points, reach);
@@ -544,7 +546,6 @@ class Trace {
       labels.push([begun, line.color]);
       squares.push([begun, line.color]);
     }
-    if (w?.smooth) this.lead(w.smooth.go(performance.now()));
     if (w?.kind === 'free') {
       const path = polyline(w.path, 100);
       if (line.kind === 'area') fill(path, line.color);
@@ -564,7 +565,7 @@ class Trace {
     }
     for (const [p, color] of labels) this.label(ctx, to(p[0], p[1]), to(p[2], p[3]), this.host.text(p), color);
     ctx.restore();
-    return !!this.morph || !!w?.smooth;
+    return !!this.morph;
   }
   /* The length beside the middle of a measure, always on its upper or right side. */
   label(ctx, [ax, ay], [bx, by], text, color) {

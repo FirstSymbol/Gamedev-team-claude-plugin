@@ -9,6 +9,7 @@ const Sketch = globalThis.Sketch = globalThis.Sketch || {};
 const SIGMA = 3;            // screen px of smoothing window (Gaussian sigma) per level
 const STEP = 4;                  // screen px between output points
 const SHORT = 8, LONG = 22;      // screen px: arms over which the turn of a corner is measured
+const CALM = 7;                  // screen px each way averaged away before a turn counts as a corner
 const TURN = 48 * Math.PI / 180; // a corner turns at least this much over the short arm,
 const HELD = .6;                 // and that is most of its turn over the long one (a bend keeps on turning)
 
@@ -110,26 +111,32 @@ function axis(p, from, to) {
 
 /* Sharp corners of evenly spaced points: [{i, x, y}], the place where the two straight runs meet. */
 function findCorners(p, h, unit, loop) {
-  const n = p.x.length, at = i => ((i % n) + n) % n, soft = { x: [], y: [] };
+  const n = p.x.length, at = i => ((i % n) + n) % n;
   const arm = Math.max(1, Math.round(SHORT * unit / h)), far = Math.max(arm + 1, Math.round(LONG * unit / h));
-  const blur = Math.max(1, Math.round(2 * unit / h));
   if (n < 2 * arm + 1) return [];
-  for (let i = 0; i < n; i++) {
-    let x = 0, y = 0, sum = 0;
-    const half = loop ? blur : Math.min(blur, i, n - 1 - i);
-    for (let k = -half; k <= half; k++) { x += p.x[at(i + k)]; y += p.y[at(i + k)]; sum++; }
-    soft.x.push(x / sum); soft.y.push(y / sum);
-  }
-  const turn = (i, len) => {
+  const average = blur => {
+    const out = { x: [], y: [] };
+    for (let i = 0; i < n; i++) {
+      let x = 0, y = 0, sum = 0;
+      const half = loop ? blur : Math.min(blur, i, n - 1 - i);
+      for (let k = -half; k <= half; k++) { x += p.x[at(i + k)]; y += p.y[at(i + k)]; sum++; }
+      out.x.push(x / sum); out.y.push(y / sum);
+    }
+    return out;
+  };
+  const soft = average(Math.max(1, Math.round(2 * unit / h)));
+  const turn = (q, i, len) => {
     const a = loop ? at(i - len) : Math.max(0, i - len), b = loop ? at(i + len) : Math.min(n - 1, i + len);
-    const ux = soft.x[i] - soft.x[a], uy = soft.y[i] - soft.y[a];
-    const vx = soft.x[b] - soft.x[i], vy = soft.y[b] - soft.y[i];
+    const ux = q.x[i] - q.x[a], uy = q.y[i] - q.y[a];
+    const vx = q.x[b] - q.x[i], vy = q.y[b] - q.y[i];
     return Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy));
   };
+  // A shaking hand turns as sharply as a corner over a short arm, but not once the shake is averaged out.
+  const calm = average(Math.max(1, Math.round(CALM * unit / h)));
   const found = [];
   for (let i = loop ? 0 : arm; i < (loop ? n : n - arm); i++) {
-    const t = turn(i, arm);
-    if (t >= TURN && t >= HELD * turn(i, far)) found.push({ i, t });
+    const t = turn(soft, i, arm);
+    if (t >= TURN && t >= HELD * turn(soft, i, far) && turn(calm, i, far) >= TURN) found.push({ i, t });
   }
   const taken = [];
   for (const c of found.sort((a, b) => b.t - a.t)) {
@@ -259,6 +266,33 @@ function rub(points, corners, x, y, radius, strength, { closed = false } = {}) {
     return Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy));
   };
   return { points: out, corners: corners.filter(i => !moved.includes(i) || turn(i) >= TURN * .75) };
+}
+
+/* A line smoothed while it was drawn falls back onto the shaking hand near its ends, where the window runs out: within
+   `reach` of an end its points move onto `better` (the same hand path smoothed as a whole), fading out by twice that. */
+function settle(points, better, reach) {
+  if (points.length < 4 || better.length < 4 || !(reach > 0)) return points.slice();
+  const run = path => {
+    const p = { x: [], y: [] };
+    for (let i = 0; i + 1 < path.length; i += 2) { p.x.push(path[i]); p.y.push(path[i + 1]); }
+    const s = lengths(p);
+    return { ...p, s, total: s.at(-1) };
+  };
+  const p = run(points), b = run(better);
+  return p.x.flatMap((x, i) => {
+    const y = p.y[i], head = p.s[i] < p.total - p.s[i], from = head ? p.s[i] : p.total - p.s[i];
+    const w = clamp(2 - from / reach, 0, 1);
+    if (!w) return [x, y];
+    let near = Infinity, nx = x, ny = y;
+    for (let j = 1; j < b.x.length; j++) {
+      // only the same end of the other line: a line that comes back past itself must not catch on it
+      if ((head ? b.s[j - 1] : b.total - b.s[j]) > 3 * reach) continue;
+      const ax = b.x[j - 1], ay = b.y[j - 1], dx = b.x[j] - ax, dy = b.y[j] - ay, l = dx * dx + dy * dy;
+      const t = l ? clamp(((x - ax) * dx + (y - ay) * dy) / l, 0, 1) : 0, d = Math.hypot(x - ax - dx * t, y - ay - dy * t);
+      if (d < near) { near = d; nx = ax + dx * t; ny = ay + dy * t; }
+    }
+    return [Math.round(x + w * (nx - x)) || 0, Math.round(y + w * (ny - y)) || 0];
+  });
 }
 
 /* Distance from (x, y) to the segment a-b. */
@@ -562,5 +596,5 @@ function nodes(points, corners, tolerance) {
   }
 }
 
-Sketch.Lines = { smooth, rub, cut, redraw, closes, nodes, close, open, join };
+Sketch.Lines = { smooth, settle, rub, cut,redraw, closes, nodes, close, open, join };
 })();
