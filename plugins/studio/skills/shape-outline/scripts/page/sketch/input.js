@@ -7,16 +7,60 @@ const B = Sketch.Brushes;
 const MOUSE = .75;                 // pressure of a mouse and of a finger
 const PALM = 500;                  // ms after the pen left during which fingers are ignored
 
-/* Time-based smoothing: the line follows the pen with a delay that grows with level 0..10. */
+/* Smoothing along the path of the pen: the line runs behind it by up to 3 px of path per level (0..10) and each of its
+   points is a weighted middle of the path on both sides, so corners stay where they are and circles keep their size.
+   A pen that stands still is caught up with. Points are { x, y, p, t }; add, go and flush return the new ones. */
+const STEP = 2.5, CATCH = 250;
 class Stabiliser {
-  constructor(level) { this.tau = level ? 4 * level ** 1.45 : 0; this.at = null; }
-  add(x, y, time) {
-    if (!this.at || !this.tau) this.at = { x, y, time };
-    else {
-      const k = 1 - Math.exp(-Math.max(0, time - this.at.time) / this.tau);
-      this.at = { x: this.at.x + (x - this.at.x) * k, y: this.at.y + (y - this.at.y) * k, time: Math.max(time, this.at.time) };
+  constructor(level) { this.reach = 3 * level; this.path = []; this.done = 0; this.moved = 0; }
+
+  add(x, y, p, t, time) {
+    const last = this.path.at(-1), d = last ? Math.hypot(x - last.x, y - last.y) : 0;
+    if (!last || d > .5) {
+      this.path.push({ x, y, p, t, l: last ? last.l + d : 0 });
+      this.moved = time;
+    } else Object.assign(last, { p, t });
+    if (!this.reach || this.path.length === 1) return [{ x, y, p, t }];
+    return this.go(time);
+  }
+
+  go(time) {
+    const head = this.path.at(-1).l, lag = this.reach * Math.max(0, 1 - Math.max(0, time - this.moved) / CATCH);
+    return this.walk(head - lag);
+  }
+
+  flush() { return this.reach && this.path.length > 1 ? this.walk(this.path.at(-1).l) : []; }
+
+  walk(to) {
+    const out = [];
+    while (to - this.done > .05) {
+      this.done = Math.min(to, this.done + STEP);
+      out.push(this.smooth(this.done));
     }
-    return this.at;
+    return out;
+  }
+
+  smooth(l) {
+    const half = Math.min(this.reach, l, this.path.at(-1).l - l), here = this.point(l);
+    if (half <= 0) return here;
+    let x = 0, y = 0, sum = 0;
+    for (let i = -7; i <= 7; i++) {
+      const q = this.point(l + half * i / 8), w = 8 - Math.abs(i);
+      x += q.x * w; y += q.y * w; sum += w;
+    }
+    return { x: x / sum, y: y / sum, p: here.p, t: here.t };
+  }
+
+  /* The point of the path `l` px from its start. */
+  point(l) {
+    const path = this.path;
+    let lo = 0, hi = path.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (path[mid].l > l) hi = mid; else lo = mid;
+    }
+    const a = path[lo], b = path[hi], u = b.l > a.l ? B.clamp((l - a.l) / (b.l - a.l), 0, 1) : 1;
+    return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, p: a.p + (b.p - a.p) * u, t: u < .5 ? a.t : b.t };
   }
 }
 
@@ -57,9 +101,10 @@ function attach(canvas, host) {
   function sample(e) {
     const [x, y] = place(e);
     act.raw = { x, y, p: pressure(e), t: tilt(e) };
-    const q = act.smooth.add(x, y, e.timeStamp);
-    put(q.x, q.y, act.raw.p, act.raw.t);
+    draw(act.smooth.add(x, y, act.raw.p, act.raw.t, e.timeStamp));
   }
+
+  const draw = points => { for (const q of points) put(q.x, q.y, q.p, q.t); };
 
   function put(x, y, p, t, force) {
     const st = act.st, n = st.press.length, byte = Math.round(p * 255);
@@ -82,10 +127,7 @@ function attach(canvas, host) {
   function tick(now) {
     if (act?.kind !== 'stroke') return;
     const d = engine.drawing;
-    if (act.smooth.tau && now > act.smooth.at.time) {
-      const q = act.smooth.add(act.raw.x, act.raw.y, now);
-      put(q.x, q.y, act.raw.p, act.raw.t);
-    }
+    if (act.smooth.reach) draw(act.smooth.go(now));
     d.ahead = (act.ahead ?? []).map(({ x, y, p, t }) => {
       const [u, v] = engine.toPicture(x, y);
       return [Math.round(u * 100), Math.round(v * 100), Math.round(p * 255), t];
@@ -95,7 +137,10 @@ function attach(canvas, host) {
 
   function finish(keep) {
     const { st, raw, view } = act;
-    if (keep && raw) put(raw.x, raw.y, raw.p, raw.t, true);       // the smoothed line catches up with the pen
+    if (keep && raw) {                  // the smoothed line catches up with the pen along its path
+      draw(act.smooth.flush());
+      put(raw.x, raw.y, raw.p, raw.t, true);
+    }
     act = null;
     engine.finish();
     if (keep) host.store().add(view, st);
@@ -204,7 +249,7 @@ function attach(canvas, host) {
     if (act.kind === 'stroke') {
       const all = e.getCoalescedEvents?.() ?? [];
       for (const q of all.length ? all : [e]) sample(q);
-      act.ahead = e.pointerType === 'pen' && !act.smooth.tau
+      act.ahead = e.pointerType === 'pen' && !act.smooth.reach
         ? (e.getPredictedEvents?.() ?? []).slice(0, 2).map(q => { const [u, v] = place(q); return { x: u, y: v, p: act.raw.p, t: act.raw.t }; }) : null;
       engine.ask();
     } else if (act.kind === 'whole') wipe(e);
@@ -235,7 +280,8 @@ function attach(canvas, host) {
   canvas.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   canvas.addEventListener('wheel', e => {
     e.preventDefault();
-    if (host.open()) engine.zoom(...place(e), Math.exp(-B.clamp(e.deltaY * (e.deltaMode ? 30 : 1), -240, 240) * (e.ctrlKey ? .006 : .0016)));
+    if (host.open()) engine.zoom(...place(e), Math.exp(-B.clamp(e.deltaY * (e.deltaMode ? 30 : 1), e.ctrlKey ? -30 : -240, e.ctrlKey ? 30 : 240) *
+      (e.ctrlKey ? .006 : .0016)));
   }, { passive: false });
 
   return {
