@@ -204,6 +204,60 @@ test('closed: true, the rim of a marked area', () => {
   assert.notDeepEqual(rubbed.points.slice(0, 2), rim.slice(0, 2), 'the joint is rubbed like any point');
 });
 
+const sharpest = a => {
+  const l = screen(a), ring = l.slice(0, -1);
+  return Math.max(...ring.map((_, i) => waviness([ring.at(i - 1), ring[i], ring[(i + 1) % ring.length]])));
+};
+
+test('close: a smooth bridge over a small or a large gap, the start is not doubled', () => {
+  for (const part of [.97, .75, .55]) {
+    const arc = flat(truthOf(u => circle(80)(u * part), 100)), copy = arc.slice();
+    const done = L.close(arc, []);
+    assert.deepEqual(done.points.slice(-2), arc.slice(0, 2));
+    assert.notDeepEqual(done.points.slice(-4, -2), arc.slice(0, 2));
+    assert.ok(sharpest(done.points) < .3, `kink ${sharpest(done.points)} at ${part}`);
+    assert.ok(error(screen(done.points), truthOf(circle(80))).max < (part > .7 ? 4 : 15), `bridge of ${part}`);
+    assert.deepEqual(L.close(done.points, []), done);
+    assert.deepEqual(arc, copy);
+  }
+  const past = flat(truthOf(u => circle(80)(u * 1.02), 100)), done = L.close(past, []);      // ran past the start
+  assert.ok(sharpest(done.points) < .3, `overshoot ${sharpest(done.points)}`);
+  assert.deepEqual(L.close([0, 0, 500, 0], []).points, [0, 0, 500, 0]);
+});
+
+test('open: at the clicked place, nothing lost; the eraser then treats it as open', () => {
+  const ring = flat(truthOf(circle(80), 100)), o = L.open(ring, [25], 120 * U, 200 * U);
+  assert.ok(Math.hypot(o.points[0] - 120 * U, o.points[1] - 200 * U) < U);
+  const gap = Math.hypot(o.points.at(-2) - o.points[0], o.points.at(-1) - o.points[1]);
+  assert.ok(gap > 0 && gap <= 3);
+  assert.ok(Math.abs(area(screen(o.points)) / area(screen(ring)) - 1) < .001);
+  assert.deepEqual(o.points.slice(2 * o.corners[0], 2 * o.corners[0] + 2), ring.slice(50, 52));
+  assert.equal(L.cut(o.points, [280 * U, 200 * U], 10 * U).length, 2);
+  const between = L.open(ring.slice(0, -2), [], 500 * U, 201 * U);
+  assert.equal(between.points.length, ring.length);
+});
+
+test('a closed outline: one gap leaves one piece, two gaps two', () => {
+  const ring = flat(truthOf(circle(80), 100)), o = { closed: true };
+  for (const at of [[280, 200], [200, 280], [120, 200]])
+    assert.equal(L.cut(ring, [at[0] * U, at[1] * U], 10 * U, o).length, 1);
+  assert.equal(L.cut(ring, [200 * U, 100 * U, 200 * U, 140 * U], 10 * U, o).length, 1);
+  const two = L.cut(ring, [280 * U, 200 * U], 10 * U)[0].points;
+  assert.equal(L.cut(two, [120 * U, 200 * U], 10 * U).length, 2);
+});
+
+test('join: the nearest ends, whichever way the pieces were drawn', () => {
+  const a = line(0, 4000), b = line(6000, 10000), turned = p => pairs(p).reverse().flat();
+  for (const [p, q] of [[a, b], [b, a], [a, turned(b)], [turned(a), b]]) {
+    const r = L.join(p, q), xs = pairs(r).map(v => v[0]);
+    assert.ok(pairs(r).every(([, y]) => y === 0));
+    assert.deepEqual([Math.min(xs[0], xs.at(-1)), Math.max(xs[0], xs.at(-1))], [0, 10000]);
+    assert.ok(xs.every((x, i) => !i || Math.sign(x - xs[i - 1]) === Math.sign(xs.at(-1) - xs[0])), `${xs}`);
+  }
+  assert.deepEqual(L.join(a, line(4000, 6000)), line(0, 6000));
+  assert.equal(L.join(a, [1, 1]), null);
+});
+
 test('closes: the end is back at the start of a line that went somewhere', () => {
   const ring = flat(truthOf(circle(80), 60));
   assert.ok(L.closes(ring.slice(0, -4), 20 * U));

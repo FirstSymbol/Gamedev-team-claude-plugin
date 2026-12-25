@@ -427,6 +427,102 @@ function redraw(points, stroke, reach) {
   return null;
 }
 
+/* Which way the line is heading at its end, judged over its last stretch. */
+function heading(p, s) {
+  const n = p.x.length, back = Math.min(s.at(-1) / 8, 1500);
+  const chord = long => {
+    let i = n - 2;
+    while (i > 0 && s.at(-1) - s[i] < long) i--;
+    return Math.atan2(p.y[n - 1] - p.y[i], p.x[n - 1] - p.x[i]);
+  };
+  // a chord lags behind a bending line by half its turn: two lengths of chord make that up
+  const near = chord(back / 2), lag = Math.atan2(Math.sin(near - chord(back)), Math.cos(near - chord(back)));
+  const a = near + clamp(lag, -.3, .3);
+  return [Math.cos(a), Math.sin(a)];
+}
+
+/* The way from the end of `a` to the start of `b` that leaves and arrives along them. Both are {x, y}; `a` loses
+   the few points with which the hand had run past the start of `b`. Returns the points in between. */
+function bridge(a, b) {
+  const back = p => ({ x: p.x.slice().reverse(), y: p.y.slice().reverse() });
+  const sa = lengths(a), sb = lengths(b), total = sa.at(-1);
+  const step = Math.max(100, total / Math.max(1, a.x.length - 1));
+  const t0 = heading(a, sa), t1 = heading(back(b), lengths(back(b))).map(v => -v);
+  const sx = b.x[0], sy = b.y[0], ex = a.x.at(-1), ey = a.y.at(-1), first = dist(ex, ey, sx, sy);
+  if (first < total / 10 && (sx - ex) * t0[0] + (sy - ey) * t0[1] < 0 && (sx - ex) * t1[0] + (sy - ey) * t1[1] < 0) {
+    while (a.x.length > 2 && (a.x.at(-1) - sx) * t1[0] + (a.y.at(-1) - sy) * t1[1] >= 0 &&
+        dist(a.x.at(-1), a.y.at(-1), sx, sy) <= 2 * first) { a.x.pop(); a.y.pop(); }
+  }
+  const x0 = a.x.at(-1), y0 = a.y.at(-1), gap = dist(x0, y0, sx, sy), out = { x: [], y: [] };
+  if (gap <= 1.5 * step) return out;
+  const cx = (sx - x0) / gap, cy = (sy - y0) / gap;
+  // handle length of a circular arc leaving the chord at this angle
+  const handle = t => 2 * gap / (3 * (1 + clamp(t[0] * cx + t[1] * cy, -.5, 1)));
+  const k0 = handle(heading(a, lengths(a))), k1 = handle(t1), h0 = heading(a, lengths(a));
+  const x1 = x0 + h0[0] * k0, y1 = y0 + h0[1] * k0, x2 = sx - t1[0] * k1, y2 = sy - t1[1] * k1;
+  const fine = { x: [], y: [] };
+  for (let i = 0; i <= 200; i++) {
+    const u = i / 200, v = 1 - u, c0 = v * v * v, c1 = 3 * v * v * u, c2 = 3 * v * u * u, c3 = u * u * u;
+    fine.x.push(c0 * x0 + c1 * x1 + c2 * x2 + c3 * sx); fine.y.push(c0 * y0 + c1 * y1 + c2 * y2 + c3 * sy);
+  }
+  const even = resample(fine, step);
+  out.x = even.x.slice(1, -1); out.y = even.y.slice(1, -1);
+  return out;
+}
+
+const loose = points => {
+  const p = { x: [], y: [] };
+  for (let i = 0; i + 1 < points.length; i += 2) { p.x.push(points[i]); p.y.push(points[i + 1]); }
+  return p;
+};
+
+/* Closes an outline: a bridge from the end to the start; the closed line ends with its first point. */
+function close(points, corners) {
+  const p = loose(points), n = p.x.length;
+  if (n < 3 || isLoop(p, 0)) return { points: points.slice(), corners: corners.slice() };
+  const over = bridge(p, { x: points.filter((_, i) => i % 2 === 0), y: points.filter((_, i) => i % 2 === 1) });
+  p.x.push(...over.x, points[0]); p.y.push(...over.y, points[1]);
+  return { points: flat(p), corners: corners.filter(i => i < p.x.length - over.x.length - 1) };
+}
+
+/* Opens a closed outline at the place nearest to (x, y). The gap is 2/100 px: nothing is lost, and the line no longer
+   counts as closed. */
+function open(points, corners, x, y) {
+  const ring = loose(points);
+  if (ring.x.length > 1 && isLoop({ x: ring.x, y: ring.y }, 0)) { ring.x.pop(); ring.y.pop(); }
+  const n = ring.x.length;
+  if (n < 3) return { points: points.slice(), corners: corners.slice() };
+  const round = { x: [...ring.x, ring.x[0]], y: [...ring.y, ring.y[0]] }, s = lengths(round);
+  const at = nearest(round, s, x, y);
+  let i = 0;
+  while (i < n - 1 && s[i + 1] <= at.at) i++;
+  const px = Math.round(at.x), py = Math.round(at.y), out = { x: [px], y: [py] }, marks = [];
+  const sharp = new Set(corners.map(c => c % n));
+  for (let k = 1; k <= n; k++) {
+    const j = (i + k) % n;
+    if (ring.x[j] === px && ring.y[j] === py) continue;
+    if (sharp.has(j)) marks.push(out.x.length);
+    out.x.push(ring.x[j]); out.y.push(ring.y[j]);
+  }
+  const dx = out.x.at(-1) - px, dy = out.y.at(-1) - py, d = Math.hypot(dx, dy);
+  if (d > 4) { out.x.push(px + Math.round(2 * dx / d)); out.y.push(py + Math.round(2 * dy / d)); }
+  return { points: flat(out), corners: marks };
+}
+
+/* Two open pieces as one line: the nearest ends are bridged. null when there is nothing to join. */
+function join(a, b) {
+  const p = clean(a), q = clean(b);
+  if (p.x.length < 2 || q.x.length < 2 || isLoop(p, 0) || isLoop(q, 0)) return null;
+  const turned = l => ({ x: l.x.slice().reverse(), y: l.y.slice().reverse() });
+  const gap = (l, r) => dist(l.x.at(-1), l.y.at(-1), r.x[0], r.y[0]);
+  // the first piece keeps its direction unless only turning it brings the ends together
+  const [left, right] = [[p, q], [q, p], [p, turned(q)], [turned(q), p]]
+    .reduce((best, pair) => gap(...pair) < gap(...best) ? pair : best);
+  const l = { x: left.x.slice(), y: left.y.slice() }, over = bridge(l, right);
+  const skip = l.x.at(-1) === right.x[0] && l.y.at(-1) === right.y[0] ? 1 : 0;
+  return flat({ x: [...l.x, ...over.x, ...right.x.slice(skip)], y: [...l.y, ...over.y, ...right.y.slice(skip)] });
+}
+
 /* The end has come back to the start (and the line went somewhere in between). */
 function closes(points, reach) {
   const p = clean(points);
@@ -466,5 +562,5 @@ function nodes(points, corners, tolerance) {
   }
 }
 
-Sketch.Lines = { smooth, rub, cut, redraw, closes, nodes };
+Sketch.Lines = { smooth, rub, cut, redraw, closes, nodes, close, open, join };
 })();
