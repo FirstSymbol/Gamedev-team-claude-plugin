@@ -86,6 +86,14 @@
 .sk-note.sk-warn { background: #ffb347; color: #1a1205; font-weight: 600; }
 .sk-dot { flex: none; width: 14px; height: 14px; box-sizing: border-box; border: 1px solid #000; border-radius: 50%; box-shadow: 0 0 0 1px #8a8a8a; }
 .sk-tools small { font-size: 10px; text-align: center; color: #bdbdbd; }
+/* The names under the outline tools, where the window is high enough for them. */
+#sketch .sk-tools button small { display: none; }
+@media (min-height: 860px) {
+  .sk-tools { padding: 8px 1px; }
+  .sk-tools > div { align-items: center; }
+  #sketch .sk-tools button:has(small) { width: 53px; height: auto; min-height: 42px; padding: 5px 0 4px; row-gap: 2px; }
+  #sketch .sk-tools button small { display: block; line-height: 1.1; color: inherit; }
+}
 
 .sk-lines { grid-area: lines; display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 10px 8px; border-right: 1px solid #1c1c1c; }
 .sk-list { display: flex; flex-direction: column; gap: 3px; min-height: 0; overflow-y: auto; }

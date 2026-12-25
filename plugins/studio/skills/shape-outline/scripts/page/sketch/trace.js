@@ -12,7 +12,7 @@
 const Sketch = globalThis.Sketch = globalThis.Sketch || {};
 const REACH = 14;                // screen px: so near counts as "on the line" or "at its end"
 const GRAB = 10, CLICK = 5;      // screen px: choosing by a click; a shorter way is a click, not a line
-const HOLD = 9, TOUCH = 6;       // screen px: taking a point of the chosen line, of one the pointer only passes over
+const HOLD = 9, TOUCH = 6;       // screen px: taking a point of the chosen line or colour, of a line of another colour
 const STALK = 14;                // screen px: a shorter handle lies under its point and is not shown
 const FIT = .8;                  // screen px: how far the line through few points may leave the line drawn by hand
 const TWICE = 400;               // ms between the two clicks of a double click
@@ -273,11 +273,12 @@ class Trace {
   /* The point or handle at a place: { st, g, i, side?, u?, v? } or null. */
   grip(x, y) {
     for (const { st, g, small, skip } of this.open()) {
-      let best = null, near = small ? TOUCH : HOLD;
+      let best = null, near = small && st.line !== this.host.line().id ? TOUCH : HOLD;
+      const brush = small && this.host.settings.tool === 'line';
       g.nodes.forEach((q, i) => {
         if (skip && (!i || i === g.nodes.length - 1)) return;
         const [u, v] = this.to(q.x, q.y), d = dist(u - x, v - y);
-        if (d <= near) { near = d; best = { st, g, i }; }
+        if (d <= near && (!brush || d <= this.room(g, i))) { near = d; best = { st, g, i }; }
       });
       if (!small) for (const s of this.stalks()) {
         const d = dist(s.x - x, s.y - y);
@@ -286,6 +287,12 @@ class Trace {
       if (best) return best;                 // the chosen line comes first
     }
     return null;
+  }
+  /* How near the brush takes point i: where points are close together there is room to press between them and redraw. */
+  room({ nodes, closed }, i) {
+    const n = nodes.length, [x, y] = this.to(nodes[i].x, nodes[i].y);
+    const next = [i - 1, i + 1].map(k => nodes[closed ? (k + n) % n : k]).filter(Boolean).map(q => { const [u, v] = this.to(q.x, q.y); return dist(u - x, v - y); });
+    return Math.max(4, Math.min(...next) / 3);
   }
   /* The line at a place (1/100 px); the chosen one comes first. */
   lineAt(u, v) {
@@ -332,7 +339,7 @@ class Trace {
     else if (grip) this.take(grip, p, shift);
     else if (measure) this.work = { kind: 'measure', p, a: this.first ?? p, b: p };
     else if (shift && !this.pen) this.work = { kind: 'frame', p, a: [x, y], b: [x, y] };
-    else if (settings.tool === 'points') this.work = { kind: 'pen', p, q: p };
+    else if (settings.tool === 'points') this.work = { kind: 'pen', p, q: p, on: idle ? this.bodyAt(p) : null };
     else {
       this.work = { kind: 'free', p, raw: [...p], path: [...p], smooth: settings.when === 'live' && settings.smooth ? new Sketch.Stabiliser(settings.smooth) : null };
       this.work.smooth?.add(x, y, 1, 0, 0);
@@ -352,6 +359,7 @@ class Trace {
   move(x, y, time, level, alone) {
     const w = this.work, p = this.at(x, y), unit = this.unit(), N = Sketch.Nodes;
     if (dist(p[0] - w.p[0], p[1] - w.p[1]) > CLICK * unit) w.moved = true;
+    if (w.on && w.moved) this.bend(w);
     if (w.kind === 'free') {
       if (dist(p[0] - w.raw.at(-2), p[1] - w.raw.at(-1)) >= .8 * unit) {
         w.raw.push(...p);
@@ -373,6 +381,17 @@ class Trace {
       this.shown.set(w.st.id, [{ ...w.result, ...N.flatten(w.result.nodes, w.result.closed) }]);
     }
     this.show();
+  }
+  /* By points, the line of the chosen colour under a press between its points. */
+  bodyAt(p) {
+    const st = this.lineAt(...p);
+    return st && st.line === this.host.line().id && kindOf(st) !== 'measure' ? st : null;
+  }
+  /* Dragging there bends that line with a new point instead of beginning another line on top of it. */
+  bend(w) {
+    const { on: st, p } = w, g = ground(st), { nodes, index: i } = Sketch.Nodes.insert(g.nodes, g.closed, ...p);
+    this.select(st.id, [i]);
+    Object.assign(w, { kind: 'node', on: null, st, i, set: this.picked, g: { ...g, nodes } });
   }
   lead(points) { for (const q of points) this.work.path.push(...this.at(q.x, q.y)); }
   /* Level or upright as seen on the screen. */

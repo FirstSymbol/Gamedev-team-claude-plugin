@@ -80,6 +80,7 @@ function build(root, c) {
   ui.tools = {};
   const tool = id => {
     const b = ui.tools[id] = btn(id, 'sk_' + id, () => c.setTool(id), icon(id), KEY_OF[id]);
+    if (TOOLS[0].includes(id)) b.append(el('small', { textContent: t('sk_' + id) }));
     b.dataset.tool = id;
     return b;
   };
