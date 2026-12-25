@@ -76,9 +76,14 @@ class Store {
       return { view: at, remove: out, add: add.map(st => [list.push(st) - 1, st]) };
     });
     for (const [id, , after] of lines) this.setLine(id, after);
-    this.push({ view, parts, lines });
+    if (!this.quiet) this.push({ view, parts, lines });
     for (const p of parts) this.changed(p.view, p.add.map(q => q[1]), p.remove.map(q => q[1]));
     if (!parts.length) this.changed(view, [], []);
+  }
+  /* The same for strokes the page itself brings in: nothing to undo, and nobody changed the drawing. */
+  bring(edits) {
+    this.quiet = true;
+    try { this.change(null, edits); } finally { this.quiet = false; }
   }
   setLine(id, line) {
     const list = this.doc.lines, there = list.some(l => l.id === id);
@@ -169,12 +174,13 @@ class Store {
 
   /* Takes the server's version and lays our unsaved changes over it. */
   adopt(theirs) {
-    const mine = this.delta(), { layers, parts } = this.doc;
+    const mine = this.delta(), { layers, parts, taken = [] } = this.doc;
     // The file is gone or an older one was put back: that is no removal, everything of ours goes in again.
     if ((theirs.rev ?? 0) < this.doc.rev) { mine.add = this.doc.views; mine.lines = { set: this.doc.lines, drop: [] }; }
     this.doc = { ...this.doc, ...theirs, rev: theirs.rev ?? 0, object: this.object, lines: theirs.lines ?? [], views: {} };
     this.doc.layers = [...theirs.layers ?? [], ...layers.filter(l => !theirs.layers?.some(q => q.id === l.id))];
     this.doc.parts = [...theirs.parts ?? [], ...parts.filter(p => !theirs.parts?.some(q => q.id === p.id))];
+    if (taken.length) this.doc.taken = [...new Set([...theirs.taken ?? [], ...taken])];      // see old.js
     this.syncedLines = written(this.doc.lines);
     this.synced = new Map();
     for (const [view, list] of Object.entries(theirs.views ?? {})) {

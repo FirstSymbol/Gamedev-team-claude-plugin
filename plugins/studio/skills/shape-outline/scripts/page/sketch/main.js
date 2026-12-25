@@ -33,12 +33,12 @@ const hex = (() => {
 })();
 const cleanName = v => [...String(v).replace(/[<>\p{C}\s]+/gu, ' ').trim()].slice(0, 60).join('').trim();
 
-/* app: { t, objects(), obj(), view(), image(view), modes(), setMode(id), setView(id), pickObject(id), zones(), pointLines(),
-   side(points), ready(), toggleReady(), unready() } */
+/* app: { t, objects(), obj(), view(), image(view), modes(), setMode(id), setView(id), pickObject(id), zones(),
+   oldLines() -> [{ zone, view, points, straight, size, depth?, draft? }] or null, side(points), ready(), toggleReady(), unready() } */
 Sketch.start = app => {
   const root = document.getElementById('sketch'), settings = load();
   const stores = new Map(), cams = savedCams(), holds = new Map();
-  let store = null, engine = null, trace = null, input = null, ui = null, active = false, key = '', ring = null, tap = null, used = false, under = null;
+  let store = null, engine = null, trace = null, input = null, ui = null, active = false, key = '', ring = null, tap = null, used = false;
 
   /* Zoom, place, turn and mirror of every object/view, kept over a reload. */
   function savedCams() {
@@ -306,6 +306,7 @@ Sketch.start = app => {
           engine.askLines();
         } else if (more.length || less.length) engine?.wholes.delete(object + '/' + view);
         if (s !== store) return;
+        if (s.quiet) return ui?.update();
         app.unready();
         ui.hush();                       // a notice belongs to the last step only; its own comes after this
         ui.steps(s);
@@ -324,7 +325,23 @@ Sketch.start = app => {
     return s.ready = (async () => {
       try { s.local = await Sketch.database(app.folder, object, Sketch.newId()); } catch { /* private window: said by the status */ }
       await s.open();
+      takeOld(s);
     })();
+  }
+
+  /* The lines of the former screen "by points" (old.js), of the object on the screen only: the page holds no other. */
+  function takeOld(s) {
+    const list = s.object === app.obj().id && s.opened && s.loaded && app.oldLines();
+    if (!list) return;
+    const now = store;
+    store = s;                          // lines() speaks of the open store
+    const kinds = new Map(lines().map(l => [l.id, l]));
+    store = now;
+    Sketch.takeOld(s, list.flatMap(({ straight, size, ...q }) => {
+      const l = kinds.get(q.zone);
+      return l ? [{ ...q, color: l.color, width: Math.round(settings.lineWidth * size * 1000) / 1000,
+        kind: straight ? 'measure' : l.kind === 'area' ? 'area' : 'line' }] : [];
+    }));
   }
 
   /* Is there a drawing of this object? For "ready" on the tracing page, also before this screen was ever shown. */
@@ -346,7 +363,7 @@ Sketch.start = app => {
     if (!stores.has(obj.id)) openStore(obj.id);
     store = stores.get(obj.id);
     key = obj.id + '/' + view.id;
-    under = null;
+    takeOld(store);
     trace.clear();
     ui.closeEditor();
     engine.show(key, view, img, () => free(stores.get(obj.id).strokes(view.id)), store.doc.layers);
@@ -439,8 +456,10 @@ Sketch.start = app => {
       cover(false);
       if (store.opened) store.save();
     },
-    /* Something of the page's own document changed: "ready" or the lines drawn by points. */
-    refresh() { if (active && ui && store) { under = null; ui.update(); engine.askLines(); } },
+    /* Something of the page's own document changed: "ready", or another window saved. */
+    refresh() { if (active && ui && store) { takeOld(store); ui.update(); engine.askLines(); } },
+    /* The lines of an object as the heights and the 3D view read them; null while it is not open here. */
+    zones: object => stores.get(object)?.loaded ? Sketch.asOld(stores.get(object)) : null,
     sync,
     has,
     debug: () => ({ engine, store, input, settings, trace, lines: lines() }),

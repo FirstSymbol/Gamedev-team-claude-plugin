@@ -306,6 +306,22 @@ def origin(line, zone, view):
     return f'corrected draft (shift largest {moved[0]} mm, median {moved[1]} mm)'
 
 
+def model_difference(stroke, zone, view):
+    """The same for a brush line: its distance from the outlines of our model, '' without them."""
+    model = [] if zone.get('compare', True) is False or view.get('scale') == 'none' else view.get('model') or []
+    polys = [m['points'] for m in model if m.get('part') == zone.get('part')] or [m['points'] for m in model]
+    if not polys or stroke.get('kind') == 'area':
+        return ''
+    ppm, points = view['pxPerMetre'], outline_sketch.pixels(stroke['points'])
+    if stroke.get('kind') == 'measure':
+        return ', diff at ends ' + ' '.join(signed(difference(x, y, polys, ppm)) for x, y in points)
+    step = max(1, len(points) // 300)
+    along = [(difference(x, y, polys, ppm), round((view['groundY'] - y) * 1000 / ppm)) for x, y in points[::step]]
+    low, high = min(along), max(along)
+    return (f', diff mean {signed(round(sum(d for d, _ in along) / len(along)))}, '
+            f'min {signed(low[0])} at h {low[1]}, max {signed(high[0])} at h {high[1]}')
+
+
 def report(obj, doc, full=False, draft=None, sketch=None):
     traced, deleted, stale = outline_draft.merge(obj, doc, draft)
     drafted = bool(draft) or 'dropped' in doc
@@ -322,6 +338,7 @@ def report(obj, doc, full=False, draft=None, sketch=None):
     zones = obj['zones'] + own
     known = {z['id'] for z in zones}
     sketch = sketch or {}
+    traced, deleted = outline_sketch.without_taken(sketch, traced, deleted, draft)
     brush = outline_sketch.brush_lines(sketch)
     entries = {item['id']: item for item in sketch.get('lines') or []}
     for lid, item in entries.items():
@@ -356,7 +373,9 @@ def report(obj, doc, full=False, draft=None, sketch=None):
                     out.append(head + 'no such view in objects.json')
                     continue
                 rows = outline_sketch.piece_report(stroke, views[vid], full)
-                out.append(head + rows[0])
+                whose = 'untouched draft: ' if stroke.get('draft') else 'corrected draft: ' if stroke.get('ours') else ''
+                depth = f', depth {stroke["depth"]}' if 'depth' in stroke else ''
+                out.append(head + whose + rows[0] + depth + model_difference(stroke, z, views[vid]))
                 out += ['  ' + row for row in rows[1:]]
         if painted and lines:
             out.append(f'  traced by brush and by points: brush above, points below; the '

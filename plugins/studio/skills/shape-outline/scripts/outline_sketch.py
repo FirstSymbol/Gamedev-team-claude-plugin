@@ -11,12 +11,14 @@ from datetime import datetime
 from pathlib import Path
 
 import outline_data
+import outline_draft
 
 LIMIT = 64 * 1024 * 1024
 KEEP = 20                # older versions per object
 EVERY = 120              # seconds between two of them
 COLOUR = re.compile(r'#[0-9a-fA-F]{6}')
 LINE_ID = re.compile(r'[A-Za-z0-9_-]{1,64}')       # a zone, an own line or a "brush-..." line of the sketch
+STAMP = re.compile(r'[0-9a-f]{8}')
 KINDS = ('line', 'measure', 'area')
 COUNTS = ('one', 'many')
 
@@ -109,6 +111,9 @@ def problem(body):
         return 'no layers'
     if bad_lines(doc.get('lines', [])):
         return 'bad lines'
+    taken = doc.get('taken', [])
+    if not isinstance(taken, list) or not all(isinstance(k, str) and STAMP.fullmatch(k) for k in taken):
+        return 'bad lines'
     seen = set()
     for s in strokes(doc):
         if not isinstance(s, dict) or not isinstance(s.get('id'), str) or s['id'] in seen \
@@ -174,6 +179,39 @@ def brush_lines(sketch):
             if s.get('tool') == 'line' and s.get('line') and len(s.get('points') or []) >= 2:
                 out.setdefault(s['line'], {}).setdefault(view, []).append(s)
     return out
+
+
+def stamp(*parts):
+    """The key of a line of the former screen "by points"; page/sketch/old.js counts the same."""
+    h = 0x811c9dc5
+    for b in '|'.join(parts).encode():
+        h = (h ^ b) * 0x01000193 & 0xffffffff
+    return f'{h:08x}'
+
+
+def without_taken(sketch, traced, deleted, draft):
+    """(traced, deleted) without the lines the sketch has taken over: they are printed as its own. A proposal that was
+    taken over and is not there any more was deleted by the human."""
+    taken = set(sketch.get('taken') or [])
+    if not taken:
+        return traced, deleted
+
+    def proposal(zid, vid, key):
+        return stamp(zid, vid, 'draft', key) in taken
+
+    def gone(zid, vid, line):
+        own = stamp(zid, vid, *(f'{math.floor(p["x"] * 100 + .5)},{math.floor(p["y"] * 100 + .5)}'
+                                + ('c' if p.get('kind') == 'corner' else '') for p in line['points']))
+        return own in taken or bool(line.get('draft') and outline_draft.signature(line) == line.get('base')
+                                    and proposal(zid, vid, line['draft']))
+    traced = {zid: {vid: [line for line in lines if not gone(zid, vid, line)] for vid, lines in views.items()}
+              for zid, views in traced.items()}
+    here = {(line, view, s.get('draft') or s.get('ours')) for line, views in brush_lines(sketch).items()
+            for view, items in views.items() for s in items}
+    lost = {f'{zid}/{vid}/{d["id"]}' for zid, views in ((draft or {}).get('zones') or {}).items()
+            for vid, lines in views.items() for d in lines
+            if proposal(zid, vid, d['id']) and (zid, vid, d['id']) not in here}
+    return traced, sorted({*deleted, *lost})
 
 
 def later(sketch, traced):

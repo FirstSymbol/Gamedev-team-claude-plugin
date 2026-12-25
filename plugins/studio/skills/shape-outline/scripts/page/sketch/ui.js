@@ -359,7 +359,9 @@ function build(root, c) {
     if (ui.object.length !== all.length) ui.object.replaceChildren(...all.map(o => new Option(o.name, o.id)));
     ui.object.value = obj().id;
     ui.object.hidden = all.length < 2;
-    ui.modes.replaceChildren(...c.app.modes().map(m => {
+    const modes = c.app.modes();
+    ui.modes.hidden = modes.length < 2;
+    ui.modes.replaceChildren(...modes.map(m => {
       const b = el('button', { type: 'button', textContent: m.name, onclick: () => c.app.setMode(m.id) });
       b.dataset.mode = m.id;
       pressed(b, m.id === 'sketch');

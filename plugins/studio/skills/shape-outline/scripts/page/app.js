@@ -202,7 +202,7 @@ function measured() {
   }
   if (!doc.ready) withoutUntouched(out.zones);      // our unchanged lines are written only when the owner accepts them
   // `result` is what artists read; `hand` is what the page needs to build it again.
-  out.levels = { hand: tidy(doc.hand), result: window.Levels.compute(obj, doc) };
+  out.levels = { hand: tidy(doc.hand), result: window.Levels.compute(obj, whole()) };
   if (out.levels.result) for (const s of [...out.levels.result.levels, ...out.levels.result.tubes.flatMap(q => q.rings)]) {
     if (!Object.keys(s.from).length) delete s.from;
   }
@@ -575,9 +575,20 @@ function refresh() {
   if (mode === 'sketch') sketch.refresh();
 }
 
-/* What the brush screen shows of the lines drawn by points: [{ color, points: [x, y, ...] in picture px }]. */
-const pointLines = () => zones().flatMap(z => linesOf(z.id, view.id).map(l =>
-  ({ color: z.colour, points: shaped(l.points, z).flatMap(p => [p.x ?? p[0], p.y ?? p[1]]) })));
+/* All lines of this document for the brush screen, which takes them over: see sketch/old.js. */
+const oldLines = () => loaded ? zones().flatMap(z => obj.views.flatMap(v => linesOf(z.id, v.id).map(l =>
+  ({ zone: z.id, view: v.id, points: l.points, depth: l.depth, draft: untouched(l) ? l.draft : null,
+    straight: ['width', 'section'].includes(z.tool), size: Math.max(v.width / 1.4, v.height) / 1000 })))) : null;
+/* The document as the heights and the 3D view read it: with the lines of the brush screen as they are now. */
+function whole() {
+  const drawn = obj.form && sketch?.zones(obj.id);
+  if (!drawn) return doc;
+  for (const [vid, line] of Object.values(drawn).flatMap(q => Object.entries(q)).flatMap(([id, list]) => list.map(l => [id, l]))) {
+    const v = obj.views.find(q => q.id === vid);
+    if (v) for (const p of line.points) { p.mm = Math.round((p.x - v.axisX) / v.pxPerMetre * 1000); p.h = Math.round((v.groundY - p.y) / v.pxPerMetre * 1000); }
+  }
+  return { ...doc, zones: drawn };
+}
 
 async function toggleReady() {
   if (!loaded) return;
@@ -621,6 +632,7 @@ function setMode(next) {
   sketch.hide();
   refresh();
   if (mode === 'trace' && fitted) fit();
+  else if (mode !== 'trace') sketch.has(obj.id).then(() => { if (mode === next) refresh(); });     // its lines shape the figure
 }
 
 /* A view button in 3D turns the camera instead of switching the picture. */
@@ -1097,7 +1109,7 @@ function returnTo(place) {
 }
 /* The brush screen comes first. A screen left before it was there (another PAGE) is not returned to. */
 function firstMode(place) {
-  const kept = place.page === PAGE && [...$('modes').children].some(b => b.dataset.mode === place.mode && !b.disabled);
+  const kept = place.page === PAGE && [...$('modes').children].some(b => b.dataset.mode === place.mode && !b.disabled && !b.hidden);
   setMode(kept ? place.mode : 'sketch');
 }
 
@@ -1120,13 +1132,15 @@ async function start() {
   $('shape').setAttribute('aria-label', t('shapeCanvas'));
   $('three').setAttribute('aria-label', t('threeCanvas'));
   $('modes').setAttribute('aria-label', t('modes'));
-  shapes = window.ShapeScreen({ t, image, remember, changed, refresh, content, obj: () => obj, doc: () => doc,
+  shapes = window.ShapeScreen({ t, image, remember, changed, refresh, content, obj: () => obj, doc: whole,
     loaded: () => loaded, push: before => { undo.push(before); redo = []; },
     live: () => { shapes.panel(); shapes.draw(); } });
   sketch = window.Sketch.start({ t, folder, image, setMode, setView, objects: () => objects, obj: () => obj, view: () => view,
-    zones, pointLines, toggleReady, ready: () => !!doc?.ready, unready: () => { if (loaded && doc.ready) changed(); },
+    zones, oldLines, toggleReady, ready: () => !!doc?.ready,
+    // The heights are built from the lines, so they are saved again with every change.
+    unready: () => { if (loaded && doc.ready) changed(); else if (loaded && obj.form) touch(); },
     side: flat => sideOf(flat.flatMap((x, i) => i % 2 ? [] : [{ x: x / 100 }])),
-    modes: () => [...$('modes').children].filter(b => !b.disabled).map(b => ({ id: b.dataset.mode, name: b.textContent })),
+    modes: () => [...$('modes').children].filter(b => !b.disabled && !b.hidden).map(b => ({ id: b.dataset.mode, name: b.textContent })),
     pickObject: id => { $('object').value = id; $('object').dispatchEvent(new Event('change')); } });
   wire();
   const place = lastPlace(), first = objects.find(o => o.id === place.object);

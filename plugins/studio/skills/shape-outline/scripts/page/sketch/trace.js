@@ -167,7 +167,7 @@ class Trace {
   /* change: { nodes, closed } or { points, corners?, pins? }; olds: the strokes whose nodes stay where the line does. */
   make(old, change, olds = old.id ? [old] : []) {
     const { raw, corners, closed, live, nodes, draft, ...rest } = old, { pins, closed: shut, ...more } = change, N = Sketch.Nodes;
-    const st = { ...rest, ...more, id: Sketch.newId() };
+    const st = { ...rest, ...more, ...draft && { ours: draft }, id: Sketch.newId() };       // ours = made from this proposal
     if (!st.raw) delete st.raw;
     if (kindOf(st) === 'measure') { delete st.corners; return st; }
     let ring = kindOf(st) === 'area' || !!shut;
