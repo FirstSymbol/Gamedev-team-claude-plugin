@@ -222,7 +222,12 @@ def readable(doc):
 
 class Server(ThreadingHTTPServer):
     daemon_threads = True
+    request_queue_size = 64              # a page asks for many files at once; the default 5 refuses some
     allow_reuse_address = os.name != 'nt'    # on Windows it would let two servers share one port
+
+    def handle_error(self, request, client_address):
+        if not isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):     # a closed tab is no error
+            super().handle_error(request, client_address)
 
 
 def running(port, data):
