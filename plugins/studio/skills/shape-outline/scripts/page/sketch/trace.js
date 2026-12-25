@@ -1,14 +1,21 @@
 'use strict';
-/* The outline on the sketch screen: strokes with tool "line" that belong to a named line. Drawing, correcting by drawing
-   over, measuring, cutting, rubbing smooth, closing, choosing, and showing them. The geometry itself is in lines.js.
-   Stroke: { id, tool: 'line', line, kind?: 'measure' | 'area', color, width, opacity, layer, part, points, corners?,
-   closed?, raw?, smooth?, live?, unit? }. A closed one ends exactly in its first point, an open one never does.
-   raw = the hand's path the slider smooths again from; it is left out where the line was changed afterwards (cut,
-   rubbed, drawn over): from then on what is seen is the ground. unit = 1/100 px per screen px at drawing time. */
+/* The outline on the sketch screen: strokes with tool "line" that belong to a named line. Drawing by hand and point by
+   point, editing the points, correcting by drawing over, pulling, measuring, cutting, rubbing smooth, closing, choosing,
+   and showing them. The geometry itself is in lines.js and nodes.js.
+   Stroke: { id, tool: 'line', line, kind?: 'measure' | 'area', color, width, opacity, layer, part, points, nodes?, corners?,
+   closed?, raw?, smooth?, live?, unit?, draft? }. nodes = the few points that hold the line, points = the same line in short
+   steps; only measures and strokes from before there were nodes have none. A closed line ends exactly in its first point,
+   an open one never does. raw = the hand's path the slider smooths again from; it is left out where the line was changed
+   afterwards: from then on what is seen is the ground. unit = 1/100 px per screen px at drawing time. draft = a proposal
+   nobody has touched yet. */
 (() => {
 const Sketch = globalThis.Sketch = globalThis.Sketch || {};
 const REACH = 14;                // screen px: so near counts as "on the line" or "at its end"
 const GRAB = 10, CLICK = 5;      // screen px: choosing by a click; a shorter way is a click, not a line
+const HOLD = 9, TOUCH = 6;       // screen px: taking a point of the chosen line, of one the pointer only passes over
+const STALK = 14;                // screen px: a shorter handle lies under its point and is not shown
+const FIT = .8;                  // screen px: how far the line through few points may leave the line drawn by hand
+const TWICE = 400;               // ms between the two clicks of a double click
 const MORPH = 140;               // ms from the drawn to the smoothed line
 const DAB = .3;                  // strength of one dab of the smoothing brush
 
@@ -21,6 +28,9 @@ const seal = p => isClosed(p) || p.length < 6 ? p : [...p, p[0], p[1]];
 /* An opened outline has a gap of 1/100 px. */
 const unseal = p => isClosed(p) ? [...p.slice(0, -2), p[0] + (p.at(-4) < p[0] ? -1 : 1), p[1]] : p;
 const equal = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+const samePlace = (a, b) => a.x === b.x && a.y === b.y;
+/* What the tools work on: { st, points, corners, nodes, closed }; a measure has no nodes. */
+const ground = st => kindOf(st) === 'measure' ? { st, points: st.points, corners: [], closed: false } : Sketch.Nodes.of(st);
 
 const boxes = new WeakMap();
 function box(p) {
@@ -101,7 +111,7 @@ function around(old, fresh, reach) {
   return [...old, ...way.slice(1, -1).flat(), ax, ay];
 }
 
-/* What a new stroke does to the strokes of its own line: { points, used: [strokes it takes the place of] } or null. */
+/* What a new stroke does to the lines `olds` (grounds): { points, used: [those it takes the place of] } or null. */
 function meet(olds, fresh, reach) {
   for (const old of olds) {
     let points = around(old.points, fresh, reach) ?? Sketch.Lines.redraw(old.points, fresh, reach);
@@ -121,35 +131,22 @@ function meet(olds, fresh, reach) {
   return null;
 }
 
-/* An end of the line taken to u, v: the line follows, less and less along its way. */
-function bend(p, first, u, v, unit) {
-  const total = length(p), i0 = first ? 0 : p.length - 2, dx = u - p[i0], dy = v - p[i0 + 1];
-  const far = Math.min(total * .6, Math.max(60 * unit, 1.5 * dist(dx, dy))), out = p.slice();
-  for (let i = i0, l = 0; ;) {
-    const w = Math.max(0, 1 - l / far), k = w * w * (3 - 2 * w);
-    out[i] = Math.round(p[i] + dx * k);
-    out[i + 1] = Math.round(p[i + 1] + dy * k);
-    const j = i + (first ? 2 : -2);
-    if (j < 0 || j >= p.length || !w) break;
-    l += dist(p[j] - p[i], p[j + 1] - p[i + 1]);
-    i = j;
-  }
-  return out;
-}
-
 /* host: engine, settings, store(), view(), line() -> { id, name, color, kind, count, pair }, name(id), choose(line id),
-   side(points), text(points of a measure), pointLines(), say(key, args, warn), update() */
+   side(points), text(points of a measure), say(key, args, warn), update(), aim() = something else is under the pointer now */
 class Trace {
   constructor(host) {
     this.host = host;
-    this.shown = new Map();              // stroke id -> [{ points, corners? }] shown instead while a tool is at work
+    this.shown = new Map();              // stroke id -> [{ points, corners?, nodes? }] shown instead while a tool is at work
     this.clear();
   }
   /* Another view or object. */
   clear() {
     this.selected = this.last = null;    // stroke ids
+    this.picked = new Set();             // chosen points of the chosen line, by their number
+    this.under = this.hot = this.tap = null;     // line under the pointer (id); point or handle under it; the last click on a point
     this.work = this.sweep = this.morph = null;
     this.first = this.hover = null;      // a measure begun with a click, and where its other end would be
+    this.pen = null;                     // drawing point by point: { line, id, first, before, start, base }
     this.opening = false;                // the next click opens the closed line
     this.shown.clear();
   }
@@ -157,6 +154,7 @@ class Trace {
   strokes() { return this.host.store().strokes(this.host.view()).filter(isLine); }
   unit() { return 100 / this.host.engine.cam.s; }
   at(x, y) { return this.host.engine.toPicture(x, y).map(v => Math.round(v * 100)); }
+  to(x, y) { return this.host.engine.toScreen(x / 100, y / 100); }
   find(id) { return id ? this.strokes().find(s => s.id === id) ?? null : null; }
   get chosen() { return this.find(this.selected); }
   /* The line the smoothing slider and "close" work on. */
@@ -166,13 +164,23 @@ class Trace {
   }
   show() { this.host.engine.askLines(); }
 
-  make(old, change) {
-    const { raw, corners, closed, live, ...rest } = old, st = { ...rest, ...change, id: Sketch.newId() };
-    if (kindOf(st) === 'area') st.points = seal(st.points);
-    st.corners = (st.corners ?? []).filter(i => i < st.points.length / 2);
-    if (!st.corners.length) delete st.corners;
+  /* change: { nodes, closed } or { points, corners?, pins? }; olds: the strokes whose nodes stay where the line does. */
+  make(old, change, olds = old.id ? [old] : []) {
+    const { raw, corners, closed, live, nodes, draft, ...rest } = old, { pins, closed: shut, ...more } = change, N = Sketch.Nodes;
+    const st = { ...rest, ...more, id: Sketch.newId() };
     if (!st.raw) delete st.raw;
-    if (isClosed(st.points)) st.closed = true;
+    if (kindOf(st) === 'measure') { delete st.corners; return st; }
+    let ring = kindOf(st) === 'area' || !!shut;
+    if (!st.nodes) {
+      if (ring) st.points = seal(st.points);
+      ring = isClosed(st.points);
+      st.nodes = N.renew(st.points, st.corners ?? [], olds.filter(s => kindOf(s) !== 'measure').map(N.of), FIT * this.unit(), pins);
+    } else if (!ring && st.nodes.length > 2 && samePlace(st.nodes[0], st.nodes.at(-1))) { st.nodes = N.shut(st.nodes); ring = true; }
+    const flat = N.flatten(st.nodes, ring);
+    st.points = flat.points;
+    st.corners = flat.corners;
+    if (!st.corners.length) delete st.corners;
+    if (ring) st.closed = true;
     return st;
   }
   replace(olds, news, more = []) {
@@ -181,57 +189,168 @@ class Trace {
   }
   /* One stroke in the place of another, and it stays chosen. */
   put(old, change) {
-    const st = this.make(old, change), chosen = this.selected === old.id;
+    const st = this.make(old, change), chosen = this.selected === old.id, { picked } = this;
     this.replace([old], [st]);
-    if (chosen) this.selected = st.id;
+    if (chosen) { this.selected = st.id; this.picked = picked; }
     this.last = st.id;
     this.host.update();
     this.show();
+    return st;
   }
   /* After an edit from anywhere (undo too): what was chosen follows the one that took its place. */
   follow(added, removed) {
+    // undefined: not touched; null: gone.
+    const heir = id => {
+      const old = removed.find(s => s.id === id), now = old && added.filter(s => isLine(s) && s.line === old.line);
+      return old && ((now.length === 1 ? now[0] : now.find(s => s.points === old.points)) ?? null);
+    };
     for (const key of ['selected', 'last']) {
-      const old = removed.find(s => s.id === this[key]), now = old && added.filter(s => isLine(s) && s.line === old.line);
-      if (old) this[key] = (now.length === 1 ? now[0] : now.find(s => s.points === old.points))?.id ?? null;
+      const now = heir(this[key]);
+      if (now === undefined) continue;
+      if (key === 'selected' && removed.find(s => s.id === this.selected).nodes?.length !== now?.nodes?.length) this.picked = new Set();
+      this[key] = now?.id ?? null;
     }
+    this.followPen(added, removed, heir);
     if (!this.chosen?.closed) this.opening = false;
+    this.hot = null;
   }
-  select(id) {
+  /* Undo and redo go through the points of the line being drawn, and drawing goes on from there. */
+  followPen(added, removed, heir) {
+    const { pen } = this;
+    if (!pen) return;
+    if (!pen.id) {
+      const now = added.find(s => s.line === pen.line && s.nodes?.length === 2 && samePlace(s.nodes[0], pen.first));
+      if (now) pen.id = this.selected = now.id;
+      return;
+    }
+    const now = heir(pen.id);
+    if (now === undefined) return;
+    if (!now) {
+      const { nodes } = removed.find(s => s.id === pen.id);
+      this.pen = pen.before || nodes?.length !== 2 ? null : { ...pen, id: null, first: nodes[0] };
+      return;
+    }
+    pen.id = now.id;
+    if (!pen.before) return;
+    const { nodes } = ground(now);
+    if (nodes.length < pen.base || (nodes.length === pen.base && ![nodes[0], nodes.at(-1)].some(q => samePlace(q, pen.start)))) this.pen = null;
+  }
+  select(id, picked = []) {
     this.selected = id;
+    this.picked = new Set(picked);
     this.opening = false;
     this.host.update();
     this.show();
   }
 
-  /* ---------- drawing: x, y in css px of the canvas ---------- */
+  /* ---------- the points under the pointer: x, y in css px of the canvas ---------- */
 
-  /* The free end under the pointer: of the chosen line, or of any measure while measuring. */
+  get editing() { return ['line', 'points'].includes(this.host.settings.tool); }
+  /* The lines whose points are shown and can be taken: [{ st, g, small, skip }]; skip = without the ends, so a stroke of the
+     brush can go on from there. */
+  open() {
+    const { tool } = this.host.settings, out = [], st = this.chosen, over = this.find(this.under);
+    if (!this.editing || this.opening) return out;
+    if (st && kindOf(st) !== 'measure') out.push({ st, g: ground(st), small: false, skip: false });
+    if (over && over !== st && !this.pen && kindOf(over) !== 'measure' && (tool === 'line' || over.line === this.host.line().id)) {
+      const g = ground(over);
+      out.push({ st: over, g, small: true, skip: tool === 'line' && !g.closed });
+    }
+    return out;
+  }
+  /* The handles of the one chosen point: [{ side, x, y, x0, y0, u, v }], x, y on the screen, u, v in the picture. */
+  stalks() {
+    const st = this.chosen;
+    if (!st || this.picked.size !== 1 || this.pen || !this.editing || this.opening || kindOf(st) === 'measure') return [];
+    const part = this.shown.get(st.id)?.[0], { nodes, closed } = part?.nodes ? part : ground(st), [i] = this.picked, q = nodes[i];
+    if (!q) return [];
+    const h = Sketch.Nodes.handles(nodes, closed)[i], [x0, y0] = this.to(q.x, q.y);
+    return [['a', h.ax, h.ay, closed || i > 0], ['b', h.bx, h.by, closed || i < nodes.length - 1]].flatMap(([side, u, v, there]) => {
+      const [x, y] = this.to(u, v);
+      return there && dist(x - x0, y - y0) >= STALK ? [{ side, x, y, x0, y0, u, v }] : [];
+    });
+  }
+  /* The point or handle at a place: { st, g, i, side?, u?, v? } or null. */
+  grip(x, y) {
+    for (const { st, g, small, skip } of this.open()) {
+      let best = null, near = small ? TOUCH : HOLD;
+      g.nodes.forEach((q, i) => {
+        if (skip && (!i || i === g.nodes.length - 1)) return;
+        const [u, v] = this.to(q.x, q.y), d = dist(u - x, v - y);
+        if (d <= near) { near = d; best = { st, g, i }; }
+      });
+      if (!small) for (const s of this.stalks()) {
+        const d = dist(s.x - x, s.y - y);
+        if (d <= near) { near = d; best = { st, g, i: [...this.picked][0], side: s.side, u: s.u, v: s.v }; }
+      }
+      if (best) return best;                 // the chosen line comes first
+    }
+    return null;
+  }
+  /* The line at a place (1/100 px); the chosen one comes first. */
+  lineAt(u, v) {
+    const reach = GRAB * this.unit();
+    let best = null, near = reach;
+    for (const s of this.strokes()) {
+      if (!meets(s.points, u, v, u, v, reach)) continue;
+      const d = away(s.points, u, v);
+      if (d <= reach && s.id === this.selected) return s;
+      if (d <= near) { near = d; best = s; }
+    }
+    return best;
+  }
+  /* The free end of a measure under the pointer. */
   endAt(x, y) {
     const [u, v] = this.at(x, y), measuring = this.host.line().kind === 'measure';
     let best = null, near = GRAB * this.unit();
     for (const st of this.strokes()) {
-      if (st.closed || !(st.id === this.selected || (measuring && kindOf(st) === 'measure'))) continue;
+      if (kindOf(st) !== 'measure' || !(measuring || st.id === this.selected)) continue;
       const [ax, ay, bx, by] = ends(st.points);
       for (const [first, d] of [[true, dist(u - ax, v - ay)], [false, dist(u - bx, v - by)]]) if (d <= near) { near = d; best = { st, first }; }
     }
     return best;
   }
+  /* Another open piece of the same line that ends near u, v: { s, nodes } with that end first. */
+  sisterAt(st, u, v, reach = REACH) {
+    for (const s of this.strokes()) {
+      if (s === st || s.line !== st.line || s.closed || kindOf(s) !== 'line') continue;
+      const { nodes } = ground(s), near = q => dist(q.x - u, q.y - v) <= reach * this.unit();
+      if (near(nodes[0])) return { s, nodes };
+      if (near(nodes.at(-1))) return { s, nodes: Sketch.Nodes.reverse(nodes) };
+    }
+    return null;
+  }
 
-  begin(x, y, time) {
-    const p = this.at(x, y), { settings } = this.host, line = this.host.line(), end = !this.first && this.endAt(x, y);
+  /* ---------- pressing, dragging, letting go ---------- */
+
+  begin(x, y, time, shift) {
+    const p = this.at(x, y), { settings } = this.host, measure = this.host.line().kind === 'measure', idle = !this.first && !this.pen;
+    const end = idle && this.endAt(x, y), grip = idle && !end && this.grip(x, y);
     this.morph = null;
     if (this.opening) this.work = { kind: 'open', p };
     else if (end) this.work = { kind: 'end', p, ...end };
-    else if (line.kind === 'measure') this.work = { kind: 'measure', p, a: this.first ?? p, b: p };
+    else if (grip) this.take(grip, p, shift);
+    else if (measure) this.work = { kind: 'measure', p, a: this.first ?? p, b: p };
+    else if (shift && !this.pen) this.work = { kind: 'frame', p, a: [x, y], b: [x, y] };
+    else if (settings.tool === 'points') this.work = { kind: 'pen', p, q: p };
     else {
       this.work = { kind: 'free', p, raw: [...p], path: [...p], smooth: settings.when === 'live' && settings.smooth ? new Sketch.Stabiliser(settings.smooth) : null };
       this.work.smooth?.add(x, y, 1, 0, 0);
     }
     this.show();
   }
+  take({ st, g, i, side, u, v }, p, shift) {
+    if (this.selected !== st.id) { this.host.choose(st.line); this.select(st.id); }
+    if (side) { this.work = { kind: 'handle', p, st, g, i, side, dx: u - g.nodes[i].x, dy: v - g.nodes[i].y }; return; }
+    // One of several chosen points takes the others along; Shift adds one to them or takes it out.
+    const had = this.picked.has(i);
+    if (!had) this.picked = new Set(shift ? [...this.picked, i] : [i]);
+    this.work = { kind: 'node', p, st, g, i, set: this.picked, shift, had };
+    this.host.update();
+  }
 
-  move(x, y, time, level) {
-    const w = this.work, p = this.at(x, y), unit = this.unit();
+  move(x, y, time, level, alone) {
+    const w = this.work, p = this.at(x, y), unit = this.unit(), N = Sketch.Nodes;
     if (dist(p[0] - w.p[0], p[1] - w.p[1]) > CLICK * unit) w.moved = true;
     if (w.kind === 'free') {
       if (dist(p[0] - w.raw.at(-2), p[1] - w.raw.at(-1)) >= .8 * unit) {
@@ -242,51 +361,83 @@ class Trace {
       if (w.smooth) this.lead(w.smooth.add(x, y, 1, 0, 0));
       w.home = this.host.line().kind === 'line' && Sketch.Lines.closes(w.raw, REACH * unit);
     } else if (w.kind === 'measure') w.b = level ? this.level(w.a, p) : p;
-    else if (w.kind === 'end' && w.moved) {
-      w.result = this.pulled(p, level);
-      this.shown.set(w.st.id, [{ points: w.result.points, corners: w.st.corners }]);
+    else if (w.kind === 'frame') w.b = [x, y];
+    else if (w.kind === 'pen') w.q = p;
+    else if (w.moved && w.kind === 'end') {
+      const [ax, ay, bx, by] = w.st.points, other = w.first ? [bx, by] : [ax, ay], q = level ? this.level(other, p) : p;
+      w.result = { points: w.first ? [...q, ...other] : [...other, ...q] };
+      this.shown.set(w.st.id, [w.result]);
+    } else if (w.moved && w.kind !== 'open') {
+      const dx = p[0] - w.p[0], dy = p[1] - w.p[1], { nodes, closed } = w.g;
+      w.result = w.kind === 'node' ? this.dragged(w, dx, dy) : { nodes: N.pull(nodes, closed, w.i, w.side, w.dx + dx, w.dy + dy, alone), closed };
+      this.shown.set(w.st.id, [{ ...w.result, ...N.flatten(w.result.nodes, w.result.closed) }]);
     }
     this.show();
   }
   lead(points) { for (const q of points) this.work.path.push(...this.at(q.x, q.y)); }
   /* Level or upright as seen on the screen. */
   level(a, b) {
-    const { engine } = this.host, p = engine.toScreen(a[0] / 100, a[1] / 100), q = engine.toScreen(b[0] / 100, b[1] / 100);
+    const p = this.to(a[0], a[1]), q = this.to(b[0], b[1]);
     return Math.abs(q[0] - p[0]) > Math.abs(q[1] - p[1]) ? this.at(q[0], p[1]) : this.at(p[0], q[1]);
   }
-  /* The line with the end being dragged; near its other end or the end of a sister piece it is drawn there. */
-  pulled(p, level) {
-    const { st, first } = this.work, unit = this.unit(), [ax, ay, bx, by] = ends(st.points), other = first ? [bx, by] : [ax, ay];
-    if (kindOf(st) === 'measure') {
-      const q = level ? this.level(other, p) : p;
-      return { points: first ? [...q, ...other] : [...other, ...q] };
+  /* The line with the chosen points moved. An end dropped on the other end closes the line, on another piece joins it. */
+  dragged({ st, g, i, set }, dx, dy) {
+    const N = Sketch.Nodes, { nodes, closed } = g, last = nodes.length - 1, near = REACH * this.unit();
+    if (!closed && set.size === 1 && (i === 0 || i === last)) {
+      const x = nodes[i].x + dx, y = nodes[i].y + dy, other = nodes[last - i], to = q => N.move(nodes, false, set, q.x - nodes[i].x, q.y - nodes[i].y);
+      if (last > 1 && length(g.points) > 4 * near && dist(other.x - x, other.y - y) <= near) return { nodes: N.shut(to(other)), closed: true, home: other };
+      const sister = this.sisterAt(st, x, y), [home] = sister?.nodes ?? [];
+      if (sister) return { nodes: N.join(i ? to(home) : N.reverse(to(home)), sister.nodes), closed: false, sister: sister.s, home };
     }
-    const near = q => dist(q[0] - p[0], q[1] - p[1]) <= REACH * unit;
-    if (length(st.points) > 4 * REACH * unit && near(other)) return { points: bend(st.points, first, ...other, unit) };
-    for (const s of this.strokes()) {
-      if (s === st || s.line !== st.line || s.closed || kindOf(s) !== 'line') continue;
-      const [cx, cy, dx, dy] = ends(s.points), q = [[cx, cy], [dx, dy]].find(near);
-      if (q) return { points: bend(st.points, first, ...q, unit), sister: s };
-    }
-    return { points: bend(st.points, first, ...p, unit) };
+    return { nodes: N.move(nodes, closed, set, dx, dy), closed };
   }
 
   finish(open) {
-    const w = this.work;
+    const w = this.work, { result } = w;
     this.work = null;
     this.shown.clear();
     this.show();
     if (w.kind === 'free') { if (length(w.raw) < CLICK * this.unit()) this.click(...w.p); else this.draw(w, open); return; }
     if (w.kind === 'open') return this.openAt(...w.p);
     if (w.kind === 'measure') return this.measured(w);
-    if (!w.result) { this.host.choose(w.st.line); return this.select(w.st.id); }
-    const { points, sister } = w.result, joined = sister && Sketch.Lines.join(points, sister.points);
-    if (!joined) return this.put(w.st, { points, corners: w.st.corners });
-    const st = this.make(w.st, { points: joined, corners: marks(joined, { points, corners: w.st.corners }, sister) });
-    this.replace([w.st, sister], [st]);
-    this.host.say('joined', { line: this.host.name(st.line) });
-    this.last = st.id;
-    this.select(st.id);
+    if (w.kind === 'frame') return w.moved ? this.framed(w) : void this.click(...w.p);
+    if (w.kind === 'pen') return this.point(w);
+    if (w.kind === 'node') return result ? this.moved(w) : this.clicked(w);
+    if (result) this.put(w.st, result);
+    else if (w.kind === 'end') { this.host.choose(w.st.line); this.select(w.st.id); }
+  }
+  moved({ st, g, result }) {
+    const { nodes, closed, sister } = result;
+    if (!sister && closed === g.closed) { this.put(st, { nodes, closed }); return; }
+    const now = this.make(st, { nodes, closed });
+    this.replace(sister ? [st, sister] : [st], [now]);
+    this.host.say(sister ? 'joined' : 'closed', { line: this.host.name(st.line) });
+    this.last = now.id;
+    this.select(now.id);
+  }
+  /* A click on a point chooses it, a second one turns a corner into a smooth point and back. */
+  clicked({ st, g, i, shift, had }) {
+    const now = performance.now(), { tap } = this, end = !g.closed && (!i || i === g.nodes.length - 1);
+    this.tap = null;
+    if (shift) { if (had) this.picked = new Set([...this.picked].filter(k => k !== i)); return this.host.update(); }
+    // By points: a click on a free end goes on from there.
+    if (end && this.host.settings.tool === 'points') return this.goOn(st, g, i);
+    this.picked = new Set([i]);
+    if (tap && now - tap.time < TWICE && tap.i === i && tap.id === st.id) { this.put(st, { nodes: Sketch.Nodes.turn(g.nodes, i), closed: g.closed }); return; }
+    this.tap = { time: now, i, id: st.id };
+    this.host.update();
+  }
+  /* A frame chooses the points inside it: of the chosen line, else of the line with the most of them. */
+  framed({ a, b }) {
+    const inside = st => ground(st).nodes.flatMap((q, i) => {
+      const [x, y] = this.to(q.x, q.y);
+      return (x - a[0]) * (x - b[0]) <= 0 && (y - a[1]) * (y - b[1]) <= 0 ? [i] : [];
+    });
+    const chosen = this.chosen, some = this.strokes().filter(s => kindOf(s) !== 'measure').map(st => ({ st, list: inside(st) })).filter(q => q.list.length);
+    const best = some.find(q => q.st === chosen) ?? some.reduce((m, q) => q.list.length > (m?.list.length ?? 0) ? q : m, null);
+    if (!best) return this.host.say('noPoints', {}, true);
+    this.host.choose(best.st.line);
+    this.select(best.st.id, best.list);
   }
   /* The gesture turned out to be something else: nothing happened. */
   cancel() {
@@ -321,7 +472,7 @@ class Trace {
     if (w.smooth) path = L.settle(path, L.smooth(raw, level, unit).points, 3 * level * unit);
     // An area is first tried as a correction of its rim, then closed.
     const loop = !open && !area && L.closes(raw, reach);
-    let met = loop ? null : meet(mine, w.smooth ? path : L.smooth(raw, level, unit).points, reach);
+    let met = loop ? null : meet(mine.map(ground), w.smooth ? path : L.smooth(raw, level, unit).points, reach);
     if (met && area && !isClosed(met.points)) met = null;
     if (loop || (area && !met)) { raw = seal(raw); path = seal(path); }
     else if (!met) { raw = unseal(raw); path = unseal(path); }
@@ -329,9 +480,9 @@ class Trace {
     const base = { ...this.base(line), smooth: level, unit: Math.round(unit * 100) / 100 };
     let st, from = raw, said = loop ? 'closed' : null, gone;
     if (met) {
-      gone = met.used;
-      st = this.make({ ...gone[0], ...base }, { points: met.points, corners: marks(met.points, fresh, ...gone) });
-      from = meet(gone, raw, reach)?.points ?? met.points;
+      gone = met.used.map(g => g.st);
+      st = this.make({ ...gone[0], ...base }, { points: met.points, corners: marks(met.points, fresh, ...met.used) }, gone);
+      from = meet(met.used, raw, reach)?.points ?? met.points;
       said = st.closed && !gone[0].closed ? 'closed' : gone.length > 1 ? 'joined' : 'fixed';
     } else {
       gone = this.rivals(line, fresh.points);
@@ -341,7 +492,7 @@ class Trace {
     }
     this.selected = null;
     this.replace(gone, [st]);
-    this.last = st.id;
+    this.last = this.under = st.id;
     if (!w.smooth) this.morph = { id: st.id, from: spread(from, 160), to: spread(st.points, 160), start: performance.now() };
     // Drawn along another line: probably that one was meant.
     const wrong = !met && !area && length(raw) > 4 * reach && others.find(s => apart(s.points, fresh.points) < .6 * reach);
@@ -367,59 +518,178 @@ class Trace {
     if (gone.length) this.host.say('replaced', { line: line.name });
     this.host.update();
   }
+
   /* The pointer moves without a button. */
   over(x, y, level) {
-    if (!this.first) return;
-    const p = this.at(x, y);
-    this.hover = level ? this.level(this.first, p) : p;
+    const p = this.at(x, y), { hot, under } = this, busy = this.pen || this.first;
+    if (this.first) this.hover = level ? this.level(this.first, p) : p;
+    else if (this.pen) this.hover = p;
+    // The line stays under the pointer while one of its points can still be reached.
+    const grip = busy ? null : this.grip(x, y);
+    this.under = this.lineAt(...p)?.id ?? (grip?.st.id === under ? under : null);
+    const now = busy ? null : this.under === under ? grip : this.grip(x, y);
+    this.hot = now && { id: now.st.id, i: now.i, side: now.side };
+    if (busy || this.under !== under || ['id', 'i', 'side'].some(k => this.hot?.[k] !== hot?.[k])) { this.show(); this.host.aim?.(); }
+  }
+  leave() {
+    if (!this.under && !this.hot) return;
+    this.under = this.hot = null;
     this.show();
   }
 
-  /* Chooses the line at a place (1/100 px); true when there is one. */
+  /* Chooses the line at a place (1/100 px), and adds a point to it if it was chosen; true when there is a line. */
   click(x, y) {
-    let best = null, near = GRAB * this.unit();
-    for (const s of this.strokes()) {
-      const d = away(s.points, x, y);
-      if (d <= near) { near = d; best = s; }
+    const near = this.lineAt(x, y), best = near ?? this.strokes().findLast(s => kindOf(s) === 'area' && within(s.points, x, y));
+    if (near && near.id === this.selected && kindOf(near) !== 'measure' && this.editing) {
+      const g = ground(near), { nodes, index } = Sketch.Nodes.insert(g.nodes, g.closed, x, y);
+      this.select(this.put(near, { nodes, closed: g.closed }).id, [index]);
+      return true;
     }
-    best ??= this.strokes().findLast(s => kindOf(s) === 'area' && within(s.points, x, y));
     if (best) this.host.choose(best.line);
     this.select(best?.id ?? null);
     return !!best;
   }
+  /* Delete: the chosen points, or the chosen line when none of its points is. */
   remove() {
     const st = this.chosen;
+    if (this.pen) return this.back();
     if (!st) return this.host.say('pickFirst', {}, true);
+    if (this.picked.size && kindOf(st) !== 'measure') return this.without(st, this.picked);
     this.selected = null;
     this.replace([st], []);
     this.host.update();
   }
-  /* Forgets a measure or an opening just begun; true when there was one. */
+  without(st, set) {
+    const g = ground(st), nodes = Sketch.Nodes.remove(g.nodes, g.closed, set);
+    if (!nodes) return this.host.say('fewPoints', {}, true);
+    if (st.id === this.selected) this.picked = new Set();
+    this.put(st, { nodes, closed: g.closed });
+  }
+  /* The right button on a point removes it. */
+  rightClick(x, y) {
+    const grip = !this.pen && !this.first && this.grip(x, y);
+    if (grip && !grip.side) this.without(grip.st, new Set([grip.i]));
+  }
+
+  /* ---------- point by point ---------- */
+
+  /* The nodes of the line being drawn, its growing end last. */
+  penNodes() {
+    const { pen } = this, st = this.find(pen.id);
+    if (!st) return [pen.first];
+    const { nodes } = ground(st);
+    return pen.start && nodes.length === pen.base && samePlace(nodes[0], pen.start) ? Sketch.Nodes.reverse(nodes) : nodes;
+  }
+  /* A press with the tool "by points" was let go: a new point, or something with the line under it. */
+  point({ p, q, moved }) {
+    const { pen } = this, line = this.host.line(), unit = this.unit(), near = a => dist(a.x - p[0], a.y - p[1]) <= HOLD * unit;
+    const node = { x: p[0], y: p[1], hand: true }, out = [q[0] - p[0], q[1] - p[1]];
+    if (moved) { node.a = out.map(v => -v || 0); node.b = out; }
+    if (!pen) {
+      if (!moved && this.lineAt(...p)?.line === line.id) { this.click(...p); return; }
+      this.pen = { line: line.id, id: null, first: node, before: null };
+      this.hover = p;
+      return this.select(null);
+    }
+    const st = this.find(pen.id), nodes = this.penNodes(), last = nodes.at(-1), before = nodes.slice(0, -1);
+    if (near(last) && moved) {                                // the last point again, and a curve pulled out of it
+      if (st) this.put(st, { nodes: [...before, { ...last, b: out }] });
+      else pen.first = { ...last, b: out };
+      return;
+    }
+    if (!st) {
+      if (near(last)) return;                                 // the second click of a double click
+      const now = this.make({ ...this.base(line), smooth: 0, unit: Math.round(unit * 100) / 100 }, { nodes: [pen.first, node] });
+      pen.id = now.id;
+      this.replace([], [now]);
+      return this.select(now.id);
+    }
+    if (near(last)) return this.endPen();
+    if (near(nodes[0]) && nodes.length > 2) {
+      this.put(st, { nodes, closed: true });
+      this.endPen();
+      return this.host.say('closed', { line: line.name });
+    }
+    const sister = !moved && kindOf(st) === 'line' && this.sisterAt(st, ...p, HOLD);
+    if (sister) {
+      const now = this.make(st, { nodes: Sketch.Nodes.join([...nodes, { ...sister.nodes[0], a: undefined, b: undefined }], sister.nodes) });
+      pen.id = now.id;
+      this.replace([st, sister.s], [now]);
+      this.endPen();
+      return this.host.say('joined', { line: line.name });
+    }
+    // A line drawn by hand goes on without a kink.
+    const l = last.a && !last.b && last.kind !== 'corner' && dist(...last.a), far = dist(p[0] - last.x, p[1] - last.y) / 3;
+    this.put(st, { nodes: [...before, l ? { ...last, b: last.a.map(v => Math.round(-v / l * far) || 0) } : last, node] });
+  }
+  goOn(st, g, i) {
+    this.pen = { line: st.line, id: st.id, first: g.nodes[0], before: st, start: g.nodes[i], base: g.nodes.length };
+    this.hover = null;
+    this.host.choose(st.line);
+    this.select(st.id);
+    this.host.say('goOn');
+  }
+  /* The last point again, a double click, Enter, another tool: the line is done. */
+  endPen() {
+    const { pen } = this, st = pen && this.find(pen.id);
+    if (!pen) return;
+    this.pen = this.hover = null;
+    if (st) {
+      const line = this.host.line(), gone = line.id === st.line ? this.rivals(line, st.points).filter(s => s.id !== st.id) : [];
+      if (gone.length) { this.replace(gone, []); this.host.say('replaced', { line: line.name }); }
+      this.last = st.id;
+      this.select(st.id);
+    }
+    this.host.update();
+    this.show();
+  }
+  /* Backspace: without the last point. */
+  back() {
+    const { pen } = this, st = this.find(pen.id), nodes = this.penNodes();
+    if (!st) { this.pen = this.hover = null; this.host.update(); return this.show(); }
+    if (pen.before && nodes.length <= pen.base) return;
+    if (nodes.length > 2) this.put(st, { nodes: nodes.slice(0, -1) });
+    else { this.replace([st], []); this.host.update(); }      // its first point stays, see followPen
+  }
+  /* Esc: the line is as it was before its first point. */
+  giveUp() {
+    const { pen } = this, st = this.find(pen.id);
+    this.pen = this.hover = null;
+    if (st && st.id !== pen.before?.id) this.replace([st], pen.before ? [{ ...pen.before, id: Sketch.newId() }] : []);
+    this.host.update();
+    this.show();
+  }
+
+  /* Forgets a measure, a first point or an opening just begun; true when there was one. */
   drop() {
-    const begun = this.opening || !!this.first;
+    const begun = this.opening || !!this.first || (!!this.pen && !this.pen.id);
     this.opening = false;
-    this.first = this.hover = null;
-    if (begun) { this.host.update(); this.show(); }
+    if (begun) { this.first = this.hover = null; if (!this.pen?.id) this.pen = null; this.host.update(); this.show(); }
     return begun;
   }
+  /* Another tool or line is taken. */
+  rest() { this.endPen(); this.drop(); this.leave(); }
   /* Esc: gives up the step begun; an opening is done at the old start. */
   escape() {
     if (this.opening) this.openAt();
-    else if (!this.drop()) this.select(null);
+    else if (this.pen) this.giveUp();
+    else if (!this.drop()) this.select(this.picked.size ? this.selected : null);
   }
 
   /* ---------- closing and opening ---------- */
 
   get closable() { const st = this.target; return st && kindOf(st) === 'line' ? st : null; }
   bridged(st) {
-    const got = Sketch.Lines.close(st.points, st.corners ?? []);
+    const g = ground(st), got = Sketch.Lines.close(g.points, g.corners);
     return { points: seal(got.points), corners: got.corners };
   }
   toggle() {
+    this.endPen();
     const st = this.closable;
     if (!st) return this.host.say('pickFirst', {}, true);
     this.shown.clear();
-    if (!st.closed) return this.put(st, this.bridged(st));
+    this.picked = new Set();
+    if (!st.closed) { this.put(st, this.bridged(st)); return; }
     this.selected = st.id;
     this.opening = !this.opening;
     if (this.opening) this.host.say('openWhere');
@@ -438,7 +708,7 @@ class Trace {
     const st = this.closable;
     this.opening = false;
     if (!st?.closed) return;
-    const got = x === undefined ? st : Sketch.Lines.open(st.points, st.corners ?? [], x, y);
+    const g = ground(st), got = x === undefined ? g : Sketch.Lines.open(g.points, g.corners, x, y);
     this.selected = st.id;
     this.put(st, { points: unseal(got.points), corners: got.corners });
     this.host.say('opened');
@@ -453,10 +723,11 @@ class Trace {
     this.shown.clear();
     this.show();
     if (st.smooth === level) return;
-    const raw = st.raw ?? st.points, now = Sketch.Lines.smooth(raw, level, st.unit ?? this.unit());
-    now.points = st.closed ? seal(now.points) : unseal(now.points);
+    const { nodes, closed, points } = ground(st), unit = st.unit ?? this.unit(), raw = closed ? seal(st.raw ?? points) : unseal(st.raw ?? points);
+    const now = { nodes: Sketch.Nodes.resmooth(raw, nodes, closed, level, unit, FIT * unit), closed };
+    this.picked = new Set();
     if (done) this.put(st, { ...now, raw, smooth: level });
-    else this.shown.set(st.id, [now]);
+    else this.shown.set(st.id, [{ ...now, ...Sketch.Nodes.flatten(now.nodes, closed) }]);
   }
 
   /* ---------- eraser and smoothing brush: one sweep = one undo step ---------- */
@@ -473,7 +744,7 @@ class Trace {
     for (const st of this.strokes()) {
       const measure = kindOf(st) === 'measure';
       if (measure && tool === 'rub') continue;
-      const old = this.sweep.get(st.id) ?? [{ points: st.points, corners: st.corners ?? [] }];
+      const old = this.sweep.get(st.id) ?? (meets(st.points, a, b, u, v, r + 100) ? [ground(st)] : []);
       let touched = false;
       const now = old.flatMap(piece => {
         if (!meets(piece.points, a, b, u, v, r)) return [piece];
@@ -492,7 +763,7 @@ class Trace {
     const n = Math.max(1, Math.round(dist(u - a, v - b) / (r / 4)));
     let now = piece;
     for (let i = 1; i <= n; i++) now = Sketch.Lines.rub(now.points, now.corners, a + (u - a) * i / n, b + (v - b) * i / n, r, DAB);
-    return [now];
+    return [{ points: now.points, corners: now.corners }];
   }
   /* more: strokes that belong to the same step (the eraser line of the notes). */
   end(more = []) {
@@ -500,7 +771,41 @@ class Trace {
     this.sweep = null;
     this.shown.clear();
     const olds = this.strokes().filter(s => done?.has(s.id));
-    if (olds.length || more.length) this.replace(olds, olds.flatMap(s => done.get(s.id).map(q => this.make(s, q))), more);
+    if (olds.length || more.length) this.replace(olds, olds.flatMap(s => done.get(s.id).map(({ points, corners }) => this.make(s, { points, corners }))), more);
+    this.host.update();
+    this.show();
+  }
+
+  /* ---------- pulling a line with a round brush: one drag = one undo step ---------- */
+
+  /* x, y in css px; radius in picture px; all = every line under the brush, else the chosen or the nearest one. */
+  hold(x, y, radius, all) {
+    const [u, v] = this.at(x, y), r = Math.max(radius * 100, 3 * this.unit()), list = this.strokes(), { chosen } = this;
+    let use = all ? list : chosen ? [chosen] : [], near = r;
+    if (!all && !chosen) for (const s of list) {
+      const d = meets(s.points, u, v, u, v, near) ? away(s.points, u, v) : Infinity;
+      if (d < near) { near = d; use = [s]; }
+    }
+    const parts = use.flatMap(st => { const held = Sketch.Nodes.seize(ground(st), u, v, r); return held ? [{ st, held }] : []; });
+    this.morph = null;
+    this.work = { kind: 'pull', p: [u, v], parts };
+  }
+  pull(x, y) {
+    const w = this.work, [u, v] = this.at(x, y), dx = u - w.p[0], dy = v - w.p[1];
+    if (dist(dx, dy) > 2 * this.unit()) w.moved = true;
+    if (!w.moved) return;
+    for (const part of w.parts) { part.now = Sketch.Nodes.drag(part.held, dx, dy); this.shown.set(part.st.id, [part.now]); }
+    this.show();
+  }
+  letGo() {
+    const { parts, moved, p } = this.work, olds = parts.map(q => q.st), i = olds.findIndex(s => s.id === this.selected);
+    this.cancel();
+    if (!moved) { this.click(...p); return; }
+    if (!olds.length) return this.host.say(this.chosen ? 'pullChosen' : 'pullNear', {}, true);
+    const news = parts.map(({ st, now }) => this.make(st, now));
+    this.replace(olds, news);
+    if (i >= 0) { this.selected = news[i].id; this.picked = new Set(); }
+    this.last = news.at(-1).id;
     this.host.update();
     this.show();
   }
@@ -516,13 +821,6 @@ class Trace {
       ctx.strokeStyle = color; ctx.lineWidth = size; ctx.stroke(path);
     };
     const fill = (path, color) => { ctx.globalAlpha = .28; ctx.fillStyle = color; ctx.fill(path); ctx.globalAlpha = 1; };
-    if (settings.points) {
-      ctx.setLineDash([6 * px, 6 * px]);
-      ctx.globalAlpha = .85;
-      for (const l of this.host.pointLines()) stroke(polyline(l.points, 1), l.color, 1.5 * px);
-      ctx.globalAlpha = 1;
-      ctx.setLineDash([]);
-    }
     const now = this.morph ? (performance.now() - this.morph.start) / MORPH : 1;
     if (now >= 1) this.morph = null;
     for (const st of this.strokes()) {
@@ -535,9 +833,10 @@ class Trace {
           ctx.strokeStyle = '#000'; ctx.lineWidth = width + 8 * px; ctx.stroke(path);
           ctx.strokeStyle = '#fff'; ctx.lineWidth = width + 5 * px; ctx.stroke(path);
         }
+        if (st.draft) ctx.setLineDash([9 * px, 6 * px]);
         stroke(path, st.color, width);
-        if (measure) labels.push([part.points, st.color]);
-        if (measure || (st.id === this.selected && !isClosed(part.points))) squares.push([part.points, st.color]);
+        ctx.setLineDash([]);
+        if (measure) { labels.push([part.points, st.color]); squares.push([part.points, st.color]); }
       }
     }
     const begun = w?.kind === 'measure' ? [...w.a, ...w.b] : this.first && !w ? [...this.first, ...this.hover] : null;
@@ -551,21 +850,65 @@ class Trace {
       if (line.kind === 'area') fill(path, line.color);
       stroke(path, line.color, width);
     }
-    // Handles, lengths and the ring at the start have a fixed size on the screen and stand upright.
+    const tail = this.pen && this.tail();
+    if (tail) { ctx.globalAlpha = .7; stroke(curve(tail), line.color, width); ctx.globalAlpha = 1; }
+    // Points, lengths and the ring at the start have a fixed size on the screen and stand upright.
     ctx.save();
     ctx.setTransform(engine.ratio, 0, 0, engine.ratio, 0, 0);
-    const to = (x, y) => engine.toScreen(x / 100, y / 100);
-    for (const [p, color] of squares) for (const [x, y] of [to(p[0], p[1]), to(p.at(-2), p.at(-1))]) {
-      ctx.fillStyle = color; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.rect(x - 4.5, y - 4.5, 9, 9); ctx.fill(); ctx.stroke();
+    for (const [p, color] of squares) for (const [x, y] of [this.to(p[0], p[1]), this.to(p.at(-2), p.at(-1))]) dot(ctx, x, y, 4.5, color, true);
+    if (!this.morph && w?.kind !== 'free') this.points(ctx);
+    const home = w?.home ? w.raw : w?.result?.home && [w.result.home.x, w.result.home.y];
+    if (home) ringAt(ctx, ...this.to(home[0], home[1]));
+    if (w?.kind === 'frame') {
+      const frame = [Math.min(w.a[0], w.b[0]), Math.min(w.a[1], w.b[1]), Math.abs(w.b[0] - w.a[0]), Math.abs(w.b[1] - w.a[1])];
+      ctx.fillStyle = '#ffffff22'; ctx.fillRect(...frame);
+      for (const [color, size] of [['#000', 3], ['#fff', 1]]) { ctx.strokeStyle = color; ctx.lineWidth = size; ctx.strokeRect(...frame); }
     }
-    if (w?.home) {
-      const [x, y] = to(w.raw[0], w.raw[1]);
-      for (const [color, size] of [['#000', 6], ['#fff', 3]]) { ctx.strokeStyle = color; ctx.lineWidth = size; ctx.beginPath(); ctx.arc(x, y, 12, 0, 7); ctx.stroke(); }
-    }
-    for (const [p, color] of labels) this.label(ctx, to(p[0], p[1]), to(p[2], p[3]), this.host.text(p), color);
+    for (const [p, color] of labels) this.label(ctx, this.to(p[0], p[1]), this.to(p[2], p[3]), this.host.text(p), color);
     ctx.restore();
     return !!this.morph;
+  }
+  /* The line on its way from the last point to the pointer. */
+  tail() {
+    const { hover, work } = this, nodes = this.penNodes(), last = nodes.at(-1), [x, y] = work?.kind === 'pen' ? work.p : hover ?? [last.x, last.y];
+    if (last.x === x && last.y === y) return null;
+    const next = { x, y, ...work?.moved && { a: [x - work.q[0], y - work.q[1]] } }, { points, at } = Sketch.Nodes.flatten([...nodes.slice(-2), next], false);
+    return points.length - 2 * at.at(-2) >= 4 ? { points: points.slice(2 * at.at(-2)) } : null;
+  }
+  /* The points of the lines, and what is being placed. */
+  points(ctx) {
+    const { hot, pen, work, picked } = this, wire = (a, b) => {
+      for (const [color, size] of [['#000', 3.5], ['#fff', 1.5]]) { ctx.strokeStyle = color; ctx.lineWidth = size; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
+    };
+    for (const { st, g, small, skip } of this.open().reverse()) {
+      const part = this.shown.get(st.id)?.[0], { nodes } = part?.nodes ? part : g;
+      if (part && !part.nodes) continue;
+      if (!small) for (const s of this.stalks()) {
+        wire([s.x0, s.y0], [s.x, s.y]);
+        dot(ctx, s.x, s.y, hot?.side === s.side ? 6 : 4.5, '#fff');
+      }
+      nodes.forEach((q, i) => {
+        if (skip && (!i || i === nodes.length - 1)) return;
+        const warm = hot && !hot.side && hot.id === st.id && hot.i === i, on = !small && picked.has(i);
+        dot(ctx, ...this.to(q.x, q.y), (small ? 3 : 4.5) + (warm ? 2.5 : 0), on ? '#fff' : st.color, q.kind === 'corner', on);
+      });
+    }
+    if (!pen) return;
+    const nodes = this.penNodes(), color = this.host.line().color, first = this.to(nodes[0].x, nodes[0].y), at = this.hover && this.to(...this.hover);
+    if (!pen.id) dot(ctx, ...first, 4.5, color);
+    if (at && nodes.length > 2 && dist(at[0] - first[0], at[1] - first[1]) <= HOLD) ringAt(ctx, ...first);
+    if (work?.kind !== 'pen') return;
+    const [u, v] = this.to(...work.p), [a, b] = this.to(...work.q);
+    if (work.moved) {
+      wire([2 * u - a, 2 * v - b], [a, b]);
+      for (const q of [[a, b], [2 * u - a, 2 * v - b]]) dot(ctx, ...q, 4.5, '#fff');
+    }
+    dot(ctx, u, v, 4.5, color);
+  }
+  /* Would a box (css px) cover a point or a handle that can be taken? */
+  covers(x, y, w, h) {
+    const st = this.chosen, inside = (u, v) => u >= x - HOLD && u <= x + w + HOLD && v >= y - HOLD && v <= y + h + HOLD;
+    return !!st && kindOf(st) !== 'measure' && (ground(st).nodes.some(q => inside(...this.to(q.x, q.y))) || this.stalks().some(s => inside(s.x, s.y)));
   }
   /* The length beside the middle of a measure, always on its upper or right side. */
   label(ctx, [ax, ay], [bx, by], text, color) {
@@ -582,8 +925,17 @@ class Trace {
   }
 }
 
-/* ---------- paths (browser only) ---------- */
+/* ---------- drawing helpers (browser only) ---------- */
 
+function dot(ctx, x, y, r, color, square, strong) {
+  ctx.beginPath();
+  if (square) ctx.rect(x - r, y - r, 2 * r, 2 * r); else ctx.arc(x, y, r, 0, 7);
+  ctx.fillStyle = color; ctx.strokeStyle = '#000'; ctx.lineWidth = strong ? 3 : 1.5;
+  ctx.fill(); ctx.stroke();
+}
+function ringAt(ctx, x, y) {
+  for (const [color, size] of [['#000', 6], ['#fff', 3]]) { ctx.strokeStyle = color; ctx.lineWidth = size; ctx.beginPath(); ctx.arc(x, y, 12, 0, 7); ctx.stroke(); }
+}
 function polyline(p, k) {
   const path = new Path2D();
   path.moveTo(p[0] / k, p[1] / k);

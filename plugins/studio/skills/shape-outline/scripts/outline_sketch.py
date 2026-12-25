@@ -47,8 +47,19 @@ def whole_pairs(v):
     return isinstance(v, list) and len(v) >= 2 and len(v) % 2 == 0 and all(type(n) is int for n in v)
 
 
+def good_node(n):
+    """One of the few points a line is held by: {x, y, kind?, a?: [dx, dy], b?: [dx, dy], hand?}, 1/100 picture px."""
+    return isinstance(n, dict) and type(n.get('x')) is int and type(n.get('y')) is int \
+        and n.get('kind', 'corner') == 'corner' and type(n.get('hand', False)) is bool \
+        and all(whole_pairs(n[k]) and len(n[k]) == 2 for k in ('a', 'b') if k in n)
+
+
 def bad_line_stroke(s):
     points, raw, level, corners = s.get('points'), s.get('raw'), s.get('smooth'), s.get('corners', [])
+    nodes = s.get('nodes')
+    if nodes is not None and not (isinstance(nodes, list) and len(nodes) >= 2 and all(map(good_node, nodes))
+                                  and s.get('kind') != 'measure'):
+        return True
     return not (isinstance(s.get('line'), str) and LINE_ID.fullmatch(s['line']) and whole_pairs(points)
                 and 'press' not in s
                 and good_colour(s.get('color'))
@@ -108,7 +119,7 @@ def problem(body):
             if bad_line_stroke(s):
                 return 'bad stroke'
             continue
-        if {'line', 'raw', 'smooth', 'corners', 'closed'} & set(s):
+        if {'line', 'raw', 'smooth', 'corners', 'closed', 'nodes'} & set(s):
             return 'bad stroke'
         points, press = s.get('points'), s.get('press')
         if not isinstance(points, list) or not isinstance(press, list) or not press or len(points) != 2 * len(press) \

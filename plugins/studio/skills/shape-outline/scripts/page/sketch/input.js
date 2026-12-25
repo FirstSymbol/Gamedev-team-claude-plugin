@@ -178,7 +178,8 @@ function attach(canvas, host) {
 
   const rub = e => trace.sweepTo('rub', ...engine.toPicture(...place(e)), host.brush('rub').width * engine.unit / 2);
   const every = (e, f) => { const all = e.getCoalescedEvents?.() ?? []; for (const q of all.length ? all : [e]) f(q); };
-  const lead = e => trace.move(...place(e), e.timeStamp, e.shiftKey);
+  const lead = e => trace.move(...place(e), e.timeStamp, e.shiftKey, e.altKey);
+  const outlining = kind => kind === 'line' || kind === 'points';
 
   /* ---------- pointers ---------- */
 
@@ -189,11 +190,12 @@ function attach(canvas, host) {
     else if (side) kind = 'picker';
     else if (pen && (e.button === 5 || (e.buttons & 32))) kind = host.settings.eraser;
     const [x, y] = place(e);
-    if (kind === 'pan' || kind === 'zoom' || kind === 'rotate') act = { kind, x, y, x0: x, y0: y };
+    if (kind === 'pan' || kind === 'zoom' || kind === 'rotate') act = { kind, x, y, x0: x, y0: y, right: side };
     else if (kind === 'picker') { act = { kind }; host.pick(engine.colorAt(x, y), false); }
     else if (kind === 'whole') { act = { kind, view: host.view(), step: host.store().sweep(host.view()) }; wipe(e); host.used(); }
     else if (kind === 'rub') { act = { kind }; trace.start(); rub(e); host.used(); }
-    else if (kind === 'line') { act = { kind, begun: performance.now(), way: 0, x, y }; trace.begin(x, y, e.timeStamp); host.used(); }
+    else if (kind === 'pull') { act = { kind }; trace.hold(x, y, host.brush('pull').width * engine.unit / 2, e.shiftKey); host.used(); }
+    else if (outlining(kind)) { act = { kind: 'line', begun: performance.now(), way: 0, x, y }; trace.begin(x, y, e.timeStamp, e.shiftKey); host.used(); }
     else start(e, kind);
     act.pointer = e.pointerId;
     act.type = e.pointerType;
@@ -206,6 +208,9 @@ function attach(canvas, host) {
     const done = act;
     act = null;
     if (done.kind === 'line') { if (keep) trace.finish(!!e?.altKey); else trace.cancel(); }
+    if (done.kind === 'pull') { if (keep) trace.letGo(); else trace.cancel(); }
+    // The right button moves the picture; without a move it removes the point under it.
+    if (done.right && e && outlining(host.tool()) && Math.hypot(done.x - done.x0, done.y - done.y0) < 4) trace.rightClick(done.x0, done.y0);
     if (done.kind === 'rub') { if (keep) trace.end(); else trace.cancel(); }
     if (done.kind === 'whole') host.store().end(done.step);
     if (done.kind === 'picker' && e) host.pick(engine.colorAt(...place(e)), true);
@@ -268,8 +273,8 @@ function attach(canvas, host) {
         return;
       }
     }
+    if (!act && outlining(host.tool()) && e.pointerType !== 'touch') trace.over(x, y, e.shiftKey);
     if (e.pointerType !== 'touch') host.cursor(x, y, act?.kind ?? null);
-    if (!act && host.tool() === 'line') trace.over(x, y, e.shiftKey);
     if (!act || act.pointer !== e.pointerId) return;
     if (act.kind !== 'picker') engine.asked ||= e.timeStamp;
     if (act.kind === 'stroke') {
@@ -278,6 +283,7 @@ function attach(canvas, host) {
         ? (e.getPredictedEvents?.() ?? []).slice(0, 2).map(q => { const [u, v] = place(q); return { x: u, y: v, p: act.raw.p, t: act.raw.t }; }) : null;
       engine.ask();
     } else if (act.kind === 'line') { act.way += Math.hypot(x - act.x, y - act.y); every(e, lead); }
+    else if (act.kind === 'pull') trace.pull(x, y);
     else if (act.kind === 'rub') every(e, rub);
     else if (act.kind === 'whole') wipe(e);
     else if (act.kind === 'picker') host.pick(engine.colorAt(x, y), false);
@@ -301,13 +307,14 @@ function attach(canvas, host) {
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('lostpointercapture', up);
-  canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'pen') { penHere = false; penLast = performance.now(); } if (!act) host.cursor(null); });
+  canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'pen') { penHere = false; penLast = performance.now(); } if (!act) { trace.leave(); host.cursor(null); } });
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   // Windows draws its press-and-hold ring only for touches the page did not take.
   canvas.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   canvas.addEventListener('wheel', e => {
     e.preventDefault();
-    if (host.open() && act?.kind !== 'line') engine.zoom(...place(e), Math.exp(-B.clamp(e.deltaY * (e.deltaMode ? 30 : 1), e.ctrlKey ? -30 : -240, e.ctrlKey ? 30 : 240) *
+    if (e.altKey && host.tool() === 'pull') { if (host.open() && !act) host.size(e.deltaY < 0 ? 1 : -1); return; }
+    if (host.open() && !['line', 'pull'].includes(act?.kind)) engine.zoom(...place(e), Math.exp(-B.clamp(e.deltaY * (e.deltaMode ? 30 : 1), e.ctrlKey ? -30 : -240, e.ctrlKey ? 30 : 240) *
       (e.ctrlKey ? .006 : .0016)));
   }, { passive: false });
 

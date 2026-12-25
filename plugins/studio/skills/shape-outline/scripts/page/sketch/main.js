@@ -4,14 +4,15 @@
 const Sketch = globalThis.Sketch = globalThis.Sketch || {};
 const B = Sketch.Brushes, K = Sketch.Keys;
 const ERASERS = ['erase', 'whole'];
-const OUTLINE = ['line', 'rub', ...ERASERS];       // tools of the outline; the brushes only leave notes
+const DRAW = ['line', 'points'];                   // tools that draw the chosen line and edit its points
+const OUTLINE = [...DRAW, 'pull', 'rub', ...ERASERS];       // tools of the outline; the brushes only leave notes
 const VIEWS = ['front', 'left', 'back', 'right'];
 const HELD = { holdPan: 'pan', holdZoom: 'zoom', holdRotate: 'rotate', holdPicker: 'picker' };
 const DEFAULTS = {
   tool: 'line', lastBrush: 'pencil', eraser: 'erase', color: '#e5312b', second: '#ffffff', stabiliser: 2, curve: 'normal', barrel: 'pan', bare: false, picture: 100,
-  smooth: 4, when: 'after', lineWidth: 3, points: true, lines: {},      // outline: slider, "after"/"live", thickness, lines by points, object -> chosen line
+  smooth: 4, when: 'after', lineWidth: 3, lines: {},      // outline: slider, "after"/"live", thickness, object -> chosen line
   brushes: { pencil: { width: 4, opacity: 1 }, ink: { width: 4, opacity: 1 }, marker: { width: 26, opacity: 1 }, shade: { width: 50, opacity: 1 },
-    erase: { width: 26, opacity: 1 }, whole: { width: 8, opacity: 1 }, rub: { width: 60, opacity: 1 } },
+    erase: { width: 26, opacity: 1 }, whole: { width: 8, opacity: 1 }, rub: { width: 60, opacity: 1 }, pull: { width: 160, opacity: 1 } },
 };
 const KINDS = { area: 'area', width: 'measure', section: 'measure' };       // tool of a zone in objects.json -> type of the line
 const SCISSORS = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="none" stroke-linecap="round"><g id="a" stroke="#000" stroke-width="5"><path d="M13 13L22 3M13 13L4 3"/><circle cx="8" cy="19" r="3.500"/><circle cx="18" cy="19" r="3.500"/><path d="M13 13L10 16M13 13L16 16"/></g><use href="#a"/><g stroke="#fff" stroke-width="2"><path d="M13 13L22 3M13 13L4 3"/><circle cx="8" cy="19" r="3.500"/><circle cx="18" cy="19" r="3.500"/><path d="M13 13L10 16M13 13L16 16"/></g></svg>')}") 13 13, crosshair`;
@@ -109,11 +110,12 @@ Sketch.start = app => {
     }
     // The line just made or changed is the one drawn next.
     if (!old || id !== line().id) c.pickLine(id);
-    else trace.drop();
+    else trace.rest();
     remember();
     return true;
   }
   function deleteLine(l) {
+    trace.rest();
     const edits = strokesOf(l.id).map(([view, list]) => ({ view, remove: list.map(s => s.id) }));
     store.change(app.view().id, edits, [[l.id, store.doc.lines.find(q => q.id === l.id) ?? null, null]]);
     say('lineGone', { line: l.name });
@@ -141,18 +143,22 @@ Sketch.start = app => {
       if (input.busy()) return;
       if (B.BRUSHES.includes(id)) settings.lastBrush = id;
       if (ERASERS.includes(id)) settings.eraser = id;
-      if (id !== 'line') trace.drop();
+      if (id !== settings.tool) {
+        trace.rest();
+        // The brush goes on from the end of a line just made by points; the end of a chosen line would be dragged.
+        if (settings.tool === 'points' && id === 'line') trace.select(null);
+      }
       settings.tool = id;
       remember();
     },
     /* The line to draw now. The slider and "close" no longer mean a stroke of another line. */
     pickLine(id) {
       if (input.busy()) return;
+      trace.rest();
       settings.lines[app.obj().id] = id;
-      trace.drop();
       trace.selected = null;
       if (trace.find(trace.last)?.line !== id) trace.last = null;
-      c.setTool('line');
+      c.setTool(DRAW.includes(settings.tool) ? settings.tool : 'line');
     },
     level(value, done) {
       settings.smooth = value;
@@ -166,7 +172,7 @@ Sketch.start = app => {
     const s = settings, brush = s.brushes[s.tool], mid = [engine.w / 2, engine.h / 2];
     const next = (list, now) => list[(list.indexOf(now) + 1) % list.length];
     const size = d => {
-      if (s.tool === 'line') return c.setSetting('lineWidth', B.clamp(s.lineWidth + d, 1, 10));
+      if (DRAW.includes(s.tool)) return c.setSetting('lineWidth', B.clamp(s.lineWidth + d, 1, 10));
       if (!brush) return;
       // 0.2 .4 .6 .8 1 2 ... 10 15 ... 50 60 ..., the same steps up and down.
       const w = brush.width, below = n => d > 0 ? w < n : w <= n;
@@ -179,8 +185,10 @@ Sketch.start = app => {
     const actions = {
       line: () => c.setTool('line'),
       pickLine: () => { const l = lines()[K.code(e).slice(-1) - 1]; if (l) c.pickLine(l.id); },
+      points: () => c.setTool('points'),
+      pull: () => c.setTool('pull'),
       rub: () => c.setTool('rub'),
-      close: () => { if (input.busy()) return; if (s.tool !== 'line') c.setTool('line'); trace.toggle(); },
+      close: () => { if (input.busy()) return; if (!DRAW.includes(s.tool)) c.setTool('line'); trace.toggle(); },
       remove: () => { if (!input.busy()) trace.remove(); },
       brush: () => c.setTool(B.BRUSHES.includes(s.tool) ? next(B.BRUSHES, s.tool) : s.lastBrush),
       eraser: () => c.setTool(ERASERS.includes(s.tool) ? next(ERASERS, s.tool) : s.eraser),
@@ -238,6 +246,7 @@ Sketch.start = app => {
     if (e.target.closest?.('#sketch input[type=text]')) return;
     // With a button or a slider reached by keyboard the ordinary keys belong to it.
     if (control() && (a?.id === 'panels' || ['Space', 'Enter'].includes(e.code) || e.code.startsWith('Arrow'))) return;
+    if (trace.pen && ['Enter', 'NumpadEnter'].includes(e.code)) { e.preventDefault(); if (!input.busy()) trace.endPen(); return; }
     if (!a) return;
     e.preventDefault();
     if (a.hold) {
@@ -245,7 +254,7 @@ Sketch.start = app => {
       return;
     }
     if (e.repeat && !a.repeat) return;
-    if (['line', 'rub', 'brush', 'eraser', 'picker'].includes(a.id)) {
+    if (['line', 'points', 'pull', 'rub', 'brush', 'eraser', 'picker'].includes(a.id)) {
       tap = { code: e.code, tool: settings.tool, time: performance.now() };
       used = false;
     }
@@ -271,7 +280,7 @@ Sketch.start = app => {
   function drawRing() {
     if (!ui || !engine.view) return;
     const kind = ['pan', 'zoom', 'rotate', 'picker'].includes(ring?.kind) ? ring.kind : held() ?? settings.tool, brush = settings.brushes[kind];
-    const d = brush ? brush.width * engine.unit * engine.cam.s : 0, show = !!ring && d >= 6, tag = !!ring && !ring.kind && kind === 'line' && !trace.opening;
+    const d = brush ? brush.width * engine.unit * engine.cam.s : 0, show = !!ring && d >= 6, tag = !!ring && !ring.kind && DRAW.includes(kind) && !trace.opening && !trace.hot;
     ui.ring.hidden = !show;
     if (show) {
       ui.ring.style.width = ui.ring.style.height = d + 'px';
@@ -279,7 +288,7 @@ Sketch.start = app => {
     }
     ui.tag.hidden = !tag;
     if (tag) ui.tag.style.transform = `translate(${ring.x + 16}px, ${ring.y + 18}px)`;
-    ui.live.style.cursor = kind === 'line' && trace.opening ? SCISSORS
+    ui.live.style.cursor = DRAW.includes(kind) && trace.opening ? SCISSORS : DRAW.includes(kind) && trace.hot ? 'move'
       : { pan: ring?.kind ? 'grabbing' : 'grab', rotate: ring?.kind ? 'grabbing' : 'grab', zoom: 'zoom-in' }[kind] ?? 'crosshair';
   }
 
@@ -365,7 +374,7 @@ Sketch.start = app => {
     ui = Sketch.build(root, c);
     engine = new Sketch.Engine({ picture: ui.picture, ink: ui.ink, lines: ui.lines, live: ui.live });
     trace = new Sketch.Trace({ engine, settings, store: () => store, view: () => app.view().id, line, name: nameOf, side: app.side, text, say,
-      pointLines: () => under ??= app.pointLines(),
+      aim: () => drawRing(),
       choose(id) { if (lines().some(l => l.id === id)) { settings.lines[app.obj().id] = id; keepSettings(); } },
       update() { ui.update(); drawRing(); } });
     engine.onlines = (ctx, px) => trace.paint(ctx, px);
@@ -381,6 +390,7 @@ Sketch.start = app => {
         if (done) { if (settings.tool === 'picker' && !tap) settings.tool = settings.lastBrush; remember(); }
       },
       used: () => { used = true; },
+      size: d => act(d > 0 ? 'bigger' : 'smaller'),
       cursor(x, y, kind) { ring = x === null ? null : { x, y, kind }; drawRing(); },
     });
     const size = () => { if (active) engine.resize(ui.area.clientWidth, ui.area.clientHeight, devicePixelRatio); };

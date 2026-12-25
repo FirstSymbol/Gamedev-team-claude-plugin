@@ -6,6 +6,8 @@ const Sketch = globalThis.Sketch = globalThis.Sketch || {};
 
 const ACTIONS = [
   { id: 'line', group: 'tools', keys: ['KeyB', 'KeyL'] },
+  { id: 'points', group: 'tools', keys: ['KeyP'] },
+  { id: 'pull', group: 'tools', keys: ['KeyG'] },
   { id: 'pickLine', group: 'tools', keys: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => 'Digit' + n), show: '1 ... 9' },
   { id: 'rub', group: 'tools', keys: ['KeyS'] },
   { id: 'eraser', group: 'tools', keys: ['KeyE'] },

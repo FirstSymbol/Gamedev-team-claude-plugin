@@ -6,6 +6,8 @@ const B = Sketch.Brushes, K = Sketch.Keys;
 
 const ICONS = {
   line: 'M3 18c5 1 5-5 9-6s4-7 9-6M3 18m-1 0a1 1 0 1 0 2 0a1 1 0 1 0-2 0M21 6m-1 0a1 1 0 1 0 2 0a1 1 0 1 0-2 0',
+  points: 'M4 17C6 7 13 5 19 6M2 17h4v4H2zM17 4h4v4h-4zM8 6h4v4H8z',
+  pull: 'M2 18c5 0 5-9 10-9s5 9 10 9M12 9V2M9 5l3-3 3 3',
   rub: 'M3 8l3-4 3 5 3-5 3 5 3-5 3 4M12 11v3M10 12.500l2 2 2-2M3 19h18',
   measure: 'M4 7v10M20 7v10M4 12h16M7 9.500L4.500 12 7 14.500M17 9.500l2.500 2.500-2.500 2.500',
   area: 'M5 9l7-5 7 6-2 9-9 1zM8 11l5 7M11 8l5 8',
@@ -25,9 +27,9 @@ const ICONS = {
   swap: 'M5 9h12l-3-3M19 15H7l3 3',
   panels: 'M3 5h18v14H3zM8 5v14M16 5v14',
 };
-const TOOLS = [['line', 'rub', 'erase', 'whole'], ['pencil', 'ink', 'marker', 'shade', 'picker'], ['pan', 'rotate', 'zoom']];
+const TOOLS = [['line', 'points', 'pull', 'rub', 'erase', 'whole'], ['pencil', 'ink', 'marker', 'shade', 'picker'], ['pan', 'rotate', 'zoom']];
 const CAPTIONS = ['sk_lines', 'sk_notes', null];
-const KEY_OF = { line: 'line', rub: 'rub', pencil: 'brush', ink: 'brush', marker: 'brush', shade: 'brush', erase: 'eraser', whole: 'eraser', picker: 'picker',
+const KEY_OF = { line: 'line', points: 'points', pull: 'pull', rub: 'rub', pencil: 'brush', ink: 'brush', marker: 'brush', shade: 'brush', erase: 'eraser', whole: 'eraser', picker: 'picker',
   pan: 'holdPan', rotate: 'holdRotate', zoom: 'holdZoom' };
 const COLOURS = ['#111111', '#ffffff', '#8c8c8c', '#e5312b', '#ff8a1f', '#ffd91f', '#3ecf4a', '#16b9b0', '#2f8cff', '#8a4dff', '#ff5fc0', '#8a5a34'];
 const FRESH = ['#ff8a1f', '#16b9b0', '#ff5fc0', '#ffd91f', '#8a4dff', '#3ecf4a', '#2f8cff', '#e5312b'];      // for a new line, the first one not in use
@@ -131,7 +133,6 @@ function build(root, c) {
   /* right side: how it looks, colours of the notes, pen */
   ui.dim = slider('sk_dim', 10, 100, v => c.setSetting('picture', v));
   ui.thick = slider('sk_thick', 1, 10, v => c.setSetting('lineWidth', v));
-  ui.points = el('input', { type: 'checkbox', onchange: e => { c.setSetting('points', e.target.checked); } });
   ui.fg = el('input', { type: 'color', title: t('sk_color'), 'aria-label': t('sk_color'), oninput: e => c.setColor(e.target.value), onchange: () => c.focus() });
   ui.bg = el('input', { type: 'color', title: t('sk_color2'), 'aria-label': t('sk_color2'), oninput: e => c.setSetting('second', e.target.value), onchange: () => c.focus() });
   const swatches = pick => COLOURS.map((v, i) => {
@@ -151,8 +152,8 @@ function build(root, c) {
     el('div', { className: 'sk-swatches' }, ...ui.swatches));
   ui.pen = el('div', { className: 'sk-part' }, el('h2', { textContent: t('sk_pen') }), ui.curve.row,
     el('div', { className: 'sk-row' }, el('span', { textContent: t('sk_test') }), ui.test), ui.barrel.row);
-  const right = el('div', { className: 'sk-side' }, el('div', { className: 'sk-part' }, el('h2', { textContent: t('sk_look') }), ui.dim.label, ui.thick.label,
-    el('label', { className: 'sk-check', title: t('sk_pointsTip') }, ui.points, el('span', { textContent: t('sk_points') }))), ui.notes, ui.pen);
+  const right = el('div', { className: 'sk-side' }, el('div', { className: 'sk-part' }, el('h2', { textContent: t('sk_look') }), ui.dim.label, ui.thick.label),
+    ui.notes, ui.pen);
 
   /* canvas */
   ui.picture = el('canvas');
@@ -275,7 +276,7 @@ function build(root, c) {
   }
 
   ui.update = () => {
-    const { settings: s, trace } = c, tool = s.tool, brush = s.brushes[tool], outline = tool === 'line', all = c.lines(), line = c.line(), measure = line.kind === 'measure';
+    const { settings: s, trace } = c, tool = s.tool, brush = s.brushes[tool], outline = ['line', 'points'].includes(tool), all = c.lines(), line = c.line(), measure = line.kind === 'measure';
     for (const [id, b] of Object.entries(ui.tools)) pressed(b, id === tool);
     showLines(all, line);
     ui.about.textContent = line.views.includes(c.app.view()?.id) ? line.hint ?? '' : t('sk_away');
@@ -283,7 +284,8 @@ function build(root, c) {
     ui.dot.hidden = !outline;
     ui.tagName.textContent = line.name;
     ui.name.textContent = ui.name.title = outline ? line.name : t('sk_' + tool);
-    ui.hint.textContent = t(outline && line.kind !== 'line' ? 'sk_hint_' + line.kind : 'sk_hint_' + tool);
+    const chosen = trace?.chosen, able = trace?.closable, points = outline && !!chosen && Sketch.kindOf(chosen) !== 'measure' && !trace.pen;
+    ui.hint.textContent = t('sk_hint_' + (trace?.pen ? 'pen' : points ? 'edit' : outline && measure ? 'measure' : tool === 'line' ? line.kind : tool));
     ui.size.label.hidden = !brush;
     ui.opacity.label.hidden = ui.smooth.label.hidden = !B.BRUSHES.includes(tool);
     if (brush) {
@@ -293,9 +295,10 @@ function build(root, c) {
       ui.opacity.value.textContent = Math.round(brush.opacity * 100) + ' %';
     }
     ui.smooth.range.value = ui.smooth.value.textContent = s.stabiliser;
-    const chosen = trace?.chosen, able = trace?.closable;
-    ui.level.label.hidden = ui.when.box.hidden = ui.close.hidden = !outline || measure;
+    ui.level.label.hidden = ui.close.hidden = !outline || measure;
+    ui.when.box.hidden = tool !== 'line' || measure;
     ui.remove.hidden = !outline;
+    ui.remove.textContent = t(points && trace.picked.size || trace?.pen ? 'sk_removePoint' : 'sk_remove');
     ui.level.range.value = ui.level.value.textContent = chosen?.smooth ?? s.smooth;
     ui.close.disabled = !able;
     ui.close.textContent = ui.near.textContent = t(able?.closed ? 'sk_open' : 'sk_shut');
@@ -305,7 +308,6 @@ function build(root, c) {
     ui.dim.range.value = s.picture;
     ui.dim.value.textContent = s.picture + ' %';
     ui.thick.range.value = ui.thick.value.textContent = s.lineWidth;
-    ui.points.checked = s.points;
     ui.picture.style.opacity = s.picture / 100;
     ui.fg.value = s.color;
     ui.bg.value = s.second;
@@ -318,13 +320,20 @@ function build(root, c) {
     root.classList.toggle('sk-bare', !!s.bare);
   };
 
-  /* "Close" / "open" beside the chosen line, inside the canvas. */
+  /* "Close" / "open" beside the end of the chosen line, inside the canvas; where it would lie on a point it is not shown. */
   ui.placeNear = () => {
-    const st = c.trace?.chosen, show = !!st && Sketch.kindOf(st) === 'line' && c.settings.tool === 'line' && !c.trace.opening;
+    const { trace } = c, st = trace?.chosen, show = !!st && Sketch.kindOf(st) === 'line' && c.outline() && trace.editing && !trace.opening && !trace.pen;
     ui.near.hidden = !show;
     if (!show) return;
     const { points: p } = st, [x, y] = c.engine.toScreen(p.at(-2) / 100, p.at(-1) / 100), fit = (v, max) => Math.max(6, Math.min(max, v));
-    ui.near.style.transform = `translate(${fit(x + 18, ui.area.clientWidth - ui.near.offsetWidth - 6)}px, ${fit(y - 46, ui.area.clientHeight - 90)}px)`;
+    const { offsetWidth: w, offsetHeight: h } = ui.near;
+    for (const [dx, dy] of [[18, -46], [18, 18], [-18 - w, -46], [-18 - w, 18], [18, -90], [18, 62], [-18 - w, -90], [-18 - w, 62]]) {
+      const u = fit(x + dx, ui.area.clientWidth - w - 6), v = fit(y + dy, ui.area.clientHeight - 90);
+      if (trace.covers(u, v, w, h)) continue;
+      ui.near.style.transform = `translate(${u}px, ${v}px)`;
+      return;
+    }
+    ui.near.hidden = true;
   };
 
   /* A short notice in the place of the hint. */
