@@ -18,6 +18,8 @@ This file is the single home for version-gated engine facts; other roles link he
 - Project Auditor is a package (`com.unity.project-auditor` 1.1).
 - Screen reader API (`UnityEngine.Accessibility`: `AccessibilityHierarchy`, `AssistiveSupport`) on
   Windows, macOS, Android, iOS (unity-ui-developer ui-implementation §Accessibility).
+- Scriptable audio pipeline: own Burst sound generators (`IAudioGenerator`, `GeneratorInstance.IRealtime`) in the
+  "Generator" field of an AudioSource; not on Web. The stock mixer still has no limiter (native plugin until 6.7).
 
 ## 6.4
 - Render Graph Compatibility Mode removed: every custom pass uses the Render Graph API.
@@ -87,6 +89,8 @@ Graph Viewer or Rendering Debugger resources: set Checked on platforms where you
 - Text and UI: TMP Advanced Text Generator (experimental: RTL, complex scripts, emoji; dynamic font
   assets only); uGUI `LayoutGroup.WaitForLayoutAsync()`; UI Toolkit `z-index`; experimental
   auto-generated accessibility hierarchy for UI Toolkit runtime panels.
+- Audio: scriptable effects (an own limiter becomes possible), Enhanced Audio Foundation, 7.1.4 output, built-in
+  ambisonic decoder.
 - CoreCLR scripting backend: experimental, desktop players only, never production. Project Auditor
   adds "Migrate to CoreCLR" (blockers list) and a "Migrate to URP" wizard. Unity CLI `render_graph`.
 
@@ -100,7 +104,7 @@ Graph Viewer or Rendering Debugger resources: set Checked on platforms where you
 
 ## Sources
 - Unity blog: Unity 6.7 LTS is now available (2026-12-09) https://unity.com/blog/unity-6.7-lts-is-now-available
-- Unity Manual 6.7: New in Unity 6.7 https://docs.unity.com/en-us/engine/6000.7/manual/whats-new/unity67
+- Unity Manual 6.7: New in Unity 6.7 https://docs.unity.com/en-us/engine/6000.7/manual/whats-new/unity67 , New in Unity 6.3 https://docs.unity.com/en-us/engine/6000.7/manual/whats-new/unity63
 - Unity Manual 6.7: New in Unity 6.6 https://docs.unity.com/en-us/engine/6000.7/manual/whats-new/unity66
 - Unity Manual: Upgrade to Unity 6.6 (DEVELOPMENT_BUILD, Managed Code Variant, Dictionary) https://docs.unity.com/en-us/engine/6000.7/manual/upgrade-guides/upgrade-guide-unity66
 - Unity Manual: Upgrade to Unity 6.5 (EntityId, BCL, Editor.log, Android) https://docs.unity.com/en-us/engine/6000.5/manual/upgrade-guides/upgrade-guide-unity65

@@ -1,0 +1,66 @@
+{
+  "about": "Experiments on the known-answer asset. Each case changes one thing against 'base' (the contract as written). mesh: tri = triangulated before the bake, quad = not, wn_ = face-weighted custom normals. fbx: exporter settings. maps: Map:edit of the source file. over: target.key=value of the importer or material (overrides in art_manifest.json). expect: pass, or the causes the check has to name; a case without expect is a measurement and does not change the verdict.",
+  "cases": [
+    {"name": "base", "group": "contract", "views": ["pos", "nrm", "vnr", "tan", "sgn", "alb", "msk", "lit_key", "lit_top", "lit_amb", "lit_point", "lit_spot"], "expect": "pass"},
+    {"name": "mips", "group": "contract", "mips": true, "views": ["pos", "nrm", "alb", "msk"], "note": "mip maps as in the game instead of mip 0"},
+
+    {"name": "quad_unity", "group": "triangulation", "mesh": "quad", "views": ["pos", "nrm", "vnr", "tan", "sgn"], "note": "quads exported, Unity splits them"},
+    {"name": "quad_exporter", "group": "triangulation", "mesh": "quad", "fbx": {"use_triangles": true}, "views": ["pos", "nrm", "vnr", "tan", "sgn"], "note": "quads baked, exporter option Triangulate Faces"},
+
+    {"name": "tspace_ignored", "group": "tangents", "fbx": {"use_tspace": true}, "views": ["pos", "nrm", "vnr", "tan", "sgn"], "note": "tangents in the FBX, Unity calculates its own"},
+    {"name": "tspace_import", "group": "tangents", "fbx": {"use_tspace": true}, "over": ["model.importTangents=Import"], "views": ["pos", "nrm", "vnr", "tan", "sgn"], "note": "tangents in the FBX and imported"},
+    {"name": "import_no_tspace", "group": "tangents", "over": ["model.importTangents=Import"], "views": ["pos", "nrm", "vnr", "tan", "sgn"], "note": "Import chosen, but the FBX has none"},
+    {"name": "quad_tspace_import", "group": "tangents", "mesh": "quad", "fbx": {"use_tspace": true}, "over": ["model.importTangents=Import"], "views": ["pos", "nrm", "vnr", "tan", "sgn"], "note": "the same with quads and n-gons"},
+    {"name": "tangents_legacy", "group": "tangents", "over": ["model.importTangents=CalculateLegacy"], "views": ["pos", "nrm", "vnr", "tan", "sgn"]},
+    {"name": "tangents_legacy_split", "group": "tangents", "over": ["model.importTangents=CalculateLegacyWithSplitTangents"], "views": ["pos", "nrm", "vnr", "tan", "sgn"]},
+    {"name": "tangents_none", "group": "tangents", "over": ["model.importTangents=None"], "views": ["pos", "nrm", "vnr", "tan", "sgn"]},
+
+    {"name": "smooth_face", "group": "normals", "fbx": {"mesh_smooth_type": "FACE"}, "views": ["pos", "nrm", "vnr", "tan", "sgn"]},
+    {"name": "smooth_edge", "group": "normals", "fbx": {"mesh_smooth_type": "EDGE"}, "views": ["pos", "nrm", "vnr", "tan", "sgn"]},
+    {"name": "smooth_group", "group": "normals", "fbx": {"mesh_smooth_type": "SMOOTH_GROUP"}, "views": ["pos", "nrm", "vnr", "tan", "sgn"]},
+    {"name": "weighted_off", "group": "normals", "mesh": "wn_tri", "views": ["pos", "nrm", "vnr", "tan", "sgn"], "note": "custom normals, smoothing OFF"},
+    {"name": "weighted_face", "group": "normals", "mesh": "wn_tri", "fbx": {"mesh_smooth_type": "FACE"}, "views": ["pos", "nrm", "vnr", "tan", "sgn"], "note": "custom normals, smoothing FACE"},
+    {"name": "weighted_edge", "group": "normals", "mesh": "wn_tri", "fbx": {"mesh_smooth_type": "EDGE"}, "views": ["pos", "nrm", "vnr", "tan", "sgn"], "note": "custom normals, smoothing EDGE"},
+    {"name": "calculate_off", "group": "normals", "over": ["model.importNormals=Calculate"], "views": ["pos", "nrm", "vnr", "tan", "sgn"], "expect": "vertex_normals", "note": "Unity calculates the normals"},
+    {"name": "calculate_face", "group": "normals", "fbx": {"mesh_smooth_type": "FACE"}, "over": ["model.importNormals=Calculate"], "views": ["pos", "nrm", "vnr", "tan", "sgn"]},
+    {"name": "calculate_group", "group": "normals", "fbx": {"mesh_smooth_type": "SMOOTH_GROUP"}, "over": ["model.importNormals=Calculate"], "views": ["pos", "nrm", "vnr", "tan", "sgn"]},
+
+    {"name": "green_directx", "group": "normal map", "maps": ["Normal:flip_green"], "views": ["pos", "nrm", "vnr", "tan", "sgn"], "expect": "green_flipped", "note": "DirectX map, no flip"},
+    {"name": "green_flipped_back", "group": "normal map", "maps": ["Normal:flip_green"], "over": ["Normal.flipGreenChannel=True"], "views": ["pos", "nrm"], "expect": "pass", "note": "DirectX map, Flip Green Channel on"},
+    {"name": "normal_as_colour", "group": "normal map", "over": ["Normal.textureType=Default", "Normal.sRGBTexture=True"], "views": ["pos", "nrm", "vnr", "tan", "sgn"], "expect": "normal_srgb", "note": "Unity default for a new texture"},
+    {"name": "normal_as_data", "group": "normal map", "over": ["Normal.textureType=Default", "Normal.sRGBTexture=False"], "views": ["pos", "nrm"], "note": "Default type, sRGB off"},
+    {"name": "normal_keyword_off", "group": "normal map", "over": ["material._NORMALMAP=off"], "views": ["pos", "nrm", "vnr", "tan", "sgn"], "expect": "normal_map_off", "note": "material made by script without keywords"},
+
+    {"name": "n16_none", "group": "normal precision", "over": ["Normal.textureCompression=Uncompressed"], "views": ["pos", "nrm"], "note": "16-bit source, no compression"},
+    {"name": "n8_none", "group": "normal precision", "maps": ["Normal:8"], "over": ["Normal.textureCompression=Uncompressed"], "views": ["pos", "nrm"], "note": "8-bit source, no compression"},
+    {"name": "n8d_none", "group": "normal precision", "maps": ["Normal:8d"], "over": ["Normal.textureCompression=Uncompressed"], "views": ["pos", "nrm"], "note": "8-bit source with dither, no compression"},
+    {"name": "n16_rg32", "group": "normal precision", "over": ["Normal.Standalone.format=RG32"], "views": ["pos", "nrm"], "note": "16-bit source, 16 bits per channel in memory"},
+    {"name": "n16_compressed", "group": "normal precision", "over": ["Normal.textureCompression=Compressed"], "views": ["pos", "nrm"], "note": "16-bit source, normal quality"},
+    {"name": "n8_hq", "group": "normal precision", "maps": ["Normal:8"], "views": ["pos", "nrm"], "note": "8-bit source, high quality"},
+    {"name": "n8d_hq", "group": "normal precision", "maps": ["Normal:8d"], "views": ["pos", "nrm"], "note": "8-bit source with dither, high quality"},
+    {"name": "n16_bc5", "group": "normal precision", "over": ["Normal.Standalone.format=BC5"], "views": ["pos", "nrm"]},
+    {"name": "n16_bc7", "group": "normal precision", "over": ["Normal.Standalone.format=BC7"], "views": ["pos", "nrm"]},
+    {"name": "n16_dxt5", "group": "normal precision", "over": ["Normal.Standalone.format=DXT5"], "views": ["pos", "nrm"]},
+    {"name": "n16_crunch", "group": "normal precision", "over": ["Normal.textureCompression=Compressed", "Normal.crunchedCompression=True"], "views": ["pos", "nrm"]},
+
+    {"name": "colour_linear", "group": "colour and mask", "over": ["BaseColor.sRGBTexture=False"], "views": ["pos", "alb"], "expect": "albedo_linear", "note": "sRGB off on BaseColor"},
+    {"name": "colour_dxt1", "group": "colour and mask", "over": ["BaseColor.textureCompression=Compressed"], "views": ["pos", "alb"], "note": "normal quality compression"},
+    {"name": "colour_none", "group": "colour and mask", "over": ["BaseColor.textureCompression=Uncompressed"], "views": ["pos", "alb"]},
+    {"name": "mask_as_colour", "group": "colour and mask", "over": ["MaskMap.sRGBTexture=True"], "views": ["pos", "msk"], "expect": "mask_srgb", "note": "Unity default for a new texture"},
+    {"name": "mask_dxt5", "group": "colour and mask", "over": ["MaskMap.textureCompression=Compressed"], "views": ["pos", "msk"], "note": "normal quality compression"},
+    {"name": "mask_none", "group": "colour and mask", "over": ["MaskMap.textureCompression=Uncompressed"], "views": ["pos", "msk"]},
+    {"name": "smoothness_slider", "group": "colour and mask", "over": ["material._Smoothness=0.5"], "views": ["pos", "nrm", "alb", "msk", "lit_top"], "expect": "smoothness_halved", "note": "slider as Unity creates it"},
+    {"name": "roughness_in_alpha", "group": "colour and mask", "maps": ["MaskMap:rough_alpha"], "views": ["pos", "msk"], "expect": "smoothness_inverted"},
+    {"name": "orm_in_metallic", "group": "colour and mask", "maps": ["MaskMap:orm"], "views": ["pos", "nrm", "alb", "msk", "lit_key", "lit_amb"], "expect": "channel_order smoothness_constant", "note": "glTF ORM in the metallic slot"},
+    {"name": "occlusion_off", "group": "colour and mask", "over": ["material._OCCLUSIONMAP=off"], "views": ["pos", "msk"], "expect": "ao_off"},
+    {"name": "metallic_off", "group": "colour and mask", "over": ["material._METALLICSPECGLOSSMAP=off"], "views": ["pos", "msk"], "expect": "smoothness_constant"},
+
+    {"name": "scale_none", "group": "axis and scale", "fbx": {"apply_scale_options": "FBX_SCALE_NONE"}, "views": ["pos", "nrm"]},
+    {"name": "scale_units", "group": "axis and scale", "fbx": {"apply_scale_options": "FBX_SCALE_UNITS"}, "views": ["pos", "nrm"]},
+    {"name": "no_apply_transform", "group": "axis and scale", "fbx": {"bake_space_transform": false}, "views": ["pos", "nrm"]},
+    {"name": "exporter_defaults", "group": "axis and scale", "fbx": {"bake_space_transform": false, "apply_scale_options": "FBX_SCALE_NONE", "mesh_smooth_type": "OFF"}, "views": ["pos", "nrm"], "note": "Blender's own FBX defaults"},
+    {"name": "file_scale_off", "group": "axis and scale", "over": ["model.useFileScale=False"], "views": ["pos", "nrm"], "note": "Convert Units off"},
+    {"name": "compress_low", "group": "mesh compression", "over": ["model.meshCompression=Low"], "views": ["pos", "nrm", "vnr", "tan", "sgn"]},
+    {"name": "compress_high", "group": "mesh compression", "over": ["model.meshCompression=High"], "views": ["pos", "nrm", "vnr", "tan", "sgn"]}
+  ]
+}

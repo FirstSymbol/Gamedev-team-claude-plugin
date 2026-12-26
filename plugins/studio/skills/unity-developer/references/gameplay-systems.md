@@ -117,11 +117,16 @@ design: multiplayer-network-engineer. Sound specs: audio-designer.
   hits 0 at Max Distance; or cull by distance.
 - Volume slider 0.0001..1 → `20 * log10(v)` dB on an exposed parameter NO snapshot drives (a
   snapshot-driven parameter set by script freezes that group's moods until `ClearFloat`).
-- Voices: 32 real / 512 virtual (default); priority 0-256, default 128: music 0. Cap frequent sounds
-  at 10-15 instances (60 uncapped looping weapon sounds erased the music bed); in multiplayer cap
-  per source too (drop new at the cap): 8 shooters x impact + casing filled a 24-voice pool. Steal
-  the lowest priority first, then the oldest. Per-frame fades end with a volume-0 step and `Stop` a
-  frame later (at 30 fps a 30 ms fade was one hard stop). Pool timing logic in plain C# (EditMode).
+- Voices: 32 real / 512 virtual (default). Priority, voice split and caps per category come from the one voice
+  table in `studio:audio-designer` (unity-mixer-spatial, Budgets); implement the caps in the emitter pool.
+  Why: 60 uncapped looping weapon sounds erased the music bed; 8 shooters x impact + casing filled a
+  24-voice pool, so in multiplayer cap per source too (drop new at the cap). Steal the lowest priority
+  first, then the oldest. Per-frame fades end with a volume-0 step and `Stop` a frame later (at 30 fps
+  a 30 ms fade was one hard stop). Pool timing logic in plain C# (EditMode).
+- Loops: `loop = true` on a WAV with loop points in its `smpl` chunk plays from the stored loop point; don't trim
+  or resample such a file. Test the seam in the target build, not only in the Editor.
+- Web builds: duck and filter are not available in the mixer → lower group or source volume in code
+  (`studio:stack-unity`, web-platform, Audio).
 - Pause via `AudioListener.pause`: menu/UI cues need `ignoreListenerPause` and an unpaused clock.
 
 ## Checklist

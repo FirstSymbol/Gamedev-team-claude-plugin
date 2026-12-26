@@ -88,6 +88,15 @@ location ~ .+\.wasm$     { default_type application/wasm; }
   IndexedDB in iframes, so itch.io Safari players may redownload everything.
 - Textures: dual data DXT (desktop) + ASTC (phones) when both matter.
 
+## Audio (Unity 6.3 Manual; what to author instead → `studio:audio-designer`, unity-mixer-spatial)
+- AudioMixer: Volume is the only property that works; filters, reverb, sends and Duck Volume do nothing. Duck in code
+  by lowering group or source volume.
+- Clips are re-encoded to AAC, live in memory (no streaming) and accept positive `pitch` only.
+- No sound before the first user gesture: start music from the tap-to-play handler, not from `Start()`.
+- Loops can click because the encoder touches the first 1,024 samples: ask for a file with a lead-in and its loop
+  start behind it. On iOS the silent switch mutes Decompress On Load clips, not Compressed In Memory ones.
+- The scriptable audio pipeline (`IAudioGenerator`, 6.3+) is not supported on Web.
+
 ## Page interop
 - `.jslib` in ES5, no `{{{ }}}` macros even in comments; strings cross as heap pointers
   (`UTF8ToString`, `stringToUTF8`); replies via `makeDynCall` into a static `[MonoPInvokeCallback]`.
@@ -119,4 +128,5 @@ location ~ .+\.wasm$     { default_type application/wasm; }
 - https://docs.unity3d.com/6000.3/Documentation/Manual/webgl-technical-overview.html
 - https://docs.unity3d.com/6000.3/Documentation/Manual/webgl-interactingwithbrowserscripting.html
 - https://docs.unity3d.com/6000.3/Documentation/Manual/WebGPU.html
+- https://docs.unity.com/en-us/engine/6000.3/manual/platform-specific/webgl/develop/audio
 - https://docs.crazygames.com/resources/optimization-tips/

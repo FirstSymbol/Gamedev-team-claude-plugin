@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "status": "names, channels and FBX preset are fixed; the importer and material values follow the Unity documentation and are not yet confirmed by a look-parity run in Unity",
+  "texture_pattern": "T_<Name>_<Map>",
+  "texture_regex": "^T_[A-Za-z0-9]+(_[A-Za-z0-9]+)*_(BaseColor|Normal|MaskMap|Emissive|Height)\\.(png|tga|tif|exr)$",
+  "maps": [
+    {"map": "BaseColor", "r": "albedo", "g": "albedo", "b": "albedo", "a": "opacity, only when the material clips or blends", "color_space": "sRGB", "bits": 8},
+    {"map": "Normal", "r": "tangent X", "g": "tangent Y, up (OpenGL)", "b": "tangent Z", "a": "unused", "color_space": "Non-Color", "bits": 8, "note": "8 bit with dither is enough, 16 bit allowed; 8 bit without dither shows bands"},
+    {"map": "MaskMap", "r": "metallic", "g": "ambient occlusion", "b": "detail mask", "a": "smoothness = 1 - roughness", "color_space": "Non-Color", "bits": 8},
+    {"map": "Emissive", "r": "emission", "g": "emission", "b": "emission", "a": "unused", "color_space": "sRGB", "bits": 8},
+    {"map": "Height", "r": "height", "g": "height", "b": "height", "a": "unused", "color_space": "Non-Color", "bits": 16}
+  ],
+  "fbx_static": {"use_selection": true, "object_types": ["EMPTY", "MESH"], "axis_forward": "-Z", "axis_up": "Y", "global_scale": 1.0, "apply_unit_scale": true,
+    "apply_scale_options": "FBX_SCALE_ALL", "use_space_transform": true, "bake_space_transform": true, "use_mesh_modifiers": true, "mesh_smooth_type": "OFF",
+    "colors_type": "LINEAR", "use_tspace": false, "use_triangles": false, "use_custom_props": false, "add_leaf_bones": false, "bake_anim": false,
+    "path_mode": "STRIP", "embed_textures": false},
+  "fbx_rig": {"object_types": ["ARMATURE", "EMPTY", "MESH"], "bake_space_transform": false, "use_armature_deform_only": true, "armature_nodetype": "NULL",
+    "primary_bone_axis": "Y", "secondary_bone_axis": "X", "bake_anim": true, "bake_anim_use_all_actions": true, "bake_anim_use_nla_strips": false,
+    "bake_anim_use_all_bones": true, "bake_anim_force_startend_keying": true, "bake_anim_step": 1.0, "bake_anim_simplify_factor": 0.0},
+  "urp_lit": {
+    "shader": "Universal Render Pipeline/Lit",
+    "slots": [
+      {"map": "BaseColor", "property": "_BaseMap", "keyword": ""},
+      {"map": "Normal", "property": "_BumpMap", "keyword": "_NORMALMAP"},
+      {"map": "MaskMap", "property": "_MetallicGlossMap", "keyword": "_METALLICSPECGLOSSMAP"},
+      {"map": "MaskMap", "property": "_OcclusionMap", "keyword": "_OCCLUSIONMAP"},
+      {"map": "Emissive", "property": "_EmissionMap", "keyword": "_EMISSION"}
+    ],
+    "importer": [
+      {"target": "texture", "key": "mipmapEnabled", "value": "True", "effect": "without mip maps the surface shimmers at a distance"},
+      {"target": "texture", "key": "isReadable", "value": "False", "effect": "a second copy stays in memory"},
+      {"target": "texture", "key": "textureCompression", "value": "CompressedHQ", "effect": "visible blocks in smooth areas"},
+      {"target": "BaseColor", "key": "textureType", "value": "Default", "effect": "the map is prepared for another use"},
+      {"target": "BaseColor", "key": "sRGBTexture", "value": "True", "effect": "the colour is read as linear and looks washed out"},
+      {"target": "Normal", "key": "textureType", "value": "NormalMap", "effect": "the map is read as a colour, relief is wrong everywhere"},
+      {"target": "Normal", "key": "convertToNormalmap", "value": "False", "effect": "a finished normal map is treated as a height map"},
+      {"target": "Normal", "key": "flipGreenChannel", "value": "False", "effect": "dents become bumps on an OpenGL map"},
+      {"target": "MaskMap", "key": "textureType", "value": "Default", "effect": "the map is prepared for another use"},
+      {"target": "MaskMap", "key": "sRGBTexture", "value": "False", "effect": "metallic and AO are read too dark"},
+      {"target": "MaskMap", "key": "alphaIsTransparency", "value": "False", "effect": "colour channels are changed where smoothness is 0"},
+      {"target": "Emissive", "key": "textureType", "value": "Default", "effect": "the map is prepared for another use"},
+      {"target": "Emissive", "key": "sRGBTexture", "value": "True", "effect": "the glow colour is read as linear"},
+      {"target": "Height", "key": "textureType", "value": "Default", "effect": "the map is prepared for another use"},
+      {"target": "Height", "key": "sRGBTexture", "value": "False", "effect": "heights are bent by the sRGB curve"},
+      {"target": "model", "key": "importNormals", "value": "Import", "effect": "Unity makes other normals than the ones the map was baked on"},
+      {"target": "model", "key": "importTangents", "value": "CalculateMikk", "effect": "the normal map is decoded with other tangents than it was baked with"},
+      {"target": "model", "key": "globalScale", "value": "1", "effect": "wrong size in metres"},
+      {"target": "model", "key": "useFileScale", "value": "True", "effect": "wrong size in metres"},
+      {"target": "model", "key": "bakeAxisConversion", "value": "False", "effect": "the model faces the wrong way with this FBX preset"},
+      {"target": "model", "key": "meshCompression", "value": "Off", "effect": "positions and normals are rounded"},
+      {"target": "model", "key": "materialImportMode", "value": "ImportViaMaterialDescription", "effect": "the material slots of the FBX are lost"},
+      {"target": "model", "key": "importCameras", "value": "False", "effect": "unwanted cameras in the prefab"},
+      {"target": "model", "key": "importLights", "value": "False", "effect": "unwanted lights in the prefab"},
+      {"target": "model", "key": "importAnimation", "value": "False", "effect": "an empty Animator and clips on a static model"},
+      {"target": "model", "key": "isReadable", "value": "False", "effect": "a second copy stays in memory"},
+      {"target": "rig", "key": "importAnimation", "value": "True", "effect": "the clips are missing"}
+    ],
+    "material": [
+      {"target": "material", "key": "_WorkflowMode", "value": "1", "effect": "the metallic channel is not read (specular workflow)"},
+      {"target": "material", "key": "_SmoothnessTextureChannel", "value": "0", "effect": "smoothness is taken from the alpha of BaseColor"},
+      {"target": "with BaseColor", "key": "_BaseColor", "value": "1,1,1,1", "effect": "the map is tinted"},
+      {"target": "with Normal", "key": "_BumpScale", "value": "1", "effect": "relief is weaker or stronger than baked"},
+      {"target": "with MaskMap", "key": "_Smoothness", "value": "1", "effect": "the slider multiplies the map, the surface is too rough"},
+      {"target": "with MaskMap", "key": "_OcclusionStrength", "value": "1", "effect": "AO is weaker than baked"},
+      {"target": "with Emissive", "key": "_EmissionColor", "value": "1,1,1,1", "effect": "black hides the map, any other colour tints it"}
+    ]
+  }
+}
