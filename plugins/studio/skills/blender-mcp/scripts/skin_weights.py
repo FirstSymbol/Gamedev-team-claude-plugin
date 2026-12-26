@@ -172,7 +172,8 @@ class Grid:
         return r
 
     def spread(g, src, d0, lab, reach):
-        """Nearest source along open ways (first-order Eikonal update): distance and owner of every cell."""
+        """Nearest source along open ways (first-order Eikonal update): distance and owner of every cell.
+        Every open way costs its length. Do not add a penalty for cells at the skin: US patent 9836879 claims that step."""
         d, l = np.full(g.n + 1, np.inf), np.full(g.n + 1, -1)
         o = np.argsort(-d0)
         d[src[o]], l[src[o]] = d0[o], lab[o]

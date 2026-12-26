@@ -88,8 +88,11 @@ FAIL is a place to look at, not a ban on shipping: hand-made production weights 
 - It makes no helper or twist bones and does not fit weights to sculpted poses.
 - The jaw and eyelids need lip and lid work by hand: distance cannot tell the upper lip from the lower one.
 - `skin_check.py` tests one bone at a time by default and does not look for skin that passes through skin: use `pose_check.py`.
-- The bind measures distance on voxels. US patent 9836879 covers a method with voxel distances: ask for a legal check before
-  the script itself is sold or shipped inside a product.
+- Inner thigh: in the first 5 cm under the crotch (person size) up to a quarter of the weight comes from the other leg. Raise
+  one leg by 90 deg and look; when the other thigh is pulled along, remove the far thigh's group there and normalize.
+- US patent 9836879 claims a voxel method that multiplies the distance of ways through boundary voxels and takes the weight from
+  that distance. This script closes such ways and uses distance only to find the owner bone. Never add a distance penalty for
+  cells at the skin. Compared claim by claim (2026-12), which is not legal advice.
 
 ## Sources
 - https://people.csail.mit.edu/ibaran/papers/2007-SIGGRAPH-Pinocchio.pdf (bone heat)
