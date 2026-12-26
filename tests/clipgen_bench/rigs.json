@@ -1,0 +1,168 @@
+{
+ "quaternius_human": {
+  "set": "dev",
+  "file": "quaternius_animated_human/extracted/Animated Human by @Quaternius/Blend/Animated Human.blend",
+  "armature": "Human Armature",
+  "front": [
+   1,
+   0,
+   0
+  ],
+  "bones": {
+   "pelvis": "Hips",
+   "chest": "Spine2",
+   "head": "Head",
+   "thigh.L": "LeftUpLeg",
+   "thigh.R": "RightUpLeg",
+   "shank.L": "LeftLeg",
+   "shank.R": "RightLeg",
+   "foot.L": "LeftFoot",
+   "foot.R": "RightFoot",
+   "toe.L": "LeftToeBase",
+   "toe.R": "RightToeBase",
+   "uarm.L": "LeftArm",
+   "uarm.R": "RightArm",
+   "farm.L": "LeftForeArm",
+   "farm.R": "RightForeArm",
+   "hand.L": "LeftHand",
+   "hand.R": "RightHand"
+  },
+  "reference": {
+   "walk": "Walk",
+   "run": "Run",
+   "idle": "Idle",
+   "jump": "Jump",
+   "punch": "Punch"
+  }
+ },
+ "oga_person": {
+  "set": "dev",
+  "file": "oga_rigged_humanoid/extracted/person_animated.blend",
+  "armature": "Armature",
+  "front": [
+   0,
+   -1,
+   0
+  ],
+  "bones": {
+   "pelvis": "Hips",
+   "chest": "Chest",
+   "head": "Head",
+   "thigh.L": "UpperLeg.L",
+   "thigh.R": "UpperLeg.R",
+   "shank.L": "LowerLeg.L",
+   "shank.R": "LowerLeg.R",
+   "foot.L": "Foot.L",
+   "foot.R": "Foot.R",
+   "toe.L": "Toes.L",
+   "toe.R": "Toes.R",
+   "uarm.L": "UpperArm.L",
+   "uarm.R": "UpperArm.R",
+   "farm.L": "LowerArm.L",
+   "farm.R": "LowerArm.R",
+   "hand.L": "Hand.L",
+   "hand.R": "Hand.R"
+  },
+  "reference": {
+   "walk": "Walk",
+   "run": "Run",
+   "idle": "Standing",
+   "punch": "Punch",
+   "sword": "Swing"
+  }
+ },
+ "rpg_warrior": {
+  "set": "dev",
+  "file": "quaternius_rpg_characters/extracted/RPG Characters - Nov 2020/Blends/Warrior.blend",
+  "armature": "CharacterArmature",
+  "front": [
+   0,
+   -1,
+   0
+  ],
+  "bones": {
+   "pelvis": "Body",
+   "chest": "Torso",
+   "head": "Head",
+   "thigh.L": "UpperLeg.L",
+   "thigh.R": "UpperLeg.R",
+   "shank.L": "LowerLeg.L",
+   "shank.R": "LowerLeg.R",
+   "foot.L": "Foot.L",
+   "foot.R": "Foot.R",
+   "uarm.L": "UpperArm.L",
+   "uarm.R": "UpperArm.R",
+   "farm.L": "LowerArm.L",
+   "farm.R": "LowerArm.R",
+   "hand.L": "Fist.L",
+   "hand.R": "Fist.R"
+  },
+  "reference": {
+   "walk": "Walk",
+   "run": "Run",
+   "idle": "Idle",
+   "punch": "Punch",
+   "sword": "Sword_Attack"
+  }
+ },
+ "mpfb_rigify": {
+  "set": "dev",
+  "file": "mpfb_male/mpfb_male_rigify.blend",
+  "armature": "rig_male",
+  "front": [
+   0,
+   -1,
+   0
+  ],
+  "bones": {
+   "pelvis": "DEF-spine",
+   "chest": "DEF-spine.003",
+   "head": "DEF-spine.006",
+   "thigh.L": "DEF-thigh.L",
+   "thigh.R": "DEF-thigh.R",
+   "shank.L": "DEF-shin.L",
+   "shank.R": "DEF-shin.R",
+   "foot.L": "DEF-foot.L",
+   "foot.R": "DEF-foot.R",
+   "toe.L": "DEF-toe.L",
+   "toe.R": "DEF-toe.R",
+   "uarm.L": "DEF-upper_arm.L",
+   "uarm.R": "DEF-upper_arm.R",
+   "farm.L": "DEF-forearm.L",
+   "farm.R": "DEF-forearm.R",
+   "hand.L": "DEF-hand.L",
+   "hand.R": "DEF-hand.R"
+  },
+  "reference": {}
+ },
+ "pistachio_human": {
+  "set": "holdout",
+  "file": "pistachio_human_basemeshes/extracted/Human Basemeshes.blend",
+  "armature": "basemesh_male_rig",
+  "front": [
+   0,
+   -1,
+   0
+  ],
+  "bones": {
+   "pelvis": "hips",
+   "chest": "chest",
+   "head": "head",
+   "thigh.L": "thigh.L",
+   "thigh.R": "thigh.R",
+   "shank.L": "shin.L",
+   "shank.R": "shin.R",
+   "foot.L": "foot.L",
+   "foot.R": "foot.R",
+   "toe.L": "toe.L",
+   "toe.R": "toe.R",
+   "uarm.L": "upper_arm.L",
+   "uarm.R": "upper_arm.R",
+   "farm.L": "forearm.L",
+   "farm.R": "forearm.R",
+   "hand.L": "hand.L",
+   "hand.R": "hand.R"
+  },
+  "reference": {}
+ }
+}

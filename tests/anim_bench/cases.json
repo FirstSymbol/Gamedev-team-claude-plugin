@@ -1,0 +1,90 @@
+{
+ "_about": "Assets, clips and known answers of the animation bench. Files are looked up in the folders given with --assets; missing ones are skipped. kind: loop | shot (what the clip is meant to be), gait: walk | run | none. roles: hand-written truth for the bone map. contacts: planted phases written by hand (first, last frame index of the baked track; 'both' = all feet stay down; air = last frame on the ground, first frame back; gait 1 = usable for step faults).",
+ "assets": {
+  "qhuman": {
+   "file": "quaternius_animated_human/extracted/Animated Human by @Quaternius/Blend/Animated Human.blend",
+   "rig": "Human Armature",
+   "url": "https://opengameart.org/content/animated-human-low-poly",
+   "licence": "CC0-1.0",
+   "plan": "biped",
+   "roles": {"pelvis": "Hips", "chest": "Spine2", "neck": "Neck", "head": "Head", "clavicle.L": "LeftShoulder", "upperarm.L": "LeftArm", "forearm.L": "LeftForeArm", "hand.L": "LeftHand", "clavicle.R": "RightShoulder", "upperarm.R": "RightArm", "forearm.R": "RightForeArm", "hand.R": "RightHand", "thigh.L": "LeftUpLeg", "shin.L": "LeftLeg", "foot.L": "LeftFoot", "toe.L": "LeftToeBase", "thigh.R": "RightUpLeg", "shin.R": "RightLeg", "foot.R": "RightFoot", "toe.R": "RightToeBase"},
+   "clips": {
+    "Walk": {"kind": "loop", "gait": "walk", "contacts": {"L": [[10, 25]], "R": [[0, 10], [24, 31]], "gait": 1}},
+    "Run": {"kind": "loop", "gait": "run", "contacts": {"L": [[6, 10]], "R": [[16, 19]], "gait": 1}},
+    "Idle": {"kind": "loop", "gait": "none", "contacts": "both"},
+    "Jump": {"kind": "shot", "gait": "none", "airborne": true},
+    "Punch": {"kind": "shot", "gait": "none", "contacts": "both"},
+    "Death": {"kind": "shot", "gait": "none"},
+    "Working": {"kind": "loop", "gait": "none", "contacts": "both"}
+   }
+  },
+  "warrior": {
+   "file": "quaternius_rpg_characters/extracted/RPG Characters - Nov 2020/Blends/Warrior.blend",
+   "rig": "CharacterArmature",
+   "url": "https://opengameart.org/content/lowpoly-rpg-characters",
+   "licence": "CC0-1.0",
+   "plan": "biped",
+   "roles": {"root": "Root", "pelvis": "Body", "chest": "Torso", "neck": "Neck", "head": "Head", "clavicle.L": "Shoulder.L", "upperarm.L": "UpperArm.L", "forearm.L": "LowerArm.L", "hand.L": "Fist.L", "clavicle.R": "Shoulder.R", "upperarm.R": "UpperArm.R", "forearm.R": "LowerArm.R", "hand.R": "Fist.R", "thigh.L": "UpperLeg.L", "shin.L": "LowerLeg.L", "foot.L": "Foot.L", "thigh.R": "UpperLeg.R", "shin.R": "LowerLeg.R", "foot.R": "Foot.R"},
+   "clips": {
+    "Walk": {"kind": "loop", "gait": "walk"},
+    "Run": {"kind": "loop", "gait": "run", "contacts": {"L": [[14, 18]], "gait": 1}},
+    "Run_Weapon": {"kind": "loop", "gait": "run", "contacts": {"L": [[14, 18]], "gait": 1}},
+    "Idle": {"kind": "loop", "gait": "none", "contacts": "both"},
+    "Idle_Weapon": {"kind": "loop", "gait": "none", "contacts": "both"},
+    "Idle_Attacking": {"kind": "loop", "gait": "none", "contacts": "both"},
+    "Sword_Attack": {"kind": "shot", "gait": "none", "contacts": "both"},
+    "Sword_AttackFast": {"kind": "shot", "gait": "none", "contacts": "both"},
+    "PickUp": {"kind": "shot", "gait": "none", "contacts": "both"},
+    "Punch": {"kind": "shot", "gait": "none", "contacts": "both"},
+    "RecieveHit": {"kind": "shot", "gait": "none", "contacts": "both"},
+    "RecieveHit_Attacking": {"kind": "shot", "gait": "none", "contacts": "both"},
+    "Roll": {"kind": "shot", "gait": "none"},
+    "Death": {"kind": "shot", "gait": "none"}
+   }
+  },
+  "cmu02": {
+   "files": {"Walk": "cmu/02_01.bvh", "Run": "cmu/02_03.bvh", "Jump_Balance": "cmu/02_04.bvh", "Punch": "cmu/02_05.bvh"},
+   "fps": 30,
+   "trim": {"Walk": [0.1, 2.8], "Run": [0.1, 1.4], "Jump_Balance": [0.1, 4.0], "Punch": [1.0, 5.0]},
+   "url": "https://github.com/una-dinosauria/cmu-mocap (CMU Graphics Lab motion capture database, mocap.cs.cmu.edu)",
+   "licence": "CMU: free to use, no resale of the data",
+   "plan": "biped",
+   "roles": {"pelvis": "Hips", "chest": "Spine1", "neck": "Neck", "head": "Head", "clavicle.L": "LeftShoulder", "upperarm.L": "LeftArm", "forearm.L": "LeftForeArm", "hand.L": "LeftHand", "clavicle.R": "RightShoulder", "upperarm.R": "RightArm", "forearm.R": "RightForeArm", "hand.R": "RightHand", "thigh.L": "LeftUpLeg", "shin.L": "LeftLeg", "foot.L": "LeftFoot", "toe.L": "LeftToeBase", "thigh.R": "RightUpLeg", "shin.R": "RightLeg", "foot.R": "RightFoot", "toe.R": "RightToeBase"},
+   "clips": {
+    "Walk": {"kind": "shot", "gait": "walk", "contacts": {"L": [[1, 17], [36, 50], [68, 80]], "R": [[18, 33], [50, 66]], "gait": 1}},
+    "Run": {"kind": "shot", "gait": "run", "contacts": {"L": [[12, 16], [35, 39]], "R": [[1, 6], [23, 28]], "gait": 1}},
+    "Jump_Balance": {"kind": "shot", "gait": "none", "airborne": true, "contacts": {"L": [[0, 23], [43, 68], [96, 117]], "R": [[0, 23], [47, 79], [90, 117]], "air": [[24, 41]]}},
+    "Punch": {"kind": "shot", "gait": "none", "contacts": {"R": [[2, 118]]}}
+   }
+  },
+  "horse": {
+   "file": "farm/x/Horse.blend",
+   "rig": "Armature",
+   "url": "https://opengameart.org/content/lowpoly-animated-farm-animal-pack",
+   "licence": "CC0-1.0",
+   "plan": "quadruped",
+   "roles": {"root": "root", "pelvis": "Body", "neck": "Neck", "head": "Head", "thigh.L": "BackUpLeg.L", "shin.L": "BackLowLeg.L", "foot.L": "BackFoot.L", "thigh.R": "BackUpLeg.R", "shin.R": "BackLowLeg.R", "foot.R": "BackFoot.R", "front_thigh.L": "FrontUpLeg.L", "front_shin.L": "FrontLowLeg.L", "front_foot.L": "FrontFoot.L", "front_thigh.R": "FrontUpLeg.R", "front_shin.R": "FrontLowLeg.R", "front_foot.R": "FrontFoot.R"},
+   "clips": {
+    "Walk": {"kind": "loop", "gait": "walk"},
+    "WalkSlow": {"kind": "loop", "gait": "walk", "contacts": {"L": [[1, 23]], "R": [[25, 47]], "front_L": [[5, 25]], "front_R": [[28, 46]], "gait": 1}},
+    "Run": {"kind": "loop", "gait": "run"},
+    "Idle": {"kind": "loop", "gait": "none", "contacts": "both"},
+    "Jump": {"kind": "shot", "gait": "none"},
+    "Death": {"kind": "shot", "gait": "none"}
+   }
+  },
+  "cow": {
+   "file": "farm/x/Cow.blend",
+   "rig": "Armature",
+   "url": "https://opengameart.org/content/lowpoly-animated-farm-animal-pack",
+   "licence": "CC0-1.0",
+   "plan": "quadruped",
+   "roles": {"root": "root", "pelvis": "Body", "neck": "Neck", "head": "Head", "thigh.L": "BackUpLeg.L", "shin.L": "BackLowLeg.L", "foot.L": "BackFoot.L", "thigh.R": "BackUpLeg.R", "shin.R": "BackLowLeg.R", "foot.R": "BackFoot.R", "front_thigh.L": "FrontUpLeg.L", "front_shin.L": "FrontLowLeg.L", "front_foot.L": "FrontFoot.L", "front_thigh.R": "FrontUpLeg.R", "front_shin.R": "FrontLowLeg.R", "front_foot.R": "FrontFoot.R"},
+   "clips": {
+    "Walk": {"kind": "loop", "gait": "walk"},
+    "Run": {"kind": "loop", "gait": "run"},
+    "Idle": {"kind": "loop", "gait": "none", "contacts": "both"}
+   }
+  }
+ }
+}

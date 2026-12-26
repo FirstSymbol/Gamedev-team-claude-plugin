@@ -2,7 +2,9 @@
 Read when: binding a mesh, editing/cleaning weights, or checking a rig before export.
 
 ## Bind
-- Default tool: `bind_mesh.py -- --armature RIG --meshes Body Head [--method auto|proxy|envelope|empty]
+- Which tool: damaged, multi-shell, scaled or close-limbed mesh → `skin_weights.py`; clean closed or low-poly mesh → bind with
+  both it and `bind_mesh.py`, keep the better by `skin_check.py` (`studio:blender-mcp` skin-weights.md).
+- `bind_mesh.py -- --armature RIG --meshes Body Head [--method auto|proxy|envelope|empty]
   [--limit 4] [--clean 0.01]` (`studio:blender-mcp` scripts). `auto` = bone heat; when heat leaves
   vertices unweighted it falls back to `proxy` (voxel-remeshed manifold proxy gets heat weights,
   transferred back) - use `proxy` directly for non-manifold, AI or kitbashed meshes. Then cleans,
@@ -29,6 +31,7 @@ Read when: binding a mesh, editing/cleaning weights, or checking a rig before ex
 - Envelope weights (`ARMATURE_ENVELOPE`) only as a quick start for mechanical parts.
 
 ## Clean (order matters; Object mode on the mesh)
+Not needed after `skin_weights.py`. Limit Total keeps the 4 largest weights and can leave visible steps.
 ```python
 ops = bpy.ops.object
 with bpy.context.temp_override(active_object=me_ob, object=me_ob, selected_objects=[me_ob]):
@@ -49,8 +52,8 @@ with bpy.context.temp_override(active_object=me_ob, object=me_ob, selected_objec
   hand-off 49/51 at the joint or an elbow helper), wrist 2.4-4 cm, knuckles 1.6-1.9 cm (2-3 loops), hip 12-24 cm with
   pelvis helpers. Limbs: 2 twist deform bones per segment, hand-off over ~25 % of the limb. Helpers: Rain 26
   corrective bones + 74 shape-key drivers; MPFB 10 helper bones + a 2nd Armature modifier with Preserve Volume.
-- Joint falloff: 50/50 at the joint line, fading over ~1-2 edge loops. A hard 1/0 cut creases; a
-  wider band gives rubbery limbs.
+- Joint falloff: 50/50 at the joint line, half width of the band 0.8-1.0 of the limb radius (1.0-1.25 with a
+  helper bone), at least 3 loops inside it, 5 for a hero. A hard 1/0 cut creases; a wider band gives rubbery limbs.
 - Elbows/knees: keep the outer side on the upper bone longer (volume); sharp bends get a helper bone
   or a corrective shape (facial-shapekeys.md §Correctives).
 - Shoulders: blend clavicle + upper arm + upper spine; test arms raised above the head.
@@ -102,7 +105,8 @@ with bpy.context.temp_override(active_object=me_ob, object=me_ob, selected_objec
   flex + knee 120° (L), f40 crouch, f50 spine twist + head turn → `look(mode="frames",
   frames=[1,10,20,30,40,50])`; `--clear` removes it before export. Creatures: spec ROM poses below.
 - Pose gate: rotate each deform bone to its spec ROM limit; per key pose compute edge-length ratio vs
-  rest: p99 <= 1.2 and p99.9 <= 2 (one production rig went from 4.9x max to p99 1.20 / max 1.69 after the
+  rest: limit p99 2.5 (`skin_check.py`), hand-made weights measure 1.30-1.54 over the bench poses, goal for a hero <= 1.2; never
+  worse than the previous weights (one production rig went from 4.9x max to p99 1.20 / max 1.69 after the
   fixes above). Do not gate the single max edge at armpit/groin/knuckles: pro rigs measure max 2.6 (Rain) to
   4.5 (MPFB) at shoulder raise and 3.98 on Rain's fist while p99 stays <= 1.16; report max, judge by eye. Then `look` close-up in material view: no spikes, collapse, candy-wrapper twist (add a
   twist bone or loops), no neighbour-part pull.

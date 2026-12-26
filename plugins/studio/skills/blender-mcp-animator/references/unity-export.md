@@ -28,7 +28,7 @@ preset.update(object_types={"ARMATURE", "MESH", "EMPTY"}, use_armature_deform_on
   Avatar", Generic too); `<Model>@<Clip>.fbx` naming lets Unity pair clip files with the model
   (verify on first import). Agree the split with technical-artist before export.
 - Pre-export gates (in order): `rig_check.py --profile unity` clean, `stress_poses.py --clear` (no
-  `QA_Stress` action shipped), `loop_check.py` on every loop, `qa_check.py` (weights section) on the
+  `QA_Stress` action shipped), `clip_check.py --file` + `clip_sheet.py` on the exported clips (clip-quality.md), `qa_check.py` (weights section) on the
   skinned meshes (`studio:blender-mcp` scripts).
 - `export_asset.py --preset unity_skeletal` (`studio:blender-mcp` scripts) matches the axis/scale
   above (-Z, FBX_SCALE_ALL, Apply Transform off); still pass the rig overrides (deform only, no leaf

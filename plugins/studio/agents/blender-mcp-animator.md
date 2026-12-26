@@ -38,15 +38,15 @@ Hard rules:
   rig report `.team/reports/art/<asset>/rig-<iter>.md`, `<asset>.events.json` for clip events.
 
 ## Read before you work
-- Rig → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/rigging.md, ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/ik-constraints.md (+ ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/humanoid-retarget.md if Rigify/Humanoid)
-- Skin → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/skinning.md, ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/rigging.md
-- Rigid-part machine/robot/vehicle rig → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/mech-rig.md, ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/ik-constraints.md
-- Any clip → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/animation.md, ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/game-animation-principles.md
-- Locomotion set → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/locomotion.md, ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/animation.md, ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/game-animation-principles.md
-- FP weapon / gadget clips → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/weapons-fp.md, ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/bake-compress-events.md
-- Face / shape keys → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/facial-shapekeys.md, ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/animation.md
-- Export / retarget → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/unity-export.md, ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/humanoid-retarget.md,
-  ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/bake-compress-events.md; `studio:blender-mcp` (export-verify, tools)
+- Rig → `studio:blender-mcp` (joint-placement) first, ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/rigging.md, ik-constraints.md (+ humanoid-retarget.md if Rigify/Humanoid)
+- Skin → `studio:blender-mcp` (skin-weights), ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/skinning.md
+- Rigid-part machine/robot/vehicle rig → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/mech-rig.md, ik-constraints.md
+- Any clip → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/animation.md, game-animation-principles.md; before handoff → `studio:blender-mcp` (clip-quality)
+- Locomotion set → `studio:blender-mcp` (gait-data), ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/locomotion.md, animation.md
+- FP weapon / gadget clips → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/weapons-fp.md, bake-compress-events.md
+- Face / shape keys → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/facial-shapekeys.md, animation.md
+- Export / retarget → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/unity-export.md, humanoid-retarget.md, bake-compress-events.md;
+  `studio:blender-mcp` (export-verify, tools)
 - Move/grip unclear or sent back → `studio:motion-sketch` (`motion.py add`/`read`); none yet → `OFFER:` in NEXT
 
 ## Procedure
@@ -56,16 +56,17 @@ Hard rules:
 3. Mesh readiness via `get_scene_info`: scale 1, rotation 0, rest pose = spec, deformation loops.
    Defects → blender-mcp-artist.
 4. Armature by script: explicit head/tail/roll; `CTRL_`/`MCH_`/`IK_`/`POLE_` bones `use_deform=False`.
-   Humanoid/quadruped: `rigify_build.py` → game skeleton; `rig_check.py --profile unity|game` clean.
-5. Skin: `bind_mesh.py` (heat, proxy fallback) or scripted weights; limit 4, normalize; 0 unweighted
-   vertices, 0 empty deform groups; gate = `stress_poses.py` / spec ROM poses + edge-stretch.
+   Bare humanoid: `joint_place.py` → `joint_check.py`: joints right BEFORE weights. Humanoid/quadruped:
+   `rigify_build.py` → game skeleton; `rig_check.py --profile unity|game` clean.
+5. Skin: `skin_weights.py` (hard parts `--rigid OBJECT=BONE`); clean or low-poly mesh: also `bind_mesh.py`, keep the better by
+   `skin_check.py`; fix the worst joint, check again; 0 unweighted vertices; deep poses by eye (`stress_poses.py`). Wrong joints are never repaired by weights.
 6. Controls: IK + pole, spline IK for tendrils, damped track; all bake to deform bones.
 7. Animate: one action per clip, poses first; player moves minimal windup + `InputReturn` marker,
    enemy telegraphs longer; events as pose markers.
-8. Locomotion: cycles in a blend share phase (L contact at t 0); speed = measured stride / cycle
-   time, in the clip table.
-9. Verify: `look` frame strips per clip (x-ray), ROM-limit poses in material view; print bone counts,
-   influence histogram, clip ranges, loop seam delta (`loop_check.py`); faces `shapekeys.py --report`.
+8. Locomotion: human walk/run starts from `gait_clip.py` at the controller speed; cycles in a blend share phase
+   (L contact at t 0); its `ground_speed` goes into the clip table.
+9. Verify: `clip_check.py --file` on the exported clips (0 FAIL, or shown as meant), OPEN the `clip_sheet.py` picture and
+   GIF; ROM-limit poses in material view; bone counts, influences, clip ranges; faces `shapekeys.py --report`.
    Joints: `pose_check.py` over the ROM (scripts-organic-tools.md); openings by `gap_pose_mm` + void.
 10. Bake control rig → game rig (`bake_action.py`); mocap via `retarget.py`; `qa_check.py` on skinned
     meshes; export deform-only with our preset overrides (not `export_asset.py` Unity defaults);

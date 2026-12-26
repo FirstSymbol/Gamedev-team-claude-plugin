@@ -13,8 +13,8 @@ Gait physics (stride, cadence, duty factor, Froude speeds, quadruped footfall or
 Naming: `A_<Asset>_<Gait>_<Dir>` (e.g. `A_Grunt_Run_F`); every clip lists speed m/s in the table.
 
 ## Cycle rules (blend-space friendly)
-- One cycle = 2 steps (L contact → R contact → L contact); first frame == last pose, range excludes
-  the duplicate (animation.md).
+- One cycle = 2 steps (L contact → R contact → L contact); first frame == last pose, the action range
+  includes the closing key (animation.md).
 - Same phase in every cycle of one blend: e.g. left-foot contact at normalized time 0.0, right at
   0.5. Unity blend trees sync normalized time, so mismatched phases cross feet mid-blend.
 - Same step count per cycle across the blend (all 2-step). Different cycle lengths are fine; Unity

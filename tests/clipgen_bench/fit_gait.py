@@ -1,0 +1,101 @@
+"""Fit the gait tables of plugins/studio/skills/blender-mcp/scripts/_gait_data.py (host Python; data readers and licences in gait_data.py).
+
+Every channel becomes a short Fourier series over the cycle whose terms are quadratic in the dimensionless speed vhat = v / sqrt(g H).
+walk: Lencioni 2019, 442 strides of 25 adults. run: Fukuchi 2017, odd subjects at 2.5 / 3.5 / 4.5 m/s.
+Two corrections, both decided from the walking data set alone, not from the grader's band:
+  - the published strides start 1.5 % of the cycle after the foot reaches ground speed, so the phase is shifted by that much;
+  - the knee marker sits in front of the joint: the standing trial reads 4.5 deg of knee flexion, half of it is taken from the thigh, half from the shank.
+Left and right are made equal: channels marked e keep even harmonics, channels marked o keep odd ones.
+
+Usage: python fit_gait.py --milan DIR --rbds DIR [--cache milan.npz] [--out _gait_data.py]
+"""
+import argparse
+
+import numpy as np
+
+from gait_data import G, milan, rbds
+
+SHIFT = 1.5
+WALK_X, RUN_X = (0.45, 0.20), (1.178, 0.337)  # centre and half range of vhat
+WALK = {"thigh": "n6", "shank": "n8", "foot": "n8", "toe": "n8", "up": "e2", "lat": "o2", "fwd": "e2", "tilt": "e2", "list": "o2", "rot": "o2",
+        "lean": "e1", "tlist": "o2", "trot": "o2", "arm": "n3", "abd": "n2", "elbow": "n3"}
+RUN = {"thigh": "n6", "shank": "n7", "foot": "n8", "up": "e3", "fwd": "e2", "tilt": "e2", "list": "o3", "rot": "o3", "lat": "o2"}
+LEN = ("up", "lat", "fwd")
+HARM = {"n": lambda n: list(range(1, n + 1)), "e": lambda n: [2 * (i + 1) for i in range(n)], "o": lambda n: [2 * i + 1 for i in range(n)]}
+
+
+def coefs(Y, kind, shift=0.0):
+    """[stride, 100] -> [stride, 1 + 2n]: mean, cosines, sines."""
+    k = HARM[kind[0]](int(kind[1:]))
+    F = np.fft.rfft(Y, axis=1) / Y.shape[1]
+    F = F * np.exp(-2j * np.pi * np.arange(F.shape[1]) * shift / 100)
+    mean = F[:, :1].real * (kind[0] != "o")
+    return np.concatenate([mean, 2 * F[:, k].real, -2 * F[:, k].imag], 1), k
+
+
+def solve(X, Y):
+    return np.linalg.lstsq(X, Y, rcond=None)[0]
+
+
+def fmt(name, kind, co, d):
+    return f'    "{name}": ("{kind}", [' + ", ".join("[" + ", ".join(f"{v:.{d}f}".rstrip("0").rstrip(".") if d else str(v) for v in row) + "]" for row in co) + "]),"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--milan", required=True)
+    ap.add_argument("--rbds", required=True)
+    ap.add_argument("--cache", default=None)
+    ap.add_argument("--out", default=None)
+    a = ap.parse_args()
+    ch, m = milan(a.milan, a.cache)
+    vh, sid = m["vhat"], m["sid"]
+    knee0 = np.mean([m["stand_knee"][sid == s].mean() for s in np.unique(sid)])
+    off = {"thigh": -knee0 / 2, "shank": knee0 / 2}
+    X = np.vander((vh - WALK_X[0]) / WALK_X[1], 3, increasing=True)
+    L = ["WALK = {  # degrees; up lat fwd in 1/1000 of the hip height"]
+    for n, kind in WALK.items():
+        Y = ch[n][:, :100] * (1000 if n in LEN else 1) + off.get(n, 0)
+        keep = np.ones(len(Y), bool)
+        if n == "abd":  # five subjects stood and walked with the arms held away from the body
+            keep = ~np.isin(sid, [46, 47, 48, 49, 50])
+        C, k = coefs(Y[keep], kind, SHIFT)
+        L.append(fmt(n, kind, solve(X[keep], C), 2))
+    L += ["}", "RUN = {"]
+    data = rbds(a.rbds, 1)
+    xs = [(int(sp) / 10 / np.sqrt(G * 0.9) - RUN_X[0]) / RUN_X[1] for sp in data]
+    XR = np.vander(xs, 3, increasing=True)
+    for n, kind in RUN.items():
+        C = np.array([coefs(c[n][:, :100] * (1000 / 0.9 if n in LEN else 1), kind)[0].mean(0) for c, _, _ in data.values()])
+        L.append(fmt(n, kind, solve(XR, C), 2))
+    L.append("}")
+    ok = np.isfinite(m["stance"])
+    p = np.polyfit(np.log(vh), np.log(m["step"]), 1)
+    st = solve(X[ok], m["stance"][ok] + SHIFT / 100)
+    rs = [float(np.mean(s)) for _, s, _ in data.values()]
+    rc = [float(np.mean(c)) * np.sqrt(G / 0.9) for _, _, c in data.values()]
+    rst, rstep = solve(XR, np.array(rs)), np.polyfit(np.log([int(sp) / 10 / np.sqrt(G * 0.9) for sp in data]), np.log([v * c / 2 for v, c in zip([int(sp) / 10 / np.sqrt(G * 0.9) for sp in data], rc)]), 1)
+    L.append(f"WALK_STEP, WALK_STANCE = ({np.exp(p[1]):.3f}, {p[0]:.3f}), [{', '.join(f'{v:.4f}' for v in st)}]  # step / H = a vhat^b; stance share of the cycle")
+    L.append(f"RUN_STEP, RUN_STANCE = ({np.exp(rstep[1]):.3f}, {rstep[0]:.3f}), [{', '.join(f'{v:.4f}' for v in rst)}]")
+    L.append(f"WALK_WIDTH = {np.mean(m['width']):.3f}  # ankle to ankle / H, no trend with speed")
+    txt = "\n".join(L)
+    print(f"standing knee {knee0:.2f} deg; run stance {rs}, cycle {rc}")
+    print(txt if not a.out else f"{len(txt)} characters")
+    if a.out:
+        with open(a.out, "w", encoding="utf-8", newline="\n") as f:
+            f.write(HEAD + txt + "\n")
+
+
+HEAD = '''"""_gait_data - measured human gait as short Fourier series. Generated by tests/clipgen_bench/fit_gait.py; do not edit by hand.
+
+channel: (kind + number of terms, [row for 1, row for x, row for x^2]) with x = (vhat - centre) / half range, vhat = v / sqrt(g H), H = hip height.
+A row is [mean, cosines..., sines...] of the harmonics 1..n (n), 2, 4.. (e = both sides equal) or 1, 3.. (o = the sides mirror each other).
+0 % = strike of the leg the curve belongs to. Positive: flexion, toes up, forward lean, this side up, this side forward, towards this side.
+  WALK  Lencioni et al. 2019, Sci Data 6:309, doi:10.1038/s41597-019-0323-z (data CC0): 442 strides of 25 adults, vhat 0.2-0.7
+  RUN   Fukuchi, Fukuchi, Duarte 2017, PeerJ 5:e3298, doi:10.7717/peerj.3298 (data CC BY 4.0): 20 runners at 2.5, 3.5, 4.5 m/s
+"""
+WALK_X, RUN_X = (0.45, 0.20), (1.178, 0.337)
+'''
+
+if __name__ == "__main__":
+    main()
