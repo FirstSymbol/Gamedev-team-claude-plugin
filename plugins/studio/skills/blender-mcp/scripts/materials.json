@@ -1,0 +1,50 @@
+{
+  "about": "Presets for surface_author.py. Colours are LINEAR Rec.709 reflectance unless written as #hex (sRGB). F0 of metals and most dielectric values: physicallybased.info, Unreal and Adobe tables, URP validator ranges (two sources each unless marked). rough = perceptual roughness of the clean surface; tone/grain = std of log2 luminance and of roughness per wavelength band in mm, taken from measured CC0 scans; values marked art are starting points, not measurements.",
+  "sheen": {"matte": 0.55, "eggshell": 0.33, "satin": 0.25, "semigloss": 0.18, "gloss": 0.1},
+  "states": {
+    "new":       {"chips": 0.02, "rust": 0.0, "grime": 0.12, "dust": 0.05, "scratches": 0.10, "streaks": 0.0, "fade": 0.0, "polish": 0.1, "tone": 0.35, "smudges": 0.3},
+    "used":      {"chips": 0.4,  "rust": 0.06, "grime": 0.40, "dust": 0.22, "scratches": 0.45, "streaks": 0.12, "fade": 0.2, "polish": 0.6, "tone": 0.8, "smudges": 0.6},
+    "worn":      {"chips": 1.6,  "rust": 0.6, "grime": 0.65, "dust": 0.40, "scratches": 0.80, "streaks": 0.35, "fade": 0.45, "polish": 0.9, "tone": 1.0, "smudges": 0.7},
+    "neglected": {"chips": 4.5,  "rust": 6.0, "grime": 0.85, "dust": 0.75, "scratches": 0.70, "streaks": 0.75, "fade": 0.8, "polish": 0.3, "tone": 1.2, "smudges": 0.3}
+  },
+  "bands": {
+    "paint":    {"tone": [[1000, 300, 0.05], [300, 100, 0.06], [100, 30, 0.06], [30, 10, 0.05], [10, 3, 0.04]], "rough": [[1000, 300, 0.010], [300, 100, 0.012], [100, 30, 0.014], [30, 10, 0.013], [10, 3, 0.010]]},
+    "metal":    {"tone": [[1000, 300, 0.05], [300, 100, 0.07], [100, 30, 0.09], [30, 10, 0.08], [10, 3, 0.06]], "rough": [[1000, 300, 0.013], [300, 100, 0.018], [100, 30, 0.022], [30, 10, 0.020], [10, 3, 0.014]]},
+    "plastic":  {"tone": [[300, 100, 0.03], [100, 30, 0.03], [30, 10, 0.03], [10, 3, 0.03]], "rough": [[300, 100, 0.010], [100, 30, 0.014], [30, 10, 0.014], [10, 3, 0.012]]},
+    "rubber":   {"tone": [[300, 100, 0.08], [100, 30, 0.10], [30, 10, 0.10], [10, 3, 0.08]], "rough": [[300, 100, 0.015], [100, 30, 0.018], [30, 10, 0.018], [10, 3, 0.012]]},
+    "mineral":  {"tone": [[1000, 300, 0.09], [300, 100, 0.12], [100, 30, 0.20], [30, 10, 0.20], [10, 3, 0.18]], "rough": [[1000, 300, 0.008], [300, 100, 0.010], [100, 30, 0.012], [30, 10, 0.012], [10, 3, 0.010]]},
+    "wood":     {"tone": [[1000, 300, 0.07], [300, 100, 0.08], [100, 30, 0.11], [30, 10, 0.12], [10, 3, 0.16]], "rough": [[1000, 300, 0.005], [300, 100, 0.006], [100, 30, 0.010], [30, 10, 0.014], [10, 3, 0.015]]},
+    "cloth":    {"tone": [[300, 100, 0.06], [100, 30, 0.08], [30, 10, 0.10], [10, 3, 0.10]], "rough": [[300, 100, 0.02], [100, 30, 0.03], [30, 10, 0.03], [10, 3, 0.03]]}
+  },
+  "materials": {
+    "painted_steel":     {"color": [0.18, 0.20, 0.16], "rough": 0.33, "bands": "paint", "coat": {"thickness_mm": 0.12, "primer": [0.22, 0.10, 0.07], "primer_rough": 0.6, "under": "steel"}, "relief": [[5, 1.5, 0.018]], "rusts": 1.0},
+    "powder_coat":       {"color": [0.05, 0.05, 0.05], "rough": 0.42, "bands": "paint", "coat": {"thickness_mm": 0.08, "primer": null, "under": "steel"}, "relief": [[3, 1, 0.03]], "rusts": 0.6},
+    "painted_aluminium": {"color": [0.25, 0.27, 0.28], "rough": 0.33, "bands": "paint", "coat": {"thickness_mm": 0.07, "primer": [0.45, 0.46, 0.35], "primer_rough": 0.6, "under": "aluminium"}, "relief": [[5, 1.5, 0.015]], "rusts": 0.0},
+    "painted_plastic":   {"color": [0.25, 0.25, 0.25], "rough": 0.35, "bands": "paint", "coat": {"thickness_mm": 0.05, "primer": null, "under": "plastic"}, "relief": [[5, 1.5, 0.012]], "rusts": 0.0},
+    "steel":             {"color": [0.56, 0.55, 0.54], "metal": 1, "rough": 0.38, "bands": "metal", "brushed": 6, "rusts": 1.0, "dulls": 0.6},
+    "stainless":         {"color": [0.67, 0.64, 0.60], "metal": 1, "rough": 0.30, "bands": "metal", "brushed": 14, "rusts": 0.03, "dulls": 0.2},
+    "galvanised":        {"color": [0.72, 0.74, 0.75], "metal": 1, "rough": 0.45, "bands": "metal", "brushed": 0, "rusts": 0.15, "dulls": 0.7, "note": "add a spangle scan if the camera comes close"},
+    "aluminium":         {"color": [0.91, 0.92, 0.92], "metal": 1, "rough": 0.35, "bands": "metal", "brushed": 8, "rusts": 0.0, "dulls": 0.5},
+    "cast_iron":         {"color": [0.53, 0.51, 0.49], "metal": 1, "rough": 0.52, "bands": "metal", "relief": [[6, 1.5, 0.12]], "rusts": 1.5, "dulls": 0.8},
+    "brass":             {"color": [0.91, 0.78, 0.42], "metal": 1, "rough": 0.30, "bands": "metal", "brushed": 4, "rusts": 0.0, "dulls": 0.7, "oxide": [0.10, 0.065, 0.03]},
+    "copper":            {"color": [0.95, 0.64, 0.54], "metal": 1, "rough": 0.32, "bands": "metal", "brushed": 4, "rusts": 0.0, "dulls": 0.8, "oxide": [0.10, 0.045, 0.028]},
+    "chrome":            {"color": [0.55, 0.55, 0.55], "metal": 1, "rough": 0.10, "bands": "metal", "bands_gain": 0.4, "rusts": 0.05, "dulls": 0.1},
+    "gunmetal":          {"color": [0.045, 0.045, 0.05], "rough": 0.42, "bands": "metal", "bands_gain": 0.7, "coat": {"thickness_mm": 0.01, "primer": null, "under": "steel"}, "rusts": 0.3, "note": "blued, parkerised or anodised steel: an oxide layer, so dielectric; bright metal only where it is worn"},
+    "plastic":           {"color": [0.05, 0.05, 0.05], "rough": 0.42, "bands": "plastic", "relief": [[2.5, 0.8, 0.05]], "edge_tone": 0.25, "rusts": 0.0},
+    "polymer_frame":     {"color": [0.035, 0.035, 0.035], "rough": 0.55, "bands": "plastic", "relief": [[2.5, 0.8, 0.08]], "edge_tone": 0.35, "rusts": 0.0},
+    "rubber":            {"color": [0.023, 0.023, 0.023], "rough": 0.72, "bands": "rubber", "edge_tone": 0.5, "dust_gain": 1.6, "rusts": 0.0},
+    "ceramic":           {"color": [0.74, 0.74, 0.72], "rough": 0.12, "bands": "plastic", "bands_gain": 0.5, "rusts": 0.0},
+    "wood_raw":          {"color": [0.25, 0.14, 0.07], "rough": 0.62, "bands": "wood", "grain": 12, "relief": [[12, 1.5, 0.05]], "edge_tone": 0.2, "rusts": 0.0, "needs_scan": true},
+    "wood_varnished":    {"color": [0.17, 0.08, 0.035], "rough": 0.28, "bands": "wood", "grain": 12, "coat": {"thickness_mm": 0.08, "primer": null, "under": "wood_raw"}, "rusts": 0.0, "needs_scan": true},
+    "concrete":          {"color": [0.24, 0.23, 0.215], "rough": 0.88, "bands": "mineral", "relief": [[30, 10, 0.10], [10, 3, 0.16]], "edge_tone": 0.25, "rusts": 0.0, "needs_scan": true},
+    "plaster":           {"color": [0.60, 0.58, 0.54], "rough": 0.82, "bands": "mineral", "bands_gain": 0.6, "relief": [[30, 8, 0.06]], "rusts": 0.0, "needs_scan": true},
+    "leather":           {"color": [0.10, 0.05, 0.028], "rough": 0.50, "bands": "cloth", "relief": [[6, 1.5, 0.08]], "edge_tone": 0.45, "rusts": 0.0, "needs_scan": true},
+    "canvas":            {"color": [0.16, 0.15, 0.10], "rough": 0.82, "bands": "cloth", "relief": [[3, 1, 0.12]], "edge_tone": 0.4, "rusts": 0.0, "needs_scan": true},
+    "cardboard":         {"color": [0.36, 0.24, 0.14], "rough": 0.80, "bands": "cloth", "edge_tone": 0.25, "rusts": 0.0}
+  },
+  "scans": {
+    "about": "CC0 sets on polyhaven.com that carry the look of a class; size and files come from cc0_fetch.py",
+    "painted_steel": ["blue_metal_plate", "green_metal_rust", "painted_metal_shutter"], "steel": ["metal_plate"], "rust": ["rust_coarse_01", "rusty_metal_02"],
+    "concrete": ["concrete_floor_painted", "painted_concrete"], "rubber": ["rubber_tiles"]
+  }
+}

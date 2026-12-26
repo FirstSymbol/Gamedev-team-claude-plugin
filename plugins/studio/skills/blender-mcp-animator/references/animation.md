@@ -28,7 +28,7 @@ pb = rig.pose.bones["Cap_1"]; pb.rotation_mode = "QUATERNION"
 for f, deg in ((1, 0), (51, 2), (101, 0)):     # 100-frame loop at 30 fps = 3.33 s (0.3 Hz sway)
     pb.rotation_quaternion = (math.cos(math.radians(deg)/2), math.sin(math.radians(deg)/2), 0, 0)
     pb.keyframe_insert("rotation_quaternion", frame=f)
-act.use_frame_range = True; act.frame_range = (1, 100)   # last key duplicates first; range excludes it
+act.use_frame_range = True; act.frame_range = (1, 101)   # with the closing key; only scene playback stops at 100
 print(act.name, tuple(act.frame_range))
 ```
 
@@ -36,7 +36,8 @@ print(act.name, tuple(act.frame_range))
 - One action per clip, `A_<Asset>_<Clip>`; 30 fps unless the spec says; set scene fps and action
   ranges explicitly.
 - Quaternion rotation for deform bones (no gimbal flips); Euler only for single-axis controls.
-- Loops: first == last pose; range excludes the duplicate last frame; Cycles modifiers help authoring
+- Loops: first == last pose; the action range INCLUDES that closing key (the FBX exporter writes the action range),
+  only the scene playback range stops one frame earlier; Cycles modifiers help authoring
   but do not export - bake them; verify the seam numerically (max delta < 1e-4).
 - Loop gate script: `loop_check.py -- --object GAME_RIG --action A_<Asset>_Walk [--root-motion Root]
   [--tol-deg 0.5 --tol-m 0.001] [--fix]` compares evaluated poses (constraints/drivers included):
@@ -77,7 +78,8 @@ print(act.name, tuple(act.frame_range))
   sub-frames); no rotation flips; IK leg extension < 0.99 where the leg should stay bent (> 1.0 =
   IK stretch, 18 % longer leg measured in a jump draft); arcs checked in camera pixels; airborne COG
   fits one gravity (24 fps: 0.01703 m/frame²).
-- Walk reference (30 fps): contact 0, down 5, passing 10, up 15; 40-frame cycle; root linear with
+- Human walk at 30 fps: about 40 frames per cycle at 0.9 m/s, 32 at 1.3 m/s; contact 0 %, hips lowest 5-10 %, highest
+  about 30 %, other foot lands 50 %. Start from `gait_clip.py` (`studio:blender-mcp` gait-data.md); root linear with
   REPEAT_OFFSET while authoring, then bake.
 
 ## NLA

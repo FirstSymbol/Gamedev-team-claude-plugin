@@ -123,7 +123,7 @@ print("\n".join(rows) or "OK"); sys.exit(1 if rows else 0)
 | Asset | Pattern |
 |---|---|
 | Mesh / prefab | `SM_<Name>` static, `SK_<Name>` skinned, `PF_<Name>` prefab; LODs `_LOD0.._LODn` |
-| Textures | `T_<Name>_<Suffix>`: `_D` albedo, `_N` normal, `_M` packed mask, `_E` emission |
+| Textures | `T_<Name>_<Suffix>`: `_BaseColor`, `_Normal`, `_MaskMap` (R metallic, G AO, B detail, A smoothness), `_Emissive`, `_Height` (scripts/texture_contract.json) |
 | Materials / shaders | `M_<Name>`, `MI_<Name>` (variant), `SG_<Name>` Shader Graph, `SubG_<Name>` |
 | VFX | `VFX_<Name>` (VFX Graph), `PS_<Name>` (Particle System prefab) |
 - Source files (PSD/blend/spp) in LFS outside `Assets/` unless live import is wanted (keeps imports fast).

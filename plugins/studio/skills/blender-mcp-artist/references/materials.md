@@ -46,14 +46,14 @@ print([s.identifier for s in bsdf.inputs][:12])                       # socket n
 | Aluminium | 245,246,246 | 1 | 0.2-0.5 |
 | Gold / copper | 255,226,155 / 250,208,192 | 1 | 0.1-0.45 |
 | Chromium | 196,197,196 | 1 | 0.02-0.15 |
-| Black plastic / rubber | 30-45 / ~50 | 0 | 0.3-0.6 / 0.8-0.95 |
-| Concrete | 130-150 | 0 | 0.8-0.95 |
+| Black plastic / tyre rubber | 55-65 / ~41 | 0 | 0.3-0.6 / 0.65-0.9 |
+| Concrete, old / new | 115-148 / 155-195 | 0 | 0.8-0.95 |
 | Wood (oak, raw) | 160,120,80 | 0 | 0.6-0.8 |
 | Skin light / dark | 230,180,160 / 90,60,45 | 0 | 0.4-0.6 |
 | Fresh snow | 240 | 0 | 0.6-0.8 |
-Texture-set sanity (numpy on `img.pixels`): dielectric mean luma sRGB 50-200; metal base colour
-< 180 = wrong mask (dirt should be dielectric); roughness std dev < 0.02 = add breakup; normal map
-mean ≈ (128,128,255), blue < 200 = wrong colour space or a height map.
+Texture-set sanity: `pbr_check.py` (`studio:blender-mcp` scripts) judges colour range, metal mask, roughness life,
+channels, painted light and seams against measured materials. Do not write your own thresholds: clean scans are calm
+(a third of 166 CC0 sets has roughness std < 0.02), so "add breakup" is no fix without a cause (photoreal-lowpoly.md).
 
 ## Judge looks under neutral light
 - Review in view transform **Khronos PBR Neutral** (albedo stays the albedo) or Standard; never
@@ -72,8 +72,7 @@ mean ≈ (128,128,255), blue < 200 = wrong colour space or a height map.
   (~0.001-0.01 m, gate <= 0.05; pre-4.5 Distance 1.0 looks stepped); micro detail for skin in
   roughness, not bump; Noise Detail <= 5 (cost doubles per level); masks need contrast (ramp/Map
   Range) or the effect barely shows; colour lives in the Mix inputs, the mask in the factor.
-- Value gates (bake source): dielectric albedo 30-243 sRGB with < 2 % texels outside, metal > 180,
-  fractional metallic < 5 % of texels, roughness std > 0.01. Skin roughness 0.68-0.72 (lips ~0.4);
+- Value gates: `pbr_check.py` (above). Skin roughness 0.68-0.72 (lips ~0.4);
   5.2 SSS scale 0.005-0.04 m on a 0.33 m head (older 0.02-0.15 values look waxy since 5.2).
 - Live painting in a factory 5.2 session paints BLACK until the brush and unified colour are set;
   the first stroke right after setup can land partially (redraw first). Images painted or written by

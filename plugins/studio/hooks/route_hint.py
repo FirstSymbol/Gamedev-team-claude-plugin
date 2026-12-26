@@ -15,6 +15,10 @@ the same role or a game-context word (game, unity, player, the Russian 'igr' ste
 Django, Java, ...) without game context only weight-2 terms count. Role score = sum of distinct
 matched terms; candidates: score >= max(2, 0.4 * best), at most 3.
 
+HELPERS (audio): "sound" and "music" are everyday words, so a weak hit also counts as two when the prompt asks for
+work ("make", "fix", "too loud") or names a game thing ("boss", "menu"), and small talk ("my headphones", "sounds
+good") silences it unless a game word or thing is there. Weak audio words never fire alone.
+
 Russian terms are stored as \\u escapes: AUTHORING.md bans Cyrillic inside plugins/studio.
 Print the decoded table: python route_hint.py --table
 Off switch: env STUDIO_ROUTE_HINT=0. Slash commands and prompts naming "studio:" are skipped.
@@ -30,8 +34,8 @@ MAX_CHARS = 4000  # only the head of a long prompt (pasted logs/code) is scanned
 TABLE = """
 art-director|2|art bible, style guide, styleguide, art direction, art style, visual style, visual direction, color script, colour script, shape language, mood board, moodboard, art brief*, art review*, ai art, concept art, \u0430\u0440\u0442 \u0431\u0438\u0431\u043b\u0438*, \u0430\u0440\u0442\u0431\u0438\u0431\u043b*, \u0441\u0442\u0430\u0439\u043b\u0433\u0430\u0439\u0434*, \u0433\u0430\u0439\u0434* \u043f\u043e \u0441\u0442\u0438\u043b*, \u0430\u0440\u0442 \u0441\u0442\u0438\u043b*, \u0430\u0440\u0442\u0441\u0442\u0438\u043b*, \u0432\u0438\u0437\u0443\u0430\u043b\u044c\u043d* \u0441\u0442\u0438\u043b*, \u0432\u0438\u0437\u0443\u0430\u043b\u044c\u043d* \u043d\u0430\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438*, \u0445\u0443\u0434\u043e\u0436\u0435\u0441\u0442\u0432\u0435\u043d* \u0441\u0442\u0438\u043b*, \u043c\u0443\u0434\u0431\u043e\u0440\u0434*, \u0430\u0440\u0442 \u0431\u0440\u0438\u0444*, \u0430\u0440\u0442 \u0440\u0435\u0432\u044c\u044e, \u0430\u0440\u0442 \u0434\u0438\u0440\u0435\u043a*, \u043a\u043e\u043d\u0446\u0435\u043f\u0442 \u0430\u0440\u0442*
 art-director|1|palette, palettes, silhouette*, art, \u043f\u0430\u043b\u0438\u0442\u0440*, \u0441\u0438\u043b\u0443\u044d\u0442*, \u0440\u0435\u0444\u0435\u0440\u0435\u043d\u0441*, references, \u0441\u0442\u0438\u043b\u0438\u0441\u0442\u0438\u043a*
-audio-designer|2|sound design*, sfx, sound effect*, audio bible, loudness, lufs, fmod, wwise, adaptive music, music plan, audio mixer, voice over, voiceover, \u0437\u0432\u0443\u043a\u043e\u0432* \u0434\u0438\u0437\u0430\u0439\u043d*, \u0441\u0430\u0443\u043d\u0434 \u0434\u0438\u0437\u0430\u0439\u043d*, \u0437\u0432\u0443\u043a\u043e\u0432* \u044d\u0444\u0444\u0435\u043a\u0442*, \u0430\u0443\u0434\u0438\u043e \u0431\u0438\u0431\u043b\u0438*, \u043e\u0437\u0432\u0443\u0447\u043a*, \u0433\u0440\u043e\u043c\u043a\u043e\u0441\u0442*, \u043c\u0438\u043a\u0448\u0435\u0440*, \u0441\u0430\u0443\u043d\u0434\u0442\u0440\u0435\u043a*, soundtrack*
-audio-designer|1|audio, sound, sounds, music, ambience, ambient, mixer, \u0430\u0443\u0434\u0438\u043e, \u0437\u0432\u0443\u043a*, \u043c\u0443\u0437\u044b\u043a*, \u044d\u043c\u0431\u0438\u0435\u043d\u0442*, \u0448\u0430\u0433\u0438
+audio-designer|2|sound design*, sfx, sound effect*, audio bible, loudness, lufs, fmod, wwise, adaptive music, music plan, audio mixer, voice over, voiceover, \u0437\u0432\u0443\u043a\u043e\u0432* \u0434\u0438\u0437\u0430\u0439\u043d*, \u0441\u0430\u0443\u043d\u0434 \u0434\u0438\u0437\u0430\u0439\u043d*, \u0437\u0432\u0443\u043a\u043e\u0432* \u044d\u0444\u0444\u0435\u043a\u0442*, \u0430\u0443\u0434\u0438\u043e \u0431\u0438\u0431\u043b\u0438*, \u043e\u0437\u0432\u0443\u0447\u043a*, \u0433\u0440\u043e\u043c\u043a\u043e\u0441\u0442*, \u043c\u0438\u043a\u0448\u0435\u0440*, \u0441\u0430\u0443\u043d\u0434\u0442\u0440\u0435\u043a*, soundtrack*, jingle*, stinger*, chiptune*, soundfont*, foley, footstep*, whoosh*, fanfare*, soundscape*, ambience*, chord progression*, music loop*, game music, menu music, battle music, boss music, background track*, battle theme*, boss theme*, theme music, level up sound*, ambient sound*, ambient loop*, ambient track*, ambient bed*, ambient music, ambient audio, mix and master, \u0434\u0436\u0438\u043d\u0433\u043b*, \u0441\u0442\u0438\u043d\u0433\u0435\u0440*, \u0430\u0440\u0430\u043d\u0436\u0438\u0440\u043e\u0432\u043a*, \u0444\u0430\u043d\u0444\u0430\u0440*, \u0447\u0438\u043f\u0442\u044e\u043d*, \u043e\u0442\u043c\u0430\u0441\u0442\u0435\u0440*, \u043c\u0430\u0441\u0442\u0435\u0440\u0438\u043d\u0433*, \u0437\u0432\u0443\u043a\u043e\u0432* \u0441\u043e\u043f\u0440\u043e\u0432\u043e\u0436\u0434\u0435\u043d*, \u0437\u0432\u0443\u043a* \u0448\u0430\u0433\u043e\u0432, \u043e\u0437\u0432\u0443\u0447\u0438\u0432\u0430\u043d\u0438*, \u0441\u0430\u0443\u043d\u0434*, \u044d\u043c\u0431\u0438\u0435\u043d\u0442*, \u0442\u0435\u043c* \u0431\u043e\u0441\u0441*
+audio-designer|1|audio, sound, sounds, music, mixer, \u0430\u0443\u0434\u0438\u043e, \u0437\u0432\u0443\u043a*, \u043c\u0443\u0437\u044b\u043a*, midi, chord, bpm, bass, melody, melodies, synth, synthesizer*, piano, drums, orchestral, violin*, flute*, guitar*, waltz*, lullab*, \u0442\u0440\u0435\u043a \u0434\u043b\u044f, \u0442\u0440\u0435\u043a\u0438 \u0434\u043b\u044f, \u0442\u0440\u0435\u043a \u043d\u0430, \u0442\u0440\u0435\u043a\u0438 \u043d\u0430, \u0430\u043a\u043a\u043e\u0440\u0434, \u0430\u043a\u043a\u043e\u0440\u0434\u044b, \u0430\u043a\u043a\u043e\u0440\u0434\u043e\u0432, \u043c\u0435\u043b\u043e\u0434\u0438*, \u0444\u043e\u0440\u0442\u0435\u043f\u0438\u0430\u043d\u043e, \u043f\u0438\u0430\u043d\u0438\u043d\u043e, \u043e\u0440\u043a\u0435\u0441\u0442\u0440*, \u0433\u0438\u0442\u0430\u0440*, \u0441\u043a\u0440\u0438\u043f\u043a*, \u0444\u043b\u0435\u0439\u0442*, \u0432\u0430\u043b\u044c\u0441*, \u043a\u043e\u043b\u044b\u0431\u0435\u043b\u044c\u043d*, \u0431\u0430\u0441, \u0431\u0430\u0441\u0430, \u0431\u0430\u0441\u044b, \u043e\u0437\u0432\u0443\u0447\u044c, \u043e\u0437\u0432\u0443\u0447\u0438\u0442\u044c, \u0441\u0438\u043d\u0442\u0435\u0437\u0430\u0442\u043e\u0440*, \u0433\u0443\u043b, \u0433\u0443\u043b\u0430, \u0433\u0443\u043b\u043e\u043c, \u0441\u043a\u0440\u0438\u043f, \u0441\u043a\u0440\u0438\u043f\u0430, \u0441\u043a\u0440\u0435\u0436\u0435\u0442*, \u0433\u0440\u043e\u0445\u043e\u0442*, \u0448\u043e\u0440\u043e\u0445*, \u0442\u0440\u0435\u0441\u043a
 blender-mcp-animator|2|rigging, rigged, skinning, skin weight*, weight paint*, armature*, shape key*, nla, walk cycle*, run cycle*, idle animation*, attack animation*, animation clip*, \u0440\u0438\u0433\u0433\u0438\u043d\u0433*, \u0440\u0438\u0433, \u0440\u0438\u0433\u0430, \u0440\u0438\u0433\u043e\u043c, \u0440\u0438\u0433\u0443, \u0437\u0430\u0440\u0438\u0433*, \u0441\u043a\u0438\u043d\u043d\u0438\u043d\u0433*, \u0432\u0435\u0441* \u0441\u043a\u0438\u043d*, \u0448\u0435\u0439\u043f \u043a\u0435\u0439*, \u0448\u0435\u0439\u043f\u043a\u0435\u0439*, \u0446\u0438\u043a\u043b* \u0445\u043e\u0434\u044c\u0431*, \u0446\u0438\u043a\u043b* \u0431\u0435\u0433*, \u0430\u043d\u0438\u043c\u0430\u0446\u0438* \u0430\u0442\u0430\u043a*, \u0430\u043d\u0438\u043c\u0430\u0446\u0438* \u0445\u043e\u0434\u044c\u0431*, \u0430\u043d\u0438\u043c\u0430\u0446\u0438* idle
 blender-mcp-animator|1|rig, rigs, animation*, animate, keyframe*, bone, bones, ik, fk, fbx, blender, \u0430\u043d\u0438\u043c\u0430\u0446*, \u0430\u043d\u0438\u043c\u0438\u0440*, \u043a\u043e\u0441\u0442\u0438, \u043a\u043e\u0441\u0442\u0435\u0439, \u043a\u043b\u044e\u0447\u0435\u0432* \u043a\u0430\u0434\u0440*, \u0431\u043b\u0435\u043d\u0434\u0435\u0440*, \u0430\u0440\u043c\u0430\u0442\u0443\u0440*
 blender-mcp-artist|2|uv unwrap*, uv map*, unwrap*, retopo*, lod0, lod1, lods, bake normal*, normal map bake*, high poly, low poly, lowpoly, highpoly, 3d model*, 3d asset*, model in blender, polycount, uv \u0440\u0430\u0437\u0432\u0435\u0440\u0442\u043a*, \u0440\u0430\u0437\u0432\u0435\u0440\u0442\u043a*, \u0440\u0435\u0442\u043e\u043f*, \u0437\u0430\u043f\u0435\u0447\u043a*, \u0437\u0430\u043f\u0435\u043a*, \u043b\u043e\u0443\u043f\u043e\u043b\u0438, \u0445\u0430\u0439\u043f\u043e\u043b\u0438, \u043b\u043e\u0434\u044b, \u043b\u043e\u0434\u043e\u0432, 3d \u043c\u043e\u0434\u0435\u043b*, 3\u0434 \u043c\u043e\u0434\u0435\u043b*, \u0442\u0440\u0435\u0445\u043c\u0435\u0440\u043d* \u043c\u043e\u0434\u0435\u043b*, \u043c\u043e\u0434\u0435\u043b* \u0432 \u0431\u043b\u0435\u043d\u0434\u0435\u0440*, \u043c\u043e\u0434\u0435\u043b\u0438\u043d\u0433*, \u043f\u043e\u043b\u0438\u0433\u043e\u043d\u0430\u0436*, fbx export*, \u044d\u043a\u0441\u043f\u043e\u0440\u0442* fbx, export fbx
@@ -140,8 +144,8 @@ for _lead, _members in (
         DEPT_LEAD[_m] = _lead
 LEADS = set(DEPT_LEAD.values()) | {"producer"}
 
-GAME_CONTEXT = ("game, games, gamedev, gameplay, unity, player, players, steam, f2p, free to play, rpg, "
-                "shooter*, roguelike*, platformer*, mmo*, casual, match 3, casino, \u0438\u0433\u0440*, \u0433\u0435\u0439\u043c\u0434\u0435\u0432*, \u0433\u0435\u0439\u043c\u043f\u043b\u0435*, \u044e\u043d\u0438\u0442\u0438, "
+GAME_CONTEXT = ("game, games, gamedev, gameplay, unity, player, players, steam, f2p, free to play, videogame*, rpg, "
+                "shooter*, roguelike*, platformer*, mmo*, casual, match 3, casino, \u0438\u0433\u0440*, \u0432\u0438\u0434\u0435\u043e\u0438\u0433\u0440*, \u0433\u0435\u0439\u043c\u0434\u0435\u0432*, \u0433\u0435\u0439\u043c\u043f\u043b\u0435*, \u044e\u043d\u0438\u0442\u0438, "
                 "\u043a\u0430\u0437\u0438\u043d\u043e, \u0448\u0443\u0442\u0435\u0440*, \u043f\u043b\u0430\u0442\u0444\u043e\u0440\u043c\u0435\u0440*, \u0440\u043e\u0433\u0430\u043b\u0438\u043a*, \u043a\u0430\u0437\u0443\u0430\u043b*, \u043c\u043c\u043e*")
 OFF_STACK = ("python, django, flask, fastapi, rails, ruby, php, laravel, golang, rust, java, spring, kotlin, "
              "swift, swiftui, perl, haskell, elixir, \u043f\u0438\u0442\u043e\u043d*, \u043f\u0430\u0439\u0442\u043e\u043d*, \u0434\u0436\u0430\u043d\u0433\u043e")
@@ -176,6 +180,69 @@ def _load_table():
         terms.sort(key=lambda t: -t[1])
     return roles
 
+
+# Roles whose table words are also everyday words ("sound", "music"). A prompt with only weak hits of such a role
+# gets +1 when it asks for work (ASK) or names a game thing (THING). Small talk (TALK: my headphones, a playlist,
+# "that sounds good") silences the weak hits, unless a game word or a game thing stands in the prompt; NOT_GAME
+# lists hits of GAME_CONTEXT that say nothing about a game ("music player", Russian "igraet" = is playing).
+ASK = ("make, making, write, create, creating, compose, composing, add, need, needs, want, generate, render, "
+       "synthesize, synthesise, design, fix, mix, redo, rework, replace, give me, louder, quieter, too loud, too quiet, "
+       "loop, loops, looping, seam, variation*, for the, \u0441\u0434\u0435\u043b\u0430*, "
+       "\u043f\u0435\u0440\u0435\u0434\u0435\u043b\u0430*, \u043d\u0430\u043f\u0438\u0448*, "
+       "\u0441\u043e\u0437\u0434\u0430*, \u0441\u043e\u0447\u0438\u043d*, \u043f\u0440\u0438\u0434\u0443\u043c\u0430*, "
+       "\u0434\u043e\u0431\u0430\u0432*, \u043d\u0443\u0436*, \u0441\u0433\u0435\u043d\u0435\u0440\u0438\u0440*, "
+       "\u0437\u0430\u043f\u0438\u0448*, \u0437\u0430\u043c\u0435\u043d\u0438*, \u0441\u043e\u0431\u0435\u0440\u0438, "
+       "\u0441\u0432\u0435\u0434\u0438, \u043d\u0435 \u0445\u0432\u0430\u0442\u0430\u0435\u0442, "
+       "\u043d\u0435 \u043f\u043e\u043f\u0430\u0434\u0430\u0435\u0442, \u0434\u043e\u043b\u0436\u0435\u043d, "
+       "\u0434\u043e\u043b\u0436\u043d\u0430, \u0434\u043e\u043b\u0436\u043d\u043e, \u0433\u0440\u043e\u043c\u0447*, "
+       "\u0442\u0438\u0448\u0435, \u0441\u043b\u0438\u0448\u043a\u043e\u043c, "
+       "\u043f\u043e\u0441\u043f\u043e\u043a\u043e\u0439\u043d*, \u043e\u0431\u0440\u044b\u0432\u0430*, "
+       "\u0441\u0442\u044b\u043a*, \u043f\u043e\u0445\u043e\u0436*")
+THING = ("boss, bosses, enemy, enemies, monster*, weapon*, sword*, gun, guns, shotgun*, rifle*, gunshot*, explosion*, "
+         "chest, coin*, reel, slot, jackpot*, door, menu, cutscene*, scene*, screen*, level, levels, lobby, village, "
+         "dungeon*, cave*, forest, tavern, reload*, victory, \u0431\u043e\u0441\u0441*, \u0432\u0440\u0430\u0433*, "
+         "\u043c\u043e\u043d\u0441\u0442\u0440*, \u043e\u0440\u0443\u0436\u0438*, \u043c\u0435\u0447, "
+         "\u043c\u0435\u0447\u0430, \u043c\u0435\u0447\u043e\u043c, \u0432\u044b\u0441\u0442\u0440\u0435\u043b*, "
+         "\u0432\u0437\u0440\u044b\u0432*, \u0443\u0434\u0430\u0440*, \u043c\u043e\u043d\u0435\u0442*, "
+         "\u0431\u0430\u0440\u0430\u0431\u0430\u043d*, \u0441\u043b\u043e\u0442, \u0441\u043b\u043e\u0442\u0430, "
+         "\u0441\u043b\u043e\u0442\u043e\u0432, \u0434\u0436\u0435\u043a\u043f\u043e\u0442*, \u0434\u0432\u0435\u0440*, "
+         "\u043c\u0435\u043d\u044e, \u043f\u043e\u0434\u0437\u0435\u043c\u0435\u043b\u044c*, "
+         "\u0442\u0430\u0432\u0435\u0440\u043d*, \u043f\u0435\u0449\u0435\u0440*, \u043b\u0435\u0441, "
+         "\u043b\u0435\u0441\u0430, \u043b\u0435\u0441\u0443, \u043b\u0435\u0441\u043d*, \u0441\u0446\u0435\u043d*, "
+         "\u044d\u043a\u0440\u0430\u043d*, \u0443\u0440\u043e\u0432\u043d*, \u043b\u043e\u043a\u0430\u0446\u0438*, "
+         "\u043f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434*, \u043f\u043e\u0431\u0435\u0434\u044b, "
+         "\u043f\u043e\u0431\u0435\u0434\u0443, \u043f\u0435\u0440\u0441\u043e\u043d\u0430\u0436*, "
+         "\u0433\u0435\u0440\u043e*")
+TALK = ("phone*, headphone*, earbud*, playlist*, album*, concert*, podcast*, audiobook*, audio book*, karaoke, lyrics, "
+        "transcri*, spotify, youtube, apple music, zoom, slack, windows, laptop, pc, driver*, speaker*, sound card*, "
+        "soundproof*, sound proof*, cafe, wedding, party, workout, homework, meeting, video*, website, email, essay*, "
+        "paragraph*, sentence*, headline*, clock, relaxing, music player*, audio player*, video player*, media player*, "
+        "music store, music app*, music library, music service*, music streaming, sql, database*, query, column*, "
+        "migration*, endpoint*, api, sound argument*, sound financial*, sound plan*, sound strateg*, sound decision*, "
+        "sound advice, sound good, sounds good, sounds great, sounds right, sounds wrong, sounds like, sound like, "
+        "sound right, sound more, sound less, sound better, sound check*, genre*, lesson*, chord chart*, table*, readme, "
+        "changelog, chord diagram*, chord of, \u0442\u0435\u043b\u0435\u0444\u043e\u043d*, "
+        "\u043d\u0430\u0443\u0448\u043d\u0438\u043a*, \u043c\u0438\u043a\u0440\u043e\u0444\u043e\u043d*, "
+        "\u0437\u0443\u043c*, \u043f\u0440\u0435\u0437\u0435\u043d\u0442\u0430\u0446\u0438*, "
+        "\u043f\u043b\u0435\u0439\u043b\u0438\u0441\u0442*, \u0430\u043b\u044c\u0431\u043e\u043c*, "
+        "\u043a\u0430\u0444\u0435, \u0441\u0432\u0430\u0434\u044c\u0431*, \u0432\u0438\u0434\u0435\u043e*, "
+        "\u044e\u0442\u0443\u0431*, \u0441\u043f\u043e\u0442\u0438\u0444\u0430\u0439, "
+        "\u0432\u0438\u043d\u0434\u043e\u0432\u0441, \u0434\u0440\u0430\u0439\u0432\u0435\u0440*, "
+        "\u043d\u043e\u0443\u0442\u0431\u0443\u043a*, \u043a\u043e\u043b\u043e\u043d\u043a*, "
+        "\u0443\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438*, "
+        "\u0442\u0435\u043b\u0435\u0433\u0440\u0430\u043c*, \u0432\u044b\u043a\u043b\u044e\u0447\u0438*, "
+        "\u043e\u0442\u043a\u043b\u044e\u0447\u0438*, \u0437\u0432\u0443\u043a\u043e\u0438\u0437\u043e\u043b*, "
+        "\u0437\u0432\u0443\u043a\u043e\u0437\u0430\u043f\u0438\u0441*, \u0440\u0430\u0441\u0448\u0438\u0444\u0440*, "
+        "\u0442\u0440\u0430\u043d\u0441\u043a\u0440\u0438\u0431*, \u043f\u043e\u0434\u043a\u0430\u0441\u0442*, "
+        "\u0441\u043e\u0437\u0432\u043e\u043d*, \u0440\u0438\u0434\u043c\u0438, \u0437\u0430\u043c\u0435\u0442\u043a*, "
+        "\u0442\u0430\u0431\u043b\u0438\u0446*, \u0440\u0435\u0446\u0435\u043d\u0437\u0438*, \u0436\u0430\u043d\u0440*, "
+        "\u0440\u0430\u0431\u043e\u0442\u044b, \u0441\u043d\u0430, \u0431\u0430\u0437\u0435, \u0431\u0430\u0437\u0443, "
+        "\u043a\u0430\u043a\u0430\u044f \u043c\u0443\u0437\u044b\u043a\u0430, "
+        "\u043a\u0430\u043a\u043e\u0439 \u0442\u0440\u0435\u043a, "
+        "\u043a\u0430\u043a\u043e\u0439 \u0441\u0435\u0439\u0447\u0430\u0441 \u0442\u0440\u0435\u043a")
+NOT_GAME = ("music player*, audio player*, video player*, media player*, \u0438\u0433\u0440\u0430\u0435\u0442, "
+            "\u0438\u0433\u0440\u0430\u044e\u0442, \u0438\u0433\u0440\u0430\u0442\u044c, \u0438\u0433\u0440\u0430\u043b*")
+HELPERS = {"audio-designer": tuple(_parse_terms(t) for t in (ASK, THING, TALK, NOT_GAME))}
 
 ROLES = _load_table()
 GAME_TERMS = _parse_terms(GAME_CONTEXT)
@@ -258,6 +325,13 @@ def score(prompt):
             hits.append(" ".join(tokens[pos:pos + len(term)]))
         if not total:
             continue
+        if role in HELPERS and not strong:
+            ask, thing, talk, not_game = HELPERS[role]
+            game_thing = ix.any(thing)
+            fake = {i + j for t in not_game for i in ix.starts(t) for j in range(len(t))}
+            if not game_thing and not game_pos - fake and ix.any(talk):
+                continue
+            total += game_thing or ix.any(ask)
         if not strong and seen - game_pos and game_pos - seen:
             total += 1  # weak domain words count more inside a game context (another token)
         res.append((role, total, first, hits, strong))

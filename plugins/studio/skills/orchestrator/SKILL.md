@@ -39,7 +39,8 @@ deliverable (format, path) · AC · **Out of scope** (what NOT to add/change/tes
 | Docs, changelogs, release notes, status | haiku (technical-writer) |
 | Building, UI, art, assets, tests, reviews, design specs | sonnet |
 | Architecture/ADR, vision, PRD, security review, money/ledger code, netcode authority | opus |
-| 3D modeling/rigging; any verdict that rests on a picture (owner, 2026-12) | opus, effort high |
+| 3D location, hero asset (owner's blind pick, 2026-12) | opus, effort xhigh; key shot: max |
+| Other 3D, rigging; any verdict that rests on a picture | opus, effort high |
 - Opus on a sonnet agent: only the opus rows (code-reviewer: money/auth/concurrency/migration diffs);
   never as a retry fix (fix the brief).
 
@@ -94,7 +95,7 @@ deliverable (format, path) · AC · **Out of scope** (what NOT to add/change/tes
 | Economy, monetization, pricing, casino math/RTP | economy-monetization-designer (+ compliance-advisor) |
 | NEW UX flows, wireframes, UI specs (no reference) | ux-ui-designer |
 | Visual direction, style guide, asset briefs, style approval | art-director |
-| Audio direction/bible, loudness, sound events | audio-designer |
+| Making SFX and music, audio direction/bible, loudness, sound events | audio-designer |
 | Shaders, VFX, rendering perf, asset pipeline/import | technical-artist |
 | Specs + checks: creature, weapon/prop, env kit | creature-designer / hardsurface-designer / environment-designer |
 | Live Blender: model/UV/bake/FBX; rig/skin/clips | blender-mcp-artist / blender-mcp-animator |

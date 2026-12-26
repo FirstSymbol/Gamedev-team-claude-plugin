@@ -63,7 +63,8 @@ from. Not for mood boards, key art or in-game lighting (those follow the style g
 | Steam | Content Survey: disclose pre-generated AI content (ships in game) and live-generated (runtime); live-gen needs described guardrails; players can report via overlay; dev-efficiency tools not the focus (form updated ~2026-01, verify) | fill survey truthfully; keep provenance log as evidence |
 | Mobile stores | gen-AI apps need user reporting/flagging of offensive output (Google Play AI-Generated Content policy; verify Apple guidelines) | only relevant for live generation |
 | Voice | cloning real voices requires explicit consent; union agreements (SAG-AFTRA interactive) regulate AI replicas | written consent + contract clause |
-| Music | AI music services have faced label litigation and licensing deals (2024-2025; verify current status) | avoid shipped AI music unless license explicitly covers games |
+| Music and SFX from a generative model | GEMA v. Suno (LG München I, 2026-07-31, not final): the service is liable for training and outputs; label suits against Suno are open; Udio has switched downloads off; ElevenLabs forbids use in real-money gambling (as of 2026-12) | `PLACEHOLDER - NOT FOR RELEASE` until compliance-advisor clears tool, plan and game type |
+| Music and SFX rendered by the pack scripts from written scores and recipes | no audio model and no training question, but a language model wrote notes and recipes: AI-assisted under the Steam and itch.io wording (our reading) | declare it; log which human chose theme, takes and edits (only that part can be protected); licences of samples → `studio:audio-designer` (libraries-recording) |
 - Content credentials: consider C2PA metadata on marketing images; strip nothing that tools
   embed for provenance.
 
@@ -97,4 +98,7 @@ from. Not for mood boards, key art or in-game lighting (those follow the style g
 - Cooley, "EU AI Act: Transparency Obligations Take Effect 2 August 2026" https://www.cooley.com/news/insight/2026/2026-08-03-eu-ai-act-transparency-obligations-take-effect-2-august-2026
 - Cuatrecasas, "Digital Omnibus on AI has been published" (Reg. (EU) 2026/1744, OJ 2026-07-24; 50(2) grace to 2026-12-02) https://www.cuatrecasas.com/en/global/intellectual-property/art/digital-omnibus-ai-has-been-published
 - C2PA (Coalition for Content Provenance and Authenticity) https://c2pa.org/
+- GEMA on GEMA v. Suno (2026) https://www.gema.de/de/w/suno-entscheidung-2026
+- ElevenLabs use policy (gambling) https://elevenlabs.io/use-policy
+- itch.io quality guidelines (tag AI-made material) https://itch.io/docs/creators/quality-guidelines
 - Pack lessons G-315 to G-319 (`lessons/art-director.md`)

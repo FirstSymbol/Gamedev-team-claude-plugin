@@ -1,0 +1,54 @@
+{"name": "MUS_Combat_Loop",
+ "about": "Combat, 24 bars, 40 s. Idea in the rhythm 3+3+2, bars 1-2, new ends in 4, 6, 8. Bars 9-12 low and thin over a pedal on A, build in 13-16. Bars 17-24 idea higher with violins an octave above, highest note in 20-21, ends on V. The low strings never stop.",
+ "bpm": 144, "meter": 4, "key": "A minor", "seed": 23, "lufs": -18, "ceiling": -1.5, "room": {"size": [16, 11, 7], "rt60": 1.2, "damp": 0.55},
+ "form": ["A1", "A2", "B1", "B2", "C1", "C2"],
+ "sections": {
+  "A1": {"bars": 4, "chords": "Am | Am | F | G"},
+  "A2": {"bars": 4, "chords": "Am/C | Dm | Bb | E"},
+  "B1": {"bars": 4, "chords": "Am | Bb/A | Am | Bb/A"},
+  "B2": {"bars": 4, "chords": "F | Dm | Bm7b5 | E"},
+  "C1": {"bars": 4, "chords": "Am | F | C | G"},
+  "C2": {"bars": 4, "chords": "Dm | Am/C | Bm7b5 | E7"}},
+ "tracks": [
+  {"name": "ostinato", "inst": "short_strings", "role": "arp", "lu": -8, "pan": -0.15, "room": -18, "layer": "drive", "on": [0, 0], "play": {
+   "A1": {"chords": "arp", "order": [0, 0, 2, 0, 0, 3, 2, 1, 0, 0, 2, 0, 1, 0, 2, 3], "step": 0.5, "ring": 0.8, "range": ["A2", "C4"]},
+   "A2": {"chords": "arp", "order": [0, 0, 2, 0, 0, 3, 2, 1, 0, 0, 2, 1, 0, 2, 3, 2], "step": 0.5, "ring": 0.8, "range": ["A2", "C4"]},
+   "B1": {"chords": "arp", "order": [0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 2], "step": 0.5, "ring": 0.8, "range": ["A2", "C4"]},
+   "B2": {"chords": "arp", "order": [0, 1, 2, 0, 1, 2, 1, 3, 0, 1, 2, 0, 1, 2, 3, 2], "step": 0.5, "ring": 0.8, "range": ["A2", "C4"]},
+   "C1": {"chords": "arp", "order": [0, 2, 1, 0, 3, 1, 0, 2, 0, 2, 1, 0, 3, 1, 2, 3], "step": 0.5, "ring": 0.8, "range": ["A2", "C4"]},
+   "C2": {"chords": "arp", "order": [0, 2, 1, 0, 3, 1, 0, 2, 0, 2, 1, 0, 3, 2, 1, 0], "step": 0.5, "ring": 0.8, "range": ["A2", "C4"]}}},
+  {"name": "low", "inst": "low_strings", "role": "bass", "lu": -9, "room": -22, "layer": "drive", "on": [0, 0], "play": {
+   "A1": {"bass": "X..x..x."}, "A2": {"bass": "X..x..x."}, "B1": {"bass": "x......."}, "B2": {"bass": "x...x..."}, "C1": {"bass": "X..x..x."}, "C2": {"bass": "X..x..x."}}},
+  {"name": "war_drums", "inst": "drums", "lu": -8, "room": -16, "layer": "drums", "on": [0.15, 0.3], "play": {
+   "A1": {"taiko": "...o..x..o..x.o.|X..o..x..o..x...|...o..x..o..x.o.|X..o..x..o..x.xx", "bigdrum": "X...............|................"},
+   "A2": {"taiko": "...o..x..o..x.o.|X..o..x..o..x...|...o..x..o..x.o.|X..o..x.x.xxX.xx", "bigdrum": "X...............|................"},
+   "B1": {"taiko": "........o.......|........o.....o.", "bigdrum": "x..............."},
+   "B2": {"taiko": "........x.......|....o...x...o...|..o.x.o.x.o.x.o.|.oxoxxxoxxxx....", "bigdrum": "x..............."},
+   "C1": {"taiko": "...o..x..o..x.o.|...o..x..ox.x.o.|...o..x..o..x.o.|...o..x..ox.x.xx", "bigdrum": "X.......x......."},
+   "C2": {"taiko": "...o..x..o..x.o.|...o..x..ox.x.o.|...o..x..o..x.o.|...o..x.....xxxx", "bigdrum": "X.......x.......|X.......x.......|X...............|X..............."}}},
+  {"name": "stabs", "inst": "short_brass", "role": "harmony", "lu": -10, "pan": 0.1, "room": -16, "layer": "brass", "on": [0.35, 0.5], "play": {
+   "A1": {"chords": "pulse", "rhythm": "X.......|......Xx|X.......|......Xx", "voices": 3, "range": ["E3", "E4"]},
+   "A2": {"chords": "pulse", "rhythm": "X.......|x.......|X..x..x.|X.....xx", "voices": 3, "range": ["E3", "E4"]},
+   "B2": {"chords": "pulse", "rhythm": "X.......|X.......|X..x....|X..X....", "voices": 3, "range": ["E3", "E4"]},
+   "C1": {"chords": "pulse", "rhythm": "X..x..x.|......Xx|X..x..x.|......Xx", "voices": 3, "range": ["E3", "F4"]},
+   "C2": {"chords": "pulse", "rhythm": "X..x..x.|X..x..x.|X..x..x.|X.....x.", "voices": 3, "range": ["E3", "F4"]}}},
+  {"name": "trumpet", "inst": "trumpet", "role": "lead", "lu": -4, "pan": -0.1, "room": -13, "layer": "tune", "on": [0.5, 0.65], "play": {
+   "A1": "A3:1.5! C4:1.5 B3:1 | E4:2.5 D4:.5 r:1 | A3:1.5! C4:1.5 B3:1 | G4:2.5 F4:.5 r:1",
+   "A2": "A4:1.5! G4:1.5 E4:1 | F4:1.5 E4:1.5 D4:1 | D4:1.5! F4:1.5 Bb4:1 | B4:2.5! G#4:.5 r:1",
+   "B1": "r:4 | r:4 | E4:1.5? F4:1.5? E4:1? | F4:1.5? D4:1.5? r:1",
+   "B2": "A3:1.5 C4:1.5 B3:1 | D4:1.5 F4:1.5 E4:1 | F4:1.5 A4:1.5 G4:1 | G#4:1.5! B4:1.5! r:1",
+   "C1": "E4:1.5! G4:1.5 F4:1 | C5:2.5! B4:.5 r:1 | E4:1.5! G4:1.5 F4:1 | D5:2.5! C5:.5 r:1",
+   "C2": "D5:1.5! C5:1.5 A4:1 | C5:1.5 B4:1.5 A4:1 | A4:1.5! F4:1.5 D4:1 | E4:3 r:1"}},
+  {"name": "violins", "inst": "strings", "role": "harmony", "lu": -10, "pan": 0.2, "room": -13, "layer": "tune", "on": [0.5, 0.65], "fx": [["peak", 1100, 0.8, -2.5]], "play": {
+   "B1": "E5:4? | F5:4? | E5:4 | F5:2 D5:2",
+   "B2": "F5:4 | A5:4 | B5:4 | B5:3! r:1",
+   "C1": "E5:1.5! G5:1.5 F5:1 | C6:2.5! B5:.5 r:1 | E5:1.5! G5:1.5 F5:1 | D6:2.5! C6:.5 r:1",
+   "C2": "D6:1.5! C6:1.5 A5:1 | C6:1.5 B5:1.5 A5:1 | A5:2 B5:2 | B5:2 G#5:1 r:1"}},
+  {"name": "kit", "inst": "drums", "lu": -10, "room": -20, "layer": "peak", "on": [0.75, 0.9], "play": {
+   "A1": {"kick": "x.....x...x.....", "snare": "....X.......X...|....X.......X..o", "hat": "x.o.x.o.x.o.x.o."},
+   "A2": {"kick": "x.....x...x.....", "snare": "....X.......X...|....X.......X..o|....X.......X...|....X...x.x.xxxx", "hat": "x.o.x.o.x.o.x.o.|x.o.x.o.x.o.x.o.|x.o.x.o.x.o.x.o.|x.o.x.o........."},
+   "B1": {"kick": "x...............", "snare": "........o......."},
+   "B2": {"kick": "x...............|x.......x.......|x...x...x...x...|x...x...x.......", "snare": "........o.......|........x.......|....x...x...x...|x.x.x.x.xxxx...."},
+   "C1": {"kick": "x..x..x...x..x..", "snare": "....X.......X...|....X..o....X..o", "hat": "xoxoxoxoxoxoxoxo", "crash": "X...............|................|................|................"},
+   "C2": {"kick": "x..x..x...x..x..", "snare": "....X.......X...|....X..o....X..o|....X.......X...|....X...x...xxxx", "hat": "xoxoxoxoxoxoxoxo|xoxoxoxoxoxoxoxo|x.o.x.o.x.o.x.o.|x.o.x.o.........", "crash": "X...............|................|................|................"}}}
+ ]}

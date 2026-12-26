@@ -65,8 +65,8 @@
 | Min corridor width | 2.0 m | ≥ 2× player width; wider for combat/co-op |
 | Door | 1.25 × 2.5 m | narrower than hall to read as a door |
 | Interior wall height | 3.0 m | |
-| Stair step | 0.1–0.15 m rise; 30–35° slope; landing every 12–16 steps | match controller step offset |
-| Cover (Uncharted 4, via LDB) | high ≥ 1.75 m, low 1.0–1.25 m, not-cover ≤ 0.5 m | no props between 0.5 and 1.0 m that look like cover |
+| Stair step | 0.15–0.18 m rise, 0.28–0.30 m tread; 30–35° slope; landing every 12–16 steps | match controller step offset |
+| Cover (Uncharted 4, via LDB) | high ≥ 1.75 m, low 0.90–1.25 m, not-cover ≤ 0.5 m | no props between 0.5 and 0.9 m or 1.25 and 1.75 m that look like cover |
 | Blockout walls (LDB) | 150–200% of player height; passages ≥ 2× player width | first-pass defaults before metrics gym |
 - Derive per game: max jump height `h = v₀²/(2g)`, max gap `d = vₓ · 2v₀/g` (flat ground);
   comfortable gap ≈ 70–80% of max (heuristic); safe drop height (no damage); cover heights

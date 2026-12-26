@@ -33,7 +33,7 @@ exception). One writer per file set (SKILL.md §6) holds in every row.
 - Feature: spec → contract (if API) → UX (if new UI) → engineers per layer (waves of ≤ 3) → one review.
 - Art: brief → designer spec → (tripo →) blender → animator → tech-art → unity-dev → designer check;
   one live-Blender driver at a time. Level: greybox → environment kit/dressing → makers → both check.
-- Audio: audio-designer direction + events → unity-dev hooks → audio check.
+- Audio: audio-designer direction + events → renders with checker pass → owner listens → unity-dev hooks → audio check.
 - Design: spec → lead-game-designer review.
 - Name the shared skills each step needs in its brief (e.g. `studio:domain-igaming`).
 

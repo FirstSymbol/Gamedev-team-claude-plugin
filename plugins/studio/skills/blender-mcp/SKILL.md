@@ -3,9 +3,8 @@ name: blender-mcp
 description: "Use when driving Blender via MCP or headless pack scripts - connection fixes, safe live scripts, paid-tool gate, look-verify, FBX export."
 ---
 # Blender MCP (shared knowledge)
-Mission: work in the human's live Blender through MCP without breaking it, and prove every result
-with numbers and `look` before anyone reports it. Preloaded by `blender-mcp-artist` and
-`blender-mcp-animator`; any other role driving Blender links here.
+Mission: work in the human's live Blender without breaking it; prove every result with numbers and
+`look` before anyone reports it. Preloaded by `blender-mcp-artist` and `blender-mcp-animator`.
 
 ## Version baseline (as of 2026-12; verify: PyPI mcp-for-blender, `get_addon_status`)
 | Piece | Version | Notes |
@@ -21,11 +20,10 @@ with numbers and `look` before anyone reports it. Preloaded by `blender-mcp-arti
 - One server process per Claude session, but ONE Blender on port 9876: every agent edits the same
   scene. Commands run on Blender's main thread; the UI freezes while a script runs; 180 s socket limit.
 - `execute_blender_code` = fresh namespace per call holding only `bpy`; only `print` output returns.
-- Agent access: a plugin agent without a `tools:` line inherits MCP tools; a whitelist without
-  `mcp__blender__*` removes them. MCP tools are deferred: load schemas with ToolSearch first.
+- Agent access: no `tools:` line = MCP tools inherited; a whitelist without `mcp__blender__*` removes them.
 - Source of truth = deterministic generator scripts in git (project folder, e.g. `<blender-tools>/`)
   plus hand-authored layers saved as data (export-verify.md §Hand-authored data); the live scene is a
-  preview. FBX comes from headless runs, never from the live scene.
+  preview; FBX only from headless runs.
 - Headless = `run_in_blender.py` (low priority, `--timeout`); one process per agent, ≤ 3 light on the
   machine; heavy (Cycles, bake, SDF, big decimate) one at a time.
 
@@ -71,18 +69,22 @@ Shape disputed or refs unclear → `studio:shape-outline` (the human traces; ask
 | MCP config, add-on install/update, paid generation, telemetry | the human (give exact steps) |
 
 ## References (read on demand)
-- references/connection.md — session start if any call fails, times out or tools are missing;
-  after an MCP/add-on change; before opening or closing Blender.
+- references/connection.md — a call fails, tools missing, MCP/add-on change, before opening or closing Blender.
 - references/tools.md — before the first `execute_blender_code`/`look`/asset/paid call in a task.
 - references/export-verify.md — live push, FBX export, hand-authored data, headless facts, reporting.
-- references/bpy-performance.md — loops over >10k verts/loops/keys, near the time limit, bulk builds.
-- references/scripts.md — before running any pack script (one-line catalogue, live vs headless).
+- references/bpy-performance.md — loops over >10k elements, near the time limit, bulk builds.
+- references/scripts.md — before running any pack script (catalogue).
 - references/scripts-reference-tools.md — ref_measure, cam_match, ref_project, model_card, plan/verify.
 - references/scripts-organic-tools.md — sculpt, face, retopo, shape_scan, template_fit, shell_cut, pose.
-- references/design-sketch.md — no approved blueprint yet: spec → blueprint, variants, ROM/knee study.
+- references/reading-references.md — a photo must become shape, mm, materials and light.
+- references/look-shots.md — judge a textured asset in fixed lights.
+- references/joint-placement.md, references/skin-weights.md — joints first, then weights; both judged by script.
+- references/gait-data.md — walk, run, attack, idle by numbers.
+- references/clip-quality.md — before a clip leaves Blender or "looks wrong".
+- references/design-sketch.md — no approved blueprint yet.
 - references/modifier-cookbook.md — modelling a form by script: form → stack → tested snippet.
 - references/editmode-cookbook.md — box/poly modelling with `polymodel.py` chains.
 - references/face-sculpt-recipes.md — face relief with `face_features.py`.
-- references/versions.md — bpy from memory, a new Blender line: version record, old vs current bpy, run proof.
+- references/versions.md — bpy from memory, a new Blender line.
 - references/api-changes-5x.md — AttributeError/KeyError/enum error, porting a 4.x snippet.
 - references/expert-loop.md — multi-stage plans, review sheets, fix rounds, delivery gate.

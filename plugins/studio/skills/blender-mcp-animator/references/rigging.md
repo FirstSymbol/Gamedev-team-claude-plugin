@@ -65,9 +65,11 @@ r.run(...)`; headless: `run_in_blender.py --blend in.blend rigify_build.py -- <f
    shoulders better; Unity Humanoid prefers T - see humanoid-retarget.md). Facing: the script and
    `stress_poses.py` assume Blender front (-Y), which matches the pack facing rule above (G-125).
 2. `--add basic_human --fit Body` (games: `basic_human`, or `human --no-face` + shape keys; also
-   `basic_quadruped|horse|wolf|cat|bird|shark`). The fit only scales and centres.
+   `basic_quadruped|horse|wolf|cat|bird|shark`). The fit only scales and centres:
+   joints stay about 6 % of the height off (median of 20 bodies). Run `joint_place.py`, move the metarig joints to its points.
 3. Place joints by hand/script in X-ray: joints at the pivot of rotation (inside the volume, not on the
-   surface); elbow pre-bent back, knee forward; `armature.symmetrize()`; `look(shading="xray")`.
+   surface); elbow pre-bent back, knee forward; `armature.symmetrize()`; `look(shading="xray")`, then
+   `joint_check.py --png`: no error may stay open before `--generate` (`studio:blender-mcp` joint-placement.md).
 4. `--metarig META_Body --generate` → `RIG_Body` (FK/IK, snapping, tweak bones, collections). Keep the
    metarig to regenerate. `rigify_generate` needs the metarig selected AND active (temp_override is
    not enough; the script handles it).
@@ -81,7 +83,8 @@ r.run(...)`; headless: `run_in_blender.py --blend in.blend rigify_build.py -- <f
    Treat `--fix` output as a diff to review, then re-run without `--fix` until clean.
 
 ## Expert rigging practice (CGDive, Demeter, Wayne Dixon via scenario-labs; tested on 5.2.1)
-- Placement is the specification: joints at the centre of the volume they move; knee/elbow
+- Placement is the specification: joints at the pivot of rotation, not always the centre: elbow and
+  spine sit towards the back, knee a little to the front (`studio:blender-mcp` joint-placement.md); knee/elbow
   pre-bend 1-3° (fit used 1.2 % of limb length ≈ 2.7°; flag outside 1-15°) because the chain's
   curvature IS the IK plane; rolls put each hinge on one local axis (one animation curve).
 - The metarig is the source, the generated rig is disposable: every fix goes into metarig bones,
@@ -108,7 +111,8 @@ r.run(...)`; headless: `run_in_blender.py --blend in.blend rigify_build.py -- <f
   connected child's `head`.
 
 ## Gotchas (5.x)
-- Roll: `armature.calculate_roll(type="GLOBAL_POS_Z")` for limbs; mirrored bones need mirrored roll.
+- Roll: from the bend plane, set last (snippet: `studio:blender-mcp` joint-placement.md §4); mirrored bones need mirrored
+  roll; `joint_check.py` reports both.
 - Connected bones (`use_connect`) cannot translate: hips/pelvis must be unconnected from `Root`.
 - `bone.select` was removed in 5.0: use `pose_bone.select` / `edit_bone.select`; `bone.hide` also hides
   edit bones (verify per version).

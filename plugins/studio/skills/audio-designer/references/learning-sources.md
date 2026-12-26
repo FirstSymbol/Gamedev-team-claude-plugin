@@ -1,126 +1,58 @@
-# Free learning sources for game audio design
-Read when: onboarding to an audio area (middleware, mixing, loudness, adaptive music, procedural),
-picking a reference to cite in a review pack, or refreshing this playbook. All checked 2026-11-14; re-check
-free status before citing. Prefer text, slides and write-ups over video; watch video only for the "Take".
-Distilled rules already live in the topical references; this file says where they came from.
+# Free texts on game audio that an agent can open
+Read when: a question goes deeper than the references of this role, or a listening page or ADR needs a source to
+cite. Only pages and PDFs that open as text (state 2026-12; re-check before citing). The rules taken from
+them already live in the references: read those first.
 
-## Study path (shortest route to useful work)
-1. Unity "Get started with audio" + Unity manual audio pages → Unity terms (source 8, 9).
-2. FMOD Quick Start + FMOD Mixing chapter, or Wwise-101 → middleware concepts (1, 5, 6).
-3. Bridgett mixing articles + Game Audio Learning mix/QA → mix process (15, 18).
-4. EBU R 128 + Tech 3343 + Sony interview + GDC 2013 loudness talk → loudness (11, 20-22).
-5. Overwatch "Play by Sound" → multiplayer legibility (10); Phillips series → adaptive music (16).
-6. Farnell practicals → procedural models and placeholders (24).
+## Sound effects: how real sounds are built
+| Text | Take from it | Use it for |
+|---|---|---|
+| Farnell's models as short code: https://en.wikibooks.org/wiki/Designing_Sound_in_SuperCollider | the parts of a sound and their filter values: fire, rain, wind, creaking door, motor, steps, guns, bouncing | rung 3 of the source ladder; sounds that no generator covers |
+| Euphonics: https://euphonics.org/ | how size, material and damping set pitch and ring time | choosing `material`, `size`, `damp` |
+| FoleyAutomatic: https://www.cs.mcgill.ca/~kry/pubs/foleyautomatic/foleyautomatic.pdf | a hard hit is brighter, not only louder; one clean hit reads as fake; scrape = noise through a resonator that follows the speed | hits, scrapes, rolling |
+| Sound synthesis for impact sounds (Crackdown 2): https://www.microsoft.com/en-us/research/wp-content/uploads/2016/10/5.pdf | many takes from one recording; equal timing sounds unnatural | prints, takes |
+| Sound textures: https://mcdermottlab.mit.edu/papers/McDermott_Simoncelli_2011_sound_texture_synthesis.pdf | what separates rain, fire and applause from plain noise | ambience beds |
+| Fire: https://research.cs.cornell.edu/Sound/fire/FireSound2011.pdf , cloth: https://research.cs.cornell.edu/Sound/cloth/cloth2012.pdf | which layer drives which | fire, fabric |
+| Rooms: https://mcdermottlab.mit.edu/papers/Traer_McDermott_2016_reverberation.pdf | decay time per band in real rooms | reverb tails |
 
-## Middleware and engine courses
-1. **Wwise-101 Fundamentals** (Audiokinetic) - https://www.audiokinetic.com/en/courses/wwise101/
-   Video course, 7 lessons + 7 quizzes + exam (pass ≥ 90 %, 2 attempts, half the questions from the
-   quizzes; Wwise 2021.1); lessons free, the certification exam is paid. B-I.
-   Take: Wwise object model, containers, Switch/State/RTPC, buses, SoundBanks, profiler.
-2. **Wwise-201 Interactive Music** (Audiokinetic + CRAS) - https://www.cras.edu/wwise-201-certification-video-games/
-   300+ page step-by-step guide with the sample game "Cube" and its music; material free, exam has a fee. I.
-   Take: Music Switch/Playlist containers, transition rules, time signatures; prerequisite Wwise-101.
-3. **Wwise-251 Performance / Wwise-301 Unity Integration** - https://audiokinetic.com/courses/wwise251 ,
-   https://www.audiokinetic.com/courses/wwise301/ - 251: 7 lessons (Wwise 2023.1); 301 uses the Wwise
-   Adventure Game sample; 301 exam pass ≥ 90 %. A. Take: voice/memory/CPU optimisation; Unity components
-   (AkAmbient, banks). (verify: lesson/exam fees for 251/301 not published in reachable pages)
-4. **Wwise Tour / Learn videos** - https://www.audiokinetic.com/learn/videos/eA0a_KYyJd8 - free video lessons per
-   course (e.g. "Wwise 251-09 Audio Formats"). Take: watch only lessons matching an open task; prefer the
-   course text where it exists.
-5. **FMOD Studio Quick Start Tutorial** - https://www.fmod.com/docs/2.03/studio/quick-start-tutorial.html
-   (JS page; readable mirror d1s9dnlmdewoh1.cloudfront.net/2.03/...). Free docs, < 30 min. B.
-   Take: event → multi instrument → parameter → automation → bank build; assets from the download page.
-6. **FMOD Studio manual, Mixing chapter** - https://d1s9dnlmdewoh1.cloudfront.net/2.03/studio/mixing.html
-   Free docs. I. Take: group bus vs VCA vs return bus; overriding vs blending snapshots; snapshot priority.
-7. **FMOD Skill Tree** - https://skilltree.fmod.com/ - free courses, tutorials and sample games (FMOD sign-in). B-A.
-   Take: hands-on practice projects; the public page lists no course titles (sign-in shown; 2026-11-15).
-8. **Unity Learn "Get started with audio"** - https://learn.unity.com/tutorial/670fae68edbc2a25a8e72fe5
-   Tutorial, 25 min, Unity 6.3 (also 6.0/2022.3/2021.3). Free; Unity ID only for progress tracking
-   (Learn Premium made free in 2020). B.
-   Take: Listener/Source basics, one listener per scene, diegetic vs non-diegetic, ambient vs event, captions.
-9. **Unity Manual: Audio** - https://docs.unity.com/en-us/engine/6000.3/manual/audio/mixer/overview - free docs. I.
-   Take: authoritative names and values (mixer, Audio Random Container, import); older Learn audio tutorials
-   are removed or 2018-era.
+## Music
+| Text | Take from it | Use it for |
+|---|---|---|
+| Open Music Theory v2: https://viva.pressbooks.pub/openmusictheory/ | phrase forms, chord schemas, voice leading, drum patterns, orchestration | writing a score |
+| Rimsky-Korsakov, Principles of Orchestration: https://www.gutenberg.org/files/33900/33900-h/33900-h.htm | spacing, doubling, balance between groups (public domain) | orchestral parts |
+| Eerola, Friberg, Bresin 2013: https://www.frontiersin.org/articles/10.3389/fpsyg.2013.00487 | how mode, tempo, register, loudness and articulation move the mood | brief to key and tempo |
+| Martins 2012: https://www.gamedeveloper.com/audio/rethinking-the-audio-loop-in-games | why short loops tire and how to break them up | loop length |
+| Phillips 2021: https://gamedeveloper.com/audio/horizontal-resequencing-and-dynamic-transitions-for-game-music-composers | segments and markers, open and hidden transitions, silence segments | adaptive music |
+| Compression made easy: https://www.soundonsound.com/techniques/compression-made-easy | attack, release and ratio by instrument | mixing stems |
 
-## Talks (free on GDC Vault or GDC YouTube)
-10. **Overwatch - The Elusive Goal: Play by Sound** (Lawlor, Neumann, GDC 2016) -
-    https://gdcvault.com/play/1023010/Overwatch-The-Elusive-Goal-Play - free tag. I-A.
-    Take: pillars (clean mix, pinpoint, gameplay info, descriptive VO); importance by threat to the listener;
-    path distance; unique footsteps per hero. Text write-up: PCGamesN (Sources).
-11. **Game Loudness, Industry Standards** (Boyd, Durity, Taylor, Yeend, GDC 2013) -
-    https://gdcvault.com/play/1018921/Game-Loudness-Industry - free tag. I.
-    Take: loudness wars shorten play sessions; how platform holders set and enforce targets.
-12. **The 'TUNIC' Audio Talk** (Regamey, GDC 2023) - https://gdcvault.com/play/1029369/The-TUNIC-Audio - free. I.
-    Take: set creative direction early; let game design drive audio choices; small-team implementation fixes.
-13. **The Sound of 'Hyper Light Drifter'** (Thakkar, GDC Europe 2016) -
-    https://gdcvault.com/play/1023778/The-Sound-of-Hyper-Light - free tag. B-I.
-    Take: identity through many revisions and unusual sources (wire recorders, stethoscopes).
-14. **Designing the audio for Inside** (Andersen, GDC 2016) - write-up
-    https://www.gamedeveloper.com/audio/video-designing-the-audio-for-i-inside-i-a-game-that-listens
-    (full talk free on GDC YouTube). A. Take: game logic listening to audio; death/respawn inside the music form.
+## Mix, loudness, accessibility
+| Text | Take from it |
+|---|---|
+| Bridgett 2009: https://www.gamedeveloper.com/audio/the-game-audio-mixing-revolution , 2012: https://gamedeveloper.com/audio/notes-from-the-mix-i-prototype-2-i- | snapshot plans, ducking tiers, loudness per context, time for the final mix |
+| How to mix and QA test your game: https://gameaudiolearning.com/knowledgebase/how-to-mix-and-qa-test-your-game | anchor and pillars, mix phases, fields of an audio bug |
+| ASWG-R001: https://www.gameaudiopodcast.com/ASWG-R001.pdf ; EBU Tech 3343: https://tech.ebu.ch/publications/tech3343 | targets for games; how to meter in practice |
+| Sony interview 2012: https://designingsound.org/2012/07/30/video-games-and-loudness-standards-interview-with-sonys-garry-taylor/ | why platforms set targets, how to measure a whole title |
+| Game Accessibility Guidelines: https://gameaccessibilityguidelines.com/ | hearing guidelines, mute test, subtitles |
 
-## Articles and blogs (free to read)
-15. **Rob Bridgett: "The Game Audio Mixing Revolution" (2009), "Notes from the Mix: Prototype 2" (2012)** -
-    https://www.gamedeveloper.com/audio/the-game-audio-mixing-revolution ,
-    https://gamedeveloper.com/audio/notes-from-the-mix-i-prototype-2-i- . I-A.
-    Take: snapshot architectures, ducking tiers, per-context loudness, loudest/quietest bracket, mix time.
-16. **Winifred Phillips: "Horizontal resequencing and dynamic transitions"** (Game Developer, 2021, part 2 of
-    6) - https://gamedeveloper.com/audio/horizontal-resequencing-and-dynamic-transitions-for-game-music-composers . I.
-    Take: segments + markers, overt vs hidden transitions, randomised order, silence segments.
-17. **A Sound Effect: "37 tips for great game audio success"** (2018) - https://asoundeffect.com/game-audio-tips . B-I.
-    Take: mix as you go; too loud is noticed more than missing; "beautiful corner"; asset lists miss 100-400 %.
-18. **Game Audio Learning Portal: "How To Mix & QA Test Your Game"** (Greg Lester) -
-    https://gameaudiolearning.com/knowledgebase/how-to-mix-and-qa-test-your-game . B.
-    Take: anchor + pillars, 4-phase mix plan, bug-list fields; the portal also has a learning roadmap.
-19. **Elliot Callighan: "Audio implementation practices to ease development stress"** (Game Developer, 2023) -
-    https://www.gamedeveloper.com/blogs/audio-implementation-practices-to-ease-development-stress . I.
-    Take: conversion presets per category with audio sign-off; descriptive file names; HDR only where it pays.
-20. **Designing Sound archive** - https://designingsound.org/ - archived since 2019; CC BY-NC-SA 3.0 (cite,
-    never copy text into products). B-A. Take: monthly topics, game audio interviews, e.g. the 2012 Sony
-    loudness interview (Sources).
+## Engine, middleware, practice
+| Text | Take from it |
+|---|---|
+| Unity manual, audio: https://docs.unity.com/en-us/engine/6000.3/manual/audio/mixer/overview | names and values of mixer, import, random container |
+| FMOD Studio manual, mixing: https://d1s9dnlmdewoh1.cloudfront.net/2.03/studio/mixing.html | group bus, VCA, return bus; overriding and blending snapshots |
+| 37 tips for game audio: https://asoundeffect.com/game-audio-tips | too loud is noticed more than missing; asset lists miss 100-400 % |
+| Audio implementation practices: https://www.gamedeveloper.com/blogs/audio-implementation-practices-to-ease-development-stress | import presets per category, file names that explain themselves |
 
-## Standards and guidelines
-21. **EBU R 128 v5.0** (2023) - https://tech.ebu.ch/publications/r128 - free PDF. I.
-    Take: measurement method and windows (references/audio-build-tool.md); broadcast target is not a game target.
-22. **EBU Tech 3343 v4.0** (2023) - https://tech.ebu.ch/publications/tech3343 - practical R 128 guide; §9 covers
-    genre and platform issues. I. Take: how to meter, normalise and check programmes in practice.
-23. **Game Accessibility Guidelines** - https://gameaccessibilityguidelines.com/ - free. B.
-    Take: hearing guidelines, mute test, subtitles; pair with Xbox XAG 104/105 (mix-loudness-accessibility.md).
-26. **IASIG Game Audio Curriculum Guideline** (IASIG Education WG, March 2011) - https://igda.org/?p=7481
-    (PDF link on the page, re-posted 2023) - free. I. Take: four-year curriculum topics (sound design,
-    dialogue, mixing, composition, game music analysis) to spot gaps in a study plan.
+## For a human colleague (video, course or sign-in: an agent cannot use these)
+- Wwise-101: https://www.audiokinetic.com/en/courses/wwise101/ ; FMOD Skill Tree: https://skilltree.fmod.com/ ;
+  Unity "Get started with audio": https://learn.unity.com/tutorial/670fae68edbc2a25a8e72fe5
+- Overwatch, "Play by Sound" (GDC 2016): https://gdcvault.com/play/1023010/Overwatch-The-Elusive-Goal-Play
 
-## Libraries and procedural audio
-24. **Andy Farnell, Designing Sound practicals** -
-    https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/8375/designing_sound.zip/practical01.html
-    35 Pure Data practicals viewable free (book is paid; no licence on the pages: study, do not ship patches). A.
-    Take: physical models for fire, rain, wind, motors, fans, footsteps, guns, explosions → placeholders and
-    runtime-synthesis ADR inputs.
-25. **Sonniss GDC Game Audio Bundles** - https://sonniss.com/gameaudiogdc - free; bundles 2015-2024 listed
-    (2024: 23.5 GB), GDC 2026 on gdc.sonniss.com. Take: licensed source material; rules in libraries-recording.md.
-
-## Video channels (use for listening, not as citations)
-- GDC YouTube - https://www.youtube.com/channel/UC0JB7TSe49lg56u6qH8y_MQ - free versions of many Vault talks.
-- Marshall McGee (Waveform) - https://www.youtube.com/@MarshallMcGee - breakdowns of shipped game sounds
-  (layers, chains); take: layering structure, not plugin choices.
-- Akash Thakkar - short game SFX tutorials (A Sound Effect, 2018); channel URL not found 2026-11-15 and he
-  reports moving from YouTube to the podcast "Sound Business" - https://akashthakkar.podbean.com/ (career talk).
-- Riot Games Art Education ep. 8 - https://www.riotgames.com/en/artedu/sound-design - terminology, toolbox. B.
-
-## Checked and rejected (2026-11-14)
-- thegameaudiotutorial.com - domain now serves unrelated content; the book itself is paid.
-- gamessound.com (Karen Collins' papers) - domain parked; Collins' "Game Sound" (MIT Press 2008) is paid.
-- learn.unity.com "Audio Setup" / "Audio Mixing" tutorials - removed (404 / "no longer available").
+## Rules for using them
+- Take facts and numbers, write your own code and words. No licence is stated for Farnell's patches; the Designing
+  Sound site is CC BY-NC-SA; research PDFs keep their copyright: never copy code, tables or text into a product.
+- A page that needs JavaScript, a login or a video is not a source for an agent: say "not read".
 
 ## Sources
-- https://gdcvault.com/play/1023010/Overwatch-The-Elusive-Goal-Play (free tag checked)
-- https://pcgamesn.com/overwatch/overwatch-devs-on-creating-a-game-you-can-play-by-sound-and-announcing-dolby-atmos-support
-- https://designingsound.org/2012/07/30/video-games-and-loudness-standards-interview-with-sonys-garry-taylor/
-- https://www.cras.edu/wwise-201-certification-video-games/ (Wwise-201 material free, exam fee)
-- https://sonniss.com/gameaudiogdc (bundle list and licence summary)
-- https://en.wikipedia.org/wiki/EBU_R_128 (R 128 figures summary; primary: tech.ebu.ch)
-- https://www.gamedeveloper.com/audio/watch-your-favorite-gdc-talks-now-on-the-new-gdc-youtube-channel (GDC channel URL)
-- https://kilohearts.com/blog/marshall_mcgee_on_game_audio_and_sound_design (channel URL, 2025)
-- https://audiokinetic.com/courses/wwise101 + https://www.audiokinetic.com/qa/13838 (101 structure; exam paid; via search 2026-11-15)
-- https://gamedeveloper.com/business/unity-s-learn-premium-suite-of-game-dev-courses-is-now-available-for-free (Unity Learn free, 2020)
-- https://igda.org/?p=7481 (IASIG curriculum guideline PDF)
+- https://en.wikibooks.org/wiki/Designing_Sound_in_SuperCollider (physical models)
+- https://viva.pressbooks.pub/openmusictheory/ (music theory)
+- https://www.gamedeveloper.com/audio/the-game-audio-mixing-revolution (mixing)
+- https://tech.ebu.ch/publications/tech3343 (metering)

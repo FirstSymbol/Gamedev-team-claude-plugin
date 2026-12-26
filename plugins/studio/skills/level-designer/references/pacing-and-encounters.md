@@ -110,7 +110,7 @@ Without a foothold players fight from the doorway and the arena goes unused. Pic
 | Cover height | Value | Reads as |
 |---|---|---|
 | High | ≥ 1.75 m (head) | full cover, blocks elevated shots, exposes on side-step |
-| Low | 1.0-1.25 m (waist) | crouch cover, keeps awareness of the fight |
+| Low | 0.90-1.25 m (waist) | crouch cover, keeps awareness of the fight |
 | Not cover | ≤ 0.5 m (knee) | decor / step; never ambiguous with low cover |
 - Convert to your controller's crouch/stand eye heights (references/layout-and-flow.md, Metrics).
 - Types by movement: maneuver (move around it, arcade), tactic (duck and pop), system (cover state).

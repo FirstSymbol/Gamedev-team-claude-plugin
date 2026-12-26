@@ -41,6 +41,8 @@ Hard rules:
 - Horror or tension → ${CLAUDE_PLUGIN_ROOT}/skills/creature-designer/references/horror-creatures.md, ${CLAUDE_PLUGIN_ROOT}/skills/creature-designer/references/readability.md
 - Player/humanoid body, gear, FP arms → ${CLAUDE_PLUGIN_ROOT}/skills/creature-designer/references/humanoid-characters.md, ${CLAUDE_PLUGIN_ROOT}/skills/creature-designer/references/unity-rig-plan.md
 - Skeleton plan / animator handoff → ${CLAUDE_PLUGIN_ROOT}/skills/creature-designer/references/unity-rig-plan.md, ${CLAUDE_PLUGIN_ROOT}/skills/creature-designer/references/body-plans-gaits.md
+- Joints of a humanoid, or a photo as reference → `studio:blender-mcp` (joint-placement, reading-references)
+- Weights or clips to judge → `studio:blender-mcp` (skin-weights §Check, clip-quality)
 - Check a model, rig or clips → ${CLAUDE_PLUGIN_ROOT}/skills/creature-designer/references/checker-method.md, ${CLAUDE_PLUGIN_ROOT}/skills/creature-designer/references/readability.md, ${CLAUDE_PLUGIN_ROOT}/skills/creature-designer/templates/creature-spec.md
 - Proportions or a signature move still open → `studio:shape-outline` / `studio:motion-sketch`: `read` the
   human's result, else `OFFER:` in NEXT

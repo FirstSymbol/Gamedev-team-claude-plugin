@@ -52,6 +52,7 @@ scripts-organic-tools.md, design-sketch.md; history and bench numbers live in ea
 | `ref_compare.py` *ours* | model vs ref views: IoU, missing/extra, shading, overlays | H | artist |
 | `silhouette_fit.py` *ours* | pull an existing mesh's proportions to ref silhouettes | H | artist |
 | `ref_intake.py` / `ref_measure.py` *ours* | refs → calibrated pack → mm spec (no bpy) | host | artist |
+| `ref_look.py` *ours* | photo → crops, palette, key light, repeat size, lengths in mm (reading-references.md; no bpy) | host | artist, art roles |
 | `cam_match.py` *ours* | camera of a perspective ref; `--blend` writes a camera file | host / H | artist |
 | `ref_project.py` *ours* | visual hull, contours in mm, ref lines → curves | H (own Blender) | artist |
 | `model_card.py` *ours* | parts, prims, proportions of any mesh; compare to a plan | H | artist |
@@ -71,9 +72,16 @@ scripts-organic-tools.md, design-sketch.md; history and bench numbers live in ea
 | `uv_pack.py` | unwrap + pack in px margins; UV2 lightmap | L | artist |
 | `texel_density.py` | measure/set px/m | L | artist |
 | `make_lods.py` | decimate LOD chain `_LOD1..N` (pass our caps) | H | artist |
-| `bake_maps.py` | Cycles bakes high→low, curvature, ORM pack | H | artist |
+| `bake_set.py` *ours* | high→low for a whole asset: measured ray per texel, no ghosts, 16-bit masters, cache for surface_author | H | artist |
+| `bake_check.py` *ours* | grades a normal map from any baker: faults by part, cause and fix, picture sheet | H | maker + checker |
+| `surface_author.py` *ours* | baked asset + JSON spec → BaseColor, Normal, MaskMap with wear from causes | host / H | artist |
+| `pbr_check.py` *ours* | texture set against measured materials: metal, gloss, colour, channels, seams | host / H | maker + checker |
+| `cc0_fetch.py` *ours* | find and download CC0 scans, HDRIs, models with their real size | host | artist |
+| `scene_check.py` *ours* | finished room: things with no real surface, plain boxes, opaque glass, scans that end on a ruler line, curves with corners, things in the air; drawn on the render | L / H | maker + checker |
+| `look_shots.py` *ours* | standard pictures of a textured asset: three lights, macro, one map at a time (look-shots.md) | H | maker + checker |
+| `bake_maps.py` | Cycles bakes: node tree → image, multires, vertex colours, ORM pack | H | artist |
 | `build_pbr_material.py` | Principled from a texture folder or preset | L | artist |
-| `smart_material.py` | edge wear, grime, dust, rust (then self-bake) | L | artist |
+| `smart_material.py` | live preview of edge wear, grime, dust, rust; finals: `surface_author.py` | L | artist |
 | `decal.py` | conforming mesh decal 2 mm off the surface | L | artist |
 | `gn_builder.py` | node trees from JSON; socket ids | L | artist |
 | `kit_check.py` | modular kit grid, pivots, seam-only open edges | L | artist |
@@ -83,11 +91,18 @@ scripts-organic-tools.md, design-sketch.md; history and bench numbers live in ea
 | `groom.py` / `garment.py` | hair cards + atlas; garment shell + poke-through check | H | artist → animator |
 | `turntable.py` | camera + light rig + orbit for review renders | H | artist |
 | `rigify_build.py` | metarig, generate, GAME_ deform-only skeleton | H | animator |
-| `bind_mesh.py` | heat weights, proxy fallback, limit influences | H | animator |
+| `joint_place.py` *ours* | bare humanoid mesh → proposed joints, hinge axes, X-ray picture (joint-placement.md) | H | animator |
+| `joint_check.py` *ours* | armature vs mesh: wrong joint, value, limit, millimetres to move | H (small: L) | animator + checker |
+| `skin_weights.py` *ours* | weights by distance inside the body, one band per joint, at most 4 influences (skin-weights.md) | H | animator |
+| `skin_check.py` *ours* | bends and twists every bone: volume, stretch, tears, stray skin per joint | H | animator + checker |
+| `bind_mesh.py` | heat weights, proxy fallback, limit influences: quick draft, tentacles and tails | H | animator |
 | `rig_check.py` | skeleton + skin validation per profile | L | animator + checker |
 | `rig_capture.py` *ours* | screenshot + GIF from a SEPARATE off-screen GUI Blender | own process | animator |
 | `stress_poses.py` / `retarget.py` / `bake_action.py` | QA poses; retarget; control → export skeleton | H | animator |
-| `loop_check.py` / `shapekeys.py` | loop seam pops; ARKit/viseme sets | L | animator |
+| `gait_clip.py` *ours* | walk or run at a given speed from measured joint curves, feet planted by IK (gait-data.md) | H | animator |
+| `clip_check.py` *ours* | clip faults by frame and bone: foot slide, floor, hinges, pops, jumps, seam, balance, gait (clip-quality.md) | L / H with `--file` | animator + checker |
+| `clip_sheet.py` *ours* | picture sheet and true-speed GIF of a clip: views, silhouettes, arcs, close-ups of the worst places, graphs | H | animator + checker |
+| `loop_check.py` / `shapekeys.py` | loop seam pops, seam fix; ARKit/viseme sets | L | animator |
 | `export_asset.py` | export + verify file (pack preset overrides below) | H | artist/animator |
 | `batch_process.py` | many files: convert, inventory, run a script per file | H | any |
 
@@ -96,8 +111,10 @@ scripts-organic-tools.md, design-sketch.md; history and bench numbers live in ea
   export-verify.md, G-125); Unity keeps `bakeAxisConversion = false`. Add `path_mode="STRIP"`, no
   embedding, deform-only, no leaf bones with `--set`, or export with the shared preset.
 - LOD ratios: `make_lods.py` halves by default; pass our caps (LOD1 <= 45 %, LOD2 <= 20 %).
-- Bakes: `bake_maps.py --pack-orm` writes glTF ORM, not the URP/HDRP MaskMap; rename outputs
-  `T_<n>_N/BC` → `T_<Group>_<Name>_<Map>`.
+- Bakes: `bake_set.py` + `surface_author.py` write our names and MaskMap. `bake_maps.py --pack-orm` writes glTF ORM,
+  not the MaskMap; rename its outputs `T_<n>_N/BC` → `T_<Group>_<Name>_<Map>`.
+- Look check in Unity: `run_parity.py` (technical-artist `scripts/look-parity/`, look-parity.md); plan checks of levels:
+  `layout.py`, `level_metrics.py` (level-designer `scripts/`, layout-checks.md).
 - UV padding: `uv_pack.py` defaults to 8 px; `--margin-px 16` at 2048. N-gon warnings on export
   meshes count as errors.
 - Project specs and `.team/specs/art/tech-art-budget.md` beat script defaults (`--budget` is a hint).

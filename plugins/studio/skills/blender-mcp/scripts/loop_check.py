@@ -3,7 +3,7 @@ across the seam keeps its speed (no hitch). --fix keys every F-curve's first-fra
 last frame. Root-motion clips: --root-motion BONE ignores that bone's X/Y travel.
 
 Compares evaluated poses (constraints, drivers included) per bone in armature space; works on
-plain objects too (object transform). Engines drop the duplicate last frame on import ("loop pose").
+plain objects too (object transform). Keep the closing key inside the exported action range.
 Usage:
   blender -b f.blend -P loop_check.py -- --object GAME_RIG [--action Walk] [--frames 1 25]
       [--tol-deg 0.5] [--tol-m 0.001] [--root-motion root] [--fix] [--save out.blend]

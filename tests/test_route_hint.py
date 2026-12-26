@@ -103,6 +103,19 @@ POSITIVE = [
     ("unity-ui-developer", "Сверстай главное меню и HUD в Unity по макету"),
     ("ux-ui-designer", "Design the user flow and wireframes for the onboarding / FTUE"),
     ("ux-ui-designer", "Нарисуй вайрфреймы экрана магазина и пользовательский путь"),
+    # audio: "sound" and "music" are everyday words, they need a request or a game thing beside them (HELPERS)
+    ("audio-designer", "Make a short win jingle for the slot machine"),
+    ("audio-designer", "Write battle music, 140 bpm, for the final boss"),
+    ("audio-designer", "The shotgun needs more punch in its sound"),
+    ("audio-designer", "The loop clicks at the seam, fix the music file"),
+    ("audio-designer", "Write relaxing music for our video game"),
+    ("audio-designer", "Give me five variations of a coin pickup sound"),
+    ("audio-designer", "Сделай звук удара по железной бочке"),
+    ("audio-designer", "Напиши спокойную мелодию для меню"),
+    ("audio-designer", "Звук шагов слишком громкий, сделай тише"),
+    ("audio-designer", "Музыка обрывается на стыке лупа"),
+    ("audio-designer", "Переделай скрип двери, сейчас похоже на камень"),
+    ("audio-designer", "Сделай музыку для видеоигры"),
 ]
 
 # Generic dev and general questions: the hook must stay silent.
@@ -157,6 +170,23 @@ NEGATIVE = [
     "Load balancing between two nginx servers",
     "Explain linear regression",
     "Write a haiku about autumn",
+    # everyday sound and music talk, and dev words that look like audio words
+    "Make this paragraph sound more professional",
+    "Write a loop for the list of users",
+    "My headphones have no sound on Windows",
+    "Build a music player widget for my home page",
+    "Write a SQL query for the music store database",
+    "Make a sound financial plan",
+    "That sounds good, create the branch",
+    "Create a chord diagram in D3",
+    "Какая музыка играет в кафе?",
+    "Нет звука в наушниках, что делать",
+    "Напиши шаги для воспроизведения бага",
+    "Сделай план из пяти шагов",
+    "Сделай аккордеон для FAQ",
+    "Сделай трекер для задач",
+    "Клиент озвучил пожелания, сделай список",
+    "Нужно выключить звук уведомлений в телеграме",
 ]
 
 
@@ -259,6 +289,13 @@ def test_table_sanity():
                     fails.append(f"{role}: term '{w}' not normalised")
             if weight not in (1, 2, 3):
                 fails.append(f"{role}: weight {weight}")
+    for role, lists in rh.HELPERS.items():
+        if role not in roles:
+            fails.append(f"helper words for an unknown role: {role}")
+        for term in (t for terms in lists for t in terms):
+            for w, pre in term:
+                if (pre and len(w) < 3) or w != w.lower() or "\u0451" in w:
+                    fails.append(f"{role}: helper word '{w}' too short or not normalised")
     with open(HINT, "rb") as f:
         raw = f.read()
     try:
