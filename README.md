@@ -8,6 +8,25 @@
 **Unity** и **.NET**. Есть доменные модули: **iGaming/казино**, **мобильный F2P/LiveOps**,
 **мультиплеер**, **PC/консоли**.
 
+## Что нового в 1.31.0 (2026-12-26)
+
+Арт и звук. Каждый шаг теперь делает и проверяет скрипт, а не глаз агента.
+
+- Фотореализм без тяжёлых моделей: `surface_author.py` собирает материал с износом, `bake_set.py` запекает,
+  `bake_check.py` и `pbr_check.py` проверяют, `cc0_fetch.py` берёт свободные сканы с Poly Haven, `scene_check.py` ищет
+  предметы без опоры, пустые материалы и пропавшие картинки. Правила: `photoreal-lowpoly.md`, `texturing-baking.md`.
+- Референсы: `ref_look.py` и `reading-references.md` отделяют то, что на картинке видно, от того, что додумано.
+- Суставы, веса, анимация: `joint_place.py`, `joint_check.py`, `skin_weights.py`, `skin_check.py`, `clip_check.py`,
+  `clip_sheet.py`. `gait_clip.py` делает прямую ходьбу и бег двуногого.
+- Уровни: `layout.py` и `level_metrics.py` рисуют план и считают проходы, линии обзора, укрытия и темп.
+  Роль level-designer для этого получила Bash.
+- Звук и музыка: `sound_fetch.py` (свободные записи и инструменты), `sfx_make.py`, `music_make.py`, `audio_check.py`,
+  `listen_page.py` (страница, где человек слушает и ставит оценки). В книге 59 рецептов и три партитуры, всё принято на слух.
+- Оркестратор: 3D-локации и главные модели — opus с effort xhigh, главный кадр — max (выбор владельца вслепую
+  из пяти уровней). Остальное 3D и вердикты по картинке — opus с effort high.
+- Ещё не проверено: сверка материалов Blender и Unity (`look-parity`) и звук внутри самой Unity; генератор
+  походки не умеет атаки, прыжки, повороты и четвероногих.
+
 ## Что нового в 1.30.0 (2026-12-25)
 
 - `shape-outline`: один экран вместо двух. Кисть, «По точкам», «Оттянуть», «Сгладить» и ластики работают с одними
@@ -219,7 +238,7 @@ editor-инструменты техарта; безопасность — secur
 профилирование, A/B-замеры, перф-тесты и CI-гейты, GC/память, Burst/Jobs, IL2CPP, мобильный
 нагрев; подгружается в unity-developer, technical-artist, qa-engineer), `blender-mcp` (работа с
 живым Blender через MCP: подключение, безопасные скрипты, бэкап, проверка через look, экспорт FBX,
-45 готовых bpy-скриптов в `blender-mcp/scripts/` — QA, бейк, LOD, UV, риг, клипы, экспорт,
+77 готовых bpy-скриптов в `blender-mcp/scripts/` — QA, бейк, LOD, UV, риг, клипы, экспорт,
 сверка с референсом, лепка, ретопология петлями;
 подгружается в blender-mcp-artist и blender-mcp-animator), `mcp-live-apps` (работа с живыми
 приложениями владельца через MCP: Unity-редактор, Figma, Blender; поиск серверов, проверка, что
@@ -466,6 +485,7 @@ tests/
   run_triggers.py + trigger_cases.json   проверка маршрутизации (RU/EN запросы)
   sandbox/                          тестовый .NET 10 + Unity-подобный проект
   art_bench/, rig_bench/            стенды арта и рига: кейсы, оценщики, README (тяжёлый вывод в .gitignore)
+  *_bench/, reference_exam/         стенды с заранее известными ответами: материалы, суставы, веса, клипы, уровни
   blender/                          проверки скриптов blender-mcp (запуск в Blender headless)
 ```
 
@@ -474,6 +494,7 @@ tests/
 ```powershell
 python tests/validate_pack.py --strict              # структура, бюджеты, ссылки
 claude plugin validate "plugins/studio"             # официальный валидатор
+python tests/test_audio_scripts.py                  # звуковые скрипты, около 20 секунд, без сети
 python tests/run_triggers.py --jobs 4               # маршрутизация (тратит токены)
 ```
 
