@@ -7,7 +7,7 @@ Pillars served: <P#>  Mechanics: <introduced / developed / tested>  Difficulty t
 - Parti (core idea): <one phrase>
 
 ## Layout
-- Map: <path to top-down sketch/screenshot>  Typology: <linear | hub | loop | lanes | ...>
+- Map: <path to level.json + plan.png>  Typology: <linear | hub | loop | lanes | ...>
 - Critical path: <start → … → exit>, target time <mm:ss>; optional areas: <list + reward>
 - Landmarks: <global / local, where visible from>
 - Gates: <type, location, key/solution location>  Soft-lock check: <done/date>
