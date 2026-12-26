@@ -751,6 +751,18 @@ python tests/run_triggers.py --jobs 4               # маршрутизация
    в `tests/validate_pack.py` и в раздел Roster в `AUTHORING.md`.
 4. Запустите `python tests/validate_pack.py --strict`.
 
+## Сторонние данные и лицензии
+
+- Код плагина: MIT (`LICENSE`). Чужих записей и текстур в репозитории нет, их скачивают скрипты. Из моделей лежат только
+  тестовые тела CC0 в `tests/rig_bench/assets/`, лицензия рядом с каждым.
+- Походка (`_gait_data.py`): ходьба по Lencioni et al. 2019 (CC0); бег по Fukuchi, Fukuchi, Duarte 2017,
+  doi:10.7717/peerj.3298, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Из измерений посчитаны короткие ряды.
+  Границы для проверки клипов (`tests/clipgen_bench/norms.json`) посчитаны и по Fukuchi et al. 2018,
+  doi:10.7717/peerj.4640, CC BY 4.0.
+- Звук: рецепты и отпечатки сделаны по записям CC0 (FSD50K с Freesound, VSCO 2 CE, VCSL).
+- Сканы материалов: CC0, через открытый API Poly Haven (polyhaven.com).
+- Остальные тестовые тела и движения скачиваются: лицензия каждой модели записана рядом со ссылкой в скриптах `tests/*_bench/`.
+
 ## Ограничения
 
 - Юридические выводы (`compliance-advisor`, `domain-igaming`) носят справочный характер.

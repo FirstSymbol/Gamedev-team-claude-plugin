@@ -92,7 +92,7 @@ channel: (kind + number of terms, [row for 1, row for x, row for x^2]) with x = 
 A row is [mean, cosines..., sines...] of the harmonics 1..n (n), 2, 4.. (e = both sides equal) or 1, 3.. (o = the sides mirror each other).
 0 % = strike of the leg the curve belongs to. Positive: flexion, toes up, forward lean, this side up, this side forward, towards this side.
   WALK  Lencioni et al. 2019, Sci Data 6:309, doi:10.1038/s41597-019-0323-z (data CC0): 442 strides of 25 adults, vhat 0.2-0.7
-  RUN   Fukuchi, Fukuchi, Duarte 2017, PeerJ 5:e3298, doi:10.7717/peerj.3298 (data CC BY 4.0): 20 runners at 2.5, 3.5, 4.5 m/s
+  RUN   Fukuchi, Fukuchi, Duarte 2017, PeerJ 5:e3298, doi:10.7717/peerj.3298 (data CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; changed: fitted as short series): 20 runners at 2.5, 3.5, 4.5 m/s
 """
 WALK_X, RUN_X = (0.45, 0.20), (1.178, 0.337)
 '''

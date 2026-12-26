@@ -97,7 +97,7 @@ Arm swing 50-53 deg peak to peak in a usual adult walk (wearable sensor, elbow i
 
 ## Sources
 - Lencioni 2019, walking, CC0 (curves in the script): https://doi.org/10.1038/s41597-019-0323-z
-- Fukuchi 2017, running, CC BY 4.0 (curves in the script): https://doi.org/10.7717/peerj.3298
+- Fukuchi, Fukuchi, Duarte 2017, running, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/; fitted as short series in the script): https://doi.org/10.7717/peerj.3298
 - Walking tables: https://pmc.ncbi.nlm.nih.gov/articles/PMC5922232/ ; second source https://pmc.ncbi.nlm.nih.gov/articles/PMC10692332/
 - Arm swing: https://pmc.ncbi.nlm.nih.gov/articles/PMC4549059/ ; upper body and idle: https://zenodo.org/records/8127870
 - Foot slide seen by viewers: https://mprazak.info/assets/sca2011.pdf ; enemy wind-up: https://gdkeys.com/keys-to-combat-design-1-anatomy-of-an-attack/
