@@ -29,11 +29,13 @@ installed first (`Packages/manifest.json`, `Assets/Plugins/FMOD`, `Assets/Wwise`
 | Live tuning | mixer edits in Play mode | Live Update (changes lost unless banks rebuilt) + Profiler | remote connection + Profiler |
 
 ## Licensing (per title; re-check before every ADR)
-| Option | Terms (as read 2026-11) |
+| Option | Terms (as of 2026-12) |
 |---|---|
 | Unity Audio | included with the Unity licence |
-| FMOD | Indie: free when company revenue < USD 200k; Basic USD 6,000/title (budget < USD 1.8M); Premium USD 18,000/title (above) (fmod.com/studio, per title, no subscription). (verify: Indie dev-budget cap USD 600k and USD 2,000 Indie fee appear only in third-party listings; fmod.com/licensing is JS-only) |
-| Wwise | Indie Core: production budget ≤ USD 250k, first platform free; licence per platform; royalty option 1 % of gross after launch, no up-front fee (as of 2026-12, search snippet of the pricing page; verify: audiokinetic.com/pricing/for-games blocks automated fetch); GaaS licence free until launch, then monthly by revenue; DLC licence Pro USD 2,000 / Premium USD 6,000. (verify: Pro budget ceiling USD 2M not found; audiokinetic.com pricing blocks fetch) |
+| FMOD | Indie: yearly revenue < USD 200k and project budget < USD 600k; Basic USD 6,000/title; Premium USD 18,000 or 12,000/title (sources disagree); logo credit in the game (search text only; verify: fmod.com/licensing in a browser) |
+| Wwise (price list for Asia; other regions differ) | Indie: production budget ≤ USD 250k, first and further platforms free. Pro: ≤ USD 2M, USD 8,000 + 4,000 per further platform. Premium: USD 27,000 + 19,000. DLC: Pro USD 2,400, Premium USD 6,000. Royalty option: 1 % of gross instead of an up-front fee |
+- Real-money and casino projects: Wwise's price page does not count gambling (nor automotive, advertising) as games, so
+  none of these prices applies → written quote first. FMOD: no public text on gambling found → ask before the ADR.
 - Both vendors expect project registration before shipping (Wwise: required for royalty and Indie);
   credit/attribution clauses (verify: EULA pages unreadable to fetch); licence questions →
   compliance-advisor; cost → producer.
@@ -74,9 +76,8 @@ installed first (`Packages/manifest.json`, `Assets/Plugins/FMOD`, `Assets/Wwise`
 - https://d1s9dnlmdewoh1.cloudfront.net/2.02/studio/troubleshooting.html (max instances, stealing modes, Highest priority)
 - https://d1s9dnlmdewoh1.cloudfront.net/2.03/studio/mixing.html (group bus vs VCA vs return, overriding/blending snapshots, priority)
 - https://d1s9dnlmdewoh1.cloudfront.net/2.03/unity/integration-tutorial.html (FMOD for Unity 2.03.15, Live Update, banks)
-- https://fmod.com/studio (tiers: revenue < USD 200k, Basic USD 6k < USD 1.8M, Premium USD 18k; via search snippet 2026-11-15)
-- https://fmod.com/licensing (JS-only page; full terms)
-- https://audiokinetic.com/pricing/for-games (Indie USD 250k, per-platform, royalty 1 %, GaaS, DLC; via search snippet 2026-11-15)
+- https://fmod.com/licensing (JS-only page; the terms above come from search text)
+- https://www.audiokinetic.com/en/pricing/for-games/ (Wwise prices, royalty, what is not a game; read 2026-12)
 - https://www.fmod.com/docs/2.03/studio/getting-events-into-your-game.html (per-platform encoding)
 - https://docs.unity.com/en-us/engine/6000.3/manual/audio/random-container/ui (Audio Random Container, 6.3 LTS)
 - https://docs.unity.com/en-us/engine/6000.3/manual/audio/mixer/inspectors (Send, Receive, Duck Volume)

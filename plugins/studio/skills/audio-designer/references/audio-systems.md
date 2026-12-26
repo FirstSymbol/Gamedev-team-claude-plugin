@@ -1,7 +1,8 @@
 # Sound systems: footsteps, weapons, impacts, ambience, UI sets
 Read when: specifying a whole sound system (data contract + asset sets), not a single sound. Audible
 ranges and cue meaning → game-designer; detection/raycast code and runtime tables → unity-developer.
-Variation and voice limits → references/runtime-variation-voices.md.
+Variation and voice limits → references/runtime-variation-voices.md. Layers in ms, Hz and dB per class →
+references/sfx-recipes.md; which source a layer may use → source ladder in references/sound-design.md.
 
 ## Coverage audit (before estimating)
 - Asset lists written by non-audio devs typically miss 100-400 % of the events needed for reasonable
@@ -34,14 +35,15 @@ Variation and voice limits → references/runtime-variation-voices.md.
   (Overwatch, GDC 2016).
 - Common bug: steps keep the old surface after a material change - test transitions, not only surfaces.
 - Cadence from the walk cycle the player sees (view bob period, clip contact phases), never a guessed
-  interval; each take has one dominant hit (second hit ≤ -12 dB or within 40 ms) (G-327).
+  interval; each take has one dominant hit (second hit ≤ -12 dB or within 40 ms) (G-327). At walking pace the toe,
+  100-150 ms after the heel, may reach -9 dB (5 ms RMS; measured on accepted takes); in a run keep to -12.
 
 ## Weapon audio
 | Layer | Content | Plays for | Notes |
 |---|---|---|---|
 | Mechanics | trigger, hammer, bolt, magazine | close only | events from the Asset spec (OnMagOut...) |
-| Transient / crack | 1-3 ms attack, mid-high "crack" | close, mid | trim so the transient starts at sample 0 |
-| Body | 60-250 Hz punch | close, mid | ≥ 6 variants |
+| Transient / crack | the sharp first moment | close, mid | trim so it starts at sample 0 |
+| Body | the weight, from real recordings | close, mid | ≥ 6 variants |
 | Low end | sub thump | own weapon only, 2D | do not stack on many shooters |
 | Distance sets | close / mid / far / very far (≥ 4) | by distance parameter | far = own design (less transient, more boom, slap), not close turned down |
 | Tail | interior small/large, exterior open/urban/forest/canyon | shooter environment | keep core dry; tail by environment or reverb send |
@@ -57,8 +59,7 @@ Variation and voice limits → references/runtime-variation-voices.md.
 - Own weapon: spatial blend 0.8-1 near-field layers; others fully 3D (references/unity-mixer-spatial.md).
 - Gunshot body from layered real recordings (close crack + real low boom + gated room tail); synthesis
   only as a sub/thump layer - noise or sine bodies read as drum/soft (G-323).
-- Multi-event generative "series" takes come out limited flat; at a fixed LUFS / -1 dBTP target keep
-  limiter gain reduction ≤ 1 dB.
+- Several shots in one generated file come out limited flat: build and level single shots.
 - Rank candidates against the human-accepted reference by time shape first (5/20 ms envelope, >300 Hz
   plateau, dropouts, -20/-30/-40 dB decay times), band shares second (G-323).
 
@@ -76,14 +77,18 @@ Variation and voice limits → references/runtime-variation-voices.md.
 - Empty cell = explicit fallback set; list fallbacks in the spec.
 
 ## Ambience
-- Bed: stereo (or ambisonic) 2D loop per zone; Dead Space used 2-3 min loops plus a randomised
+- Bed: stereo (or ambisonic) 2D loop per zone, ≥ 20 s (listeners notice repeated noise up to a 20 s cycle; doi
+  10.1027/1618-3169.51.4.240, abstract); Dead Space used 2-3 min loops plus a randomised
   "ambi-patch" of small panning sounds so long explorations do not repeat (2009).
 - Scattered one-shots: random position within a radius around the listener, interval 20-60 s with
   randomisation (FMOD Scatterer; Unity Audio Random Container Automatic → Offset + Time randomisation).
 - Point emitters: mono 3D loops (machines, water, wind gaps) from environment-designer emitter intents.
+- Indoor bed: character from hum, machines and room tone; broadband noise low and steady. Noise whose level
+  swells by more than ~3 dB over seconds reads as wind blowing through the room (start value).
 - Zone transitions: crossfade 1-3 s at portals; reverb zone change in sync; weather/time-of-day as
   parameters on the bed, not new beds.
-- No melodies or standout events in beds; low level so cues win the mix.
+- No melodies or standout events in beds: a drip, creak or knock inside the loop is recognised when it comes
+  back; play it as a scattered one-shot. Low level so cues win the mix.
 - Runtime-assembled levels (modules placed by seed): key bed, reverb class and occlusion on per-module
   tags and volumes known at plan time; per-scene baked data does not exist there (G-332).
 

@@ -1,0 +1,56 @@
+{"name": "MUS_Stealth_Tense",
+ "about": "Light stealth, 16 bars, 40 s. A listener accepted it but heard an idle game: for real tension keep two or three parts at a time and more rests. Idea in bars 1-2: repeated note, leap of a sixth, steps down to B; plucked violas give its attack, the clarinet its tone. Bars 1-8 over a pedal on D, bars 9-16 the bass climbs in semitones from B1 to A2 while the high strings go down. Highest tune note in bar 11. F and B stay in almost every chord: the alarm stinger is built from them.",
+ "bpm": 96, "meter": 4, "key": "D dorian", "seed": 17, "lufs": -20, "ceiling": -1.5,
+ "form": ["A1", "A2", "B1", "B2"],
+ "sections": {
+  "A1": {"bars": 4, "chords": "Dm6 | Ddim7 | G9/D | Dm6"},
+  "A2": {"bars": 4, "chords": "Dm6 | Ddim7 | G9/B | A7#5"},
+  "B1": {"bars": 4, "chords": "Bm7b5 | Db7 | Dm6 | Ebaug"},
+  "B2": {"bars": 4, "chords": "Dm6/F | G9 | Ddim7/Ab | A7#5"}},
+ "tracks": [
+  {"name": "bass", "inst": "upright", "role": "bass", "lu": -8, "room": -20, "fx": [["lp4", 2500]], "layer": "bed", "on": [0, 0], "play": {
+   "A1": "D2:.5! r:1 A2:.5? r:1 D2:.5 r:.5 | D2:.5! r:1 G#2:.5? r:1 D2:.5 r:.5 | D2:.5! r:1 G2:.5? r:1 D2:.5 r:.5 | D2:.5! r:1 A2:.5? r:.5 F2:.5? E2:.5? C#2:.5?",
+   "A2": "D2:.5! r:1 A2:.5? r:1 D2:.5 r:.5 | D2:.5! r:1 G#2:.5? r:1 D2:.5 C2:.5? | B1:.5! r:1 F2:.5? r:1 B1:.5 Bb1:.5? | A1:.5! r:1 C#2:.5? r:1 F2:.5? Bb1:.5?",
+   "B1": "B1:.5! r:1 F2:.5? r:.5 B1:.5? D2:.5 C2:.5? | Db2:.5! r:1 Ab2:.5? r:.5 Db2:.5? F2:.5 Db2:.5? | D2:.5! r:1 A2:.5? r:.5 D2:.5? F2:.5 D2:.5? | Eb2:.5! r:1 B2:.5? r:.5 Eb2:.5? G2:.5 E2:.5?",
+   "B2": "F2:.5! r:1 A2:.5? r:.5 F2:.5? D2:.5 Gb2:.5? | G2:.5! r:1 B2:.5? r:.5 G2:.5? D2:.5 G2:.5? | Ab2:.5! r:1 F2:.5? r:1 Ab2:.5 r:.5 | A2:.5! r:1 F2:.5? r:1 E2:.5? C#2:.5?"}},
+  {"name": "dabs", "inst": "pizz", "role": "harmony", "lu": -11, "pan": -0.3, "room": -12, "layer": "bed", "on": [0, 0], "play": {
+   "A1": "r:1 F4+B4:.5? r:2.5 | r:1 F4+B4:.5? r:1 D4:.5? r:1 | r:1 F4+B4:.5? r:2.5 | r:1 F4+A4:.5? r:.5 F4+B4:.5? r:1.5",
+   "A2": "r:1 F4+B4:.5? r:2.5 | r:1 F4+B4:.5? r:1 G#4:.5? r:1 | r:1 F4+B4:.5? r:2.5 | r:1 F4+C#5:.5? r:1 G4:.5? r:1",
+   "B1": "r:1 A4+D5:.5? r:1.5 F4:.5? r:.5 | r:1 Ab4+B4:.5? r:.5 F4+B4:.5? r:1.5 | r:1 A4+D5:.5? r:1.5 B4:.5? r:.5 | r:1 G4+B4:.5 r:.5 Eb4+B4:.5? r:1.5",
+   "B2": "r:1 A4+D5:.5? r:1.5 F4:.5? r:.5 | r:1 F4+B4:.5? r:.5 F4+A4:.5? r:1.5 | r:1 F4+B4:.5? r:2.5 | r:1 F4+C#5:.5? r:2.5"}},
+  {"name": "air", "inst": "strings", "role": "pad", "lu": -14, "pan": 0.2, "room": -8, "layer": "bed", "on": [0, 0], "play": {
+   "A1": "r:4 | G#5:4? | G5:4? | F5:3? r:1",
+   "A2": "A5:4? | G#5:4? | G5:4? | F5:3? r:1",
+   "B1": "F5:4? | F5:4? | B5:4 | B5:4",
+   "B2": "B5:4 | A5:4? | G#5:4? | G5:3? r:1"}},
+  {"name": "ticks", "inst": "short_strings", "role": "arp", "lu": -11, "pan": 0.25, "room": -16, "low_cut": 75, "layer": "pulse", "on": [0.2, 0.35], "play": {
+   "A1": "D3:.5 r:2 D3:.5? D3:.5? r:.5 | D3:.5 r:2 D3:.5? Eb3:.5? D3:.5? | D3:.5 r:2 D3:.5? D3:.5? r:.5 | D3:.5 r:1.5 D3:.5? D3:.5? Eb3:.5? D3:.5?",
+   "A2": "D3:.5 r:.5 D3:.5? r:1 D3:.5? D3:.5? r:.5 | D3:.5 r:.5 D3:.5? r:1 D3:.5? Eb3:.5? D3:.5? | D3:.5 r:.5 D3:.5? r:1 D3:.5? D3:.5? r:.5 | C#3:.5 r:.5 C#3:.5? r:.5 C#3:.5? D3:.5? Eb3:.5? E3:.5?",
+   "B1": "F3:.5 F3:.5? r:.5 D3:.5? r:.5 F3:.5? D3:.5? F3:.5? | F3:.5 F3:.5? r:.5 Ab3:.5? r:.5 F3:.5? Ab3:.5? F3:.5? | F3:.5 F3:.5? r:.5 A3:.5? r:.5 F3:.5? A3:.5? F3:.5? | G3:.5 G3:.5? r:.5 B3:.5? r:.5 G3:.5? B3:.5? G3:.5?",
+   "B2": "F3:.5 F3:.5? r:.5 A3:.5? r:.5 F3:.5? A3:.5? F3:.5? | F3:.5 F3:.5? r:.5 B3:.5? r:.5 F3:.5? B3:.5? F3:.5? | D3:.5 r:.5 D3:.5? r:1 D3:.5? F3:.5? D3:.5? | C#3:.5 r:.5 C#3:.5? r:1 C#3:.5? F3:.5? E3:.5?"}},
+  {"name": "clarinet", "inst": "clarinet", "role": "lead", "lu": -5, "pan": -0.12, "room": -10, "layer": "tune", "on": [0.4, 0.55], "play": {
+   "A1": "A3:.25? r:.25 A3:.25? r:.75 F4:1.5 E4:.5? r:.5 | D4:.5? r:.5 B3:1 r:2 | B3:.25? r:.25 B3:.25? r:.75 G4:1.5 F4:.5? r:.5 | E4:.5? r:.5 D4:1 r:2",
+   "A2": "A3:.25? r:.25 A3:.25? r:.75 A4:1.5 G#4:.5? r:.5 | F4:.5? r:.5 D4:1 r:2 | r:.5 B3:.25? r:.25 D4:.5? F4:1 D4:.5? B3:.5? r:.5 | C#4:1 r:.5 F4:.5? A4:1 r:1",
+   "B1": "D4:.25? r:.25 D4:.25? r:.75 B4:1.5 A4:.5? r:.5 | F4:.5? r:.5 Ab4:1 r:2 | A4:.25 r:.25 A4:.25 r:.75 F5:1.5! E5:.5? r:.5 | Eb5:.5? r:.5 B4:1 r:2",
+   "B2": "A3:.25? r:.25 A3:.25? r:.75 F4:1.5 E4:.5? r:.5 | D4:.5? r:.5 B3:1 r:2 | r:1 D4:.5? F4:.5? Ab4:1 F4:.5? r:.5 | A3:.5? r:.5 C#4:1? r:2"}},
+  {"name": "pluck", "inst": "pizz", "role": "harmony", "lu": -11, "pan": -0.1, "room": -13, "layer": "tune", "on": [0.4, 0.55], "play": {
+   "A1": "A3:.5 A3:.5 r:.5 F4:.5 r:2 | D4:.5? r:.5 B3:.5 r:2.5 | B3:.5 B3:.5 r:.5 G4:.5 r:2 | E4:.5? r:.5 D4:.5 r:2.5",
+   "A2": "A3:.5 A3:.5 r:.5 A4:.5 r:2 | F4:.5? r:.5 D4:.5 r:2.5 | r:.5 B3:.5? D4:.5? F4:.5 r:2 | C#4:.5 r:1 F4:.5? A4:.5 r:1.5",
+   "B1": "D4:.5 D4:.5 r:.5 B4:.5 r:2 | F4:.5? r:.5 Ab4:.5 r:2.5 | A4:.5 A4:.5 r:.5 F5:.5! r:2 | Eb5:.5? r:.5 B4:.5 r:2.5",
+   "B2": "A3:.5 A3:.5 r:.5 F4:.5 r:2 | D4:.5? r:.5 B3:.5 r:2.5 | r:1 D4:.5? F4:.5? Ab4:.5 r:1.5 | A3:.5? r:.5 C#4:.5? r:2.5"}},
+  {"name": "bassoon", "inst": "bassoon", "role": "counter", "lu": -10, "pan": 0.18, "room": -11, "low_cut": 62, "layer": "tune", "on": [0.4, 0.55], "play": {
+   "A1": "r:4 | r:2.5 G#3:.5? B3:.5? r:.5 | r:4 | r:2 F3:.5? E3:.5? Eb3:.5? r:.5",
+   "A2": "r:4 | r:2.5 B2:.5? G#2:.5? r:.5 | r:4 | r:3 F3:.5? C#3:.5?",
+   "B1": "D3:3? r:1 | r:2 F3:1 Ab3:.5? r:.5 | F3:3? r:1 | r:2 G3:1 B3:.5? r:.5",
+   "B2": "D3:3? r:1 | r:2 F3:.5? D3:.5? B2:.5? r:.5 | r:4 | r:2.5 G3:.5? F3:.5? E3:.5?"}},
+  {"name": "hands", "inst": "drums", "lu": -11, "room": -16, "layer": "rhythm", "on": [0.7, 0.85], "play": {
+   "A1": {"softkick": "x.........x.....", "brush": "................|............o...|................|............o.oo", "hat": "......o.......o."},
+   "A2": {"softkick": "x.........x.....", "brush": "............o...|............x...|............o...|......o.....x.oo", "hat": "..o...o...o...o."},
+   "B1": {"softkick": "x.........x.....|x.....o...x.....", "brush": "............x...|............x..o", "hat": "o.x.o.x.o.x.o.x."},
+   "B2": {"softkick": "x.........x.....|x.....o...x.....|x.........x.....|x...............", "brush": "............x...|............x..o|............o...|......o.....x.oo", "hat": "o.x.o.x.o.x.o.x.|o.x.o.x.o.xoo.x.|..o...o...o...o.|......o...o....."}}},
+  {"name": "shiver", "inst": "tremolo", "role": "pad", "lu": -9, "pan": -0.2, "room": -10, "layer": "rhythm", "on": [0.7, 0.85], "play": {
+   "A1": "r:4 | r:4 | r:4 | r:2 F5+B5:1? F5+B5:1",
+   "A2": "r:4 | r:2 G#5+B5:1? G#5+B5:1 | r:4 | r:2 C#5+F5:1? C#5+F5:1",
+   "B1": "r:2 F5+B5:1? F5+B5:1 | r:2 F5+B5:1? F5+B5:1! | r:4 | r:2 G5+B5:1? G5+B5:1!",
+   "B2": "F5+B5:3? r:1 | r:2 F5+B5:1? F5+B5:1 | G#5+B5:3? r:1 | r:4"}}
+ ]}

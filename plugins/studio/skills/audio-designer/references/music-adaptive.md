@@ -1,5 +1,7 @@
 # Adaptive music plan
-Read when: writing `music-plan.md`, a music recipe, or the scheduling needs for unity-developer.
+Read when: writing `music-plan.md`, splitting music into stems and sections, or the scheduling needs for
+unity-developer. Notes, chords and form → references/music-composition.md; score file, instruments, stem mix and
+rendering → references/music-rendering.md.
 
 ## Take from direction first
 - Where music plays at all (e.g. only in combat; silence/ambience elsewhere), number of vertical layers
@@ -22,8 +24,10 @@ Read when: writing `music-plan.md`, a music recipe, or the scheduling needs for 
   points; stingers = short one-shots synced to the beat; transitions = bridge segments or tails, no hard cuts.
 - Parameters (`intensity` 0-1, `state` menu/explore/combat/bonus, `streak`) and the values that trigger
   each change are written in the audio bible §4 (references/audio-direction.md).
-- Loop points on bar lines, delivered with tails; menu loops 1.5-3 min to delay fatigue (heuristic);
-  slots: base-game loop short and unobtrusive, bonus music distinct.
+- Loop points on bar lines. Files per piece (made in music-rendering.md): the loop, its tail folded into its own start, so
+  it plays on without a gap; `_Pre`, a 100 ms run-up for the first start; `_Out`, the tail for a stop at the loop end.
+- Menu loops 1.5-3 min to delay fatigue (heuristic); slots: base-game loop short and unobtrusive, bonus
+  music distinct.
 | Need | Use | Why |
 |---|---|---|
 | Fast intensity changes inside one state | vertical layering | adding layers to one cue is less jarring than switching cues |
@@ -44,10 +48,10 @@ Read when: writing `music-plan.md`, a music recipe, or the scheduling needs for 
 | From | To | Sync point | Transition | Fade |
 |---|---|---|---|---|
 | Explore | Combat | next beat | stinger or 1-2 bar build, then combat section | old out 1 bar |
-| Combat | Explore | next bar | exit tail / "victory" stinger, then silence | stems out 2-4 bars |
+| Combat | Explore | next bar | "victory" stinger, then silence | stems out 2-4 bars |
 | Combat | Boss | next bar | bridge segment | crossfade 1 bar |
 | Any | Death / wipe | immediate | death stinger (2-3 variants), music to silence | 0.5 s |
-| Any | Pause menu | immediate | duck -10 dB or low-pass (snapshot) | 0.3 s |
+| Any | Pause menu | immediate | duck -10 dB or low-pass (snapshot; Web: duck only) | 0.3 s |
 - Every reachable pair needs a row; unlisted pairs get the default (next bar, 1 bar crossfade).
 - Re-entry rules: combat flickering on/off within seconds → hold combat for a minimum time (e.g.
   8-15 s, proposal) before exiting, so music does not ping-pong.
@@ -71,12 +75,22 @@ Read when: writing `music-plan.md`, a music recipe, or the scheduling needs for 
 - Bar-quantised stingers/section changes: schedule at the next bar boundary computed from the start
   dspTime; `SetScheduledEndTime` for gapless swaps. A custom scheduler is architecture → ADR via
   tech-lead-architect.
-- Stems are seamless loops of whole bars (tails wrapped into the loop start).
-- Streaming load type for stems; each playing stem counts as one voice in the budget.
+- Stems are seamless loops of whole bars, all with the same number of samples (tails wrapped into the loop
+  start). First start: schedule `_Pre` to end on the dspTime at which the loop begins; without
+  it the entry clicks.
+- Stop at the loop end: start `_Out` on that dspTime and fade the stems out over their last 10 ms. It holds the tail of
+  the last bar only, so a stop anywhere else = fade over 1-2 bars, or under a stinger.
+- Load type for stems: Streaming; on Web Compressed In Memory, because Web has no streaming
+  (references/unity-mixer-spatial.md, Web).
+- Voices: one per playing stem, twice as many while two sections crossfade (6 stems = 12). If the voice
+  table of unity-mixer-spatial.md cannot give that, use fewer stems.
 - Virtualised or culled stems restart out of sync: stems never virtualise (references/runtime-variation-voices.md).
 
 ## Checks
-- Per stem and full mix: loudness per targets, loop seam below the tool threshold, identical length in samples.
+- Per stem and full mix: loudness per targets; seam per sustained stem and stem sum within the limits of
+  references/audio-qa.md; identical length in samples.
+- Every stem combination the game can reach: true peak within the ceiling (a sum without one layer can peak higher than
+  the mix), and in each a root and a chord: bass or tune never alone.
 - Intensity sweep render (offline 0 → 1 → 0) for the human's listening review, with metrics per segment.
 - Music never masks threat motifs or radio: at full intensity the occluded motif stays distinct.
 
@@ -84,7 +98,7 @@ Read when: writing `music-plan.md`, a music recipe, or the scheduling needs for 
 - https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/audiosource/playscheduled (6000.3 page checked 2026-11-15; change the version segment for other editors)
 - https://www.audiokinetic.com/qa/4995/avoid-music-switch-transition-passing-through-certain-screens (transition rule order)
 - https://docs.unity3d.com/ScriptReference/AudioSettings-dspTime.html
-- https://www.sbgames.org/proceedings2021/ComputacaoFull/218081.pdf (adaptive audio manager: vertical layering + horizontal resequencing)
+- https://docs.unity.com/en-us/engine/6000.3/manual/platform-specific/webgl/develop/audio (Web: no streaming, volume is the only mixer property)
 - https://gamedeveloper.com/audio/horizontal-resequencing-and-dynamic-transitions-for-game-music-composers (Phillips 2021: segments, markers, overt vs hidden)
 - https://online.berklee.edu/takenote/?p=14985 (horizontal re-sequencing, vertical remixing, stingers, key-compatible stingers)
 - https://d1s9dnlmdewoh1.cloudfront.net/2.02/studio/troubleshooting.html (culled voices restart, music desync)

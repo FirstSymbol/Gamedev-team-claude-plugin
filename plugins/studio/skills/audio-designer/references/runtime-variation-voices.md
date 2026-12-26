@@ -6,19 +6,21 @@ or a worst-moment voice census. Runtime code and profiler runs → unity-develop
 ## Variation toolkit
 | Technique | Starting values | Notes |
 |---|---|---|
-| Variant files | ≥ 6 for repeated sounds (quality bar); 3-5 is a common floor; rare sounds 1 | budget memory per variant set |
+| Variant files | ≥ 6 for repeated sounds (quality bar); rare ones fewer, count per kind → references/sfx-recipes.md | budget memory per variant set |
 | Selection | shuffle or avoid-repeat-last N (N ≈ variants / 2, proposal) | pure Random allows immediate repeats - the most noticeable |
-| Pitch jitter | ±5 % (≈ ±85 cents) default; guides cap at ±8 % to ±2 semitones before identity changes | Unity Audio Random Container pitch is in cents |
+| Pitch jitter | up to ±5 % (≈ ±85 cents) for steps, cloth, debris; ≤ ±3 % for things with a tone (metal, glass, latches) | a `rate` spread inside the takes counts towards it; Unity Audio Random Container pitch is in cents |
 | Volume jitter | ±1-1.5 dB | apply in dB, not linear |
 | Layer recombination | randomise transient × body × tail independently | 6 × 6 × 4 = 144 combinations from 16 files |
 | Start offset (loops) | random start per instance | avoids phasing when two identical loops play |
 | Timing jitter | scattered one-shots: interval ± 30-50 % (proposal) | ARC Automatic → Offset, Time randomisation |
 | Parameter-driven | speed/impulse → level, filter, layer choice | more natural than random alone |
+- One sample repeated was rated 0 of 100 for realism, one sample through random filters 40-60, real takes 100 (21
+  listeners): add takes before you add jitter. Six takes at 2 steps/s: each returns every 3 s → recombine layers.
 - No pitch jitter on dialogue, music stingers or tuned UI motifs; strong pitch modulation can read as
   movement and mislead positional cues.
-- Granular / procedural (engines, wind, rain, fire, crowds): runtime synthesis or a plugin is code and
-  CPU → unity-developer ADR; synth-only stand-ins are PLACEHOLDER (lesson G-105). Model references:
-  Farnell's free Pure Data practicals (references/learning-sources.md) - study the physics, do not ship the patches.
+- Granular / procedural at runtime (engines, wind, rain, fire, crowds): synthesis or a plugin is code and CPU
+  → unity-developer ADR. Whether a synthesised sound may ship → source ladder (references/sound-design.md).
+  Model references: Farnell's patches (references/learning-sources.md): study the physics, do not ship them.
 - Randomise in small amounts at several levels (bus/category, container, event, instance) rather than
   one large jitter on one level (A Sound Effect tips, 2018); for middleware loops, start at a random
   seek position (Wwise: Play + Seek action with a 0-100 % random percent).
@@ -36,9 +38,9 @@ or a worst-moment voice census. Runtime code and profiler runs → unity-develop
 ## Voice management
 - Real vs virtual: Unity plays the loudest voices up to Max Real Voices each frame; Max Virtual Voices
   must exceed what the game requests or Unity logs warnings; Virtualize Effect turns off effects and
-  spatializers on culled sources. Defaults 32 real / 512 virtual (verify: the manual states no defaults; read `AudioManager.asset`).
-- Priority: AudioSource 0 = highest, 256 lowest, default 128; scheme per category in
-  references/unity-mixer-spatial.md (3D settings table).
+  spatializers on culled sources. Defaults 32 real / 512 virtual; read `AudioManager.asset` for the project.
+- Priority: AudioSource 0 = highest, 256 lowest, default 128. Priority, voice split and caps per category →
+  voice table in references/unity-mixer-spatial.md (Budgets), the only place for these numbers.
 - FMOD: Max instances + stealing (oldest, quietest, virtualize, furthest, none); Highest priority is
   never stolen and never culled when inaudible - culled voices may restart from the beginning, so music
   stems get Highest.
@@ -68,6 +70,7 @@ or a worst-moment voice census. Runtime code and profiler runs → unity-develop
 - https://docs.unity.com/en-us/engine/current/manual/unity-editor/editor-settings-reference/comp-manager-group/class-audio-manager (real/virtual voices, Virtualize Effect)
 - https://docs.unity.com/en-us/engine/current/manual/audio/reference/class-audio-clip (DSP and Streaming CPU monitoring)
 - https://d1s9dnlmdewoh1.cloudfront.net/2.02/studio/troubleshooting.html (stealing, Highest priority, culled voices restart)
+- https://acris.aalto.fi/ws/portalfiles/portal/67780224/DAFx20in21_paper_22.pdf (repeated sample against real takes, listening test 2021)
 - https://violetrecording.com/how-to-design-sound-effects-for-games/ (3-5 variants, small pitch/volume jitter)
 - https://sfxengine.com/blog/common-game-audio-mistakes (3-5 variants, ±2 semitones, ±1.5 dB rule of thumb)
 - https://uhiyama-lab.com/en/notes/ue/sound-cue-vs-sound-wave-best-practices/ (pitch 0.92-1.08, ±8 %)

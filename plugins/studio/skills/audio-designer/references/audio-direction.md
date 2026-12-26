@@ -1,7 +1,8 @@
 # Audio direction: the audio bible, SFX lists, slot sound sets (audio-designer owns)
 Read when: writing or changing the audio bible, a feature's SFX list, a slot/casino sound set, or asking
 art-director for the mood/style sign-off. Loudness targets → references/mix-loudness-accessibility.md;
-import presets → references/unity-mixer-spatial.md; music techniques → references/music-adaptive.md.
+import presets → references/unity-mixer-spatial.md; mood to key, chords and form → references/music-composition.md;
+stems and transitions → references/music-adaptive.md.
 
 ## Ownership
 - audio-designer owns the audio bible, music direction, loudness targets and import presets; every
@@ -38,7 +39,7 @@ import presets → references/unity-mixer-spatial.md; music techniques → refer
 | Event | Direction |
 |---|---|
 | Spin start | short, punchy, same every time (habituation is fine) |
-| Reel loop | low-intensity texture under a 1-2 s spin; ends with the stops |
+| Reel loop | low-intensity texture as long as the spin; ends with the stops. Length depends on the market (UK: a game cycle takes ≥ 2.5 s), so deliver a seamless loop, not a fixed clip |
 | Reel stop 1..5 | short thud/click, slight pitch rise per reel |
 | Anticipation (e.g. 2 scatters landed) | rising tension on remaining reels; only on genuine outcomes |
 | Line win small | short chime proportional to value |
@@ -46,8 +47,10 @@ import presets → references/unity-mixer-spatial.md; music techniques → refer
 | Big/Mega/Epic win | tier stings + music swell; skippable together with the visuals |
 | Bonus trigger / free spins | distinct motif reused across the feature |
 | UI tap / error / insufficient funds | soft, non-punishing |
-- UKGC RTS 14F: no celebratory audio for returns ≤ stake (real money); default to the same rule in
-  social casino (`studio:domain-igaming`, responsible-gambling-and-aml).
+- Real money, UK: RTS 14F covers all casino games since 2025-01-17, not only slots. No sound may celebrate a return
+  ≤ the total stake; a brief neutral sound that shows the result is allowed. Rules per market →
+  `studio:domain-igaming` (jurisdictions).
+- Social casino: default to the same rule (`studio:domain-igaming`, responsible-gambling-and-aml).
 - Sound is never the only win indicator: many mobile players play muted.
 - Tier thresholds are data owned by economy-monetization-designer; win visuals → art-director.
 
@@ -55,5 +58,5 @@ import presets → references/unity-mixer-spatial.md; music techniques → refer
 - https://www.gamedeveloper.com/audio/the-game-audio-mixing-revolution (Bridgett 2009: audio lead sets anchor, mix, targets)
 - https://gameaudiolearning.com/knowledgebase/how-to-mix-and-qa-test-your-game (anchor, pillars, mix phases)
 - https://audiokinetic.com/en/mastering-a-game-with-wwise-part1 (loudness targets in the mix plan)
-- https://www.gamblingcommission.gov.uk/ (online slots game design rules, RTS 14F, in force 2021-10-31)
+- https://www.gamblingcommission.gov.uk/standards/remote-gambling-and-software-technical-standards/rts-14-responsible-product-design (RTS 14: 14F, 2.5 s per slot game cycle)
 - https://gameaccessibilityguidelines.com/ensure-no-essential-information-is-conveyed-by-sounds-alone/ (no info by sound alone)

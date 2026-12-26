@@ -7,11 +7,19 @@ chain code → unity-developer.
 ## Loudness targets (audio-designer sets them in the audio bible §6)
 | Target | Value | Source |
 |---|---|---|
-| Console/PC integrated (home) | -24 LUFS ±2 LU | ASWG-R001 HOME (Flux R001 preset docs; GANG IESD); Sony's 2012 guidance was -23 |
-| Mobile/handheld integrated | -18 LUFS ±2 LU (some guides -16) | ASWG-R001 PORTABLE; Sony 2012 handheld -18 |
-| True peak max | -1 dBTP | same |
-| Loudness range (LRA) | ≤ 20 LU console, narrower on mobile | Sony PS4-era advice as reported by Audiokinetic (verify) |
-- PC has no standard: use the home row unless the project decides otherwise (record it in the bible).
+| Console/PC integrated (home) | -24 LUFS ±2 LU | ASWG-R001 and GANG IESD agree |
+| Mobile/handheld integrated | -18 LUFS ±2 LU or -16 LUFS ±2 LU | the sources disagree: ASWG-R001 portable / IESD mobile; choose one in the bible, -17 fits both windows (start value) |
+| True peak max | -1 dBTP | both |
+| Loudness range (LRA) | no limit for home in either text; mobile 10-15 LU | IESD; measure it and write it down |
+- These are targets of a play session of ≥ 30 min, not of one file. File targets per class come from the bible;
+  their metric (LUFS-M max or LUFS-I) and the dual-mono convention → references/audio-qa.md.
+- PC has no standard: use the home row unless the project decides otherwise (record it in the bible). Web: no norm
+  found either, use the mobile row.
+- Levels inside running games as a first guess (9 games, weak evidence): dialogue -21, effects -22, combat
+  music -29 (-23 to -35), exploration music -34 (-30 to -40) LUFS. Set music back in the mixer, not in the file.
+- Heard over music (masking model on 7 tracks; LUFS-M max of the sound minus momentary loudness of the music): steps need
+  0 LU, at -6 only 30 % of their energy is audible; bells and lasers hold to -6, punches, confirm and error tones to -12;
+  a click stays weak even at +6: give it a band the music leaves free.
 - Mix order: dialogue (or the core-mechanic sound) is the anchor; music ducks under VO; SFX priority by
   gameplay importance (references/unity-mixer-spatial.md, ducking values).
 - Phone speakers reproduce little low bass (roughly below ~300 Hz, device-dependent; verify): give key
@@ -48,8 +56,8 @@ chain code → unity-developer.
 3. Measure per ITU-R BS.1770 / EBU R 128: LUFS-I, LRA, max short-term, max momentary, true peak; per
    segment and whole session; scalars only into `.team/reports/audio/loudness-<platform>-<iter>.md`.
    Capture the digital output (HDMI de-embedder or in-app capture); AV receivers may not pass 1:1 level.
-4. Compare with the targets table above. EBU R 128's -23 LUFS ±0.5 LU is a broadcast target - use its
-   method, not its tolerance.
+4. Compare with the targets table above. EBU R 128's -23 LUFS is a broadcast target (v5.0, 2023: ±1.0 LU only
+   where the exact value cannot be reached, ±0.2 LU for measurement error): use its method, not its target.
 5. Cutscenes and menus within ±2 LU of gameplay integrated (proposal); no stinger above the momentary
    ceiling set for combat.
 - Check fold-downs: mono sum (wide stereo beds can cancel), phone speaker (no low bass: key low sounds
@@ -59,13 +67,14 @@ chain code → unity-developer.
 | Preset | For | Processing (start point) |
 |---|---|---|
 | Wide / Home theatre | calibrated speakers, quiet room | minimal master compression, full LFE |
-| Standard / TV (default) | living-room TV | moderate compression, limiter at -1 dBTP |
-| Night / Low | low volume, shared rooms | heavy compression, low-frequency cut, lower limiter threshold, LFE muted |
+| Standard / TV (default) | living-room TV | moderate compression, master ≤ -1 dBTP |
+| Night / Low | low volume, shared rooms | heavy compression, low-frequency cut, lower ceiling, LFE muted |
 | Headphones | headsets | as Standard; optional HRTF for 3D (spatializer ADR) |
-- Precedents: Wwise mastering presets include Night Mode / Night Mode Strong (heavy compression,
-  reduced lows, LFE muted); Rocket League offers Low (Night) / Medium (default) / High (Theater)
-  (Epic help); Arc Raiders' Night Mode compresses range so quiet footsteps read louder, but also lifts
-  quiet ambience (leaves) that can mask them (PC Gamer, Corsair guide, 2025) - test both ways.
+- The stock Unity mixer has a Compressor but no limiter, and on Web only group volume works: there a preset is a
+  set of volumes, or a second set of files (references/unity-mixer-spatial.md).
+- Precedents: Wwise ships Night Mode mastering presets (heavy compression, reduced lows, LFE muted); Rocket
+  League offers Night / default / Theater; Arc Raiders' Night Mode makes quiet footsteps louder, but also the
+  quiet ambience that masks them (press reports, 2025): test both ways.
 - Competitive games: compression changes footstep audibility → game-designer signs off fairness.
 - Measure LRA per preset; each preset is a separate row in the loudness report.
 
@@ -98,18 +107,13 @@ chain code → unity-developer.
 - Comfort: toggles for tinnitus/ringing effects and very loud jump-scare stingers (sound-design.md).
 
 ## Sources
-- https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-104-subtitles-captions (XAG 104; learn.microsoft.com copy archived, as of 2026-12)
-- https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-105-audio-accessibility (XAG 105: separate volumes, mono, spatial, pause; as of 2026-12)
-- https://gameaccessibilityguidelines.com/ensure-no-essential-information-is-conveyed-by-sounds-alone/ (mute test)
+- https://www.gameaudiopodcast.com/ASWG-R001.pdf (Sony ASWG-R001 v1.10, 2013: home -24 ±2, portable -18 ±2 LUFS, ≤ -1 dBTP, ≥ 30 min of play)
+- https://www.audiogang.org/wp-content/uploads/2015/04/IESD-Mix-Ref-Levels-v03.02.pdf (GANG IESD, 2015: home -24 ±2, mobile -16 ±2 LUFS, mobile LRA 10-15 LU)
 - https://www.itu.int/rec/R-REC-BS.1770 (loudness and true-peak measurement)
+- https://his.diva-portal.org/smash/get/diva2:1790653/FULLTEXT01.pdf (levels of music, dialogue and effects in 9 games, thesis 2023)
 - https://www.gamedeveloper.com/audio/the-game-audio-mixing-revolution (Bridgett 2009: Scarface, LBP, Fable II, Prototype mixes)
 - https://gamedeveloper.com/audio/notes-from-the-mix-i-prototype-2-i- (Bridgett 2012: ducking tiers, context loudness, panning)
-- https://designingsound.org/2012/07/30/video-games-and-loudness-standards-interview-with-sonys-garry-taylor/ (Sony 2012 targets, 30 min)
 - https://gameaudiolearning.com/knowledgebase/how-to-mix-and-qa-test-your-game (anchor, pillars, mix phases)
-- https://audiokinetic.com/en/mastering-a-game-with-wwise-part1 (Sony -24 LUFS, LRA advice)
-- https://audiokinetic.com/en/mastering-a-game-with-wwise-part2 (Night Mode presets; verify, blocked to fetch)
-- https://www.pcgamer.com/games/third-person-shooter/if-you-ever-feel-like-youd-have-won-a-fight-in-arc-raiders-if-you-actually-heard-the-player-sneaking-up-on-you-then-you-need-to-turn-this-setting-on-right-away (Arc Raiders Night Mode; body via search summary 2026-11-15)
-- https://www.corsair.com/us/cf/explorer/gamer/gaming-pcs/best-settings-for-arc-raiders/ (Night Mode: duller explosions, louder footsteps)
-- https://www.epicgames.com/help/c-202300000001622/c-202300000001682/what-are-dynamic-range-presets-in-rocket-league-a202300000012407 (Rocket League presets)
-- https://doc.flux.audio/mira/Metering_Loudness.html (Sony R001 HOME -24 ±2 LUFS, PORTABLE -18 ±2, -1 dBTP)
-- https://www.audiogang.org/wp-content/uploads/2015/04/IESD-Mix-Ref-Levels-v03.02.pdf (GANG IESD: console -24 LUFS)
+- https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-104-subtitles-captions (XAG 104; as of 2026-12)
+- https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-105-audio-accessibility (XAG 105: separate volumes, mono, spatial, pause; as of 2026-12)
+- https://gameaccessibilityguidelines.com/ensure-no-essential-information-is-conveyed-by-sounds-alone/ (mute test)
