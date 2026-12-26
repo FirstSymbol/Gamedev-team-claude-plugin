@@ -9,28 +9,29 @@ Read when: before any bake, texture write, channel packing or texture handoff.
   Without Cycles (except fired): analytic numpy bakes (normal from the SDF gradient, iq-style AO, attribute masks for
   emissive/albedo) written straight into images.
 
-## High → low (Cycles path)
-- Low poly active, high poly selected; `bake_type` NORMAL (space TANGENT), AO, EMIT; Selected to Active
-  with cage extrusion (or a cage with identical topology); margin >= 8 px (Adjacent Faces).
-- Tangent basis must match Unity: MikkTSpace. Blender bakes and Unity import (Calculate Mikktspace)
-  agree only if low-mesh normals and triangulation match the export: triangulate before the bake or
-  make both sides triangulate identically; never hand-roll tangents (noise).
-- Normal map convention: Blender writes OpenGL (Y+); Unity expects OpenGL (Y+) - no green flip.
-- Curvature/cavity: Cycles has no curvature pass; derive from the high-poly (Geometry Pointiness in a
-  material baked as EMIT) or analytically from the SDF (mean curvature of the field).
-
-## Cage, extrusion, ray distance (measure, never guess)
-- Blender casts rays inward from the low (or its cage) to the high. No cage: rays follow the low's
-  normals (edge glitches at hard edges, but best for flat planes) and start at Max Ray Distance.
-  Cage: rays start from a ballooned copy (Cage Extrusion) or a Cage Object with identical topology
-  and face order (Blender manual 5.3).
-- Set the distance from data: BVHTree of the high, nearest/ray hits from each low vertex along its
-  normal both ways; extrusion = p99 of the outward gap × 1.1, max ray distance = p99 of both gaps
-  × 1.1. Print p50/p99/max; a max far above p99 marks a part that needs its own bake group.
-- "Just far enough to cover the highest points" (Marmoset): too far → rays hit neighbouring parts
-  (projected ghosts); too short → misses (flat or red areas).
-- Exploded bake: move interpenetrating parts apart by the same offset in high and low (or bake per
-  group) so rays never hit a neighbour; put them back after.
+## The bake flow (default for every new asset; scripts in `studio:blender-mcp`)
+1. Triangulate the low; hard edges on UV seams; pair names `<part>_low` / `<part>_high*`.
+2. `bake_set.py -- --low A_low B_low --high A_high B_high --res 2048 --out DIR --name <Name>` (headless). Rays are
+   measured per texel: no extrusion to guess, neighbours and inverted hits excluded. A joined low is split by the
+   face attribute `part` or by loose shells; odd names → `--pairs A_low=A_high,A_bolts;B_low=B_high`. Writes
+   `textures/T_<Name>_Normal.png` plus working maps in `maps/` (16-bit normal, ao, cavity, curvature, bent, id, cache).
+3. `bake_check.py -- --low ... --high ... --normal T_<Name>_Normal.png --out DIR` works for a map from ANY baker.
+   `ok` false → read `faults` (part + cause + fix), worst first:
+   | Fault | Do this |
+   |---|---|
+   | `inverted`, `inverted_texels`, `ghost`, `wrong_mesh` | the pair is wrong or parts overlap: fix `--pairs` or the high; from another baker: use `bake_set.py` |
+   | `missing`, `forgotten_detail` | that high part was never given to the baker |
+   | `hard_edge_without_uv_seam`, `seam_step` | split the UV there, or make the edge smooth |
+   | `green_flipped`, `srgb_saved` | wrong convention: Unity wants OpenGL (Y+) and a linear file |
+   | `skewed`, `shifted` | rays leaned over a detail: bake again with `bake_set.py`, or put the detail on a flat area |
+   | `padding` | islands bleed at a distance: larger `--margin` |
+   | `blur` | detail thinner than two texels: more texels or a wider detail |
+   | `parallax` | too deep for a map: give the low that geometry |
+4. Open the sheet (high, low + map, error). Never texture a bake that failed: every later round inherits it.
+- Measured on our trap prop (1K): avoidable error 1.71 → 0.25 degrees, inverted texels 3.9 % → 0 against
+  one global extrusion. Limits in the script: fault 0.5 % of the picture, 2 % of a part, inverted 0.2 %, seam 8 degrees.
+- Normal map convention: OpenGL (Y+), as Blender writes and Unity expects. Tangents: MikkTSpace on both sides.
+- Cycles `bake_maps.py` stays for procedural → image (below), vertex-colour bakes and multires.
 
 ## Bake checklist (Marmoset tutorial + Blender manual)
 - Low triangulated before the bake and exported with the same triangulation (X-shaped shading errors
@@ -44,18 +45,20 @@ Read when: before any bake, texture write, channel packing or texture handoff.
   for height/AO/position.
 - Hide every other object from render (other LODs, `UCX_` proxies, archived sets) before AO/Bevel-driven
   bakes: coincident surfaces self-occlude into blotchy grime (G-129).
-- Banding in 8-bit normal maps: bake 16-bit (float buffer) then dither to 8-bit, or ship 16-bit when
-  technical-artist allows.
+- Banding in 8-bit normal maps: bake 16-bit (float buffer), then dither to 8-bit: enough (0.07 degrees mean error after a
+  4x4 average, 0.21 without dither); 16-bit is allowed.
 - Target needs a UV map and an active Image Texture node in every material slot of the low.
 
-## Scripted bake (`bake_maps.py`, `studio:blender-mcp` scripts)
+## Cycles bakes (`bake_maps.py`): procedural → image, multires, vertex colours
+High → low goes through `bake_set.py`; use this one when the source is a node tree or a sculpt level.
 - `bake_maps.py --low SM_X --high X_high [X_bolts] --maps normal ao curvature id --res 2048
   --samples 64 --margin-px 16 [--cage X_cage | --extrusion <measured>] --name <Group>_<Name>`.
   Picks GPU (OptiX/CUDA/HIP/Metal/oneAPI), falls back to CPU, sets colour spaces, cleans temp nodes.
   Self-bake (no `--high`): `--maps basecolor roughness metallic normal` turns procedurals into images.
 - Outputs `T_<name>_N|AO|CURV|ID|BC|R|M|E|TH`: rename to the pack names (`_Normal`, `_BaseColor`,
   ...). Skip `--pack-orm` (glTF R=AO G=Rough B=Metal): pack MaskMap/URP maps per the contract below.
-- Default extrusion is 2 % of the low's diagonal; replace it with the measured value (cage section).
+- Its extrusion is one number for the whole asset (default 2 % of the diagonal): measure it, or ghosts and inverted
+  texels follow.
 | Map | Space | Notes |
 |---|---|---|
 | ao | Non-Color | 64-256 samples; high only (no ground) unless contact AO is wanted |
@@ -100,21 +103,26 @@ Read when: before any bake, texture write, channel packing or texture handoff.
 - `bake_maps.run`: bake into a folder on the .blend's drive (relpath crashes across drives), explicit
   extrusion = max(gap p99 x 1.1, 1.5 mm), then copy the map out (G-439).
 
-## Surface story: wear, grime, decals (`smart_material.py`, `decal.py`)
-| Layer (inside → out) | Mask (physical cause) | Look |
-|---|---|---|
-| Edge wear | convex curvature × chip noise | reveals under-material (bare metal, primer, raw wood) |
-| Rust | cavities + worn edges × blotch noise | orange-brown, metallic 0, roughness ~0.85 |
-| Grime | concave curvature + (1 - AO) | darker, rougher, dielectric |
-| Dust | world up-facing normal × patch noise | light, roughness ~0.9 |
-| Breakup | fine noise on roughness ±25 % | never ship a flat roughness |
-- Wear 0.2-0.4 reads "used", 0.7+ "abandoned"; always multiply curvature by noise (pure curvature
-  looks procedural).
-- `smart_material.py --objects X --wear 0.3 --grime 0.3 --dust 0.2 [--rust 0.6]` inserts one
-  `TX_Layers` group per Principled (`--remove` restores exactly). Live curvature (`TX_Curvature`,
-  `--edge-width` ≈ bevel width, 1-3 cm props) needs mid-poly density; on low game meshes pass
-  `--curvature-map`/`--ao-map` from the bake. Noise is object-space (`--scale` = feature size m).
-  Then self-bake to the texture set: Unity never sees the node tree.
+## Surface: finished maps from causes (`surface_author.py`), then `pbr_check.py`
+Read photoreal-lowpoly.md first when the look must be realistic.
+- Spec = JSON: `bake` (the json of `bake_set.py`), `state` (new, used, worn, neglected: `--list`), one material per
+  part, optional `scan`, `touch` points, `decals`. Output `T_<Name>_BaseColor/_Normal/_MaskMap` in the pack contract:
+  `python surface_author.py --spec crate.json --out textures [--explain]` (`--explain` prints which cause drew what).
+- One mask drives colour, gloss, metal and relief of a layer, so they always agree:
+  | Layer | Cause it reads from the bake |
+  |---|---|
+  | chips | convex edges and raised parts; primer rim, then bare metal |
+  | rust | below chips and joints, on steel only; always dielectric |
+  | grime | concave places and low openness; streaks run down from joints (`outdoor`) |
+  | dust | faces that look up and are not touched |
+  | touch | radius around the places hands go: smoother, a little darker |
+- Scans: `cc0_fetch.py --search <words> --sheet found.png`, open the sheet, `--get <id> --out scans`. The scan must be
+  larger than the longest face; `amount` 0.3-0.6 under paint, 1 for concrete, wood, stone, bark, leather.
+- `pbr_check.py --set textures/T_<Name> --bake maps/T_<Name>_bake.json`: FAIL stops the asset (half metal, flat
+  roughness, swapped channels, illegal colour, painted light); each WARN gets one line of answer.
+  Checked on 51 CC0 sets: every seeded fault was named; a few true scans warn, `--allow` takes the named reason.
+- Same spec + same seed = same pixels. Change ONE number per round and compare in the same light.
+- `smart_material.py` (live node layers) is for fast previews: its curvature outline on every edge is the CG look.
 - `decal.py --target Wall --at x y z --image //decals/x.png --size 0.4 --offset 0.002`: shrinkwrapped
   plane, subdivided until it stops dipping over creases (reports gap min/max); never 0 offset
   (z-fighting). Unity: merge atlas decals into one mesh, URP Decal Projector for dynamic ones, or
@@ -139,13 +147,13 @@ Read when: before any bake, texture write, channel packing or texture handoff.
 |---|---|---|
 | `T_*_BaseColor` | RGB albedo, A opacity/clip mask if used | sRGB → sRGB on |
 | `T_*_Normal` | tangent-space OpenGL | Non-Color → Texture Type Normal map |
-| `T_*_MaskMap` (custom shader) | R metallic, G AO, B detail/aux mask, A smoothness | Non-Color → sRGB off |
-| `T_*_Emissive` | mask or colour as the brief says | mask: Non-Color → sRGB off |
-- URP Lit stock layout differs: Metallic map (R metallic, A smoothness) + separate Occlusion (G). Use
-  it when technical-artist says the asset uses URP Lit; a MaskMap needs a custom/Shader Graph shader.
+| `T_*_MaskMap` (URP Lit: the same file in the Metallic and the Occlusion slot) | R metallic, G AO, B detail/aux mask, A smoothness | Non-Color → sRGB off |
+| `T_*_Emissive` | glow colour | sRGB → sRGB on (only a mask for a custom shader: Non-Color, sRGB off) |
+- URP Lit reads R and A from the Metallic slot and G from the Occlusion slot: put the one MaskMap into both, no custom
+  shader needed (URP 17.7 shader source). Does it look the same in the engine? technical-artist look-parity.md.
 - Smoothness = 1 - roughness. Albedo within the style guide's luma range; no pure black/white.
-- PBR value ranges (Adobe PBR Guide, 2018 ed.), unless the style guide overrides: dielectric albedo
-  >= 30 sRGB (strict 50) and <= 240; metallic mostly binary (0 or 255; raw metal 235-255); raw metal
+- PBR value ranges, unless the style guide overrides: dielectric albedo >= 30 sRGB (coal, rubber and fresh asphalt
+  go down to 15-25, measured) and <= 240; metallic mostly binary (0 or 255; raw metal 235-255); raw metal
   base colour 180-255 sRGB (70-100 % reflectance); oxidised/painted metal = dielectric; no baked
   light/AO in albedo; AO affects diffuse only (separate channel).
 - Sizes: powers of two; env tile 2048², creature body 1024², small parts 512², props <= 1024²

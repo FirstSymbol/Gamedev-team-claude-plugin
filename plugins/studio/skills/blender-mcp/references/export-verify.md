@@ -28,7 +28,8 @@ FBX_PRESET = dict(axis_forward="-Z", axis_up="Y", apply_unit_scale=True, apply_s
   a probe (G-125): Blender (x,y,z) → Unity (-x,z,-y); Blender front (-Y) faces Unity +Z, left (+X) lands
   at -X (no mirroring), root rotation 0, scale 1; the same settings work for rigs (animator
   unity-export.md). The old `axis_forward="Z"` + bake axis conversion faced statics -Z and gave rigs
-  node scale 100. Same as `export_asset.py --preset unity` (`studio:blender-mcp` scripts).
+  node scale 100. `export_asset.py --preset unity` has the same axis and scale, but smoothing FACE, triangles and
+  tangents on: which variant shades better in Unity is not measured (technical-artist look-parity.md).
 - Kits: a piece authored in Blender's +X,+Y quadrant lands in Unity's -X,-Z. Author modules so their
   Unity footprint is +X,+Z (Blender -X,-Y from the pivot) or set the project's pivot/grid rule and
   prove it on the first import. A project with assets already shipped on the old preset keeps it until

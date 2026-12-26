@@ -10,7 +10,8 @@ the host; none edits the human's live file.
 - Spec: bbox mm, width/centre profiles, landmarks, steps, holes, arcs, chamfers, seams (shaded refs),
   symmetry, per-value `confidence`, and a `build_inputs` block to copy into the plan.
 - Axes as ref_compare (front: right = +X; side: right = +Y; top: up = +Y). 3/4 and photos are free
-  views: use `cam_match.py`, never mm.
+  views: no mm from ref_measure. Solve the camera with `cam_match.py`, then `ref_look.py marks` gives mm on the ground
+  or straight above it (reading-references.md).
 - Routine: run → open `sheet.png` + `*_annot.png` → read `consistency`/`scale_trust`, fix refs that
   disagree → plan from `build_inputs` → check with ref_compare/silhouette_fit on the same refs.
 - Accuracy on the art_bench refs: bbox <= 0.55 mm, profile RMS 0.07-0.97 %; 2-4 s per case.
@@ -70,7 +71,7 @@ the host; none edits the human's live file.
 
 ## Tests
 `python tests/blender/test_ref_measure.py`, `test_cam_match.py`, `test_ref_speed.py`,
-`test_ref_project.py`, `test_plan_verify.py`; in Blender: `test_ref_compare.py`,
+`test_ref_project.py`, `test_plan_verify.py`, `python tests/test_ref_look.py`; in Blender: `test_ref_compare.py`,
 `test_ref_compare_shading.py`, `test_silhouette_fit.py`, `test_model_card.py`.
 
 ## Sources

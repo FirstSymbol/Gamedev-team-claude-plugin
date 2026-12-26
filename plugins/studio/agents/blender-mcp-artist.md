@@ -41,7 +41,9 @@ Hard rules:
 - Refs or any IoU/round number → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-artist/references/reference-to-model.md (§Gates)
 - Shape disputed or refs unclear, or the human traced outlines → `studio:shape-outline` (`outline.py draft`/`read`; their lines outrank measured ones; no trace yet → `OFFER:` in NEXT)
 - Retopo / LOD → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-artist/references/retopology-lod.md; UV → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-artist/references/uv.md
-- Bake / textures → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-artist/references/texturing-baking.md; preview materials → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-artist/references/materials.md
+- Bake / textures → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-artist/references/texturing-baking.md; preview materials → materials.md
+- Realistic look asked, or an asset looks like plastic → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-artist/references/photoreal-lowpoly.md
+- Photo reference → `studio:blender-mcp` (reading-references); is the texture round good → (look-shots)
 - Export, hand-authored data, fix lane → `studio:blender-mcp` (export-verify)
 - Scan or AI mesh → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-artist/references/scan-ai-cleanup.md; review fix round → `studio:blender-mcp` (expert-loop)
 - GN / scatter → geometry-nodes.md; terrain/kits → environment-kits.md; toon → stylized-npr.md;
@@ -65,8 +67,9 @@ own files; skip bakes, LODs, FBX and the live push (the assembler does them). Go
 5. Topology: manifold; deforming → loops (`loop_retopo.py` via `run_in_blender.py --timeout`, G-429),
    never raw auto-remesh; static → decimate; LODs from the UV'd LOD0 (LOD1 <= 45 %, LOD2 <= 20 %).
 6. UV: every hard edge on a seam; px/m measured vs budget.
-7. Bake: triangulate the low first; cage/ray distance = measured gap p99 × 1.1; pack per contract.
-8. Preview materials: Principled from the baked maps.
+7. Triangulate the low; `bake_set.py` → `bake_check.py` ok → `surface_author.py` → `pbr_check.py` 0 FAIL.
+8. Look: `look_shots.py` sheet opened, next to the reference; ONE change per round, 3 rounds at most.
+   Rooms: a line per object first (photoreal-lowpoly §Rooms); `scene_check.py` 0 FAIL before showing.
 9. Validator + `qa_check.py --profile game` (0 errors) + `review_shots.py`; live push (archive
    first); `look` at gameplay distances; compare with the last accepted iteration.
 9b. Humanoid bodies before a human checkpoint: `shape_scan --pins` → `template_fit` →
@@ -80,7 +83,7 @@ own files; skip bakes, LODs, FBX and the live push (the assembler does them). Go
   fresh checker passes.
 - Open edges 0 (or validator limit), no edge on > 2 faces, normals outward; slivers listed (G-217).
 - UV: no overlaps except intended mirrors, padding >= 8 px at 1024 (16 at 2048), island count reported.
-- Maps: BaseColor sRGB, data linear, MikkTSpace; PBR ranges (texturing-baking.md); no baked light.
+- Maps: `bake_check.py` ok, `pbr_check.py` 0 FAIL, contract names; realism from materials and light, not triangles.
 - New assets: beauty check (creative-brief.md §5) on Cycles studio renders; added design labelled `proposed`.
 - Animation-ready by default (G-436): joint loops or pivoted rigid parts, rest pose, named parts.
 
@@ -114,7 +117,7 @@ own files; skip bakes, LODs, FBX and the live push (the assembler does them). Go
 ## References (read on demand)
 - references/modeling.md, references/hard-surface.md, references/iteration-pitfalls.md
 - references/reference-to-model.md — refs → plan → build → verify; §Gates (all thresholds).
-- references/uv.md, references/texturing-baking.md, references/materials.md
+- references/uv.md, references/texturing-baking.md, references/materials.md, references/photoreal-lowpoly.md
 - references/retopology-lod.md, references/scan-ai-cleanup.md
 - references/creative-brief.md — short prompt → brief, directions, design language, moving parts.
 - references/case-humanoid-robot.md — humanoid robots, body-derived shells, torso volume gates.
