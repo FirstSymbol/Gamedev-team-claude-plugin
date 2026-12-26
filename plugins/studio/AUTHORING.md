@@ -104,7 +104,7 @@ A link to role knowledge keeps the form `studio:<role>` (<topic>) and means the 
 | Unity versions + version-gated API changes; live editor vs batch copy precedence | stack-unity |
 | .NET versions; HTTP resilience/retry rules (unsafe methods, money calls) | stack-dotnet |
 | Netcode frameworks and versions | domain-multiplayer |
-| Audio direction, audio bible, loudness targets, audio import presets | audio-designer (art-director approves mood/style only) |
+| Audio direction, audio bible, pack sound scripts and recipes, loudness targets, audio import presets | audio-designer (art-director approves mood/style only) |
 | Naming convention rule / naming validators | art-director / technical-artist |
 | Severity mapping (lessons S1-S3, review labels, QA bug S1-S4) | team-protocol `## Severity map` |
 | Blender gate thresholds (IoU, rounds, stall/cap) | blender-mcp-artist (reference-to-model `## Gates`) |

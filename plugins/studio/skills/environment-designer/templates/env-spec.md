@@ -11,6 +11,8 @@ Family, original purpose, what happened here (1-2 lines), 3-6 references (what t
 ## 4. Surfaces
 Material family; tiling vs trim strips per element; wear types (≥ 3 of 5) with vertex-colour channel; decals (if allowed).
 ## 5. Dressing plan
+One line per object, also pipes, brackets, switches, lamps (how: photoreal-lowpoly.md §Rooms); no line = not built:
+| Object | Made of, how | Parts it needs to work | Held by | Used, aged by | So it shows |
 Layers 2-5 as clusters: | Cluster | Cells | Items | Height max | Collider? | Clear-zone check |
 ## 6. Story vignette
 Cause → action → consequence; props; read distance (≤ 5 m without text); narrative fact; note slot (if any).

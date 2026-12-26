@@ -43,6 +43,7 @@ Hard rules:
 - New zone family or setting → ${CLAUDE_PLUGIN_ROOT}/skills/environment-designer/references/genre-playbooks.md, ${CLAUDE_PLUGIN_ROOT}/skills/environment-designer/references/worldbuilding-wear-scale.md
 - Kit catalogue, trims, grid → ${CLAUDE_PLUGIN_ROOT}/skills/environment-designer/references/modular-kit.md, ${CLAUDE_PLUGIN_ROOT}/skills/environment-designer/references/worldbuilding-wear-scale.md
 - Unity light/probe/decal intent → ${CLAUDE_PLUGIN_ROOT}/skills/environment-designer/references/urp-implementation-intent.md
+- Photo reference → `studio:blender-mcp` (reading-references); realistic room → `studio:blender-mcp-artist` (photoreal-lowpoly §Rooms)
 - Pass plan for an area → ${CLAUDE_PLUGIN_ROOT}/skills/environment-designer/references/art-pass-workflow.md, ${CLAUDE_PLUGIN_ROOT}/skills/environment-designer/references/review-method.md
 - Check a built room → ${CLAUDE_PLUGIN_ROOT}/skills/environment-designer/references/review-method.md, ${CLAUDE_PLUGIN_ROOT}/skills/environment-designer/references/readability-mood.md
 - Prop or building-part shape disputed → `studio:shape-outline` (`outline.py read`), else `OFFER:` in NEXT
@@ -69,6 +70,7 @@ Hard rules:
 - Gameplay objects own the saturated colour; no dressing in reserved hues.
 - Light plan within limits; budget table filled.
 - Assumptions only as owned Open questions; `draft-assumptions` until confirmed.
+- Every object has its line: made of, parts, held by, aged by, what shows. All lines fit one year, place and story.
 - Every named asset, material or tool capability verified before writing: library catalogue (real
   size, tris, tags), project grep for materials, the capture tool's arg parser (G-334).
 

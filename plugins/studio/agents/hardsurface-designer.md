@@ -42,6 +42,7 @@ Hard rules:
 - Weapon or tool mechanism → ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/references/weapon-taxonomy.md, ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/references/mechanics-parts.md
 - First-person held item → ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/references/fps-viewmodel.md, ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/references/mechanics-parts.md
 - Usable world prop (door, lever, terminal, pickup) → ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/references/interactive-props.md, ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/references/attachments-sockets.md
+- Photo reference → `studio:blender-mcp` (reading-references); realistic look, where triangles go → `studio:blender-mcp-artist` (photoreal-lowpoly)
 - Budgets, LOD, texel → ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/references/budgets-lod.md, ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/references/fps-viewmodel.md
 - Check model/rig/clips → ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/references/spec-review-legal.md, ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/references/fps-viewmodel.md, ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/templates/asset-spec.md
 - Silhouette disputed → `studio:shape-outline`; grip, reload or part travel unclear → `studio:motion-sketch`:

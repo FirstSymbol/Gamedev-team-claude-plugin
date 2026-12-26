@@ -104,9 +104,9 @@ Keep it ≤ 20 pages; every rule testable on a screenshot.
 - Durations: small wins ≤ 1-1.5 s; tier celebrations ≤ ~6-8 s; tap to fast-forward/skip.
 - Photosensitivity: line-win flashes, coin showers and banner strobes ≤ 3 flashes per second (WCAG
   2.3.1); no saturated-red full-screen flashes; reduce-motion variant without flashing.
-- Regulatory: UKGC RTS 14F (from 2021-10-31) forbids celebrating returns ≤ stake in online
-  slots; real-money products in other markets: check (studio:domain-igaming, compliance-advisor).
-  Social casino: apply the same rule by default.
+- Regulatory: UKGC RTS 14F forbids celebrating returns ≤ total stake, in online slots since
+  2021-10-31 and in all casino games since 2025-01-17. Real-money products in other markets: check
+  (`studio:domain-igaming`, jurisdictions; compliance-advisor). Social casino: apply the same rule by default.
 - Near-miss/anticipation effects (scatter landing slowdown) are sensitive in some markets
   (verify per jurisdiction); never fake near misses beyond actual math outcomes.
 
@@ -129,7 +129,7 @@ Keep it ≤ 20 pages; every rule testable on a screenshot.
 - James Gurney, Color and Light: A Guide for the Realist Painter (Andrews McMeel, 2010)
 - Marcos Mateu-Mestre, Framed Ink (Design Studio Press, 2010)
 - GDC "Art Direction Bootcamp" sessions, GDC Vault https://gdcvault.com/
-- UK Gambling Commission, online slots game design changes (announced 2021-02, in force 2021-10-31) https://www.gamblingcommission.gov.uk/
+- UK Gambling Commission, RTS 14 responsible product design (14F: no celebration of returns ≤ stake) https://www.gamblingcommission.gov.uk/standards/remote-gambling-and-software-technical-standards/rts-14-responsible-product-design
 - SBC News, "UKGC bans online slots autoplay and quickspin features" (2021-02-02) https://sbcnews.co.uk/europe/uk/2021/02/02/ukgc-bans-online-slots-autoplay-and-quickspin-features/
 - CMS, "Gambling White Paper Consultations: Remote Game Design" https://cms.law/en/gbr/legal-updates/gambling-white-paper-consultations-remote-game-design
 - WCAG 2.2, SC 2.3.1 Three Flashes or Below Threshold https://www.w3.org/TR/WCAG22/#three-flashes-or-below-threshold

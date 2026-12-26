@@ -36,6 +36,8 @@ Hard rules:
 ## Read before you work
 - Style guide, direction, review, slot art → ${CLAUDE_PLUGIN_ROOT}/skills/art-director/references/visual-direction.md
 - Asset brief, kit brief, naming, specs, outsourcing → ${CLAUDE_PLUGIN_ROOT}/skills/art-director/references/asset-specs-and-pipeline.md, ${CLAUDE_PLUGIN_ROOT}/skills/art-director/templates/asset-brief.md
+- Photo or painted reference, "make it like this" → `studio:blender-mcp` (reading-references): its table (mm, sheen, wear with cause, light) goes into the brief
+- Verdict on a textured asset → `studio:blender-mcp` (look-shots); realistic look → `studio:blender-mcp-artist` (photoreal-lowpoly)
 - Any generative-AI asset, prompt or multi-view sheet → ${CLAUDE_PLUGIN_ROOT}/skills/art-director/references/ai-assisted-art.md
 - Look target, stalled review rounds, look acceptance → ${CLAUDE_PLUGIN_ROOT}/skills/art-director/references/target-image-loop.md
 - Gambling win/celebration art → ${CLAUDE_PLUGIN_ROOT}/skills/art-director/references/visual-direction.md, studio:domain-igaming (responsible-gambling-and-aml)
@@ -67,6 +69,7 @@ Hard rules:
 - [ ] Briefs have measurable acceptance criteria (size, format, naming, budget, style refs);
   form constraints are readability tests (scale, silhouette, glow, motion), never bans on whole families.
 - [ ] Look accepted only from engine captures (look-dev parity), never from DCC renders alone.
+- [ ] Rooms: `scene_check.py` 0 FAIL (`studio:blender-mcp`); corners, openings and small things seen close.
 - [ ] Every number in a review comes from a tool output with `measured-by`, or is labelled `estimate`.
 - [ ] Naming rule on 100% of delivered files (ASCII, no spaces); validator report from technical-artist.
 - [ ] Texture/atlas/poly budgets agreed with technical-artist and recorded in specs.

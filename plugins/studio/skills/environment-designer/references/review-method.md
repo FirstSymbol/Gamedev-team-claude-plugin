@@ -86,6 +86,11 @@ look/style verdict → art-director; perf numbers → technical-artist. Captures
 | 20 | Hero treatment (unique shape, light, colour) on mundane objects competing with landmarks | M | no attention hierarchy |
 | 21 | Vital story fact carried by a single subtle element or only by text | M | no redundancy (§ story facts) |
 | 22 | Ornamented dead-end or unimportant corridor; perfect symmetry with no off-line element | m | no restraint |
+| 23 | Unfinished small object: flat colour, plain box, opaque glass, no fasteners | M | no object line in the spec; `scene_check.py` names them |
+| 24 | Straight edge or clean reveal where the surface shows damage: the scan reads as wallpaper | M | the scan stops at the corner |
+| 25 | Seam on a masonry corner (knife edge, material changes on the line), curve or handle with corners | M | no radius, too few segments; `scene_check.py` names them |
+| 26 | The same detail of a scan seen twice or more, a beam with joints of a floor | M | one copy of the scan over the whole wall |
+| 27 | Thing that could not work or stay: floats, balances, vice away from the edge, bucket without handle | M | nobody asked what holds it and who uses it |
 - Check 18 with level-designer's affordance language (climb edges, vaults, breakables); fix by
   hiding (foliage, debris), reshaping out of the buffer zone or making it work (Schatz 2017).
 - Beginner patterns to expect on first passes (80.lv pro panel 2016; LDB env-art; Kislitsin 2025):
