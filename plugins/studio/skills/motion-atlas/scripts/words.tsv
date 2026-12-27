@@ -52,7 +52,8 @@ dodge|evade	уклон
 attack	атак удар
 combo	связк комбинац
 fight|combat|martial	бой боев драк
-sword|blade|melee|knife	меч нож клин ближн
+sword|blade|melee|knife	меч нож клин ближн фехт
+меч|фехтование	меч фехт
 bow|archery|arrow	лук стрел тетив
 gun|weapon|firearm	оруж пистолет винтовк огнестр
 rifle	винтовк автомат
@@ -228,7 +229,8 @@ move|moving|movement	ход движ
 on the move	ходу
 hand over|handover|hand-over|pass	передач переда вручен
 person|people|human	человек людей персонаж участник партнер
-spear|staff|polearm|pole weapon	копь копей шест древк
+spear|staff|polearm|pole weapon	копь копей древк шестом
+копье|посох	копь древк шестом
 spin|twirl|whirl	вращен раскруч крут
 thrust|stab	укол колющ выпад тычк
 swing|slash|chop	взмах мах замах рубящ

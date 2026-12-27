@@ -271,7 +271,7 @@ def tokens(s):
 
 
 def words():
-    """(English word or phrase -> groups of Russian stems, Russian endings longest first, words to skip) from words.tsv."""
+    """(word or phrase, mostly English -> groups of Russian stems, Russian endings longest first, words to skip) from words.tsv."""
     table, ends, skip = {}, [], set()
     for line in (HERE / "words.tsv").read_text(encoding="utf8").splitlines():
         if not line.strip() or line.startswith("# "):
@@ -308,13 +308,13 @@ def concepts(query, table, ends, skip):
     t, out, i = tokens(query), [], 0
     keys = {}
     for k in table:
-        keys.setdefault(" ".join(latin(x) for x in k.split()), k)
+        keys.setdefault(" ".join(stem(x, ends) for x in k.split()), k)
     while i < len(t):
         for n in (3, 2, 1):
             part = t[i:i + n]
-            k = keys.get(" ".join(latin(x) for x in part)) if len(part) == n and all(x.isascii() for x in part) else None
+            k = keys.get(" ".join(stem(x, ends) for x in part)) if len(part) == n else None
             if k:
-                own = [latin(part[0])] if n == 1 else []
+                own = [stem(part[0], ends)] if n == 1 else []
                 out += [(" ".join(part) + ("" if g == 0 else f" ({g + 1})"), own + stems) for g, stems in enumerate(table[k])]
                 i += n
                 break

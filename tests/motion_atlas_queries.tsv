@@ -56,3 +56,9 @@ clothes cape simulation	-	akb/secondary-fabric
 tail follow through	-	L27 akb/fauna-trim animals.dog_tail design.tail
 walking with a backpack	-	akb/flow-pack lower.load
 drunk walk	clip	137_16 137_13 137_14
+sword	clip	02_07 02_09
+меч	-	02_07 02_09
+spear	-	docs/props
+копьё двумя руками	-	docs/props
+martial arts form	clip	M2_Form1
+spinning kick	clip	M2_G04 M2_G14 M2_G19
