@@ -7,6 +7,7 @@ every invocation; every token in a description is paid on EVERY turn of EVERY se
 ## Language
 - All skill/agent/reference content in English (cheaper tokens). Agents reply to the human in
   the human's language (team-protocol enforces this). No Cyrillic inside plugins/studio (the Russian user README lives at the repo root).
+  Exceptions, data only: `skills/motion-atlas/library/core.zip` and `scripts/words.tsv` (the library is Russian, its search is bilingual).
 
 ## Layout per role
 ```
@@ -23,6 +24,7 @@ Shared skills: `team-protocol`, `orchestrator`, `stack-unity`, `stack-dotnet`,
 `domain-igaming`, `domain-f2p-liveops`, `domain-multiplayer`, `domain-pc-console`,
 `unity-performance` (cross-role perf method; loaded on demand for perf tasks, preloaded by nobody),
 `blender-mcp` (live Blender MCP base; preloaded by blender-mcp-artist, blender-mcp-animator),
+`motion-atlas` (motion library, recording → clip, contact tools; loaded on demand by the roles that need movement),
 `mcp-live-apps` (rules for the owner's live apps via MCP: Unity editor, Figma, Blender; preloaded by
 the roles that drive them — see each agent's `skills:` line).
 Do NOT duplicate shared knowledge in role playbooks — link to it by skill + topic name, never by

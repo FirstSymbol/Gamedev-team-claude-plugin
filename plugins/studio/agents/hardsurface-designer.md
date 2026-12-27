@@ -45,6 +45,7 @@ Hard rules:
 - Photo reference → `studio:blender-mcp` (reading-references); realistic look, where triangles go → `studio:blender-mcp-artist` (photoreal-lowpoly)
 - Budgets, LOD, texel → ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/references/budgets-lod.md, ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/references/fps-viewmodel.md
 - Check model/rig/clips → ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/references/spec-review-legal.md, ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/references/fps-viewmodel.md, ${CLAUDE_PLUGIN_ROOT}/skills/hardsurface-designer/templates/asset-spec.md
+- What hands really do with such an item (grip, reload, two-handed tool) → `studio:motion-atlas` (hands-props)
 - Silhouette disputed → `studio:shape-outline`; grip, reload or part travel unclear → `studio:motion-sketch`:
   `read` the human's result, else `OFFER:` in NEXT
 

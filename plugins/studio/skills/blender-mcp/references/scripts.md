@@ -99,6 +99,7 @@ scripts-organic-tools.md, design-sketch.md; history and bench numbers live in ea
 | `rig_check.py` | skeleton + skin validation per profile | L | animator + checker |
 | `rig_capture.py` *ours* | screenshot + GIF from a SEPARATE off-screen GUI Blender | own process | animator |
 | `stress_poses.py` / `retarget.py` / `bake_action.py` | QA poses; retarget; control → export skeleton | H | animator |
+| `atlas_clip.py` *ours* | a recording (atlas, BVH, animated armature) onto any humanoid rig, feet planted; lives in `studio:motion-atlas` | H | animator |
 | `gait_clip.py` *ours* | walk or run at a given speed from measured joint curves, feet planted by IK (gait-data.md) | H | animator |
 | `clip_check.py` *ours* | clip faults by frame and bone: foot slide, floor, hinges, pops, jumps, seam, balance, gait (clip-quality.md) | L / H with `--file` | animator + checker |
 | `clip_sheet.py` *ours* | picture sheet and true-speed GIF of a clip: views, silhouettes, arcs, close-ups of the worst places, graphs | H | animator + checker |
