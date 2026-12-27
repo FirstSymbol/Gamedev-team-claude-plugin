@@ -31,6 +31,7 @@ deliverable (format, path) · AC · **Out of scope** (what NOT to add/change/tes
 - Art handoffs: references/pipelines.md §Art handoff.
 
 ## 4. Models (never upgrade by habit)
+- Human turned on API mode → `studio:api-mode` runs the work; spawn no agents here.
 - Owner/project choice (memory, CLAUDE.md, request) → pass `model` per call; env
   `CLAUDE_CODE_SUBAGENT_MODEL` (+`_FORCE=1`), `CLAUDE_CODE_EFFORT_LEVEL` beat all. Else:
 

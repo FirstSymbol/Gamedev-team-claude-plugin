@@ -32,7 +32,7 @@ creature-designer hardsurface-designer environment-designer audio-designer
 blender-mcp-artist blender-mcp-animator tripo-creature-artist""".split()
 SHARED = ["motion-atlas", "team-protocol", "orchestrator", "stack-unity", "stack-dotnet", "domain-igaming",
           "domain-f2p-liveops", "domain-multiplayer", "domain-pc-console", "unity-performance",
-          "blender-mcp", "mcp-live-apps"]
+          "blender-mcp", "mcp-live-apps", "api-mode"]
 # workflow skills that share a name with an agent: described trigger-first, not as role playbooks
 WORKFLOW_ROLES = {"team-coach", "team-recruiter"}
 # roles whose playbook lives in the agent body (agents/<role>.md); skills/<role>/ keeps only
