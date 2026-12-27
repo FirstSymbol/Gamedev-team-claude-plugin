@@ -25,6 +25,7 @@ Shared skills: `team-protocol`, `orchestrator`, `stack-unity`, `stack-dotnet`,
 `unity-performance` (cross-role perf method; loaded on demand for perf tasks, preloaded by nobody),
 `blender-mcp` (live Blender MCP base; preloaded by blender-mcp-artist, blender-mcp-animator),
 `motion-atlas` (motion library, recording → clip, contact tools; loaded on demand by the roles that need movement),
+`api-mode` (tasks on the human's API credits, only by their word; main thread only, preloaded by nobody),
 `mcp-live-apps` (rules for the owner's live apps via MCP: Unity editor, Figma, Blender; preloaded by
 the roles that drive them — see each agent's `skills:` line).
 Do NOT duplicate shared knowledge in role playbooks — link to it by skill + topic name, never by
