@@ -46,6 +46,15 @@ def test_key_roundtrip_is_not_plain_text(api):
         assert api.key_file("default").stat().st_mode & 0o077 == 0
 
 
+def test_pasted_key_is_cleaned_and_checked(api):
+    good = "sk-ant-" + "x" * 60
+    assert api.clean_key(f'\x16 "{good}"\r\n') == good
+    assert api.clean_key(f"ANTHROPIC_API_KEY={good}") == good
+    assert api.key_problem(good) is None
+    for bad in ("sk-ant-admin01-" + "x" * 60, "sk-proj-" + "x" * 60, "sk-ant-api03-abc...wxyz", "\ufeff"):
+        assert api.key_problem(bad)
+
+
 def test_key_name_cannot_leave_the_store(api):
     with pytest.raises(SystemExit):
         api.key_file("../x")

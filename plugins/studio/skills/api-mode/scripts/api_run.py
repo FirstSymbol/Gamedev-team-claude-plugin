@@ -13,7 +13,6 @@ Exit: 0 ok, 1 run failed, 2 no key or bad usage, 3 wrong credential, 4 project n
 import argparse
 import asyncio
 import datetime
-import getpass
 import json
 import os
 import re
@@ -89,13 +88,37 @@ def set_key(name):
         say("set-key needs the human's own terminal; use key-window")
         return 2
     print(f"Claude API key for '{name}'. Create it at https://platform.claude.com/keys/api-keys")
-    key = getpass.getpass("Paste the key (input stays hidden) and press Enter: ").strip()
-    if not key.startswith("sk-ant-api"):
-        print("That is not an API key (sk-ant-api...). Nothing saved.")
-        return 2
+    print("The key is visible while you paste it. Empty line = cancel.\n")
+    while True:
+        # visible on purpose: hidden input (getpass) takes Ctrl+V as a control character on Windows
+        key = clean_key(input("Paste the key and press Enter: "))
+        if not key:
+            print("Cancelled. Nothing saved.")
+            return 2
+        problem = key_problem(key)
+        if problem is None:
+            break
+        print(f"  Not saved: {problem} Got {len(key)} characters. Try again.\n")
     save_key(name, key)
-    print("Saved. You can close this window.")
+    os.system("cls" if os.name == "nt" else "clear")
+    print(f"Saved: {key[:12]}...{key[-4:]} ({len(key)} characters). You can close this window.")
     return 0
+
+
+def clean_key(text):
+    """Drop what a paste can add: spaces, line breaks, control characters, quotes, a variable name."""
+    text = "".join(c for c in text if c.isprintable() and not c.isspace())
+    return text.removeprefix("ANTHROPIC_API_KEY=").strip("\"'")
+
+
+def key_problem(key):
+    if key.startswith("sk-ant-admin"):
+        return "this is an Admin key; create a key on the API keys page."
+    if not key.startswith("sk-ant-"):
+        return "a Claude API key starts with sk-ant-."
+    if "..." in key or "*" in key or len(key) < 40:
+        return "this is a shortened key; the full one is shown once, when you create it."
+    return None
 
 
 def key_window(name):
