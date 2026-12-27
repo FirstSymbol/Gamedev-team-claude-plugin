@@ -1,0 +1,16 @@
+Motion atlas: sources and licences
+==================================
+core.zip holds texts, indexes, measurements and tools. The full library adds recordings, scenes and videos and is installed separately.
+
+CMU Graphics Lab Motion Capture Database (recordings 01_03 ... 141_11 in data/cmu_bvh.zip and data/passage)
+  http://mocap.cs.cmu.edu/ - free for all uses, including commercial products; the data may not be resold directly, also not in converted form.
+  Please credit: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+  BVH conversion by B. Hahne (cgspeed), its notice is data/CMU-NOTICE.txt.
+ACCAD, The Ohio State University, Open Motion Project (recordings F1_, M1_, M2_ in data/accad)
+  https://accad.osu.edu/research/motion-lab/mocap-system-and-data - CC BY 3.0. Credit ACCAD in the product. Notice: data/accad/NOTICE.txt.
+  scripts/accad_neutral.json is measured from these recordings.
+KIN-MUS UJI dataset (hand actions A01-A26 in data/hands): Jarque-Bou, Vergara, Sancho-Bru, Roda-Sales, Gracia-Ibanez - CC BY 4.0, doi 10.5281/zenodo.3469380.
+Hand range and grasp data: Roda-Sales et al. - CC BY 4.0, doi 10.5281/zenodo.6451662. NinaPro summaries - CC BY 4.0. Shimawaki et al. 2019, PMC6339738 - CC BY.
+three.js in the viewer of the full library: MIT.
+Papers and videos behind a record are named in the record (sources, url). Notes on games describe what can be seen; no frames or files of games are included.
+Everything else: texts, figures, demo scenes and tools of the library's author, published with this plugin under its licence (MIT).

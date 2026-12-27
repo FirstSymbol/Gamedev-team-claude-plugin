@@ -33,6 +33,8 @@ POSITIVE = [
     ("audio-designer", "Подбери звуки шагов и музыку для пещеры, громкость по LUFS"),
     ("blender-mcp-animator", "Rig this wolf model and make a walk cycle for Unity"),
     ("blender-mcp-animator", "Сделай риг для паука и анимацию атаки"),
+    ("blender-mcp-animator", "Retarget this mocap onto our hero and clean the feet"),
+    ("blender-mcp-animator", "Перенеси мокап на нашего персонажа"),
     ("blender-mcp-artist", "Make a low poly crate with UV unwrap and LODs, export FBX"),
     ("blender-mcp-artist", "Сделай 3D модель бочки с развёрткой и лодами"),
     ("business-analyst", "Write user stories with Gherkin acceptance criteria for the withdrawal flow"),

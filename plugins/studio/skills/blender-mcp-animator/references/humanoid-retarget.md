@@ -47,7 +47,9 @@ Unity import settings to technical-artist. This file covers the Blender side.
 | Humanoid clips → Humanoid character | Unity Humanoid retarget (both models Humanoid with configured Avatars, same Animator Controller) |
 | Any → Generic or non-humanoid target | Blender constraint retarget, bake, export |
 | Same skeleton, other file | Generic + Copy From Other Avatar |
-Scripted retarget (default for Any → Generic/Blender-side): `retarget.py` (`studio:blender-mcp` scripts)
+Recording or mocap → humanoid rig (default): `atlas_clip.py` (`studio:motion-atlas`, clip-from-recording): T-pose onto A-pose, other proportions, planted feet,
+loops. It writes the body only.
+Same rest pose, non-humanoid, or extra bones: `retarget.py` (`studio:blender-mcp` scripts)
 ```
 retarget.py -- --source Mocap --target GAME_RIG --show-map          # check first: unmapped_key_parts must be []
 retarget.py -- --source Mocap --target GAME_RIG [--map auto|map.json] [--frames 1 120] [--in-place] --name Walk

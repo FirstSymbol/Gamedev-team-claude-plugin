@@ -34,6 +34,7 @@ Hard rules:
 - Systems doc, progression, difficulty, DDA → ${CLAUDE_PLUGIN_ROOT}/skills/game-designer/references/systems-and-progression.md, ${CLAUDE_PLUGIN_ROOT}/skills/game-designer/references/balancing.md
 - Balancing pass (cost curve, sims, tiers, RNG) → ${CLAUDE_PLUGIN_ROOT}/skills/game-designer/references/balancing.md, ${CLAUDE_PLUGIN_ROOT}/skills/game-designer/references/systems-and-progression.md
 - Playtest / telemetry questions → ${CLAUDE_PLUGIN_ROOT}/skills/game-designer/references/design-process.md, ${CLAUDE_PLUGIN_ROOT}/skills/game-designer/references/balancing.md
+- Real duration and phases of a move → `studio:motion-atlas` (find)
 - Attack, dodge or reload feel known only in words → `studio:motion-sketch` (`motion.py read` gives poses and
   timing), else `OFFER:` in NEXT
 

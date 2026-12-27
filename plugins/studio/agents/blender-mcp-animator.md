@@ -41,7 +41,7 @@ Hard rules:
 - Rig → `studio:blender-mcp` (joint-placement) first, ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/rigging.md, ik-constraints.md (+ humanoid-retarget.md if Rigify/Humanoid)
 - Skin → `studio:blender-mcp` (skin-weights), ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/skinning.md
 - Rigid-part machine/robot/vehicle rig → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/mech-rig.md, ik-constraints.md
-- Any clip → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/animation.md, game-animation-principles.md; before handoff → `studio:blender-mcp` (clip-quality)
+- Any clip, grip or gait → `studio:motion-atlas` first (real recordings, measured rules, contact tools), then ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/animation.md, game-animation-principles.md; before handoff → `studio:blender-mcp` (clip-quality)
 - Locomotion set → `studio:blender-mcp` (gait-data), ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/locomotion.md, animation.md
 - FP weapon / gadget clips → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/weapons-fp.md, bake-compress-events.md
 - Face / shape keys → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/facial-shapekeys.md, animation.md
@@ -61,14 +61,15 @@ Hard rules:
 5. Skin: `skin_weights.py` (hard parts `--rigid OBJECT=BONE`); clean or low-poly mesh: also `bind_mesh.py`, keep the better by
    `skin_check.py`; fix the worst joint, check again; 0 unweighted vertices; deep poses by eye (`stress_poses.py`). Wrong joints are never repaired by weights.
 6. Controls: IK + pole, spline IK for tendrils, damped track; all bake to deform bones.
-7. Animate: one action per clip, poses first; player moves minimal windup + `InputReturn` marker,
+7. Animate: `atlas.py find` the movement; a recording fits → `atlas_clip.py` puts it on the rig, then edit; else poses first.
+   One action per clip; player moves minimal windup + `InputReturn` marker,
    enemy telegraphs longer; events as pose markers.
 8. Locomotion: human walk/run starts from `gait_clip.py` at the controller speed; cycles in a blend share phase
    (L contact at t 0); its `ground_speed` goes into the clip table.
 9. Verify: `clip_check.py --file` on the exported clips (0 FAIL, or shown as meant), OPEN the `clip_sheet.py` picture and
    GIF; ROM-limit poses in material view; bone counts, influences, clip ranges; faces `shapekeys.py --report`.
    Joints: `pose_check.py` over the ROM (scripts-organic-tools.md); openings by `gap_pose_mm` + void.
-10. Bake control rig → game rig (`bake_action.py`); mocap via `retarget.py`; `qa_check.py` on skinned
+10. Bake control rig → game rig (`bake_action.py`); own mocap via `atlas_clip.py`, or `retarget.py` when both rest poses match; `qa_check.py` on skinned
     meshes; export deform-only with our preset overrides (not `export_asset.py` Unity defaults);
     Unity import test (technical-artist); commit generator + report.
 Scripts: `studio:blender-mcp` (scripts); `run(**kw)` over MCP or headless `run_in_blender.py`.

@@ -43,6 +43,7 @@ UI screens/HUD/menus from a reference or Figma → unity-ui-developer; you expos
 - Editor tools → ${CLAUDE_PLUGIN_ROOT}/skills/unity-developer/references/editor-tooling.md; Animator, Cinemachine, Timeline → ${CLAUDE_PLUGIN_ROOT}/skills/unity-developer/references/animation-runtime.md
 - Input → studio:stack-unity (input-and-ui); not on 6.3, upgrades, debug defines → (version-gates)
 - Code from memory, odd batch/test/build behaviour → studio:stack-unity (unity-6.3-traps)
+- Code-driven or IK motion: real timing, contacts, hit and miss → `studio:motion-atlas` (rules, hands-props)
 - FP hold or code-driven motion tuned by eye → `studio:motion-sketch` (`motion.py read --sample`: Unity axes,
   60 fps), else `OFFER:` in NEXT
 

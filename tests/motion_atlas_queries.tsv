@@ -1,0 +1,58 @@
+# query<TAB>kind or -<TAB>any of these ids must be among the first results (default list length)
+crouch walk	-	05.05 lower.crouch akb/flow-crouch
+crouch walk backwards	clip	136_11 F1_B25 F1_B24 M1_B25
+foot sliding	-	akb/deck-slip akb/pair-phase akb/lab-rockers docs/qa
+скользит опорная стопа	-	akb/deck-slip akb/pair-phase akb/lab-rockers
+стопа скользит на движущейся платформе	-	akb/deck-slip docs/ferry task/85
+candy wrapper	-	akb/skin-twist
+перетяжка запястья при скрутке	-	akb/skin-twist
+finger volume loss when bending	-	akb/skin-pip upper.pip docs/hand docs/correctives
+палец схлопывается при сгибе	-	akb/skin-pip upper.pip docs/hand docs/correctives task/1
+elbow pops	-	akb/lab-pole upper.pole docs/ik task/8 docs/qa
+локоть щёлкает	-	akb/lab-pole upper.pole docs/ik task/8 docs/qa
+reload on the move	-	08.12
+перезарядка на ходу	-	08.12
+pistol magazine swap	-	task/61
+bow draw and release	-	task/71 docs/bow 79_86
+stairs up and down	-	lower.stairs akb/levels-step 13_35 docs/ferry
+climb ladder	-	lower.ladder 13_33
+stand up from the floor	-	lower.rise 111_06 task/33 akb/levels-stand
+встать с пола	-	lower.rise 111_06 task/33 akb/levels-stand
+falling and landing	-	lower.landing lower.fall
+sudden stop after run	-	lower.brake akb/stride-stop-variants 127_05 task/22 16_08
+резкая остановка после бега	-	lower.brake akb/stride-stop-variants 127_05 task/22 16_08
+turn in place	-	akb/flow-pivot axial.turn lower.turn
+limping walk	clip	77_19 77_22 77_33
+хромота	clip	77_19 77_22 77_33
+kick	clip	74_03 75_16 10_01 M2_G01 M2_G14 M2_G06
+hook punch	clip	M2_E05 M2_E12 13_17 02_05
+dodge	clip	M2_E19
+crawl on hands and knees	-	axial.crawl lower.crawl akb/shift-crawl-phases akb/levels-direction 111_03
+ползание на четвереньках	-	axial.crawl lower.crawl akb/shift-crawl-phases akb/levels-direction 111_03
+spider legs	-	akb/tracks-eight akb/wip-spider design.gaits
+dog gallop	-	animals.dog_gallop akb/fauna-gallop
+лошадь рысь	-	animals.horse_gaits
+bird flapping wing	-	animals.bird_wing
+heavy boss charge telegraph	-	akb/tracks-charge akb/balance-boss
+melee hit contact versus miss	-	akb/beat-contact-vs-miss docs/impact task/68 task/69
+camera shake and head bob	-	L25 docs/fps
+pick up a box	-	F1_A05 task/25 69_70 lower.squat axial.bend
+open a jar with two hands	-	akb/grasp-jar-cap task/43
+turn a key in a lock	-	akb/grasp-key-lock task/41
+press a button with a finger	-	akb/lab-button akb/grasp-phone-keypad akb/lens-eft-cover
+hand over an object to another person	-	akb/grasp-moving-handover akb/grasp-handover-forces akb/grasp-hand-to-hand upper.handoff akb/grasp-handover-label
+root motion doubles in unity	-	akb/unity-twice
+fbx wrong forward axis in unity	-	akb/unity-axes
+clip does not move the generic skeleton	-	akb/unity-bindings
+loop seam pop	-	akb/stride-phase docs/pace docs/qa
+IK FK switch jump	-	akb/lab-ik-fk task/9 docs/matching docs/ik
+drinking from a cup	-	akb/grasp-drink-cycle 137_26 13_09 A
+zipper	-	akb/grasp-zip-tab task/42
+coin roll over knuckles	-	task/66 task/17 docs/coins
+breathing idle	-	axial.breath akb/carry-air
+smile	-	axial.smile
+моргание	-	axial.blink
+clothes cape simulation	-	akb/secondary-fabric
+tail follow through	-	L27 akb/fauna-trim animals.dog_tail design.tail
+walking with a backpack	-	akb/flow-pack lower.load
+drunk walk	clip	137_16 137_13 137_14

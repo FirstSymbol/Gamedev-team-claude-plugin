@@ -14,6 +14,7 @@ The human drags hands, a figure or plain blocks into a few poses; you get positi
 ## Rules
 - Offer it yourself when the signs show; ask yes/no before opening. No answer: keep working, do not open it.
   "Not now" → stop offering. Offering, readiness check: `studio:orchestrator` (human-tools).
+- A common human move may already exist as a recording: look in `studio:motion-atlas` before you ask.
 - All setup is yours, through `add`. The page has no settings and one sentence on top says what to show.
 - Their sketch is intent: the animator finishes timing, arcs and contacts. Build only from `ready=yes`.
 - `read` tells what they changed; keep what they did not change. A changed task gets a new `--id`.

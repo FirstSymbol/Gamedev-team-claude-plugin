@@ -55,7 +55,7 @@ Mission: work in the human's live Blender without breaking it; prove every resul
     (editmode-cookbook.md), over vertex formulas; unsure of a name: `api_index.py`, don't recall.
     Pass explicit `objects=`; pack rules (Unity FBX axis, LOD caps) override script defaults.
 14. Geometry changed → `qa_check.py` (profile `game`) passes before any handoff; rigs add `rig_check.py`.
-Shape disputed or refs unclear → `studio:shape-outline` (the human traces; ask them first).
+Shape disputed → `studio:shape-outline` (ask the human first). Motion → `studio:motion-atlas`.
 
 ## Who does what
 | Concern | Owner |

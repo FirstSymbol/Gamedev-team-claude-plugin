@@ -1,0 +1,241 @@
+# Search vocabulary of atlas.py: English word or phrase (several with |), tab, Russian stems matched as word beginnings. Data, never read into a prompt.
+#endings	иями ями ами иях ях ах ого его ому ему ыми ими ться тся ется ится ешь ишь ют ут ат ят ать ять ить еть уть ала яла ила ела али яли или ели ал ял ил ел ый ий ой ая яя ое ее ые ие ых их ую юю ом ем ей ов ев ью ия ию ии ам ям ок ки ка ке ку а я о е у ю ы и ь й
+#skip	the and for with from into how what when does not без для как что это или при над под над его она они the анимация анимации анимацию animation animate anim clip make need want нужно надо сделать
+walk|walking|gait	ходьб шаг походк идти идет
+run|running|sprint	бег беж бегущ спринт
+jog|trot	трусц рысь
+step|stride	шаг
+start	старт начал разгон
+stop|halt	стоп останов остановк
+brake|decelerate|deceleration	торможен тормоз
+accelerate|acceleration	ускорен разгон
+turn|turning	поворот разворот повернут
+pivot	разворот поворот
+strafe|sidestep|side step	приставн боков боком
+backward|backwards|back|backpedal	назад задом спиной
+forward|forwards	вперед
+crouch|crouched|crouching	присед пригнув пригнут
+squat	присед приседан
+crawl|crawling|prone	полз ползан ползти лежа
+sneak|creep|stealth	крад крадущ скрыт
+jump|jumping|leap|hop	прыж подскок
+land|landing	приземл посадк касан
+fall|falling	паден пада
+stumble|trip	спотык споткн неуклюж
+slide|sliding	подкат скольж скольз
+roll|rolling	перекат кувырок катит качен
+somersault|flip	кувырок сальт
+climb|climbing	лаз лазан карабк перелез
+vault|mantle|parkour	перепрыг перелез препятств уступ
+stairs|stair|steps	ступен лестниц
+hang|hanging	вис
+swim	плав
+get up|stand up|rise|getup	встать подъем вставан поднят
+sit|sitting	сесть сидя сиден посадк
+lie|lying	лечь лежа лежач
+kneel|knee	колен
+limp|injured|wounded	хромот хром ранен
+drunk	шатк пьян неуверен
+old|elderly	пожил
+carry|carrying	перенос нести ношен
+pick	поднят подбор подхват взять
+put down|place	положит постав
+push	толч толка давлен
+pull	тян тяг вытян
+throw|throwing	брос броск мета
+catch	ловл пойма
+punch|jab|hook	рукой кулак прям боков апперкот
+kick|kicking	ногой пинок
+hit|strike|impact	удар попадан столкн касан
+block|parry|guard	блок защит стойк
+dodge|evade	уклон
+attack	атак удар
+combo	связк комбинац
+fight|combat|martial	бой боев драк
+sword|blade|melee|knife	меч нож клин ближн
+bow|archery|arrow	лук стрел тетив
+gun|weapon|firearm	оруж пистолет винтовк огнестр
+rifle	винтовк автомат
+pistol|handgun	пистолет
+shotgun	дробовик
+revolver	револьвер
+reload|reloading	перезаряд магазин
+magazine|mag	магазин
+bolt	затвор
+slide rack|rack|charging handle|cocking	затвор взвод взвест
+trigger	спуск крючок
+recoil	отдач
+aim|aiming|ads|sight|sights	прицел наведен прицельн
+inspect	осмотр
+draw|equip|holster	извлеч достат доста кобур
+swap	смен переключ
+grenade	гранат
+fps|first person|viewmodel|first-person	первого лица глаз
+third person|tps	третье лицо внешн
+camera	камер
+head bob|headbob|bob	качан покач
+sway	покач качан
+shake	тряск
+hand|hands	кист рук ладон
+finger|fingers	пальц палец
+thumb	больш палец
+wrist	запяст
+palm	ладон
+fist	кулак
+grip|grasp|hold|holding	хват обхват захват удерж
+pinch	щипк щипок щепот
+regrip	перехват
+arm	рук плеч предплеч
+elbow	локт локот
+shoulder	плеч плечев лопатк
+clavicle|scapula	ключиц лопатк
+forearm|forearm twist	предплеч скрутк
+leg|legs	ног
+ankle	голеностоп
+foot|feet	стоп подошв ступн
+heel	пятк
+toe|toes	носок носк
+hip|hips|pelvis	таз бедр
+thigh	бедр
+shin	голен
+spine|torso|chest	позвоноч корпус груд туловищ
+neck	шея шеи
+head	голов
+face|facial	лиц мимик
+eye|eyes|gaze|blink	глаз взгляд морган
+breath|breathing|idle	дыхан поко стойк
+tail	хвост
+wing|wings|fly|flying|flight	крыл полет
+quadruped|four legged|four-legged	четверон животн
+horse	лошад кон
+dog	собак
+cat	кошк кошач
+bird	птиц
+spider|insect|hexapod	паук насеком шестиног членистоног
+snake|slither	зме
+creature|monster	существ
+dinosaur|biped|theropod	двуног
+fish	рыб
+gallop	галоп
+trot gait	рысь
+animal|animals	животн
+contact|contacts|touch	контакт касан
+support	опор
+weight	вес перенос веса нагруз
+balance	равновес баланс
+momentum|inertia	инерц импульс
+anticipation|windup|wind up|telegraph	подготовк замах предвар
+follow through|follow-through|overlap|overlapping	захлест перекрыт вторичн довод
+settle|recovery|recover	возврат восстанов успоко затухан
+ease|easing|spacing	плавн разгон замедлен интервал
+timing	ритм тайминг длительн время
+arc|arcs	дуг траектор
+silhouette	силуэт
+pose|poses	поз
+blocking	блокинг опорн поз
+loop|cycle	цикл петл
+seam	шов шва шве
+blend|blending|transition	смешив переход
+interrupt|cancel	отмен прерв прерыв
+root	корн корень root
+inverse kinematics|ik	ик ik
+fk	fk
+pole|pole vector	полюс pole
+pop|popping|snap	щелк скач рывок рывк
+jitter|jerk|jerky|noise	дрож вибрир рывок рывк шум
+twist	скрутк скручив твист
+volume|collapse	объем схлоп провал
+corrective|corrective shape|shape key	корректир корректор форм
+crease|fold|wrinkle	складк
+skin|skinning|weights	веса скиннинг кож вес
+interpenetration|penetration|clipping|intersection	пересеч проник прострел самопересеч
+gap	зазор щель просвет
+retarget|retargeting	перенос ретаргет
+constraint	огранич
+prop|object|item	предмет реквизит
+bag|backpack	рюкзак сумк
+box|crate	короб ящик
+bottle|cap|lid	бутыл крышк
+door|handle	двер ручк рукоят
+key	ключ
+coin	монет
+phone	телефон
+flashlight|torch	фонар
+rope|string|cord	верев шнур трос
+cup|mug|drink	кружк пить глоток
+hammer|mallet	молот киянк
+drum|sticks	бараб палочк
+shield	щит
+chain|cloth|clothes	цеп ткан одежд
+secondary	вторичн
+spring|springs	пружин
+physics|ragdoll|simulation	физик ragdoll симуляц
+platform|vehicle|boat	платформ транспорт причал паром
+slope|ramp	уклон склон
+ice|slippery	скольз лед
+export|bake|baking	экспорт запек запеч
+key reduction|compression|keyframe reduction	сжат прорежив ключ
+unity	unity
+unreal	unreal
+frame rate|fps rate|frame	кадр частот
+mirror	зеркал
+speed	скорост
+rotation	вращен поворот
+angle|angles	угол угл диапазон сустав
+muscle|muscles	мышц
+tendon	сухожил
+bone|bones|joint|joints	кост сустав
+stress|fear|panic|hurry	стресс спешк тороп паник
+tired|fatigue	устал утомл
+heavy	тяжел
+light	легк
+variation|variations|variant	вариац вариант
+sound|footstep	звук
+partner|pair	парн партнер двух участник
+dance	танц
+gesture|wave|point	жест указа
+look|look at	взгляд смотр осмотр огляд
+shoot|shooting|fire|firing	выстрел стрельб
+death|die|dying	смерт гибел паден
+cover|peek|lean	укрыт выгляд наклон
+interact|interaction|button|lever|switch	кнопк рычаг взаимодейств переключат
+foot slide|foot sliding|foot skating|skating	скольз проскальз скольж плыв сдвиг дрейф + стоп подошв носк пятк ног
+foot lock|foot plant|planting|planted	фикс закреп опор прижат + стоп подошв носк пятк ног
+hit reaction|hit react|flinch	реакц вздраг + попадан удар
+weight shift|weight transfer	перенос передач смещен + вес нагруз
+centre of mass|center of mass|com	центр + масс
+in place	на + мест
+hand switch|hand transfer	перехват передач смен + рук кист хват
+two hands|bimanual|two handed|two-handed	двух две обеими + рук кист
+root motion	root корн корен
+hip fire|hipfire	бедр
+weapon switch|weapon swap	смен переключ + предмет оруж слот
+moving platform	подвижн движущ + платформ причал палуб опор
+secondary motion	вторичн
+candy wrapper|candy-wrapper	перетяж скрутк скручив
+volume loss	объем схлоп
+self intersection|self-intersection	самопересеч пересеч
+space switch|parent switch	смен передач + пространств родител владел ведущ
+range of motion|rom	диапазон предел + движен сустав угол угл
+slow motion|slowmo	замедл
+two people|two characters	двух парн два + партнер участник персонаж тел
+look around	осмотр огляд
+sit down	сесть посадк сидя
+lie down	лечь лежа пол
+pick up|pickup	поднят подбор подхват взять
+ladder	лестниц переклад
+move|moving|movement	ход движ
+on the move	ходу
+hand over|handover|hand-over|pass	передач переда вручен
+person|people|human	человек людей персонаж участник партнер
+spear|staff|polearm|pole weapon	копь копей шест древк
+spin|twirl|whirl	вращен раскруч крут
+thrust|stab	укол колющ выпад тычк
+swing|slash|chop	взмах мах замах рубящ
+lunge	выпад
+stance	стойк
+baseball|bat	бейсбол бит
+bend|bending|flex	сгиб согн
+open|unscrew	откры откру крышк
+jar	банк крышк
+box lift	короб ящик
