@@ -51,9 +51,9 @@ In a live scene: `sys.path` + `import atlas_clip; atlas_clip.run(armature="Rig",
 5. A character of other mass: slow the recovery, not the hit; lower the hips; wider base. Short legs: shorten the stride or raise the cadence.
 
 ## Limits (measured on 18 recordings, two box figures, 30 fps)
-- Clean on 14: walk, jog, run, side steps, turn, stairs, kicks, a spinning kick, forms and combinations, sword swings, cartwheel, roll.
-- Weak: going down to the belly and getting up from it (feet slip up to 4 mm per frame while the weight changes from feet to hands), a very low turn
-  (1.7 mm). Fix those moments by hand.
+- Clean on 16: walk, jog, run, side steps, turn, stairs, crawl, kicks, two spinning kicks, a form, a combination, sword swings, cartwheel, a low turn.
+- Weak: going down to the belly (`M1_A08`) and getting up from the floor (`111_06`): feet slip 3 to 4 mm per frame while the weight changes between
+  feet and hands. The report says so (`ok: false`). Fix those moments by hand.
 - One person at a time; partners of a two-person recording need a shared start that this tool does not keep (`--face keep` helps with the heading only).
 - Long steps on short legs, high heels, digitigrade legs: check the knee and the hip drop. Not a creature retarget.
 - No fingers, no face, no props, no soft parts.
