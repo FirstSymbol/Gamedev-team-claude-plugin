@@ -15,10 +15,14 @@ arguments. The plugin's own scripts of the same name (`skin_check.py`, `retarget
 | `visibility` | is a point visible from each camera, hidden by what | `data/practice/Crossover.view.json` |
 | `skin_check` | area and thickness of rings through a fold, self-intersection | `--mesh M --sections data/finger.sections.json --out r.json` (rings: `capture_loop`) |
 | `trace_blend` | world, relative and screen positions of any bones or empties per frame | `--config`, then `dynamics` |
+| `fps/blender_trace` | exports named bones, points and camera projections of a clip to a trace, also between frames | `--plan fps/data/trace-example-blender.json --output t.json` |
 
 ## Reading without Blender
 | Tool | Use |
 |---|---|
+| `fps/trace t.json --report r.json` | judges the trace: grip drift, foot slip, bone length, joint angle, event time, speed; exit 1 = a limit broken |
+| `fps/fps -- sample raise 150` | position and speed of both versions of a `pair/` at a moment (ms) |
+| `fps/review -- init review.json --task clip --asset x.blend` | review journal that notices when the file changed after a check |
 | `study 50 --take At --frames 54 --markers wrist_L wrist_R --angles` | exact poses of a practice scene |
 | `gait 02_01` or `gait --csv own.csv --hz 60 --ground 0` | support windows of a recording or of your own positions |
 | `dynamics 02_07 --first 1392 --last 1500 --markers Hips RightHand` | who peaks when |
@@ -46,6 +50,7 @@ Not for your files: `build_*`, `verify`, `render_*` and everything in `lab/` reb
 - Configs name objects and bones of the demo scenes; names, scale (mm or m) and axes must be set for yours. Blender 5.x, background mode.
 - Run on their own scenes and passed on 27 Dec 2026: audit_blend, mesh_contact, rolling_contact, visibility, impact, support, loop_clip, match_limb, space_switch, twist_chain,
   fit_contacts, cord. Run and answered: gait, study, dynamics, hand, grasp. `audit_blend` also on a foreign rig. The others were not run for this page.
+- 29 Dec 2026: `fps/blender_trace` + `fps/trace` ran on the library's mannequin (289 samples, no remarks) and found the planted 4 mm slip in the bad example.
 - `rolling_contact` and `cord` take half a minute and more on long scenes; `periodic` needs the Python package `osqp`; several need NumPy.
 - Driver scripts are off (`--disable-autoexec`): a rig that depends on Python drivers gives an incomplete answer.
 

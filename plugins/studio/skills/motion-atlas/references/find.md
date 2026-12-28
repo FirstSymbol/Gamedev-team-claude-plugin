@@ -15,6 +15,9 @@ of text. `(not found: ...)` names the words no record of the list has: reword th
 | fps | `bf.063`, `r6.012`, `mw.`, `ah.` | a first-person shot of a game taken apart by time |
 | hand | `A01` ... `A26` | joint angles of 22 people for everyday hand actions, by phase |
 | lesson | `L01` ... `L30` | an animation lesson with an exercise |
+| fix | `fix/arm-bow` | first-person symptom: how to diagnose, repair, retest, and when it is a false alarm |
+| pair | `pair/raise` | one move in version A and B with keys: what changed and why B reads better |
+| source | `source/dice` | what a studio talk or paper says, and where its use ends |
 | guide | `docs/ik#3` | a section of a guide, open with `doc ik 3` |
 
 ## Problem -> search -> guide
@@ -27,6 +30,8 @@ of text. `(not found: ...)` names the words no record of the list has: reword th
 | Combat body motion: punches, kicks, stances, forms | `kick`, `punch`, `stance`, `form` with `--kind clip` (M2_D-M2_G) | `impact`, `accad` |
 | Long or two-handed prop, tool, bow, door, box | `two-handed`, `bow`, `door`, `box lift` | `props` 5, `bow`, `practice` |
 | Reload, switch, inspect, inject, first-person arms | `reload`, `inspect`, then `--kind fps` | `fps`, `props`, `exchange`, `games` |
+| First-person clip feels slow, floaty, robotic, weightless; sight, cancel, doorway | the symptom + `--kind fix`, then its `pair/` | `02-timing`, `01-production` |
+| Fist does not close, crease gap, thumb base caves in, bent phalanx | `fist`, `phalanx` | `10-hand`, `03-hands`, `hand/QA` |
 | Hand off between hands, regrip, transfer of the owner | `handover`, `regrip` | `ik`, `matching`, `transfer` |
 | Finger collapses, thumb web, palm folds, grip pose | `finger collapses`, `thumb`, `grasp` | `hand`, `glove`, `correctives` |
 | Elbow or knee pops, flips; IK/FK switch jumps | `elbow pops`, `pole`, `ik fk` | `ik`, `elbow`, `matching` |

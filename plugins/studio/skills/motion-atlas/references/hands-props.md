@@ -33,6 +33,8 @@
    readable in silhouette; the screen space around the sight stays clear.
 6. Worked scenes: `Reload_01` to `05`, `Key`, `Zip`, `Lid`, `Phone`, `Torch`, `Before/At/After` (cancel before, at and after a hand-over): `doc practice`.
 
+7. Stages, curves, weight, sight and review of a first-person clip: `first-person.md`.
+
 ## Body recordings with a prop
 `atlas_clip.py` gives the body with empty hands. Then: key the prop to the chest or a control, solve the arms to the grips, and let the chest turn a little into the
 work so that both arms reach. Sword and bat recordings: `02_07`, `02_09`, `124_07`; carrying: `69_70`; throwing and catching: `141_11`.

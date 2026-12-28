@@ -2,7 +2,7 @@
 """Motion atlas: search, read and use the motion library - recordings of people, measured hands, first-person studies, anatomy and gait
 rules, practice scenes, contact checks for Blender.
 
-The library is one folder (1807 files, 0.9 GB) in the plugin's data folder: plugin updates leave it alone. The plugin carries a small
+The library is one folder (2045 files, 1 GB) in the plugin's data folder: plugin updates leave it alone, Claude Code and Codex share it. The plugin carries a small
 knowledge core (texts, tables, tools) that unpacks there on first use; `install` adds the rest. Its texts are Russian: search with Russian
 words; English ones are translated by words.tsv. Stdlib only.
 
@@ -41,10 +41,13 @@ LIST = "CHECKSUMS.sha256"
 KINDS = {  # where a record comes from -> kind
     "data/accad/": "clip", "data/index.json": "clip", "data/passage/": "clip", "data/akb-1.1.11/animations/": "figure", "data/akb-1.1.11/cards.json": "rule",
     "data/biomechanics.json": "body", "data/references.json": "action", "data/tasks.json": "practice", "data/lessons.json": "lesson", "data/hands/": "hand",
-    "data/fp_studies/": "fps", "data/fps": "fps", "docs/": "guide"}
+    "data/fp_studies/": "fps", "data/fps": "fps", "docs/": "guide", "fps/data/cases.json": "fix", "fps/data/pairs.json": "pair", "fps/data/sources.json": "source",
+    "fps/docs/": "guide", "fps/hand/": "guide"}
 KIND_HELP = ("clip recorded person, figure small authored motion, action game movement with references, practice finished scene, rule finding with numbers, "
-             "body anatomy, fps first-person study, hand measured fingers, lesson, guide")
-OWN = re.compile(r"^(build_|verify|compare$|trace_browser$|passage_data$|fps_flow$|avatar_blend$|creature_cycle$)")  # rebuild or check the library itself
+             "body anatomy, fps first-person study, fix symptom with cause, repair and retest, pair the same move done badly and well, source studio or research page, "
+             "hand measured fingers, lesson, guide")
+OWN = re.compile(r"^(build_|test_|verify|compare$|trace_browser$|passage_data$|fps_flow$|avatar_blend$|creature_cycle$|fps/(build_|compile_|derive$|evidence$|pack_|test_|verify$))")  # rebuild or check the library itself
+GUIDES = ("docs", "fps/docs", "fps/hand")
 HIDE = {"sha256", "offsets", "parent", "channels", "leg_source", "L_source", "origin", "dt_source", "sk", "source", "offset", "basis"}
 
 
@@ -53,29 +56,52 @@ class Problem(Exception):
 
 
 # ---------------------------------------------------------------------------------------------- where the library is
-def config_dir():
+def cached():
+    """Path parts when this file runs from a client's plugin cache: <home>/plugins/cache/<market>/<plugin>/<version>/skills/motion-atlas/scripts."""
     p = HERE.parents
-    if len(p) > 6 and p[4].name == "cache" and p[5].name == "plugins":
-        return p[6]
-    return Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+    return p if len(p) > 7 and p[5].name == "cache" and p[6].name == "plugins" else None
+
+
+def homes():
+    """Settings folders of the clients on this machine, the one that runs this copy first. Claude Code and Codex use one library together."""
+    p = cached()
+    out = ([p[7]] if p else []) + [Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude"), Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")]
+    return list(dict.fromkeys(out))
 
 
 def data_dir():
     """The plugin's own data folder, kept by updates."""
     if os.environ.get("CLAUDE_PLUGIN_DATA"):
         return Path(os.environ["CLAUDE_PLUGIN_DATA"])
-    p = HERE.parents  # <config>/plugins/cache/<market>/<plugin>/<version>/skills/motion-atlas/scripts
-    base = config_dir() / "plugins" / "data"
-    if len(p) > 6 and p[4].name == "cache" and p[5].name == "plugins":
-        return base / f"{p[2].name}-{p[3].name}"
-    return base / "studio-studio-market"
+    p = cached()
+    return homes()[0] / "plugins" / "data" / (f"{p[3].name}-{p[4].name}" if p else "studio-studio-market")
 
 
 def places():
     if os.environ.get("MOTION_ATLAS_DIR"):
         return [Path(os.environ["MOTION_ATLAS_DIR"])]
     own = data_dir() / NAME
-    return [own] + sorted(p for p in (config_dir() / "plugins" / "data").glob(f"studio*/{NAME}") if p != own)
+    return [own] + [p for h in homes() for p in sorted((h / "plugins" / "data").glob(f"studio*/{NAME}")) if p != own]
+
+
+def installed():
+    """The library in use: a full one of any client before a core, else None."""
+    found = [p for p in places() if (p / LIST).is_file()]
+    return next((p for p in found if (p / "data" / "cmu_bvh.zip").is_file()), found[0] if found else None)
+
+
+def older(root):
+    """True when the library is another edition than the one this plugin carries."""
+    known = info().get("list_sha256")
+    return bool(known) and sha(root / LIST) != known
+
+
+def unpack(dest):
+    with zipfile.ZipFile(CORE) as z:
+        for n in z.namelist():
+            if n.startswith(("/", "\\")) or ".." in Path(n).parts or ":" in n:
+                raise Problem(f"unsafe path in core.zip: {n}")
+        z.extractall(dest)
 
 
 def listed(root):
@@ -92,23 +118,29 @@ def listed(root):
 
 def library(core=True):
     """Folder of the library; without one the core of the plugin is unpacked first."""
-    found = [p for p in places() if (p / LIST).is_file()]
-    if found:
-        full = [p for p in found if (p / "data" / "cmu_bvh.zip").is_file()]
-        return (full or found)[0]
+    root = installed()
+    if root:
+        if core and CORE.is_file() and older(root):
+            if (root / "data" / "cmu_bvh.zip").is_file():
+                print("note: the installed library is another edition than this plugin's: ask the owner for the new folder or zip, then `atlas.py install --from ...`", file=sys.stderr)
+            else:
+                try:
+                    unpack(root)  # a core left by an earlier plugin version
+                except OSError:
+                    return spare()
+        return root
     if not core or not CORE.is_file():
         raise Problem(f"no motion library in {places()[0]}: run `atlas.py install --from <the library folder or its zip>`")
     dest = places()[0]
     if dest.exists() and any(dest.iterdir()):
         raise Problem(f"{dest} exists but is not the motion library: look at it, or point MOTION_ATLAS_DIR somewhere else")
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    tmp = Path(tempfile.mkdtemp(prefix=NAME + ".", dir=dest.parent))
     try:
-        with zipfile.ZipFile(CORE) as z:
-            for n in z.namelist():
-                if n.startswith(("/", "\\")) or ".." in Path(n).parts or ":" in n:
-                    raise Problem(f"unsafe path in core.zip: {n}")
-            z.extractall(tmp)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = Path(tempfile.mkdtemp(prefix=NAME + ".", dir=dest.parent))
+    except OSError:  # a sandbox (Codex) that only lets us write to the project and the temp folder
+        return spare()
+    try:
+        unpack(tmp)
         if dest.exists():
             dest.rmdir()
         try:
@@ -118,6 +150,19 @@ def library(core=True):
                 raise
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    return dest
+
+
+def spare():
+    """The core in the temp folder, for a sandbox where the data folder is read-only."""
+    dest = Path(tempfile.gettempdir()) / f"{NAME}-{info().get('list_sha256', 'core')[:12]}"
+    if not (dest / LIST).is_file():
+        tmp = Path(tempfile.mkdtemp(prefix=NAME + "."))
+        unpack(tmp)
+        try:
+            tmp.rename(dest)
+        except OSError:  # another agent was faster
+            shutil.rmtree(tmp, ignore_errors=True)
     return dest
 
 
@@ -161,7 +206,7 @@ def check(root, want, workers=8):
 def install(source, workers=8, log=print):
     """Copy every file of the library into the data folder. Files already right are kept, wrong ones replaced, nothing else is touched."""
     src = Path(source).expanduser().resolve()
-    dest = places()[0]
+    dest = installed() or places()[0]
     box = None
     if src.is_file() and zipfile.is_zipfile(src):
         box = zipfile.ZipFile(src)
@@ -256,6 +301,8 @@ def status(deep=False):
     if deep:
         _, bad = check(root, {p: h for p, h in want.items() if p not in set(miss)})
         r.update(ok=r["ok"] and not bad, damaged=bad[:20], damaged_count=len(bad))
+    if older(root):
+        r["edition"] = "not the one of this plugin version: run install with the new library folder or zip"
     if level == "core":
         r["note"] = "recordings, scenes, videos and 3D pages need the full library: atlas.py install --from <folder or zip>"
     return r
@@ -377,7 +424,8 @@ def records(root):
             if c["id"] not in have:
                 out.append({"id": c["id"], "kind": "clip", "title": c["title"], "brief": f"{c['samples']} samples, {c['hz']} Hz, low passage", "open": "",
                             "path": "data/passage/index.json", "links": [], "w": ((c["id"] + " " + c["title"], 6),)})
-    for f in sorted((root / "docs").glob("*.md")) + [root / "lab" / "tasks.md"]:
+    out += first_person(root)
+    for f in [p for d in GUIDES for p in sorted((root / d).glob("*.md"))] + [root / "lab" / "tasks.md"]:
         if f.is_file() and not f.name.startswith(("bio_", "ref_", "fps_")):  # those repeat the records above
             parts = sections(f.read_text(encoding="utf8"))
             top = parts[0][1]
@@ -386,6 +434,21 @@ def records(root):
                 text = re.sub(r"\s+", " ", re.sub(r"\]\([^)]*\)|[*`|\[]", " ", b))
                 out.append({"id": f"{rel[:-3]}#{n}", "kind": "guide", "title": top if n == 0 else f"{top} / {h}", "brief": text[:240], "open": rel, "path": rel, "links": [],
                             "w": ((h, 6), (top, 2), (text[:400], 2), (text, 1))})
+    return out
+
+
+def first_person(root):
+    """Records of the first-person part: symptoms with a repair, pairs of one move, studio and research sources."""
+    out = []
+    for name, k, page, title, brief, strong in (("cases", "fix", "cases", "title", "symptom", ("tags",)), ("pairs", "pair", "lab", "title", "why", ("group", "edit")),
+                                                ("sources", "source", "", "title", "finding", ("type", "use"))):
+        rel = f"fps/data/{name}.json"
+        if (root / rel).is_file():
+            for r in read(root, rel):
+                rest = {x: v for x, v in r.items() if x not in ("id", "title", "pairs", "refs", "records", "docs", "url", *strong)}
+                out.append({"id": f"{k}/{r['id']}", "kind": k, "title": r[title], "brief": r[brief], "open": f"fps/START.html#{page}/{r['id']}" if page else "", "path": rel,
+                            "links": [(r["title"], r["url"])] if r.get("url") else [],
+                            "w": ((r["id"] + " " + r[title], 6), (" ".join(str(r.get(x, "")) for x in strong), 4), (r[brief], 2.5), (json.dumps(rest, ensure_ascii=False), 1))})
     return out
 
 
@@ -504,8 +567,15 @@ def detail(root, rec):
         return next((v for v in (d.values() if isinstance(d, dict) else d) if isinstance(v, dict) and v.get("id") == i), {})
     if k == "hand":
         return dict(read(root, "data/hands/index.json")["actions"].get(i, {}), use=f"atlas.py run hand -- {i} --phase 2 --channels MCP2_F PIP2_F")
+    if k in ("fix", "pair", "source"):
+        r = dict(next(x for x in read(root, rec["path"]) if x["id"] == i.split("/")[-1]))
+        if k == "fix":
+            r.update(pairs=[f"pair/{x}" for x in r["pairs"]], refs=[f"source/{x}" for x in r["refs"]], docs=[f"atlas.py doc {x}" for x in r["docs"]])
+        elif k == "pair":
+            r["use"] = f"atlas.py run fps/fps -- sample {r['id']} 150   (both versions at 150 ms: position, speed)"
+        return r
     if k == "guide":
-        return {"text": "atlas.py doc " + i.split("/")[-1].replace("#", " ")}
+        return {"text": "atlas.py doc " + i.replace("fps/hand/", "hand/").replace("fps/docs/", "").replace("docs/", "").replace("#", " ")}
     s = need(root, "viewer/search.data.js").read_text(encoding="utf8")
     return next((r["fields"] for r in json.loads(s.split("=", 1)[1].rstrip(";\r\n "))["records"] if r["id"] == i), {})
 
@@ -533,18 +603,18 @@ def address(root, rel):
 def doc(root, name=None, part=None):
     if not name:
         rows = []
-        for p in sorted((root / "docs").glob("*.md")):
+        for p in [p for d in GUIDES for p in sorted((root / d).glob("*.md"))]:
             text = p.read_text(encoding="utf8")
-            rows.append(f"{p.stem} | {next((x.lstrip('# ').strip() for x in text.splitlines() if x.startswith('#')), '')} | {len(text) // 1000 + 1}k")
+            rows.append(f"{'hand/' if p.parent.name == 'hand' else ''}{p.stem} | {next((x.lstrip('# ').strip() for x in text.splitlines() if x.startswith('#')), '')} | {len(text) // 1000 + 1}k")
         return "\n".join(rows)
     n = name[:-3] if name.endswith(".md") else name
     n, _, h = n.partition("#")
     part = part or h
-    for c in (f"docs/{n}.md", f"{n}.md", f"lab/{n}.md", f"data/{n}.md"):
+    for c in (f"docs/{n}.md", f"fps/docs/{n}.md", f"fps/{n}.md", f"{n}.md", f"lab/{n}.md", f"data/{n}.md"):
         if (root / c).is_file():
             break
     else:
-        raise Problem("no such guide; there are: " + ", ".join(sorted(p.stem for p in (root / "docs").glob("*.md"))))
+        raise Problem("no such guide; there are: " + ", ".join([p.stem for d in GUIDES[:2] for p in sorted((root / d).glob("*.md"))]))
     parts = sections((root / c).read_text(encoding="utf8"))
     if not part:
         return f"{c}\n" + "\n".join(f"{i:3d} {'  ' * (lv - 1)}{t or '(start)'} [{len(b)}]" for i, (lv, t, b) in enumerate(parts))
@@ -587,12 +657,12 @@ def bvh(root, cid, first=None, last=None):
 # ---------------------------------------------------------------------------------------------- tools of the library
 def run_tool(root, tool, blend=None, args=(), timeout=300):
     tool = tool[:-3] if tool.endswith(".py") else tool
-    names = sorted(p.stem for p in (root / "tools").glob("*.py"))
+    names = sorted(p.stem for p in (root / "tools").glob("*.py")) + sorted("fps/" + p.stem for p in (root / "fps" / "tools").glob("*.py"))
     if tool not in names:
         raise Problem(f"no tool '{tool}'; there are: " + ", ".join(n for n in names if not OWN.match(n)))
     if OWN.match(tool) and tool != "verify":
         raise Problem(f"'{tool}' rebuilds or checks the library itself: run it in a copy of the library, not in the installed one")
-    p = root / "tools" / f"{tool}.py"
+    p = root / "fps" / "tools" / f"{tool[4:]}.py" if tool.startswith("fps/") else root / "tools" / f"{tool}.py"
     bpy = re.search(r"^\s*(import|from)\s+(bpy|mathutils)\b", p.read_text(encoding="utf-8-sig"), re.M)
     sys.path.insert(0, str(SKILL.parent / "blender-mcp" / "scripts"))
     import run_in_blender as B
@@ -683,7 +753,7 @@ def main(argv=None):
             out += [f"file ({t}): {root / u.split('#')[0]}" + ("" if (root / u.split("#")[0]).exists() else "  [full library]") for t, u in here]
             if r["kind"] == "clip":
                 out.append(f"on your rig: atlas_clip.py -- --clip {r['id']}; as a file: atlas.py clip {r['id']} --out x.bvh")
-            if r["open"].startswith("viewer/") and (root / r["open"].split("#")[0]).is_file():
+            if r["open"].startswith(("viewer/", "fps/")) and (root / r["open"].split("#")[0]).is_file():
                 out.append("page for a person: " + address(root, r["open"]))
             text = "\n".join(x for x in out if x.strip())
             print(text[:a.max] + (f"\n... cut, {len(text)} characters: --max" if len(text) > a.max else ""))

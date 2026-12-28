@@ -41,7 +41,7 @@ Hard rules:
 - Rig → `studio:blender-mcp` (joint-placement) first, ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/rigging.md, ik-constraints.md (+ humanoid-retarget.md if Rigify/Humanoid)
 - Skin → `studio:blender-mcp` (skin-weights), ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/skinning.md
 - Rigid-part machine/robot/vehicle rig → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/mech-rig.md, ik-constraints.md
-- Any clip, grip or gait → `studio:motion-atlas` first (real recordings, measured rules, contact tools), then ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/animation.md, game-animation-principles.md; before handoff → `studio:blender-mcp` (clip-quality)
+- Any clip, grip or gait → `studio:motion-atlas` first (real recordings, measured rules, contact tools; first person: its first-person.md), then ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/animation.md, game-animation-principles.md; before handoff → `studio:blender-mcp` (clip-quality)
 - Locomotion set → `studio:blender-mcp` (gait-data), ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/locomotion.md, animation.md
 - FP weapon / gadget clips → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/weapons-fp.md, bake-compress-events.md
 - Face / shape keys → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/facial-shapekeys.md, animation.md
