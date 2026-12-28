@@ -28,8 +28,8 @@ contact that looks wrong. Pure UI motion and property tweens do not need it.
 | What is installed | `python $A status [--check]` |
 
 The plugin carries the texts, tables and tools. Recordings, demo scenes and videos (1 GB) come from
-`python $A install --from <folder or zip>`: once per machine for Claude Code and Codex together, plugin updates keep it. `status` says `core` and a
-recording is needed, or it shows `edition` → ask the owner for the (new) folder; never download it from somewhere yourself.
+`python $A install` (0.5 GB from the plugin's GitHub release; `--from <folder or zip>` for a local copy): once per machine for Claude Code and Codex together, plugin updates keep it. `status` says `core` and a
+recording is needed, or it shows `edition` → ask the owner, then run `install`; never take it from anywhere else.
 
 ## Work order
 1. `find` the action and the symptom (two or three wordings). Read the best clip, rule and practice record with

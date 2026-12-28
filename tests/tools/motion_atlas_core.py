@@ -53,7 +53,9 @@ def main(root, archive=None):
         with open(archive, "rb") as f:
             for part in iter(lambda: f.read(1 << 22), b""):
                 h.update(part)
-        meta["zip"] = {"name": Path(archive).name, "bytes": Path(archive).stat().st_size, "sha256": h.hexdigest()}
+        version = json.loads((OUT.parents[2] / ".claude-plugin/plugin.json").read_text(encoding="utf8"))["version"]
+        meta["zip"] = {"name": Path(archive).name, "bytes": Path(archive).stat().st_size, "sha256": h.hexdigest(),
+                       "url": f"https://github.com/FirstSymbol/Gamedev-team-claude-plugin/releases/download/v{version}/{Path(archive).name}"}  # upload it there
     (OUT / "library.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf8", newline="\n")
     print(f"{n} files, {size / 1e6:.1f} MB -> core.zip {(OUT / 'core.zip').stat().st_size / 1e6:.2f} MB")
 

@@ -13,7 +13,8 @@ words; English ones are translated by words.tsv. Stdlib only.
   python atlas.py run mesh_contact --blend hero.blend -- --config pairs.json --out report.json     a library tool, Blender or not
   python atlas.py path demos/Pace.blend                               full path of a library file (address for .html pages)
   python atlas.py status [--check]                                    what is installed; --check reads every file
-  python atlas.py install --from FOLDER_OR_ZIP                        copy the whole library in, check every file
+  python atlas.py install [--from FOLDER_OR_ZIP]                      copy the whole library in, check every file; without --from it is
+                                                                      downloaded from the plugin's GitHub release (0.5 GB, resumes)
 """
 import argparse
 import collections
@@ -29,6 +30,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.error
+import urllib.request
 import zipfile
 from pathlib import Path
 
@@ -122,7 +125,7 @@ def library(core=True):
     if root:
         if core and CORE.is_file() and older(root):
             if (root / "data" / "cmu_bvh.zip").is_file():
-                print("note: the installed library is another edition than this plugin's: ask the owner for the new folder or zip, then `atlas.py install --from ...`", file=sys.stderr)
+                print("note: the installed library is another edition than this plugin's: with the owner's yes run `atlas.py install` (0.5 GB download)", file=sys.stderr)
             else:
                 try:
                     unpack(root)  # a core left by an earlier plugin version
@@ -130,7 +133,7 @@ def library(core=True):
                     return spare()
         return root
     if not core or not CORE.is_file():
-        raise Problem(f"no motion library in {places()[0]}: run `atlas.py install --from <the library folder or its zip>`")
+        raise Problem(f"no motion library in {places()[0]}: run `atlas.py install` (0.5 GB download) or `atlas.py install --from <the library folder or its zip>`")
     dest = places()[0]
     if dest.exists() and any(dest.iterdir()):
         raise Problem(f"{dest} exists but is not the motion library: look at it, or point MOTION_ATLAS_DIR somewhere else")
@@ -173,7 +176,7 @@ def is_full(root):
 def need(root, rel):
     p = root / rel
     if not p.is_file():
-        raise Problem(f"{rel} is part of the full library, only the knowledge core is here ({root}): run `atlas.py install --from <folder or zip>`")
+        raise Problem(f"{rel} is part of the full library, only the knowledge core is here ({root}): with the owner's yes run `atlas.py install` (0.5 GB download) or `atlas.py install --from <folder or zip>`")
     return p
 
 
@@ -201,6 +204,45 @@ def check(root, want, workers=8):
     with concurrent.futures.ThreadPoolExecutor(workers) as ex:
         bad = [p for p, h in zip(left, ex.map(lambda p: sha(root / p), left)) if h != want[p]]
     return miss, bad
+
+
+def download(log=print):
+    """The library zip of this plugin's edition from its GitHub release. A broken download goes on where it stopped."""
+    z = info().get("zip", {})
+    if not z.get("url"):
+        raise Problem("this plugin does not say where the library is: use `install --from <folder or zip>`")
+    part = places()[0].parent / f"{NAME}-{z['sha256'][:12]}.zip"
+    part.parent.mkdir(parents=True, exist_ok=True)
+    have = part.stat().st_size if part.is_file() else 0
+    free = shutil.disk_usage(part.parent).free
+    need_room = z["bytes"] - have + info()["bytes"] * 1.02 + 200e6  # the zip and the unpacked library
+    if free < need_room:
+        raise Problem(f"not enough room on the disk of {part.parent}: {need_room / 1e9:.2f} GB needed, {free / 1e9:.2f} GB free")
+    if have < z["bytes"]:
+        log(f"downloading {z['bytes'] / 1e6:.0f} MB from {z['url']}" + (f", {have / 1e6:.0f} MB are here already" if have else ""), file=sys.stderr)
+        try:
+            ask = urllib.request.Request(z["url"], headers={"User-Agent": "motion-atlas", **({"Range": f"bytes={have}-"} if have else {})})
+            with urllib.request.urlopen(ask, timeout=60) as f, open(part, "ab" if f.status == 206 else "wb") as g:
+                shutil.copyfileobj(f, g, 1 << 20)
+        except (OSError, urllib.error.URLError) as e:
+            raise Problem(f"the download stopped ({e}): run the same command again, it goes on from there")
+        if part.stat().st_size < z["bytes"]:
+            raise Problem("the download stopped early: run the same command again, it goes on from there")
+    if sha(part) != z["sha256"]:
+        part.unlink()
+        raise Problem("the downloaded file is damaged and was deleted: run the same command again")
+    return part
+
+
+def install_online():
+    r = status(deep=True)
+    if r["level"] == "full" and r["ok"] and "edition" not in r:
+        return {**r, "note": "already installed, nothing downloaded"}
+    part = download()
+    r = install(part)
+    if r["ok"]:
+        part.unlink()
+    return r
 
 
 def install(source, workers=8, log=print):
@@ -302,9 +344,9 @@ def status(deep=False):
         _, bad = check(root, {p: h for p, h in want.items() if p not in set(miss)})
         r.update(ok=r["ok"] and not bad, damaged=bad[:20], damaged_count=len(bad))
     if older(root):
-        r["edition"] = "not the one of this plugin version: run install with the new library folder or zip"
+        r["edition"] = "not the one of this plugin version: run `atlas.py install` (0.5 GB download) or give it the new folder or zip with --from"
     if level == "core":
-        r["note"] = "recordings, scenes, videos and 3D pages need the full library: atlas.py install --from <folder or zip>"
+        r["note"] = "recordings, scenes, videos and 3D pages need the full library: atlas.py install (0.5 GB download) or atlas.py install --from <folder or zip>"
     return r
 
 
@@ -721,7 +763,7 @@ def main(argv=None):
     p = sub.add_parser("status")
     p.add_argument("--check", action="store_true")
     p = sub.add_parser("install")
-    p.add_argument("--from", dest="source", required=True, help="the library folder or its zip")
+    p.add_argument("--from", dest="source", help="the library folder or its zip; without it the zip is downloaded from the plugin's GitHub release")
     a = ap.parse_args(argv)
     try:
         if a.cmd == "status":
@@ -729,7 +771,7 @@ def main(argv=None):
             print(json.dumps(r, ensure_ascii=False, indent=1))
             return 0 if r["ok"] else 1
         if a.cmd == "install":
-            r = install(a.source)
+            r = install(a.source) if a.source else install_online()
             print(json.dumps(r, ensure_ascii=False, indent=1))
             return 0 if r["ok"] else 1
         root = library()

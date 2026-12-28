@@ -1,6 +1,6 @@
 Motion atlas: sources and licences
 ==================================
-core.zip holds texts, indexes, measurements and tools. The full library adds recordings, scenes and videos and is installed separately.
+core.zip holds texts, indexes, measurements and tools. The full library adds recordings, scenes and videos and is a separate file of the plugin's GitHub release (atlas.py install).
 
 CMU Graphics Lab Motion Capture Database (recordings 01_03 ... 141_11 in data/cmu_bvh.zip and data/passage)
   http://mocap.cs.cmu.edu/ - free for all uses, including commercial products; the data may not be resold directly, also not in converted form.
