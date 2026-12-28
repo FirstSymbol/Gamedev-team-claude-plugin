@@ -16,7 +16,8 @@ G-006: denies only clear cases of writing/patching files through the shell:
   Allows: git commit -F - <<EOF, heredocs to read-only commands, plain one-liners, and heredoc /
   here-string writes whose every target is in a temp dir (TMP, TEMP, TMPDIR, the OS temp dir, or
   STUDIO_GUARD_SCRATCH, a list of extra dirs separated by os.pathsep).
-G-456 (studio subagents only): denies short sleep-polling (sleep >= 5 s in a loop, or a bare
+Codex runs it too (hooks/codex.json): its input has `turn_id`, and on Windows its "Bash" is PowerShell.
+G-456 (studio subagents in Claude Code only: a Codex call has no timeout to check): denies short sleep-polling (sleep >= 5 s in a loop, or a bare
   sleep >= 20 s) unless the call sets timeout >= 300000 or runs in the background.
 """
 import json
@@ -62,7 +63,7 @@ import re  # noqa: E402
 REASON = (
     "Studio guard (G-006): do not write or patch files through shell heredocs, here-strings, "
     "sed -i, or inline python/node scripts (encoding/escaping breaks, patches apply twice). "
-    "Use the Edit/Write tools instead, one file per call (temp-dir scratch files are allowed). "
+    "Use the Edit/Write tools (Codex: apply_patch) instead, one file per call (temp-dir scratch files are allowed). "
     "Set STUDIO_GUARD=off to bypass."
 )
 
@@ -309,9 +310,12 @@ def decide(payload):
     if not isinstance(cmd, str) or not cmd.strip():
         return None
     cwd = payload.get("cwd") if isinstance(payload.get("cwd"), str) else None
-    why = check_bash_like(cmd, tool == "PowerShell", cwd)
+    codex = "turn_id" in payload
+    why = check_bash_like(cmd, tool == "PowerShell" or (codex and os.name == "nt"), cwd)
     if why:
         return f"{REASON} (matched: {why})"
+    if codex:
+        return None
     agent = payload.get("agent_type")
     studio_agent = isinstance(agent, str) and agent.startswith("studio:")
     if (studio_agent or os.environ.get("STUDIO_GUARD", "").lower() in ("all", "on")) \

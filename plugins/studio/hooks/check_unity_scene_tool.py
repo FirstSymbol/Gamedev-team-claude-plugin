@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PostToolUse feedback for Write/Edit of *.cs (lesson G-107). Stdlib only, fail-open.
+"""PostToolUse feedback for Write/Edit (Codex: apply_patch) of *.cs (lesson G-107). Stdlib only, fail-open.
 
 If the file opens/creates scenes via EditorSceneManager and has a [MenuItem] but never calls
 SaveCurrentModifiedScenesIfUserWantsTo, tell Claude (non-blocking, additionalContext).
@@ -22,6 +22,7 @@ COMMENTS = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 ALIAS = re.compile(
     r"using\s+(\w+)\s*=\s*(?:global::)?UnityEditor\.SceneManagement\.EditorSceneManager\s*;"
 )
+PATCH_FILE = re.compile(r"^\*\*\* (?:(?:Add|Update) File|Move to): (.+?)\s*$", re.M)
 MENU = re.compile(r"\[\s*(?:\w+\s*,\s*)*MenuItem\s*\(")
 
 
@@ -39,9 +40,18 @@ def analyze(text):
 def decide(payload):
     if os.environ.get("STUDIO_GUARD", "").lower() == "off":
         return None
-    if payload.get("tool_name") not in ("Write", "Edit"):
+    tool, tool_input = payload.get("tool_name"), payload.get("tool_input") or {}
+    if tool == "apply_patch":  # Codex: one patch, many files
+        paths = PATCH_FILE.findall(tool_input.get("command") or "")
+    elif tool in ("Write", "Edit"):
+        paths = [tool_input.get("file_path")]
+    else:
         return None
-    path = (payload.get("tool_input") or {}).get("file_path")
+    notes = [n for n in (check_file(p, payload) for p in paths) if n]
+    return "\n".join(notes) or None
+
+
+def check_file(path, payload):
     if not isinstance(path, str) or not path.lower().endswith(".cs"):
         return None
     if not os.path.isabs(path):

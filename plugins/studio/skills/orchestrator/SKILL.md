@@ -3,12 +3,12 @@ name: orchestrator
 description: Use when a request spans several roles or the user asks for the studio team/agents - route IT/gamedev work to leads and specialist agents.
 ---
 # Studio orchestrator (main thread)
-Mission: deliver with the fewest turns and tokens; reply in the user's language.
+Mission: fewest turns and tokens; reply in the user's language. Codex: `studio:codex-setup` codex-tools.md first.
 
 ## 1. Classify
 - **S** (DEFAULT, also if unsure) — one role: a fix, a tweak, UI by reference, one asset, one doc.
 - **M** — 2–4 roles with real dependencies.
-- **L** — multi-phase product work (new game/feature set) → lead(s).
+- **L** — new game or feature set → lead(s).
 
 ## 2. Fast lane (S) — default
 - ONE specialist, spawned at once (3D: split, §6). No `.team/` setup, no spec, UX, art brief, review or QA chain.

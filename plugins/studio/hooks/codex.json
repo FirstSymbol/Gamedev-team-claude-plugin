@@ -1,0 +1,43 @@
+{
+  "description": "Studio hooks for Codex (Claude Code uses hooks.json): tool mapping and role check at session start, the shell-write guard, the Unity scene-safety note. On Windows Codex runs commandWindows in PowerShell; it skips Microsoft Store python stubs. Fail-open.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run_python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/codex_session.py\"",
+            "commandWindows": "$env:PYTHONUTF8='1'; $p = Get-Command python3.exe,python.exe,py.exe -CommandType Application -All -ErrorAction SilentlyContinue | Where-Object { $_.Source -notlike '*WindowsApps*' } | Select-Object -First 1; if ($p) { & $p.Source -S \"${CLAUDE_PLUGIN_ROOT}/hooks/codex_session.py\" }; exit 0",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run_python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/guard_shell.py\"",
+            "commandWindows": "$env:PYTHONUTF8='1'; $p = Get-Command python3.exe,python.exe,py.exe -CommandType Application -All -ErrorAction SilentlyContinue | Where-Object { $_.Source -notlike '*WindowsApps*' } | Select-Object -First 1; if ($p) { & $p.Source -S \"${CLAUDE_PLUGIN_ROOT}/hooks/guard_shell.py\" }; exit 0",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run_python.sh\" \"${CLAUDE_PLUGIN_ROOT}/hooks/check_unity_scene_tool.py\"",
+            "commandWindows": "$env:PYTHONUTF8='1'; $p = Get-Command python3.exe,python.exe,py.exe -CommandType Application -All -ErrorAction SilentlyContinue | Where-Object { $_.Source -notlike '*WindowsApps*' } | Select-Object -First 1; if ($p) { & $p.Source -S \"${CLAUDE_PLUGIN_ROOT}/hooks/check_unity_scene_tool.py\" }; exit 0",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

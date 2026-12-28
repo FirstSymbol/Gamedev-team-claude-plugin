@@ -43,7 +43,8 @@ ROLE_SECTIONS = ["Inputs → Outputs", "Read before you work", "Procedure", "Qua
 TP_ROLE_LINK_RULE = "roles are agents, not skills"
 PRELOAD_NEEDS_WHY = re.compile(r"^(?:stack-|domain-)|^unity-performance$")
 MCP_BASE = {"blender-mcp", "mcp-live-apps"}  # agents that inherit tools must preload one
-WORKFLOWS = ["kickoff", "feature", "bugfix", "release", "status", "risk-review", "retro", "onboard"]
+WORKFLOWS = ["kickoff", "feature", "bugfix", "release", "status", "risk-review", "retro", "onboard",
+             "codex-setup"]
 LEADS = {"producer", "product-manager", "tech-lead-architect", "lead-game-designer", "qa-lead"}
 
 # --- docs: sub-agents "Supported frontmatter fields" ---
@@ -325,6 +326,30 @@ def check_hooks():
                     new(f"{rel(p)}: {ev} timeout {to} (seconds) outside 1..600")
 
 
+def check_codex(skill_meta):
+    """Codex side: manifest in step with Claude's, hook files exist, command skills stay human-only."""
+    p = os.path.join(PLUGIN, ".codex-plugin", "plugin.json")
+    try:
+        cj = json.loads(read(p))
+        pj = json.loads(read(os.path.join(PLUGIN, ".claude-plugin", "plugin.json")))
+        hooks = read(os.path.join(PLUGIN, cj["hooks"]))
+        json.loads(hooks)
+    except (OSError, ValueError, KeyError) as e:
+        err(f"{rel(p)}: manifest or hooks unreadable ({e!r})")
+        return
+    for k in ("name", "version"):
+        if cj.get(k) != pj.get(k):
+            err(f"{rel(p)}: {k} {cj.get(k)} != .claude-plugin/plugin.json {pj.get(k)}")
+    for ref in set(re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+)", hooks)):
+        if not os.path.isfile(os.path.join(PLUGIN, ref)):
+            err(f"{rel(p)}: hooks reference missing file {ref}")
+    for s, fm in skill_meta.items():  # Codex ignores disable-model-invocation
+        y = os.path.join(PLUGIN, "skills", s, "agents", "openai.yaml")
+        if fm.get("disable-model-invocation", "").lower() == "true" and not (
+                os.path.isfile(y) and "allow_implicit_invocation: false" in read(y)):
+            err(f"skills/{s}: command skill needs agents/openai.yaml with allow_implicit_invocation: false (Codex)")
+
+
 def check_manifests():
     p = os.path.join(PLUGIN, ".claude-plugin", "plugin.json")
     try:
@@ -575,6 +600,7 @@ def main():
 
     check_hooks()
     check_manifests()
+    check_codex(skill_meta)
     if "--cli" in sys.argv:
         run_cli()
 

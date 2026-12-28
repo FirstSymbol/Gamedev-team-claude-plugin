@@ -8,6 +8,10 @@
 **Unity** и **.NET**. Есть доменные модули: **iGaming/казино**, **мобильный F2P/LiveOps**,
 **мультиплеер**, **PC/консоли**.
 
+## Что нового в 1.34.0 (2026-12-29)
+
+- Плагин ставится и в OpenAI Codex: те же скиллы, 38 ролей и хуки. Подробнее: раздел «Установка в Codex».
+
 ## Что нового в 1.33.1 (2026-12-27)
 
 - Режим API: в окне для ключа вставленный ключ виден, Ctrl+V работает. Если ключ не подходит, окно пишет причину и
@@ -172,6 +176,29 @@ claude plugin install studio@studio-market --scope user
 
 После правок файлов пака перезапустите сессию или выполните `/reload-plugins`.
 Чтобы попробовать пак без установки, запустите `claude --plugin-dir "<папка>\plugins\studio"`.
+
+## Установка в Codex
+
+Проверено на Codex CLI 0.180, Windows.
+```powershell
+codex plugin marketplace add FirstSymbol/Gamedev-team-claude-plugin
+codex plugin add studio@studio-market
+```
+Затем в сессии Codex:
+1. `/hooks`: просмотрите хуки плагина и разрешите их. Без разрешения Codex их не запускает; остальное работает и без них.
+2. `$studio:codex-setup`: записывает 38 ролей в `~/.codex/agents` (плагин Codex не может нести агентов сам).
+   Начните новую сессию, и роли `studio:<роль>` станут доступны.
+
+Обновление: `codex plugin marketplace upgrade studio-market`, `codex plugin add studio@studio-market`, снова
+`$studio:codex-setup` (в файлах ролей записан путь к версии плагина; об устаревших ролях напомнит хук).
+Удаление: сначала `$studio:codex-setup remove`, потом `codex plugin remove studio@studio-market`.
+
+Отличия от Claude Code:
+- Команды пишутся через `$`: `$studio:feature`, `$studio:bugfix`, `$studio:orchestrator …`.
+- Роли работают на вашей модели Codex: деление на opus/sonnet/haiku не действует, уровень рассуждений сохраняется.
+- Списки инструментов и лимит шагов у ролей заданы текстом: Codex не умеет ограничивать их для отдельного агента.
+- Режим API (`api-mode`) работает только в Claude Code.
+- MCP-серверы (Unity, Blender, Figma) подключаются в самом Codex: `codex mcp add`.
 
 ## Как пользоваться
 
@@ -516,12 +543,13 @@ git worktree (`git worktree add`) считаются тем же проекто�
 .claude-plugin/marketplace.json     локальный маркетплейс
 plugins/studio/
   .claude-plugin/plugin.json
+  .codex-plugin/plugin.json         манифест для Codex (версия та же); хуки Codex: hooks/codex.json
   AUTHORING.md                      стандарт оформления скиллов (бюджеты, структура)
   agents/*.md                       38 агентов; у ролей плейбук прямо в теле агента
   skills/<роль>/references/*.md     база знаний роли (без SKILL.md: это не скилл)
   skills/<роль>/templates/*.md      шаблоны артефактов роли
   skills/<роль>/scripts/            скрипты роли (если есть)
-  skills/<общий>/SKILL.md           25 скиллов: общие знания, протокол, команды, coach/recruiter
+  skills/<общий>/SKILL.md           26 скиллов: общие знания, протокол, команды, coach/recruiter
   skills/team-protocol/scripts/     сканеры проекта, статус команды и кэша, журнал уроков (lessons.py)
   skills/onboard/templates/         шаблон карты проекта (project-map.md)
 lessons/                            глобальные уроки команды и индекс переносов в git (export/import)
@@ -541,6 +569,7 @@ python tests/validate_pack.py --strict              # структура, бюд
 claude plugin validate "plugins/studio"             # официальный валидатор
 python tests/test_audio_scripts.py                  # звуковые скрипты, около 20 секунд, без сети
 python -m pytest -q tests/test_api_mode.py          # режим API: ключ, подключение, отказы; без сети
+python -m pytest -q tests/test_codex.py             # Codex: роли, хуки; без сети и без самого Codex
 python tests/run_triggers.py --jobs 4               # маршрутизация (тратит токены)
 ```
 

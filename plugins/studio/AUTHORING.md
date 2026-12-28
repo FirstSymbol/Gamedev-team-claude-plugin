@@ -86,6 +86,13 @@ The validator checks headings and order, the files line, every path, and that ea
   code.claude.com/docs/en/plugins-reference "Where each variable resolves", docs/en/skills).
 - Name every script with its skill folder (`${CLAUDE_PLUGIN_ROOT}/skills/<skill>/scripts/<x>.py`), never bare.
 
+## Codex (the pack also installs there)
+- Claude files are the source. `skills/codex-setup/scripts/codex_agents.py` turns `agents/*.md` into Codex TOML agents on
+  the human's machine; never commit generated agents. Tool mapping lives only in `codex-setup/references/codex-tools.md`.
+- Release: the same `version` in `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json` (validator).
+- Command skill (`disable-model-invocation: true`) → also `agents/openai.yaml` with `allow_implicit_invocation: false`.
+- A hook change goes to both `hooks/hooks.json` and `hooks/codex.json` (Codex on Windows runs hooks in PowerShell).
+
 ## references/*.md — budget: ≤ 350 lines each, one topic per file
 - Dense: bullets, tables, checklists, formulas, decision rules, code snippets (C# for Unity/.NET).
 - Practitioner-grade: concrete numbers (budgets, thresholds, benchmarks) with source + year.

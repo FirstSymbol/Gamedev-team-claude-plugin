@@ -1,0 +1,33 @@
+{
+  "name": "studio",
+  "version": "1.34.0",
+  "description": "Virtual IT + gamedev studio team: orchestrator, leads and role agents (analysis, game design, art/UX, Unity/.NET engineering, Blender art/rigging, QA, release, marketing, LiveOps, compliance). After the install run $studio:codex-setup once to add the 38 roles.",
+  "author": {
+    "name": "FirstSymbol"
+  },
+  "keywords": [
+    "gamedev",
+    "unity",
+    "dotnet",
+    "agents",
+    "team",
+    "igaming",
+    "liveops",
+    "blender"
+  ],
+  "license": "MIT",
+  "repository": "https://github.com/FirstSymbol/Gamedev-team-claude-plugin",
+  "homepage": "https://github.com/FirstSymbol/Gamedev-team-claude-plugin",
+  "skills": "./skills/",
+  "hooks": "./hooks/codex.json",
+  "interface": {
+    "displayName": "Studio",
+    "shortDescription": "Virtual IT and gamedev team",
+    "developerName": "FirstSymbol",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "$studio:codex-setup",
+      "$studio:orchestrator plan a daily bonus feature"
+    ]
+  }
+}
