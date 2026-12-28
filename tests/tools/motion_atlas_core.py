@@ -11,7 +11,8 @@ import zipfile
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[2] / "plugins/studio/skills/motion-atlas/library"
-WHOLE = ("docs/", "tools/", "lab/", "data/akb-1.1.11/", "data/fp_studies/", "data/practice/", "data/pace/", "data/grasp/", "data/hinge/", "data/handle/")
+WHOLE = ("docs/", "tools/", "lab/", "data/akb-1.1.11/", "data/fp_studies/", "data/practice/", "data/pace/", "data/grasp/", "data/hinge/", "data/handle/",
+         "fps/docs/", "fps/tools/", "fps/data/")
 ONE = {"viewer/search.data.js", "data/accad/index.json", "data/strides/index.json", "data/passage/index.json"}
 HEAVY = re.compile(r"\.(npz|gz|zip|blend|glb|mp4|webm|png|jpg|csv)$", re.I)
 CREDIT = {"data/CMU-NOTICE.txt"}  # names the author of the conversion, must stay as published
@@ -21,7 +22,7 @@ PRIVATE = re.compile(rb"[A-Za-z]:[\\/]+(Users|General|Work)\b|/home/[a-z]|OneDri
 def wanted(p):
     if HEAVY.search(p):
         return False
-    if "/" not in p or p in ONE or p.startswith(WHOLE):
+    if "/" not in p or p in ONE or p.startswith(WHOLE) or re.fullmatch(r"fps/(hand/)?[^/]+\.md", p):
         return True
     top, _, name = p.rpartition("/")
     return top in ("data", "data/fps", "data/hands") and name.endswith((".json", ".txt", ".md")) or (top in ("data/accad", "data/passage") and name.endswith((".txt", ".md")))

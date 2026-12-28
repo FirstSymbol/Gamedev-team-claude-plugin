@@ -75,17 +75,17 @@ try:
     total = sum(1 for x in (HERE / "motion_atlas_queries.tsv").read_text(encoding="utf8").splitlines() if x.strip() and not x.startswith("#"))
     check(f"search: at least 95 % of {total} questions in two languages find the right record", len(miss) <= 0.05 * total, miss)
     ids = {r["id"] for r in A.records(root)}
-    guides, tools = {p.stem for p in (root / "docs").glob("*.md")}, {p.stem for p in (root / "tools").glob("*.py")}
+    guides, tools = {p.stem for d in A.GUIDES for p in (root / d).glob("*.md")}, {p.stem for p in (root / "tools").glob("*.py")} | {"fps/" + p.stem for p in (root / "fps/tools").glob("*.py")}
     lost = []
-    shape = r"(\d\d+_\d\d|[MF][12]_[A-Z]\d\d(_2)?|akb/[\w-]+|motion/[\w-]+|task/\d+|L\d\d|(lower|upper|axial|animals|design)\.\w+|A\d\d|(bf|r6|mw|ah)\.\d+|\d\d\.\d\d)"
+    shape = r"(\d\d+_\d\d|[MF][12]_[A-Z]\d\d(_2)?|akb/[\w-]+|motion/[\w-]+|task/\d+|L\d\d|(lower|upper|axial|animals|design)\.\w+|A\d\d|(bf|r6|mw|ah)\.\d+|\d\d\.\d\d|(fix|pair|source)/[\w-]+)"
     for f in [SKILL / "SKILL.md", *sorted((SKILL / "references").glob("*.md"))]:
         for m in re.findall(r"`([^`\n]+)`|\[([^\]\n]+)\]", f.read_text(encoding="utf8")):
             for x in re.split(r"[,;]\s*", m[0] or m[1]):
-                g = re.match(r"doc (\w+)", x.strip())
+                g = re.match(r"doc (?:hand/)?([\w-]+)", x.strip())
                 if re.fullmatch(shape, x.strip()) and x.strip() not in ids or g and g.group(1) not in guides or re.match(r"data/[\w./-]+\.\w+$", x) and x not in rows:
                     lost.append((f.name, x))
     check("guides name only records, guides and files that exist", not lost, lost)
-    named = set(re.findall(r"^\| `(\w+)`", (SKILL / "references/tools.md").read_text(encoding="utf8"), re.M))
+    named = set(re.findall(r"^\| `((?:fps/)?\w+)[` ]", (SKILL / "references/tools.md").read_text(encoding="utf8"), re.M))
     check("tools named in the guide exist and are allowed", named and all(t in tools and not A.OWN.match(t) for t in named), [t for t in named if t not in tools or A.OWN.match(t)])
     code, out = call("show", "L05", root=none)
     check("show prints a record", code == 0 and "L05" in out, out[:200])
@@ -97,6 +97,31 @@ try:
     check("an unknown guide is refused with the list", code == 1 and "gait" in out, out[:200])
     code, out = call("clip", "02_01", root=none)
     check("a recording without the full library says how to get it", code == 1 and "install --from" in out, out[:200])
+    code, out = call("show", "fix/arm-bow", root=none)
+    check("a first-person repair names its pairs and guides", code == 0 and "pair/clearance" in out and "atlas.py doc 03-hands" in out, out[:300])
+    dead = [(r["id"], x) for r in A.records(root) if r["kind"] == "fix" for x in A.detail(root, r)["pairs"] + A.detail(root, r)["refs"] + [f"fps/docs/{d.split()[-1]}#0" for d in A.detail(root, r)["docs"]] if x not in ids]
+    check("repairs point only at records that exist", not dead, dead[:5])
+    code, out = call("run", "fps/trace", "--", root / "fps/data/trace-example.json", root=none)
+    code2, out2 = call("run", "fps/trace", "--", root / "fps/data/trace-example-bad.json", root=none)
+    check("the trace tool passes the good grip and catches the bad one", (code, code2) == (0, 1), (code, code2, out2[-300:]))
+    code, out = call("run", "fps/verify", root=none)
+    check("first-person tools that rebuild or check the library are refused", code == 1 and '"ok": false' in out, out[:200])
+    (none / "CHECKSUMS.sha256").write_text("0" * 64 + "  docs/gait.md\n", encoding="utf8")
+    (none / "fps/data/cases.json").unlink()
+    check("a core left by an earlier version is refreshed", A.library() == root and (none / "fps/data/cases.json").is_file() and not A.older(root))
+    # one library for both clients: a copy in the Codex cache finds the full one of Claude Code
+    cx, cl = tmp / "codexhome", tmp / "claudehome"
+    mine = cx / "plugins/cache/studio-market/studio/9.9.9/skills/motion-atlas"
+    shutil.copytree(SKILL, mine)
+    lib2 = cl / "plugins/data/studio-studio-market/motion-atlas"
+    (lib2 / "data").mkdir(parents=True)
+    (lib2 / "data/cmu_bvh.zip").write_bytes(b"x")
+    (lib2 / "CHECKSUMS.sha256").write_bytes(raw)
+    env2 = {k: v for k, v in os.environ.items() if k not in ("MOTION_ATLAS_DIR", "CLAUDE_PLUGIN_DATA")} | {"CLAUDE_CONFIG_DIR": str(cl), "CODEX_HOME": str(cx), "PYTHONIOENCODING": "utf-8"}
+    ask = lambda: json.loads(subprocess.run([sys.executable, str(mine / "scripts/atlas.py"), "status"], capture_output=True, text=True, encoding="utf8", env=env2, timeout=60).stdout)["root"]
+    check("Codex uses the library Claude Code installed", Path(ask()) == lib2, ask())
+    shutil.rmtree(cl)
+    check("Codex alone keeps its own", Path(ask()) == cx / "plugins/data/studio-studio-market/motion-atlas", ask())
     code, out = call("run", "build_viewer", root=none)
     check("tools that rebuild the library are refused", code == 1 and "ok" in out, out[:200])
 

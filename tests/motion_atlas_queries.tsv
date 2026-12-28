@@ -2,7 +2,7 @@
 crouch walk	-	05.05 lower.crouch akb/flow-crouch
 crouch walk backwards	clip	136_11 F1_B25 F1_B24 M1_B25
 foot sliding	-	akb/deck-slip akb/pair-phase akb/lab-rockers docs/qa
-скользит опорная стопа	-	akb/deck-slip akb/pair-phase akb/lab-rockers
+скользит опорная стопа	-	fix/foot-slip akb/deck-slip akb/pair-phase akb/lab-rockers
 стопа скользит на движущейся платформе	-	akb/deck-slip docs/ferry task/85
 candy wrapper	-	akb/skin-twist
 перетяжка запястья при скрутке	-	akb/skin-twist
@@ -62,3 +62,13 @@ spear	-	docs/props
 копьё двумя руками	-	docs/props
 martial arts form	clip	M2_Form1
 spinning kick	clip	M2_G04 M2_G14 M2_G19
+elbow pops	fix	fix/arm-bow
+aim feels sluggish	-	fix/ads-response fix/syrup pair/raise
+оружие проскальзывает в руке	-	fix/grip-slide
+weapon slips in the hand	fix	fix/grip-slide
+палец гнется посередине фаланги	-	fix/joint-axis
+отмена осмотра дергается	-	fix/abort pair/cancel
+heavy and light weapon feel the same	-	fix/inertia
+плотный кулак просвет	-	fps/docs/10-hand fps/docs/03-hands fps/hand/QA
+foot slips	fix	fix/foot-slip
+быстрый вход в прицел	pair	pair/raise

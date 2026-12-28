@@ -11,6 +11,6 @@ ACCAD, The Ohio State University, Open Motion Project (recordings F1_, M1_, M2_ 
   scripts/accad_neutral.json is measured from these recordings.
 KIN-MUS UJI dataset (hand actions A01-A26 in data/hands): Jarque-Bou, Vergara, Sancho-Bru, Roda-Sales, Gracia-Ibanez - CC BY 4.0, doi 10.5281/zenodo.3469380.
 Hand range and grasp data: Roda-Sales et al. - CC BY 4.0, doi 10.5281/zenodo.6451662. NinaPro summaries - CC BY 4.0. Shimawaki et al. 2019, PMC6339738 - CC BY.
-three.js in the viewer of the full library: MIT.
+three.js in the viewer and the hand and mannequin pages of the full library: MIT (fps/hand/THREE-LICENSE.txt).
 Papers and videos behind a record are named in the record (sources, url). Notes on games describe what can be seen; no frames or files of games are included.
 Everything else: texts, figures, demo scenes and tools of the library's author, published with this plugin under its licence (MIT).

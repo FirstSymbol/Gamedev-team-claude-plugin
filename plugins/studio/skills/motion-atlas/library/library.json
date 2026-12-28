@@ -1,12 +1,12 @@
 {
  "name": "motion-atlas library",
- "files": 1807,
- "bytes": 954036900,
- "list_sha256": "ddd5132b0bd47adaf21828d70d3e286c22bf2000094cc8ce323d2eb4ced142f2",
- "core_files": 593,
+ "files": 2045,
+ "bytes": 999751710,
+ "list_sha256": "b044eea7e1c82d3fd8444a8bbe9833f72d18dacb63b33e19a5fa52b7ad7e9d30",
+ "core_files": 642,
  "zip": {
-  "name": "Animation-Dataset-RU.zip",
-  "bytes": 519631546,
-  "sha256": "67c3c7b698cabdcfa1c73d4242b1fa77f70666ee50f18f1fe5c9a8d8b53ea49b"
+  "name": "Animation-Dataset-RU-v3.zip",
+  "bytes": 527795766,
+  "sha256": "959ba1fe5b8a74d87d92e960d5ccefbf52a43e7c0dd5f69657e221ed86f41371"
  }
 }

@@ -1,6 +1,6 @@
 # Search vocabulary of atlas.py: English word or phrase (several with |), tab, Russian stems matched as word beginnings. Data, never read into a prompt.
 #endings	иями ями ами иях ях ах ого его ому ему ыми ими ться тся ется ится ешь ишь ют ут ат ят ать ять ить еть уть ала яла ила ела али яли или ели ал ял ил ел ый ий ой ая яя ое ее ые ие ых их ую юю ом ем ей ов ев ью ия ию ии ам ям ок ки ка ке ку а я о е у ю ы и ь й
-#skip	the and for with from into how what when does not без для как что это или при над под над его она они the анимация анимации анимацию animation animate anim clip make need want нужно надо сделать
+#skip	feel feels same between the and for with from into how what when does not без для как что это или при над под над его она они the анимация анимации анимацию animation animate anim clip make need want нужно надо сделать
 walk|walking|gait	ходьб шаг походк идти идет
 run|running|sprint	бег беж бегущ спринт
 jog|trot	трусц рысь
@@ -241,3 +241,7 @@ bend|bending|flex	сгиб согн
 open|unscrew	откры откру крышк
 jar	банк крышк
 box lift	короб ящик
+slip|slips|slipping|проскальзывает	скольз проскальз дрейф
+sluggish|laggy|syrupy	вязк запозд запаздыв
+phalanx|phalange	фаланг
+дергается|jerks|jerky	дерг рывок рывк
