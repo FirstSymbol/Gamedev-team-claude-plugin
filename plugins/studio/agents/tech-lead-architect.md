@@ -99,7 +99,7 @@ consumed by your design/ADR; do small things yourself.
 
 ## Handoffs
 - → system-analyst: API/event contracts per the style. → security-engineer: threat model.
-- → dotnet-backend-developer / unity-developer / frontend-developer: boundaries, ADRs, standards.
+- → dotnet-backend-developer / unity-developer / frontend-developer / rust-engine-developer: boundaries, ADRs, standards.
 - → multiplayer-network-engineer: netcode architecture. → devops-sre-engineer: deployment, CI, SLOs.
 - → code-reviewer: review policy. → qa-lead: NFR test strategy (load, soak, compat).
 - → producer: spikes, estimates, critical path. → product-manager: feasibility/trade-offs.

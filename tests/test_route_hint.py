@@ -83,6 +83,8 @@ POSITIVE = [
     ("qa-lead", "Составь стратегию тестирования и план тестирования на бету"),
     ("release-platform-manager", "Prepare the App Store submission and the age rating questionnaire"),
     ("release-platform-manager", "Подготовь сабмит в Google Play и поэтапную раскатку"),
+    ("rust-engine-developer", "Add a fixed timestep physics system to our Rust engine with a headless cargo test"),
+    ("rust-engine-developer", "Сделай в нашем движке на Rust вывод теней через wgpu"),
     ("security-engineer", "Do a threat model for the wallet service and look for vulnerabilities"),
     ("security-engineer", "Как защититься от читеров? Нужен античит для PvP"),
     ("system-analyst", "Write the OpenAPI contract and a sequence diagram for the tournament service"),
@@ -171,6 +173,8 @@ NEGATIVE = [
     "Почему у меня скачет баланс на карте?",
     "Load balancing between two nginx servers",
     "Explain linear regression",
+    "Write a CLI in Rust that parses CSV files",
+    "Почему cargo build ругается на borrow checker?",
     "Write a haiku about autumn",
     # everyday sound and music talk, and dev words that look like audio words
     "Make this paragraph sound more professional",

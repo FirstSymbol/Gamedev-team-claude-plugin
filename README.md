@@ -1,6 +1,6 @@
 # Studio — виртуальная IT/геймдев команда агентов для Claude Code
 
-Плагин `studio`: оркестратор, 5 лидов, 31 специалист и 2 мета-агента (рекрутер и коуч).
+Плагин `studio`: оркестратор, 5 лидов, 32 специалиста и 2 мета-агента (рекрутер и коуч).
 Каждая роль — это агент со своей моделью, набором инструментов и плейбуком в теле агента, плюс
 папка с базой знаний (справочники, шаблоны, скрипты).
 Команда учится на своих ошибках: каждая ошибка записывается в журнал уроков, а коуч
@@ -201,7 +201,7 @@ codex plugin add studio@studio-market
 ```
 Затем в сессии Codex:
 1. `/hooks`: просмотрите хуки плагина и разрешите их. Без разрешения Codex их не запускает; остальное работает и без них.
-2. `$studio:codex-setup`: записывает 38 ролей в `~/.codex/agents` (плагин Codex не может нести агентов сам).
+2. `$studio:codex-setup`: записывает 39 ролей в `~/.codex/agents` (плагин Codex не может нести агентов сам).
    Начните новую сессию, и роли `studio:<роль>` станут доступны.
 
 Обновление: `codex plugin marketplace upgrade studio-market`, `codex plugin add studio@studio-market`, снова
@@ -270,7 +270,7 @@ Agent SDK оплачивают. Режим API этим пользуется: ч
 | Арт-производство | creature-designer, hardsurface-designer, environment-designer, audio-designer (спеки ассетов и звука), blender-mcp-artist, blender-mcp-animator (живой Blender через MCP) | Sonnet |
 | Платная генерация 3D | tripo-creature-artist (меши существ в веб-студии Tripo через Chrome владельца; план и лимит кредитов, каждый платный шаг — с разрешения) | Opus |
 | Безопасность | security-engineer | Opus |
-| Разработка | unity-developer (геймплей и системы), unity-ui-developer (экраны, HUD, меню по референсу), dotnet-backend-developer, frontend-developer, multiplayer-network-engineer, devops-sre-engineer, code-reviewer | Sonnet |
+| Разработка | unity-developer (геймплей и системы), unity-ui-developer (экраны, HUD, меню по референсу), dotnet-backend-developer, frontend-developer, rust-engine-developer (движки и симуляции на Rust), multiplayer-network-engineer, devops-sre-engineer, code-reviewer | Sonnet |
 | Качество/релиз | qa-engineer, release-platform-manager | Sonnet |
 | Рынок/операции | marketing-manager, liveops-manager, compliance-advisor | Sonnet |
 | Рутина | technical-writer | Haiku |
@@ -509,7 +509,7 @@ git worktree (`git worktree add`) считаются тем же проекто�
 
 1. **Постепенная подгрузка.** Плейбук роли лежит в теле агента, то есть в его системном
    промпте, и стоит токенов только когда этот агент работает. Главный поток видит лишь короткие
-   описания 38 агентов и 21 скилла: постоянный расход ~4,0k токенов вместо ~6,5k
+   описания 39 агентов и 21 скилла: постоянный расход ~4,0k токенов вместо ~6,5k
    (`claude plugin details studio`). Тело агента — не больше ~140 строк. Глубокие справочники
    (`skills/<роль>/references/*.md`) агент читает только по конкретному поводу.
 2. **Командные сценарии скрыты** (`disable-model-invocation`): `/studio:feature` и другие
@@ -560,7 +560,7 @@ plugins/studio/
   .claude-plugin/plugin.json
   .codex-plugin/plugin.json         манифест для Codex (версия та же); хуки Codex: hooks/codex.json
   AUTHORING.md                      стандарт оформления скиллов (бюджеты, структура)
-  agents/*.md                       38 агентов; у ролей плейбук прямо в теле агента
+  agents/*.md                       39 агентов; у ролей плейбук прямо в теле агента
   skills/<роль>/references/*.md     база знаний роли (без SKILL.md: это не скилл)
   skills/<роль>/templates/*.md      шаблоны артефактов роли
   skills/<роль>/scripts/            скрипты роли (если есть)

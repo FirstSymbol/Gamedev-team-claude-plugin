@@ -21,7 +21,7 @@ no installs, migrations or deploys. Only `.team/` is written, one file per Write
 ## 1. Intake (main thread, cheap)
 - `team_status.py <root> --init`; run `scan_unity_project.py` / `scan_dotnet_solution.py` when
   Unity (`ProjectSettings/`) / .NET (`*.sln*`, `*.csproj`) exist → `.team/reports/scan-unity.md`,
-  `scan-dotnet.md`. Other stacks: note `package.json`, `go.mod`, etc. by Glob (names only).
+  `scan-dotnet.md`. Other stacks: note `package.json`, `go.mod`, `Cargo.toml`, etc. by Glob (names only).
 - Sources: `docs:` paths from arguments + Glob for README*, CLAUDE.md, docs/**/*.md, *GDD*,
   CHANGELOG* (names only; do not read them here).
 - `git log --oneline -n 30` and `git rev-parse HEAD` (commit for the cache stamp).

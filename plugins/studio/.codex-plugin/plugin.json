@@ -1,7 +1,7 @@
 {
   "name": "studio",
   "version": "1.35.1",
-  "description": "Virtual IT + gamedev studio team: orchestrator, leads and role agents (analysis, game design, art/UX, Unity/.NET engineering, Blender art/rigging, QA, release, marketing, LiveOps, compliance). After the install run $studio:codex-setup once to add the 38 roles.",
+  "description": "Virtual IT + gamedev studio team: orchestrator, leads and role agents (analysis, game design, art/UX, Unity/.NET engineering, Blender art/rigging, QA, release, marketing, LiveOps, compliance). After the install run $studio:codex-setup once to add the 39 roles.",
   "author": {
     "name": "FirstSymbol"
   },

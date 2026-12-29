@@ -36,7 +36,7 @@ deliverable (format, path) · AC · **Out of scope** (what NOT to add/change/tes
   `CLAUDE_CODE_SUBAGENT_MODEL` (+`_FORCE=1`), `CLAUDE_CODE_EFFORT_LEVEL` beat all. Else:
 
 | Work | Model |
-|---|---|
+|-|-|
 | Docs, changelogs, release notes, status | haiku (technical-writer) |
 | Building, UI, art, assets, tests, reviews, design specs | sonnet |
 | Architecture/ADR, vision, PRD, security review, money/ledger code, netcode authority | opus |
@@ -81,7 +81,7 @@ deliverable (format, path) · AC · **Out of scope** (what NOT to add/change/tes
 
 ## Routing table
 | Need | Agent |
-|---|---|
+|-|-|
 | Scope, milestones, estimates, risks, status | producer (lead) |
 | Product vision, PRD, prioritization, KPIs, roadmap | product-manager (lead) |
 | Architecture, tech choices, ADRs, standards, big refactors | tech-lead-architect (lead) |
@@ -96,19 +96,20 @@ deliverable (format, path) · AC · **Out of scope** (what NOT to add/change/tes
 | Economy, monetization, pricing, casino math/RTP | economy-monetization-designer (+ compliance-advisor) |
 | NEW UX flows, wireframes, UI specs (no reference) | ux-ui-designer |
 | Visual direction, style guide, asset briefs, style approval | art-director |
-| Making SFX and music, audio direction/bible, loudness, sound events | audio-designer |
+| SFX, music, audio direction/bible, loudness, sound events | audio-designer |
 | Shaders, VFX, rendering perf, asset pipeline/import | technical-artist |
 | Specs + checks: creature, weapon/prop, env kit | creature-designer / hardsurface-designer / environment-designer |
 | Live Blender: model/UV/bake/FBX; rig/skin/clips | blender-mcp-artist / blender-mcp-animator |
 | Paid Tripo web: creature views → quad FBX | tripo-creature-artist |
 | Unity C# gameplay, input, saves, editor tools, tests | unity-developer |
-| Unity UI screens/HUD/menus from a ref or UX spec | unity-ui-developer |
-| ASP.NET Core / EF Core services, APIs, workers | dotnet-backend-developer |
-| Web admin panels, dashboards, web UI | frontend-developer |
+| Unity UI screens/HUD/menus from ref/UX spec | unity-ui-developer |
+| Rust engine/ECS | rust-engine-developer |
+| ASP.NET/EF Core services, APIs, workers | dotnet-backend-developer |
+| Admin panels, dashboards, web UI | frontend-developer |
 | Netcode, realtime sync, matchmaking, game servers | multiplayer-network-engineer |
 | CI/CD, builds, infra, monitoring, incidents | devops-sre-engineer |
 | Threat model, AppSec, anti-cheat, payment security | security-engineer |
-| Code review of a diff/PR | code-reviewer |
+| Diff/PR review | code-reviewer |
 | Test cases, automation, bug reports, regression | qa-engineer |
 | Store/console submission, ratings, release mgmt | release-platform-manager |
 | Positioning, UA, ASO, store page, launch | marketing-manager |

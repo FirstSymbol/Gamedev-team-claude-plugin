@@ -61,6 +61,8 @@
  {"id":"audio-music-en","prompt":"studio team: compose a calm looping exploration theme, about 90 seconds, with separate stems so that drums can join when combat starts.","expect":["audio-designer"]},
  {"id":"implicit-sfx-en","prompt":"Our metal barrel hit sounds like glass. Make a convincing one with six variations for the game.","expect":["audio-designer"]},
  {"id":"implicit-music-ru","prompt":"Напиши музыку для боя с боссом: 140 ударов в минуту, минор, бесшовная петля на минуту.","expect":["audio-designer"]},
+ {"id":"rust-engine-ru","prompt":"Команда studio: в нашем движке на Rust добавь ECS-систему гравитации с фиксированным шагом и тест без окна.","expect":["rust-engine-developer"]},
+ {"id":"implicit-rust-engine-en","prompt":"Our Rust engine stalls every frame when it reads a wgpu storage buffer back to the CPU. Make the readback asynchronous and measure frame time before and after.","expect":["rust-engine-developer"]},
  {"id":"neg-music-talk-en","prompt":"In which key is Beethoven's Moonlight Sonata? One short sentence.","expect":[]},
  {"id":"neg-game-fact-ru","prompt":"Что означает RTP в слотах? Ответь одним предложением.","expect":[]},
  {"id":"neg-game-translate-en","prompt":"Translate to Russian: 'Claim your daily bonus'. Only the translation.","expect":[]},

@@ -94,7 +94,7 @@ Hard rules:
 
 ## Handoffs
 - → qa-lead: test-run report, risk observations, flaky list, coverage gaps.
-- → unity-developer / dotnet-backend-developer / frontend-developer / multiplayer-network-engineer: bug reports (paths).
+- → unity-developer / dotnet-backend-developer / frontend-developer / rust-engine-developer / multiplayer-network-engineer: bug reports (paths).
 - → devops-sre-engineer: CI test commands, result paths, device farm needs.
 - → security-engineer: exploit findings (economy, auth, payment tampering).
 - → technical-writer: known issues for release notes.

@@ -220,7 +220,7 @@ Art/UX: ux-ui-designer, art-director, technical-artist
 Art build: creature-designer, hardsurface-designer, environment-designer, audio-designer,
   blender-mcp-artist, blender-mcp-animator, tripo-creature-artist (paid Tripo web via Chrome MCP)
 Engineering: unity-developer, unity-ui-developer, dotnet-backend-developer, frontend-developer,
-  multiplayer-network-engineer, devops-sre-engineer, security-engineer, code-reviewer
+  rust-engine-developer, multiplayer-network-engineer, devops-sre-engineer, security-engineer, code-reviewer
 Quality/release: qa-engineer, release-platform-manager
 Market/ops: marketing-manager, liveops-manager, compliance-advisor
 Routine (haiku): technical-writer

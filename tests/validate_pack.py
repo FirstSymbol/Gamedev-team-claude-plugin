@@ -24,7 +24,7 @@ MARKET = os.path.join(ROOT, ".claude-plugin", "marketplace.json")
 ROSTER = """producer product-manager tech-lead-architect lead-game-designer qa-lead
 business-analyst system-analyst data-analyst game-designer level-designer narrative-designer
 economy-monetization-designer ux-ui-designer art-director technical-artist unity-developer
-unity-ui-developer
+unity-ui-developer rust-engine-developer
 dotnet-backend-developer frontend-developer multiplayer-network-engineer devops-sre-engineer
 security-engineer code-reviewer qa-engineer release-platform-manager marketing-manager
 liveops-manager compliance-advisor technical-writer team-recruiter team-coach
