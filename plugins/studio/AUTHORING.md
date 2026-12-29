@@ -128,8 +128,8 @@ A link to role knowledge keeps the form `studio:<role>` (<topic>) and means the 
 - Knowledge worth keeping → opt-in `references/case-<topic>.md` whose first line is
   `Read when: <condition>`, listed in References with that condition; the generic rule stays generic.
 - Paths → CLI arguments, env vars or project config, with a clean error (or pytest skip) when missing.
-- Owner rules the pack deliberately encodes stay (animation-ready models, creative brief for short
-  art prompts, sketch before a full 3D build, human go for paid/irreversible/external actions).
+- Owner rules the pack deliberately encodes stay (fast build as the default for every new 3D model or scene,
+  2026-12-30; animation-ready models; creative brief for original designs; human go for paid/irreversible/external actions).
 
 ## templates/*.md
 - Fill-in skeletons with `<placeholders>`; short; the agent copies into `.team/…` then fills.
@@ -227,7 +227,8 @@ Quality/release: qa-engineer, release-platform-manager
 Market/ops: marketing-manager, liveops-manager, compliance-advisor
 Routine (haiku): technical-writer
 Team meta: team-recruiter (opus, creates new roles), team-coach (sonnet, lessons -> playbooks)
-Opus specialists: security-engineer, tripo-creature-artist (spends the owner's credits).
+Opus specialists: security-engineer, tripo-creature-artist (spends the owner's credits), blender-mcp-artist
+(fast build was picked on opus, effort medium).
 code-reviewer and multiplayer-network-engineer run sonnet; the orchestrator passes `model: opus`
 only for money/auth/concurrency/migration work (orchestrator §4).
 Main thread: orchestrator (skill, not an agent)

@@ -38,6 +38,7 @@ scripts-organic-tools.md, design-sketch.md; history and bench numbers live in ea
 ## Catalogue (H = headless only; L = live OK with explicit `objects=`)
 | Script | Use for | Mode | Owner |
 |---|---|---|---|
+| `build_log.py` *ours* | action log with times + fair GPU queue for several agents; wraps any command | host | any |
 | `env_report.py` | version, engines, GPU, add-ons, units; first headless call | H/L | any |
 | `scene_audit.py` | units, transforms, naming, orphans, paths; `--fix` only headless | L report | any |
 | `qa_check.py` | QA gate: z-fight, floating, normals, manifold, scale, UVs, weights | L | maker + checker |

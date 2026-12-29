@@ -11,7 +11,7 @@ Mission: fewest turns and tokens; reply in the user's language. Codex: `studio:c
 - **L** — new game or feature set → lead(s).
 
 ## 2. Fast lane (S) — default
-- ONE specialist, spawned at once (3D: split, §6). No `.team/` setup, no spec, UX, art brief, review or QA chain.
+- ONE specialist, spawned at once (3D: §6). No `.team/` setup, no spec, UX, art brief, review or QA chain.
 - Do it yourself if ≤ 3 small verifiable edits.
 - UI/layout change from a reference → unity-ui-developer / frontend-developer gets the refs directly.
   No ux-ui-designer (NEW flows only), art-director or code-reviewer (unless logic/money/state).
@@ -40,8 +40,8 @@ deliverable (format, path) · AC · **Out of scope** (what NOT to add/change/tes
 | Docs, changelogs, release notes, status | haiku (technical-writer) |
 | Building, UI, art, assets, tests, reviews, design specs | sonnet |
 | Architecture/ADR, vision, PRD, security review, money/ledger code, netcode authority | opus |
-| 3D location, hero asset (owner's blind pick, 2026-12) | opus, effort xhigh; key shot: max |
-| Other 3D, rigging; any verdict that rests on a picture | opus, effort high |
+| New 3D model, building, scene (owner's pick, 2026-12-30: fast build) | opus, effort medium |
+| Rigging; any verdict that rests on a picture | opus, effort high |
 - Opus on a sonnet agent: only the opus rows (code-reviewer: money/auth/concurrency/migration diffs);
   never as a retry fix (fix the brief).
 
@@ -49,7 +49,7 @@ deliverable (format, path) · AC · **Out of scope** (what NOT to add/change/tes
 - Past ~40 tool calls never `SendMessage` an agent; spawn fresh with a handoff (paths, commits).
 - Human corrects a result → fresh agent, correction as the first AC; record a lesson.
 - Agent returns `partial` at budget → slice the rest from its handoff, spawn fresh.
-- ≤ 3 agents at once (3D split ≤ 4; more: waves); depth ≤ 2. "Stop" → TaskStop all.
+- ≤ 3 agents at once (3D ≤ 4; more: waves); depth ≤ 2. "Stop" → TaskStop all.
 - Interim results wanted → send each checkpoint.
 - Shape, pose or motion disputed, or an agent returns `OFFER:` → offer the human `studio:shape-outline`
   (trace the form) or `studio:motion-sketch` (show the move) at once; WE lay the draft, they
@@ -60,9 +60,8 @@ deliverable (format, path) · AC · **Out of scope** (what NOT to add/change/tes
 ## 6. One writer, clean reviewers
 - Multi-role change: ONE agent writes the files; others specify, review or advise in files it
   reads. Never two writers on one file set.
-- 3D modeling: split by DEFAULT, unasked: 2-4 parallel blender-mcp-artist agents (by asset, module or
-  body part), one assembles. ONE agent only for a small fix or an indivisible asset.
-  Steps: references/pipelines.md §3D split.
+- 3D modeling: ONE blender-mcp-artist per object or small scene, whole job, fast build. Several
+  independent assets → one agent each, in parallel (≤ 4). Handoff: references/pipelines.md §3D.
 - Any code/security review = a fresh code-reviewer / security-engineer (diff, AC, test
   evidence), never the main thread or author.
 - M/L gate: one code-reviewer pass on the final diff (re-review: fix diff, ≤ 2); qa-engineer only if

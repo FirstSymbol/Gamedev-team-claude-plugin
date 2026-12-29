@@ -1,6 +1,6 @@
 # Creative brief: from a short prompt to a design worth building
-Read when: a NEW asset is requested by a short prompt ("a robot dog", "a sci-fi crate") with no spec,
-refs or style guide, or with fewer than ~5 measurable targets. Owner rule: a simple prompt must
+Read when: an ORIGINAL design (creature, character, robot, hero prop) is requested by a short prompt with no
+spec, refs or style guide. Not for known things, photos, rooms and places: those go straight to fast-build.md. Owner rule: a simple prompt must
 still give a beautiful model; the artist adds the missing design, never only the literal words.
 Not for edits of an existing asset (fix lane, `studio:blender-mcp` export-verify.md).
 Humanoid robots/androids: also read case-humanoid-robot.md.

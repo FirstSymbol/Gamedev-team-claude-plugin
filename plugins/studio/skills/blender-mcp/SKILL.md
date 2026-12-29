@@ -24,8 +24,8 @@ Mission: work in the human's live Blender without breaking it; prove every resul
 - Source of truth = deterministic generator scripts in git (project folder, e.g. `<blender-tools>/`)
   plus hand-authored layers saved as data (export-verify.md §Hand-authored data); the live scene is a
   preview; FBX only from headless runs.
-- Headless = `run_in_blender.py` (low priority, `--timeout`); one process per agent, ≤ 3 light on the
-  machine; heavy (Cycles, bake, SDF, big decimate) one at a time.
+- Headless = `run_in_blender.py` (low priority, `--timeout`); one per agent, ≤ 3 light at once;
+  heavy queue: `build_log.py --gpu`. Renders: Cycles GPU, 32 samples.
 
 ## Rules that always apply
 1. Load `mcp__blender__*` schemas with ToolSearch in ONE batched query. Not found → not wired:
