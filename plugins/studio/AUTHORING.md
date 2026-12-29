@@ -91,6 +91,8 @@ The validator checks headings and order, the files line, every path, and that ea
   the human's machine; never commit generated agents. Tool mapping lives only in `codex-setup/references/codex-tools.md`.
 - Release: the same `version` in `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json` (validator).
 - Command skill (`disable-model-invocation: true`) → also `agents/openai.yaml` with `allow_implicit_invocation: false`.
+- The full motion library is not in git: it is the only file of the GitHub release `dataset-v<N>`, marked not latest. New edition →
+  new release first, then `tests/tools/motion_atlas_core.py`. Never delete `dataset-*` or `v1.35.0` (1.35.1 and 1.36.0 download from it).
 - A hook change goes to both `hooks/hooks.json` and `hooks/codex.json` (Codex on Windows runs hooks in PowerShell).
 
 ## references/*.md — budget: ≤ 350 lines each, one topic per file
