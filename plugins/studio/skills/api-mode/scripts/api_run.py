@@ -224,6 +224,7 @@ async def run_task(args, config, root, task, key):
         system_prompt={"type": "preset", "preset": "claude_code"},
         setting_sources=["user", "project", "local"],  # plugins, CLAUDE.md, agents, skills
         strict_mcp_config=not servers,
+        max_buffer_size=sys.maxsize,  # no limit: at the SDK default of 1 MB one viewed image kills the run
         permission_mode="dontAsk",
         allowed_tools=READ_TOOLS + ([] if args.read_only else WRITE_TOOLS)
         + [f"mcp__{s}" for s in servers],
