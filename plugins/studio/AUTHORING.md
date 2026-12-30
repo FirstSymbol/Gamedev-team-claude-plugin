@@ -220,7 +220,7 @@ Analysis: business-analyst, system-analyst, data-analyst
 Game design: game-designer, level-designer, narrative-designer, economy-monetization-designer
 Art/UX: ux-ui-designer, art-director, technical-artist
 Art build: creature-designer, hardsurface-designer, environment-designer, audio-designer,
-  blender-mcp-artist, blender-mcp-animator, tripo-creature-artist (paid Tripo web via Chrome MCP)
+  blender-mcp-artist, blender-mcp-animator, gmod-mapper (Source maps), tripo-creature-artist (paid Tripo web via Chrome MCP)
 Engineering: unity-developer, unity-ui-developer, dotnet-backend-developer, frontend-developer,
   rust-engine-developer, multiplayer-network-engineer, devops-sre-engineer, security-engineer, code-reviewer
 Quality/release: qa-engineer, release-platform-manager
@@ -228,7 +228,7 @@ Market/ops: marketing-manager, liveops-manager, compliance-advisor
 Routine (haiku): technical-writer
 Team meta: team-recruiter (opus, creates new roles), team-coach (sonnet, lessons -> playbooks)
 Opus specialists: security-engineer, tripo-creature-artist (spends the owner's credits), blender-mcp-artist
-(fast build was picked on opus, effort medium).
+(fast build was picked on opus, effort medium), gmod-mapper (judges 3D space from screenshots).
 code-reviewer and multiplayer-network-engineer run sonnet; the orchestrator passes `model: opus`
 only for money/auth/concurrency/migration work (orchestrator §4).
 Main thread: orchestrator (skill, not an agent)

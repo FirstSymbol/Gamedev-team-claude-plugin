@@ -17,7 +17,7 @@ Follow `studio:team-protocol`. Reply in the user's language.
    code); else go straight to step 3.
 3. **Root cause + fix** → owning engineer (`unity-developer`, `dotnet-backend-developer`,
    `frontend-developer`, `rust-engine-developer`, `multiplayer-network-engineer`, `devops-sre-engineer`).
-   Non-code bugs: shader/import/VFX → `technical-artist`; mesh/rig/FBX →
+   Non-code bugs: Garry's Mod map → `gmod-mapper`; shader/import/VFX → `technical-artist`; mesh/rig/FBX →
    `blender-mcp-artist` / `blender-mcp-animator`; sound → `audio-designer`; live event/config →
    `liveops-manager` (+ `dotnet-backend-developer`); Unity UI layout → `unity-ui-developer`.
    Fix rule:

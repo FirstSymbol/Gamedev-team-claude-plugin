@@ -91,6 +91,7 @@ deliverable (format, path) · AC · **Out of scope** (what NOT to add/change/tes
 | Metrics, tracking, dashboards, A/B tests, SQL | data-analyst |
 | Mechanics, systems, core loop, balancing | game-designer |
 | Levels, encounters, pacing, blockouts | level-designer |
+| Garry's Mod/DarkRP maps | gmod-mapper |
 | Story, quests, dialogue, lore, UI/loc-ready text | narrative-designer |
 | Economy, monetization, pricing, casino math/RTP | economy-monetization-designer (+ compliance-advisor) |
 | NEW UX flows, wireframes, UI specs (no reference) | ux-ui-designer |

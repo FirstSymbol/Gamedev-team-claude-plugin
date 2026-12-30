@@ -48,7 +48,7 @@ Every handoff carries Out of scope + Budget + Checkpoint (orchestrator §3).
 
 ## 3. Build (one agent per layer, in waves of ≤ 3 parallel agents)
 - Server → `dotnet-backend-developer`; client → `unity-developer`; admin web →
-  `frontend-developer`; Rust engine → `rust-engine-developer`; realtime → `multiplayer-network-engineer`; shaders/VFX →
+  `frontend-developer`; Rust engine → `rust-engine-developer`; Garry's Mod map → `gmod-mapper`; realtime → `multiplayer-network-engineer`; shaders/VFX →
   `technical-artist`; Unity UI screens from a reference/UX spec → `unity-ui-developer`
   (client logic stays `unity-developer`). Each gets: spec paths, contract path, scan report, DoD.
 - Each writes code + tests + `.team/reports/impl-<feature>-<layer>.md` (layer: client/server/web;

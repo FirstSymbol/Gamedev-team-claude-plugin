@@ -1,6 +1,6 @@
 ---
 name: codex-setup
-description: Codex only - install, refresh or remove the 39 studio roles as Codex custom agents.
+description: Codex only - install, refresh or remove the 40 studio roles as Codex custom agents.
 disable-model-invocation: true
 argument-hint: "[install|check|remove] [--project <dir>]"
 ---

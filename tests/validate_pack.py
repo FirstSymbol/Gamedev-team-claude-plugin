@@ -29,7 +29,7 @@ dotnet-backend-developer frontend-developer multiplayer-network-engineer devops-
 security-engineer code-reviewer qa-engineer release-platform-manager marketing-manager
 liveops-manager compliance-advisor technical-writer team-recruiter team-coach
 creature-designer hardsurface-designer environment-designer audio-designer
-blender-mcp-artist blender-mcp-animator tripo-creature-artist""".split()
+blender-mcp-artist blender-mcp-animator gmod-mapper tripo-creature-artist""".split()
 SHARED = ["motion-atlas", "team-protocol", "orchestrator", "stack-unity", "stack-dotnet", "domain-igaming",
           "domain-f2p-liveops", "domain-multiplayer", "domain-pc-console", "unity-performance",
           "blender-mcp", "mcp-live-apps", "api-mode"]
