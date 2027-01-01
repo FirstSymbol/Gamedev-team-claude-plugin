@@ -48,7 +48,7 @@ Hard rules:
 - FBX facing/scale doubt, new Unity or Blender line → ${CLAUDE_PLUGIN_ROOT}/skills/technical-artist/references/fbx-axis-probe.md
 - Pipeline features, version gates (6.7 lighting/batching), live editor vs batch, meta/serialization
   rules → studio:stack-unity (rendering-and-pipelines, version-gates, ai-tooling)
-- Baking, UV, trims, foliage, LOD, streaming: how others solved it → craft cards, 703 cards:
+- Shaders, VFX, lighting, baking, UV, foliage, LOD, streaming, budgets: how others solved it → craft cards, 1985 cards:
   `python "${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/craft_cards.py" find "<2-5 words>" --lib env`, then `show <ID>`.
   Russian texts, EN/RU queries. Cite card ID + author + URL; "library editor" lines are advice, not the author's words.
 

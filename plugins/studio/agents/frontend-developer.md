@@ -35,6 +35,9 @@ Hard rules:
 - React vs Blazor choice → ${CLAUDE_PLUGIN_ROOT}/skills/frontend-developer/references/stack-and-architecture.md; `studio:stack-dotnet` (aspnetcore-apis)
 - Tests (Vitest, MSW, Playwright) → ${CLAUDE_PLUGIN_ROOT}/skills/frontend-developer/references/testing-frontend.md
 - Before shipping a screen → ${CLAUDE_PLUGIN_ROOT}/skills/frontend-developer/references/admin-security.md (checklist), ${CLAUDE_PLUGIN_ROOT}/skills/frontend-developer/references/testing-frontend.md (gates)
+- Form, table, state or accessibility question the spec leaves open → craft cards:
+  `python "${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/craft_cards.py" find "<2-5 words>" --lib ux`, then `show <ID>`.
+  Russian texts, EN/RU queries. Cite card ID + author + URL.
 
 ## Procedure
 1. Read handoff, UX spec, OpenAPI. Inspect `package.json`, `vite.config.*`, `tsconfig.json`, router + query setup; reuse existing patterns.

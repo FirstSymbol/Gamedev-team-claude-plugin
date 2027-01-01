@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Search the studio's craft libraries: short cards on how named practitioners solved a design or art problem.
 
-  python craft_cards.py find "<words>" [--lib level,game,env] [--topic T] [--level L] [--lang en|ru] [--limit 5] [--full]
-  python craft_cards.py show <ID> [<ID> ...]    whole cards with sources; also a guide (R06, T12)
-  python craft_cards.py guides ["<words>"]      step-by-step selections and tool notes (library game)
+  python craft_cards.py find "<words>" [--lib ux,env] [--topic T] [--level L] [--lang en|ru] [--limit 5] [--full]
+  python craft_cards.py show <ID> [<ID> ...]    whole cards with sources; also a guide (R06, ux-hud)
+  python craft_cards.py guides ["<words>"] [--lib L]   step-by-step selections, templates, terms (all but level)
   python craft_cards.py topics [--lib L]        topic codes with card counts
 
-Libraries: level (level design), game (game design), env (environment art). No --lib: the best of all three.
+Libraries: level (level design), game (game design), env (environment art), ux (UX/UI), narrative (story, quests, text),
+economy (economy, monetization, LiveOps). No --lib: the best of all, several times slower.
 Card texts are Russian, queries work in English and Russian. Stdlib only, offline, read-only.
 Exit codes: 0 found, 1 nothing found or unknown ID, 2 wrong arguments or a broken library.
 """
@@ -21,9 +22,10 @@ import zipfile
 from collections import Counter
 
 SKILLS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-LIBS = {"level": "level-designer", "game": "game-designer", "env": "environment-artist"}
-LABELS = (("answer", "Advice (library editor)"), ("do", "Do (library editor)"), ("risk", "Risk (library editor)"),
-          ("check", "Check (library editor)"))
+LIBS = {"level": "level-designer", "game": "game-designer", "env": "environment-artist",
+        "ux": "ux-ui-designer", "narrative": "narrative-designer", "economy": "economy-monetization-designer"}
+LABELS = (("answer", "Advice (library editor)"), ("do", "Do (library editor)"), ("example", "Made-up example (library editor)"),
+          ("risk", "Risk (library editor)"), ("check", "Check (library editor)"))
 
 
 class Problem(Exception):
@@ -103,6 +105,7 @@ class Library:
     def weigh(self, c):
         """Stem or synonym group -> weight of the best field that has it, plus a little for every other field."""
         fields = [(13, c["q"]), (13, c.get("q_en", "")), (14, " ".join(c.get("tags", ()))),
+                  *((12, x) for x in c.get("also", ())), (3, c.get("example", "")),
                   (6, c.get("answer", "")), (4, " ".join(c.get("do", ()))), (4, c.get("risk", "")),
                   (4, c.get("check", "")), (4, c.get("hints", "")), (4, c.get("level", ""))]
         for t in c["topic"]:
@@ -179,9 +182,15 @@ def whole(lib, c):
         out += [f"Source says: {claim}", f"  {source_line(s)}", f"  where: {place} | read as: {s['basis']}",
                 f"  {c.get('jump') or s['url']}"]
         out += [f"  {k}: {s[k]}" for k in ("about", "alt", "note") if s.get(k)]
+    if c.get("rule"):
+        out.append(f"Standard: {c['rule']}")
     for key, label in LABELS:
         if c.get(key):
             out.append(f"{label}: {' -> '.join(c[key]) if isinstance(c[key], list) else c[key]}")
+    if c.get("see"):
+        out.append("See also: " + "; ".join(i + (f" ({why})" if why else "") for i, why in c["see"]))
+    if c.get("recheck"):
+        out.append("Recheck before use: the rule may have changed or not apply to your market (library editor)")
     if c.get("tags"):
         out.append("Tags: " + ", ".join(c["tags"]))
     return "\n".join(out)
@@ -189,7 +198,8 @@ def whole(lib, c):
 
 def guide(lib, g):
     out = [f"{g['id']} [{g['topic']}] {g['title']}", f"  {g['about']}"]
-    return "\n".join(out + [f"  {i} {text or lib.by_id[i]['q']}" for i, text in g["steps"]])
+    out += [f"  {i} {text or lib.by_id[i]['q']}" for i, text in g["steps"]]
+    return "\n".join(out + [f"  {x}" for x in g.get("more", ())])
 
 
 def main(argv=None):
@@ -223,11 +233,11 @@ def main(argv=None):
             raise Problem("show needs at least one ID")
         missing = 0
         for key in a.words:
-            hit = next(((lib, c) for lib in libs for c in lib.cards if c["id"].casefold() == key.casefold()), None)
-            plan = next(((lib, g) for lib in libs for g in lib.guides if g["id"].casefold() == key.casefold()), None)
-            if hit or plan:
-                print(whole(*hit) if hit else guide(*plan), end="\n\n")
-            else:
+            hits = [whole(lib, c) for lib in libs for c in lib.cards if c["id"].casefold() == key.casefold()]
+            hits += [guide(lib, g) for lib in libs for g in lib.guides if g["id"].casefold() == key.casefold()]
+            for text in hits:  # two libraries may use one ID: show both, each names its library
+                print(text, end="\n\n")
+            if not hits:
                 missing = 1
                 print(f"no card {key}", file=sys.stderr)
         return missing
@@ -240,7 +250,7 @@ def main(argv=None):
             lib.build()
             want = [{s, *lib.same.get(s, ())} for s in lib.split(query) if s not in lib.stop]
             for g in lib.guides:
-                stems = lib.split(f"{g['id']} {g['title']} {g['about']} {g['topic']}")
+                stems = lib.split(f"{g['id']} {g['title']} {g['about']} {g['topic']} {g.get('words', '')}")
                 have = set(stems).union(*(hit for hit, _, _ in lib.groups(stems)))
                 if all(w & have for w in want):
                     print(guide(lib, g) if want else f"{g['id']} {g['title']}")

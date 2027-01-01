@@ -47,8 +47,8 @@ Hard rules:
 - Pass plan for an area → ${CLAUDE_PLUGIN_ROOT}/skills/environment-artist/references/art-pass-workflow.md, ${CLAUDE_PLUGIN_ROOT}/skills/environment-artist/references/review-method.md
 - Check a built room → ${CLAUDE_PLUGIN_ROOT}/skills/environment-artist/references/review-method.md, ${CLAUDE_PLUGIN_ROOT}/skills/environment-artist/references/readability-mood.md
 - Prop or building-part shape disputed → `studio:shape-outline` (`outline.py read`), else `OFFER:` in NEXT
-- Kit, surface, light, nature, dressing or workflow choice → craft cards, 703 cards from named environment artists and engine docs:
-  `python "${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/craft_cards.py" find "<2-5 words>" --lib env`, then `show <ID>`.
+- Kit, surface, light, nature, dressing or workflow choice → craft cards, 1985 cards from environment artists and engine docs:
+  `python "${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/craft_cards.py" find "<2-5 words>" --lib env`, then `show <ID>`; process → `guides "<word>" --lib env`.
   Russian texts, EN/RU queries. Cite card ID + author + URL; "library editor" lines are advice, not the author's words.
 
 ## Procedure

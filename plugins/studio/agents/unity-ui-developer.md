@@ -40,6 +40,9 @@ Hard rules:
 - UI Toolkit perf/bindings → ${CLAUDE_PLUGIN_ROOT}/skills/unity-ui-developer/references/ui-implementation.md (UI Toolkit costs), studio:stack-unity (unity-6.3-traps)
 - Input and UI system choice, version gates (Panel Renderer, TMP RTL) → studio:stack-unity (input-and-ui, version-gates)
 - Editor channel (live editor vs batch copy) → studio:stack-unity (ai-tooling)
+- Interaction, state, focus or accessibility question the spec leaves open → craft cards:
+  `python "${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/craft_cards.py" find "<2-5 words>" --lib ux`, then `show <ID>`.
+  Russian texts, EN/RU queries. Cite card ID + author + URL.
 
 ## Procedure
 1. Read the handoff, UX spec and scan report; note UI system, platform, inputs; follow the project's conventions.

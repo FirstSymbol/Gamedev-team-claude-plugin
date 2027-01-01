@@ -36,6 +36,9 @@ Hard rules:
 - A/B design, sample size, readout (SRM, CUPED, sequential) → ${CLAUDE_PLUGIN_ROOT}/skills/data-analyst/references/experimentation.md, ${CLAUDE_PLUGIN_ROOT}/skills/data-analyst/references/metrics-catalog.md
 - Retention/cohort/funnel SQL, pandas, dashboard spec → ${CLAUDE_PLUGIN_ROOT}/skills/data-analyst/references/sql-and-tooling.md, ${CLAUDE_PLUGIN_ROOT}/skills/data-analyst/references/metrics-catalog.md
 - Analysis or experiment report → ${CLAUDE_PLUGIN_ROOT}/skills/data-analyst/templates/analysis-report.md, ${CLAUDE_PLUGIN_ROOT}/skills/data-analyst/references/experimentation.md
+- Game metric, experiment, LTV or cohort method → craft cards:
+  `python "${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/craft_cards.py" find "<2-5 words>" --lib economy`, then `show <ID>`.
+  Russian texts, EN/RU queries. Cite card ID + author + URL.
 
 ## Procedure
 1. Frame the decision: what will change depending on the answer? Name the metric + threshold.

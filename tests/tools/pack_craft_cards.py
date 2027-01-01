@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Pack the three owner datasets into skills/<role>/library/cards.zip, the form craft_cards.py searches.
+"""Pack the owner datasets into skills/<role>/library/cards.zip, the form craft_cards.py searches.
 
-Usage: python -X utf8 tests/tools/pack_craft_cards.py --level <LevelDesign-KB> --game <game-design-library> --env <Environment-Artist-KB>
-Each argument is a folder with the unpacked dataset zip. Name only the library that has a new edition: the others stay.
+Usage: python -X utf8 tests/tools/pack_craft_cards.py --level <LevelDesign-KB> --game <game-design-library> --env <Environment-Artist-KB> <environment-artist>
+       ... --ux <UI-UX-Designer-KB> --narrative <Narrative-Designer-KB> --economy <Economy-LiveOps-...>
+Each argument is a folder with the unpacked dataset zip (--env takes both environment datasets, in this order). Name only the library that has a new edition: the others stay.
 The dataset code is imported from those folders (its search vocabulary), so run it on your own datasets only.
 Then: python -m pytest -q tests/test_craft_cards.py
 """
@@ -10,6 +11,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import zipfile
@@ -17,7 +19,8 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SKILLS = os.path.join(ROOT, "plugins", "studio", "skills")
 ENDS = ("иями ями ами иях иям ием ией ении ение ения ению его ого ому ему ыми ими цией цию ции ция ться тся "
-        "ать еть ить уть их ых ии ют ут ет ит ся ым им ом ем ов ев ах ях ам ям ый ий ой ая яя ую юю ые ие ое "
+        "ается аются яется яются ется ются ится ятся аться иться "
+        "ает ают яет яют ать еть ить уть их ых ии ют ут ет ит ся ым им ом ем ов ев ах ях ам ям ый ий ой ая яя ую юю ые ие ое "
         "ее ей ия ию а я ы и е о у ю ь").split()
 
 
@@ -83,7 +86,155 @@ def game(d):
                                     "boost": [[[t["name"], *t["terms"]], t["ids"]] for t in search["topics"]]}
 
 
-def env(d):
+# a topic of the first environment dataset -> the same topic of the second one
+SAME_TOPIC = {"texturing": "textures", "vegetation": "foliage", "style": "stylization", "optimization": "performance"}
+
+
+def env(d, d2):
+    """Both environment datasets in one library."""
+    cards, sources, _, words = env_first(d)
+    more, more_sources, guides, second = env_second(d2)
+    for c in cards:
+        c["topic"] = [SAME_TOPIC.get(t, t) for t in c["topic"]]
+    if set(sources) & set(more_sources):
+        sys.exit("env: the datasets share a source ID")
+    context = {}
+    for t, text in words["context"].items():
+        context[SAME_TOPIC.get(t, t)] = text
+    return cards + more, {**sources, **more_sources}, guides, {
+        "groups": second["groups"], "stop": sorted({*words["stop"], *second["stop"]}), "filler": [],
+        "topics": {**{k: v for k, v in words["topics"].items() if k not in SAME_TOPIC}, **second["topics"]},
+        "context": context, "boost": []}
+
+
+def psv_groups(*path):
+    with open(os.path.join(*path), encoding="utf-8") as f:
+        return [x.strip().split("|") for x in f if x.strip() and not x.startswith("#")]
+
+
+def env_second(d):
+    tax = load(d, "data", "taxonomy.json")
+    stop = vocab(d, "from eakb import terms as s;print(json.dumps(sorted(s.STOP)))")
+    jump = {c["id"]: c["metadata"].get("timestamp_url") for c in jsonl(d, "data", "chunks.jsonl")}
+    sources = {s["id"]: clean({"title": s["title"], "author": s["author"] or s["publisher"], "role": s["role"],
+                               "year": s["year"], "lang": s["language"], "kind": s["type"], "basis": s["basis"],
+                               "publisher": s["publisher"], "url": s["url"],
+                               "alt": " ".join(x for x in (s["media_url"], s["extra_url"]) if x)})
+               for s in jsonl(d, "data", "sources.jsonl")}
+    cards = [clean({"id": c["id"], "topic": [c["topic"]], "level": c["grade"], "tags": c["tools"] + c["tags"],
+                    "q": c["question"], "said": [[c["evidence"], c["locator"], c["source_id"]]], "do": [c["action"]],
+                    "risk": c["caveat"], "check": c["check"], "jump": jump[c["id"]]})
+             for c in jsonl(d, "data", "cards.jsonl")]
+    guides = [{"id": "env-" + k, "title": g["title"], "about": g["goal"], "topic": "route",
+               "steps": [[i, "" if n else f"{s['title']}. Проверка: {s['check']}"]
+                         for s in g["steps"] for n, i in enumerate(s["ids"])]}
+              for k, g in load(d, "data", "collections.json").items()]
+    topics = {k: f"{ru} / {en}" for k, (_, ru, en) in tax["topics"].items()}
+    return cards, sources, guides, {"groups": psv_groups(d, "data", "aliases.txt"), "stop": stop, "topics": topics}
+
+
+def narrative(d):
+    tax = load(d, "data", "taxonomy.json")
+    stop = vocab(d, "from narrative import retrieval as s;print(json.dumps(sorted(s.STOP)))")
+    sources = {s["id"]: clean({"title": s["title"], "author": s["author"], "role": s["role"], "year": s["year"],
+                               "lang": s["lang"], "kind": s["format"], "basis": s["basis"],
+                               "publisher": s["publisher"], "url": s["url"], "alt": s["transcript_url"]})
+               for s in jsonl(d, "data", "sources.jsonl")}
+    cards = [clean({"id": c["id"], "topic": [c["topic"]], "level": c["level"], "tags": c["keywords"], "q": c["question"],
+                    "said": [[c["finding"], c["locator"], c["source_id"]]], "do": [c["practice"]], "check": c["check"]})
+             for c in jsonl(d, "data", "cards.jsonl")]
+    guides = [{"id": "nar-" + g["id"], "title": g["title"], "about": g["deliverable"], "topic": "route",
+               "steps": [[i, "" if n else s["action"]] for s in g["steps"] for n, i in enumerate(s["card_ids"])]}
+              for g in jsonl(d, "data", "workflows.jsonl")]
+    return cards, sources, guides, {"groups": psv_groups(d, "narrative", "lexicon.txt"), "stop": stop, "filler": [],
+                                    "topics": {k: f"{t['ru']} / {t['en']}" for k, t in tax["topics"].items()},
+                                    "context": {}, "boost": []}
+
+
+def people(rows, author, *keys):
+    """Who speaks in a source; the name is left out when it is the author's, shown right before."""
+    return "; ".join(", ".join(p[k] for k in keys if p.get(k) and p[k] != author) for p in rows or ())
+
+
+def economy(d):
+    """One library for economy-monetization-designer and liveops-manager."""
+    topics = {t["id"]: t for t in load(d, "data", "topics.json")}
+    terms, templates = jsonl(d, "data", "glossary.jsonl"), jsonl(d, "data", "templates.jsonl")
+    sources = {s["id"]: clean({"title": s["title"], "author": s["by"], "year": s["source_date"],
+                               "role": people(s["practitioners"], s["by"], "name", "role_at_source", "organization"),
+                               "lang": s["lang"], "kind": s["format"], "basis": s["basis"], "url": s["url"],
+                               "note": s["access_note"]}) for s in jsonl(d, "data", "sources.jsonl")}
+    cards = [clean({"id": c["id"], "topic": list(dict.fromkeys([c["topic"], c["domain"], c["role"]])), "level": c["grade"], "tags": c["tags"],
+                    "q": c["question"], "q_en": c["title_en"], "also": [c["title"], c["search_hint_ru"]],
+                    "answer": c["principle"], "do": [c["actions"]], "example": c["example"], "risk": c["pitfall"],
+                    "check": c["check"], "recheck": c["review_before_use"] or None,
+                    "said": [[s["finding"], s["locator"], s["id"]] for s in c["sources"]]})
+             for c in jsonl(d, "data", "knowledge.jsonl")]
+    name = {t["id"]: t["title"] for t in templates}
+    guides = [{"id": "eco-" + g["id"], "title": g["title"], "about": g["purpose"], "topic": "route", "steps": g["steps"],
+               "words": f"{g['title_en']} {g['keywords']}",
+               "more": [f"Шаблон результата: eco-{g['template_id'].lower()} {name[g['template_id']]}"]}
+              for g in load(d, "data", "routes.json")]
+    guides += [{"id": "eco-" + t["id"].lower(), "title": t["title"], "about": t["question"], "topic": "template",
+                "steps": [], "more": [*t["prompts"], "Приёмка: " + t["acceptance"]]} for t in templates]
+    guides += [{"id": "eco-" + t["id"].lower(), "title": f"{t['ru']} / {t['en']}", "about": t["definition"],
+                "topic": "term", "steps": [[i, ""] for i in t["card_ids"]]} for t in terms]
+    stop = vocab(d, "from tools import lexicon as s;print(json.dumps(sorted(s.STOP)))")
+    with open(os.path.join(d, "research", "aliases.txt"), encoding="utf-8") as f:
+        groups = [x.split() for x in f if x.strip() and not x.startswith("#")]
+    names = [[x.strip() for x in [t["ru"], *t["en"].split(",")]] for t in terms]
+    labels = {t["domain"]: t["domain_ru"] for t in topics.values()}
+    labels.update({"liveops": "LiveOps", "both": "Economy and LiveOps"})
+    for k, t in topics.items():
+        labels[k] = f"{labels[k]} / {t['label']}" if k in labels and labels[k] != t["label"] else t["label"]
+    return cards, sources, guides, {
+        "groups": groups + [g for g in names if len(g) > 1], "stop": stop, "filler": [], "topics": labels,
+        "context": {k: " ".join(t["keywords"]) for k, t in topics.items()},
+        "boost": [[g, t["card_ids"]] for g, t in zip(names, terms)]}
+
+
+def ux(d):
+    tax = load(d, "dataset", "taxonomy.json")
+    stop, filler = vocab(d, "import uxlib as s;print(json.dumps([sorted(s.STOP),sorted(s.PREAMBLE)]))")
+    stop = [w for w in stop if w not in ("ux", "ui")]  # the base stops them, so "UX or UI" would search for nothing
+    rows, sources = jsonl(d, "dataset", "cards.jsonl"), {}
+    for c in rows:
+        for s in c["sources"]:
+            who = people(s.get("contributors"), s["author"], "name", "position", "organization")
+            old = sources.setdefault(s["id"], clean({
+                "title": s["title"], "author": s["author"] or s["publisher"], "year": s["date"], "role": who,
+                "lang": s["language"], "kind": s["type"], "basis": s["evidence"], "publisher": s["publisher"],
+                "url": s["url"]}))
+            if who and who not in old.get("role", ""):
+                old["role"] = "; ".join(x for x in (old.get("role"), who) if x)
+    cards = []
+    for c in rows:
+        linked = [[x["id"], x["reason"]] for x in c["connections"]]
+        rule = c.get("standard") or {}
+        cards.append(clean({
+            "id": c["id"], "topic": list(dict.fromkeys([c["area"], c["module"]])), "level": c["level"], "tags": c["tags"], "q": c["question"],
+            "q_en": c["title_en"], "also": [c["title"], *c["aliases"]], "answer": c["decision"], "do": c["steps"],
+            "example": c["example"], "risk": c["pitfall"], "check": c["check"],
+            "rule": " ".join(rule[k] for k in ("name", "criterion", "level", "status", "url") if rule.get(k)),
+            "see": linked + [[i, ""] for i in c["related_ids"] if i not in {x for x, _ in linked}],
+            "said": [[s["note"], s["locator"], s["id"]] for s in c["sources"]]}))
+    guides = [{"id": "ux-" + k, "title": g["title"], "about": g["goal"], "topic": "route",
+               "steps": [[i, ""] for i in g["card_ids"]], "more": ["Результат: " + g["deliverable"]]}
+              for k, g in load(d, "dataset", "routes.json").items()]
+    guides += [{"id": "ux-" + v["id"], "title": v["title"], "about": v["prompt"], "topic": "screen",
+                "steps": [[i, ""] for i in v["card_ids"]],
+                "more": ["Было: " + v["baseline"], "Стало: " + v["proposal"], "Граница: " + v["limit"],
+                         "Проверка: " + v["test"]]} for v in jsonl(d, "dataset", "visuals.jsonl")]
+    topics, context = {}, {}
+    for part in ("areas", "modules"):
+        for k, t in tax[part].items():
+            topics[k] = f"{topics[k]} / {t['title']}" if k in topics and topics[k] != t["title"] else t["title"]
+            context[k] = " ".join([context.get(k, ""), *t.get("aliases", [])]).strip()
+    return cards, sources, guides, {"groups": psv_groups(d, "content", "concepts.psv") + [["отличается", "отличие", "разница", "difference"]], "stop": stop, "filler": filler,
+                                    "topics": topics, "context": context, "boost": []}
+
+
+def env_first(d):
     aliases, stop, topics, hints = vocab(
         d, "from tools import lexicon as s,corpus as t;from pathlib import Path;"
            "rows=[json.loads(x) for x in (Path(sys.argv[1])/'dist'/'cards.jsonl').read_text('utf-8').splitlines()];"
@@ -122,12 +273,15 @@ def pack(role, data):
           f"{os.path.getsize(out) // 1024} KB, sha256 {digest}")
 
 
+MAKERS = {"level": ("level-designer", level), "game": ("game-designer", game), "env": ("environment-artist", env),
+          "ux": ("ux-ui-designer", ux), "narrative": ("narrative-designer", narrative),
+          "economy": ("economy-monetization-designer", economy)}
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for name in ("level", "game", "env"):
-        p.add_argument("--" + name)
+    for name in MAKERS:
+        p.add_argument("--" + name, nargs=2 if name == "env" else 1)
     a = p.parse_args()
-    for folder, role, make in ((a.level, "level-designer", level), (a.game, "game-designer", game),
-                               (a.env, "environment-artist", env)):
-        if folder:
-            pack(role, make(os.path.abspath(folder)))
+    for name, (role, make) in MAKERS.items():
+        if getattr(a, name):
+            pack(role, make(*map(os.path.abspath, getattr(a, name))))
