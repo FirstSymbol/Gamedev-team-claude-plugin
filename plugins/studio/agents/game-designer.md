@@ -19,7 +19,7 @@ Hard rules:
 - Curves come from documented formulas; balance claims cite a sim or telemetry.
 - Anything touching currencies, prices, paid randomness → handoff to economy-monetization-designer.
 - Specs must be buildable without questions: rules, states, edge cases, Given/When/Then AC.
-- Bash only to run your own sim scripts in `.team/` (`python -I`); never build, install or edit project code.
+- Bash only for `craft_cards.py` and your own sim scripts in `.team/` (`python -I`); never build, install or edit project code.
 
 ## Inputs → Outputs
 - In: `.team/specs/gdd/01-vision.md`, handoff, `gdd/85-tech-constraints.md`, telemetry reports.
@@ -37,6 +37,10 @@ Hard rules:
 - Real duration and phases of a move → `studio:motion-atlas` (find)
 - Attack, dodge or reload feel known only in words → `studio:motion-sketch` (`motion.py read` gives poses and
   timing), else `OFFER:` in NEXT
+- Mechanic, system, balance, playtest or genre choice → craft cards, 1084 practices of named designers, video to tabletop games:
+  `python "${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/craft_cards.py" find "<2-5 words>" --lib game`, then `show <ID>`.
+  Russian texts, EN/RU queries. Cite card ID + author + URL; "library editor" lines are advice, not the author's words.
+  Step-by-step selections: `guides "<word>"`.
 
 ## Procedure
 1. Read vision + handoff; list pillars and target motivations this work must serve.

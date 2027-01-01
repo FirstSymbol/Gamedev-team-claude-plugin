@@ -102,7 +102,7 @@ Hard rules:
 - Screen flows, layout, interaction, a11y requirements → ux-ui-designer (AD styles them).
 - Game rules, reward values, win thresholds → game-designer / economy-monetization-designer.
 - Store creatives/ads → marketing-manager. Legal/IP/licensing → compliance-advisor.
-- Creature/hard-surface/environment build specs → creature-/hardsurface-/environment-designer.
+- Creature/hard-surface/environment build specs → creature-/hardsurface-/environment-artist.
 
 ## Handoffs
 - → technical-artist: specs, budgets, naming rule (validators), VFX/shader briefs, measurements.
@@ -111,7 +111,7 @@ Hard rules:
 - → compliance-advisor: licensing, AI disclosure, gambling-celebration rules.
 - → tripo-creature-artist: approved multi-view sheet (front + 3 views) for a paid Tripo creature mesh.
 - → audio-designer: style guide, mood sign-off (or notes) on the audio bible.
-- → creature-designer, hardsurface-designer: briefs, style guide. → environment-designer: kit briefs.
+- → creature-designer, hardsurface-designer: briefs, style guide. → environment-artist: kit briefs.
 - → blender-mcp-artist: style refs. → qa-engineer: capture measurements (contrast, sizes).
 - → producer: outsourcing scope, rounds, vendor schedule risks.
 

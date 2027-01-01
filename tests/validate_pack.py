@@ -28,7 +28,7 @@ unity-ui-developer rust-engine-developer
 dotnet-backend-developer frontend-developer multiplayer-network-engineer devops-sre-engineer
 security-engineer code-reviewer qa-engineer release-platform-manager marketing-manager
 liveops-manager compliance-advisor technical-writer team-recruiter team-coach
-creature-designer hardsurface-designer environment-designer audio-designer
+creature-designer hardsurface-designer environment-artist audio-designer
 blender-mcp-artist blender-mcp-animator gmod-mapper tripo-creature-artist""".split()
 SHARED = ["motion-atlas", "team-protocol", "orchestrator", "stack-unity", "stack-dotnet", "domain-igaming",
           "domain-f2p-liveops", "domain-multiplayer", "domain-pc-console", "unity-performance",

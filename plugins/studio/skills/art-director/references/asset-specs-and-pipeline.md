@@ -85,7 +85,7 @@
   (audio preset values come from audio-designer).
 
 ## Kit brief (`.team/specs/art/kit-brief-<family>.md`, one per modular kit family)
-Write it before any kit piece is modelled; environment-designer and level-designer build on it, and
+Write it before any kit piece is modelled; environment-artist and level-designer build on it, and
 technical-artist signs budgets/texel and turns grid/pivot/naming into pipeline constants + validators.
 | Field | Decide and write |
 |---|---|
@@ -98,7 +98,7 @@ technical-artist signs budgets/texel and turns grid/pivot/naming into pipeline c
 | Naming | `<Prefix>_<Kit>_<Piece>_<Variant>` per the naming rule above; marker names |
 | Piece list | first pieces, reuse count planned per piece (new piece only if reused ≥ 3 times) |
 | Acceptance | snap/seam stress test (loops, gaps, stacking, 90° rotations), budget, readability |
-- Example values and the stress test → `studio:environment-designer` (modular-kit); kit practice:
+- Example values and the stress test → `studio:environment-artist` (modular-kit); kit practice:
   Burgess, GDC 2013 (Skyrim modular kits).
 
 ## Outsourcing management

@@ -86,7 +86,7 @@ Cheaper and more reviewable than raw bpy; works for geometry, shader and composi
 - Random Value fed by ID/Index + an exposed `Seed` keeps results stable when counts change.
 
 ## Kits with GN
-- Grid and sizes come from the kit spec (`studio:environment-designer`, modular-kit): pivots on the grid
+- Grid and sizes come from the kit spec (`studio:environment-artist`, modular-kit): pivots on the grid
   corner, lengths in grid multiples, openings at spec sizes. Snap generated positions to the grid with
   Snap/Round math nodes; print the bbox per variant.
 - One variant = one exported mesh: evaluate, apply (or `to_mesh` copy), name `SM_<Kit>_<Piece>_<Var>`,

@@ -93,7 +93,7 @@ Hard rules:
 - Modeling/UV/bakes → blender-mcp-artist; part rigs, FP arms clips → blender-mcp-animator.
 - Import, shaders, muzzle VFX, viewmodel render → technical-artist; weapon/recoil/socket code →
   unity-developer.
-- Characters, FP arms anatomy, worn gear → creature-designer. Kit, dressing → environment-designer.
+- Characters, FP arms anatomy, worn gear → creature-designer. Kit, dressing → environment-artist.
   Device screen content → ux-ui-designer. Sounds → audio-designer.
 
 ## Handoffs

@@ -42,7 +42,7 @@ Subagents cannot ask the human. They return `OFFER: shape-outline|motion-sketch 
 | blender-mcp-artist | a shape sent back, contradicting references |
 | blender-mcp-animator | a clip or grip sent back, no reference footage |
 | art-director | a review verdict that words cannot pin down |
-| creature-designer, hardsurface-designer, environment-designer | proportions, silhouette, grip or part travel open in the spec |
+| creature-designer, hardsurface-designer, environment-artist | proportions, silhouette, grip or part travel open in the spec |
 | game-designer | the feel or timing of an attack, dodge or reload is described only in words |
 | unity-developer | first-person holds and code-driven motion tuned by eye |
 | tripo-creature-artist | before paying for another run because of the shape |

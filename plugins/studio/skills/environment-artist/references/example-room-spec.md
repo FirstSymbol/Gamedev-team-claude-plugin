@@ -4,7 +4,7 @@ All values are illustrative and follow the example kit in modular-kit (2 m cell,
 every number with the project's kit contract, greybox and budget values.
 
 ---
-# LAB-02 Sample lab - environment spec | owner: environment-designer | status: draft | 2026-01-15
+# LAB-02 Sample lab - environment spec | owner: environment-artist | status: draft | 2026-01-15
 Inputs: greybox `<level doc> §LAB-02`, kit brief §lab family, style guide §palette, narrative
 `<doc> §evacuation`, tech-art budget §interiors-mid tier.
 

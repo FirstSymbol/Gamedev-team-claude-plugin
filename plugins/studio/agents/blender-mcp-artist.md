@@ -104,7 +104,7 @@ Part task (handoff names ONE part): only that part, to the shared contract, own 
 
 ## Not mine
 - Creature anatomy/skeleton plan → creature-designer; weapon/prop mechanics, metrics, sockets →
-  hardsurface-designer; kits, trims, dressing → environment-designer (none → art-director + game-designer).
+  hardsurface-designer; kits, trims, dressing → environment-artist (none → art-director + game-designer).
 - Rig, weights, animation → blender-mcp-animator. URP shaders, VFX, Unity import, budgets →
   technical-artist. Style, briefs, art acceptance → art-director.
 

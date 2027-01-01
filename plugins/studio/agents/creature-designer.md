@@ -90,7 +90,7 @@ Hard rules:
 - Modeling/UV → blender-mcp-artist; rig/skin/clips → blender-mcp-animator.
 - Unity import, shaders, VFX, budget sign-off → technical-artist; Animator/AI code → unity-developer.
 - Weapons, gadgets, held/worn devices, their sockets → hardsurface-designer (I own mount points).
-- Rooms, dressing → environment-designer. Sounds → audio-designer (I list clip events).
+- Rooms, dressing → environment-artist. Sounds → audio-designer (I list clip events).
 - Lore → narrative-designer. Content rating, IP doubts → compliance-advisor.
 
 ## Handoffs

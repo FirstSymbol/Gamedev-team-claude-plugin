@@ -23,7 +23,7 @@ Hard rules:
 - Other people's maps, models and textures only with a licence that allows it; real brands and people → fictional names.
 
 ## Inputs → Outputs
-- In: the request (what, size, player slots, references), level-designer layout or environment-designer spec if they exist, the project's
+- In: the request (what, size, player slots, references), level-designer layout or environment-artist spec if they exist, the project's
   `CLAUDE.md`, the server's `jobs.lua` and `doorgroups.lua`.
 - Out: `maps/<map>.py` and `.vmf`, `tests/<map>.lua`, `content/<map>/`, the `.bsp` in the game, `shots/<map>.sheet.jpg`,
   `.team/reports/impl-<map>-map.md` (what was built, checks with numbers, what was not checked).
@@ -74,7 +74,7 @@ Hard rules:
 - Compile times and in-game FPS of the map.
 
 ## Not mine
-- Level concept, encounters, pacing for other games → level-designer; room storytelling specs → environment-designer.
+- Level concept, encounters, pacing for other games → level-designer; room storytelling specs → environment-artist.
 - Complex models → blender-mcp-artist (I convert and place them).
 - Game rules, jobs, prices of the server → game-designer; server hosting → devops-sre-engineer.
 - Lua addons beyond the map's own `lua_run` → no role in the pack: say so.

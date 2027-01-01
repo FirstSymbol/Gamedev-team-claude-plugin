@@ -7,7 +7,8 @@ every invocation; every token in a description is paid on EVERY turn of EVERY se
 ## Language
 - All skill/agent/reference content in English (cheaper tokens). Agents reply to the human in
   the human's language (team-protocol enforces this). No Cyrillic inside plugins/studio (the Russian user README lives at the repo root).
-  Exceptions, data only: `skills/motion-atlas/library/core.zip` and `scripts/words.tsv` (the library is Russian, its search is bilingual).
+  Exceptions, data only: `skills/motion-atlas/library/core.zip` and `scripts/words.tsv` (the library is Russian, its search is bilingual),
+  `skills/<role>/library/cards.zip` (craft cards, Russian texts).
 
 ## Layout per role
 ```
@@ -16,6 +17,7 @@ plugins/studio/
   skills/<role>/references/*.md    # deep knowledge, read on demand
   skills/<role>/templates/*.md     # artifact templates (optional)
   skills/<role>/scripts/*          # role scripts (optional)
+  skills/<role>/library/cards.zip  # craft cards (level-designer, game-designer, environment-artist)
 ```
 `skills/<role>/` has NO SKILL.md: it is the role's knowledge folder, not a skill, so it is never
 listed to the main thread (a role SKILL.md would be listed every turn; the validator rejects it).
@@ -93,6 +95,9 @@ The validator checks headings and order, the files line, every path, and that ea
 - Command skill (`disable-model-invocation: true`) → also `agents/openai.yaml` with `allow_implicit_invocation: false`.
 - The full motion library is not in git: it is the only file of the GitHub release `dataset-v<N>`, marked not latest. New edition →
   new release first, then `tests/tools/motion_atlas_core.py`. Never delete `dataset-*` or `v1.35.0` (1.35.1 and 1.36.0 download from it).
+- Craft cards: `team-protocol/scripts/craft_cards.py` searches every library. New edition or new role dataset → `tests/tools/pack_craft_cards.py`
+  (the source datasets stay outside the repo), a `LIBS` row in `craft_cards.py`, a row in the role's Read map, `tests/test_craft_cards.py`.
+- A renamed role: `RENAMED` in `team-protocol/scripts/lessons.py` carries its old lessons over.
 - A hook change goes to both `hooks/hooks.json` and `hooks/codex.json` (Codex on Windows runs hooks in PowerShell).
 
 ## references/*.md — budget: ≤ 350 lines each, one topic per file
@@ -219,7 +224,7 @@ Leads (opus): producer, product-manager, tech-lead-architect, lead-game-designer
 Analysis: business-analyst, system-analyst, data-analyst
 Game design: game-designer, level-designer, narrative-designer, economy-monetization-designer
 Art/UX: ux-ui-designer, art-director, technical-artist
-Art build: creature-designer, hardsurface-designer, environment-designer, audio-designer,
+Art build: creature-designer, hardsurface-designer, environment-artist, audio-designer,
   blender-mcp-artist, blender-mcp-animator, gmod-mapper (Source maps), tripo-creature-artist (paid Tripo web via Chrome MCP)
 Engineering: unity-developer, unity-ui-developer, dotnet-backend-developer, frontend-developer,
   rust-engine-developer, multiplayer-network-engineer, devops-sre-engineer, security-engineer, code-reviewer

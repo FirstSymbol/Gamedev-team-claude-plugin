@@ -1,7 +1,7 @@
 # Environment: terrain heightmaps, biome scatter, kit metrics, vegetation for Unity
 Read when: building terrain or heightmaps/splat maps for Unity Terrain, scattering biome layers,
 validating modular kit pieces, or making trees/plants/grass. Kit catalogue and metrics owner:
-`studio:environment-designer`; GN tree building: geometry-nodes.md.
+`studio:environment-artist`; GN tree building: geometry-nodes.md.
 
 ## Terrain (`terrain.py`, `studio:blender-mcp` scripts)
 - `terrain.py --size 400 --res 513 --height 60 --type ridged --erosion 30 --flatten 0 0 40 --material`

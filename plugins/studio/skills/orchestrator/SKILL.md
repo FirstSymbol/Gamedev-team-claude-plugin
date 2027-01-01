@@ -98,7 +98,7 @@ deliverable (format, path) · AC · **Out of scope** (what NOT to add/change/tes
 | Visual direction, style guide, asset briefs, style approval | art-director |
 | SFX, music, audio direction/bible, loudness, sound events | audio-designer |
 | Shaders, VFX, rendering perf, asset pipeline/import | technical-artist |
-| Specs + checks: creature, weapon/prop, env kit | creature-designer / hardsurface-designer / environment-designer |
+| Specs + checks: creature, weapon/prop, env kit | creature-designer / hardsurface-designer / environment-artist |
 | Live Blender: model/UV/bake/FBX; rig/skin/clips | blender-mcp-artist / blender-mcp-animator |
 | Paid Tripo web: creature views → quad FBX | tripo-creature-artist |
 | Unity C# gameplay, input, saves, editor tools, tests | unity-developer |

@@ -129,6 +129,14 @@ def test_move_sums_harm(tmp_path):
     assert r[6:] == ["2", "2"]
 
 
+def test_renamed_role_keeps_its_lessons(tmp_path):
+    root = setup(tmp_path)
+    new, old = next(iter(lc.RENAMED.items()))
+    run("add", root, "--role", old, "--rule", "Old rule.", "--id", "L-001")
+    assert "Old rule." in run("list", root, "--role", new)[1]
+    assert sorted(os.listdir(os.path.join(root, ".team", "lessons"))) == [f"{new}.md"]
+
+
 if __name__ == "__main__":
     import tempfile
     import pathlib

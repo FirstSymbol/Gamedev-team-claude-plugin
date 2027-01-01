@@ -1,4 +1,4 @@
-# Lessons: environment-designer
+# Lessons: environment-artist
 | ID | Date | Sev | Tags | Rule | Evidence | Hits | Harm |
 |---|---|---|---|---|---|---|---|
 | G-333 | 2026-11-18 | S2 | props,owner-refs,spec | When a spec claims to echo an owner reference, open the owner's images and list the visible parts before writing; check the part list and ref prompt against that list, never derive it from text or the object type. | src: p:18488f2c32d61514:L-419, art-director L-418; a spec described a steel-frame case while the reference showed a moulded banded shell; the ref sheet was dispatched and retried | 2 | 0 |

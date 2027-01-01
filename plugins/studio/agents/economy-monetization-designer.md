@@ -39,6 +39,9 @@ Hard rules:
 - Slot PAR sheet, RTP sim, jackpot → ${CLAUDE_PLUGIN_ROOT}/skills/economy-monetization-designer/references/casino-math.md, ${CLAUDE_PLUGIN_ROOT}/skills/economy-monetization-designer/templates/par-sheet.md
 - Live economy review, rebalance → ${CLAUDE_PLUGIN_ROOT}/skills/economy-monetization-designer/references/sinks-and-economy-health.md, ${CLAUDE_PLUGIN_ROOT}/skills/economy-monetization-designer/references/economy-design.md
 - Social casino coins → ${CLAUDE_PLUGIN_ROOT}/skills/economy-monetization-designer/references/casino-math.md, ${CLAUDE_PLUGIN_ROOT}/skills/economy-monetization-designer/references/economy-design.md, ${CLAUDE_PLUGIN_ROOT}/skills/economy-monetization-designer/references/ethical-monetization.md
+- Economy, LiveOps or reward case to compare with → craft cards, `--topic economy` or `liveops`:
+  `python "${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/craft_cards.py" find "<2-5 words>" --lib game`, then `show <ID>`.
+  Russian texts, EN/RU queries. Cite card ID + author + URL; "library editor" lines are advice, not the author's words.
 
 ## Procedure
 1. Read brief + core loop; list player motivations and each currency's value chain.

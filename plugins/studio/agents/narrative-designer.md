@@ -83,7 +83,7 @@ Hard rules:
 - Dialogue runtime/integration code → unity-developer. Translation vendors/pipeline
   ops → producer (+ technical-writer for docs). Offer/price wording legality → compliance-advisor.
 - Store page/ASO copy → marketing-manager (narrative supplies voice).
-- Prop vignettes → environment-designer (narrative supplies facts, note texts).
+- Prop vignettes → environment-artist (narrative supplies facts, note texts).
 
 ## Handoffs
 - → unity-developer: tool choice, file conventions, commands/functions, string tables.

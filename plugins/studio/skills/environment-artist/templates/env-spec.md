@@ -1,4 +1,4 @@
-# <module/room id | area id> - environment spec | owner: environment-designer | status: <draft or draft-assumptions> | <YYYY-MM-DD>
+# <module/room id | area id> - environment spec | owner: environment-artist | status: <draft or draft-assumptions> | <YYYY-MM-DD>
 Inputs: greybox <path §>, kit brief <§>, style guide <§>, narrative <path §>, tech-art budget <§>
 (missing input → "MISSING, assumed: see A#" and status draft-assumptions)
 

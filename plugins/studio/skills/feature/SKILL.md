@@ -27,7 +27,7 @@ Every handoff carries Out of scope + Budget + Checkpoint (orchestrator §3).
   (+ `economy-monetization-designer` if currencies/prices/rewards/odds).
 - Business/back-office → `business-analyst` stories + Gherkin AC `.team/specs/<feature>/stories/`;
   touches back-office data, payments or integrations → BA hands to `system-analyst` in step 2.
-- Only when the feature needs it: level/encounter → `level-designer` (+ `environment-designer`);
+- Only when the feature needs it: level/encounter → `level-designer` (+ `environment-artist`);
   story/UI copy → `narrative-designer`; sound → `audio-designer` events, then unity hooks;
   new infra/migration job → `devops-sre-engineer`; new art assets → art chain per orchestrator
   Pipelines (brief → spec → makers → designer check).

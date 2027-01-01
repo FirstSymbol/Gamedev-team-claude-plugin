@@ -53,6 +53,7 @@ HEADER = ("# Lessons: {role}\n"
           "| ID | Date | Sev | Tags | Rule | Evidence | Hits | Harm |\n"
           "|---|---|---|---|---|---|---|---|\n")
 GLOBAL_DIR = os.path.join(os.path.expanduser("~"), ".claude", "studio", "lessons")
+RENAMED = {"environment-artist": "environment-designer"}  # new role name -> old one (1.39.0)
 MAX_RULE = 220
 MAX_REASON = 120
 STALE_DAYS = 90
@@ -69,7 +70,12 @@ def store(root, glob):
 
 
 def path_for(d, role):
-    return os.path.join(d, f"{role}.md")
+    """File of a role. A role renamed in the pack takes its old lessons along on first use."""
+    p = os.path.join(d, f"{role}.md")
+    old = os.path.join(d, f"{RENAMED[role]}.md") if role in RENAMED else ""
+    if old and os.path.isfile(old) and not os.path.exists(p):
+        os.replace(old, p)
+    return p
 
 
 def is_role_file(fn):

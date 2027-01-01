@@ -1,7 +1,7 @@
 # Wayfinding, guidance and affordance language
 Read when: players get lost or miss content in tests, planning guidance for a new level or a
 non-linear space, defining the game's affordance language, or checking level accessibility. Landmarks, sightlines and gate types:
-references/layout-and-flow.md. Visual treatment of landmarks and light: environment-designer.
+references/layout-and-flow.md. Visual treatment of landmarks and light: environment-artist.
 
 ## Model
 - Wayfinding = orientation (where am I) + navigation (how do I get there). Give players tools to

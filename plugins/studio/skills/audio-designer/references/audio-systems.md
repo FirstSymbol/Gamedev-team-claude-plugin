@@ -82,7 +82,7 @@ references/sfx-recipes.md; which source a layer may use → source ladder in ref
   "ambi-patch" of small panning sounds so long explorations do not repeat (2009).
 - Scattered one-shots: random position within a radius around the listener, interval 20-60 s with
   randomisation (FMOD Scatterer; Unity Audio Random Container Automatic → Offset + Time randomisation).
-- Point emitters: mono 3D loops (machines, water, wind gaps) from environment-designer emitter intents.
+- Point emitters: mono 3D loops (machines, water, wind gaps) from environment-artist emitter intents.
 - Indoor bed: character from hum, machines and room tone; broadband noise low and steady. Noise whose level
   swells by more than ~3 dB over seconds reads as wind blowing through the room (start value).
 - Zone transitions: crossfade 1-3 s at portals; reverb zone change in sync; weather/time-of-day as

@@ -1,6 +1,6 @@
 # Interactive world props: doors, levers, terminals, containers, pickups
 Read when: speccing a world prop the player operates or picks up, or checking its states, pivots,
-interaction points and readability. Placement and room metrics stay with environment-designer and
+interaction points and readability. Placement and room metrics stay with environment-artist and
 level-designer.
 
 ## Affordance and signifiers
@@ -8,7 +8,7 @@ level-designer.
   plate = push, lever = rotate, button = press, slot = insert. One signifier per verb, at the hand
   position, never only a HUD prompt.
 - One interactable language game-wide (handle shape, indicator light, accent material) agreed with
-  art-director and environment-designer; dressing never copies it (environment-designer readability).
+  art-director and environment-artist; dressing never copies it (environment-artist readability).
 - State readable without colour alone: angle, light on/off, position, motion, sound event.
 
 ## Interaction points (every operable prop)
@@ -26,7 +26,7 @@ level-designer.
 - Door clear opening ≥ 815 mm (32 in); hardware operable parts 865-1220 mm (34-48 in) above floor,
   usable with a closed fist; reach range 380-1220 mm (15-48 in); operating force ≤ 22.2 N (5 lb).
 - Game doors are often larger for camera and collision; door classes and openings come from the
-  environment kit (environment-designer modular kit); the spec designs the leaf, frame details,
+  environment kit (environment-artist modular kit); the spec designs the leaf, frame details,
   hinge and hardware inside that opening.
 
 ## Per class
