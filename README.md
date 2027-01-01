@@ -8,6 +8,18 @@
 **Unity** и **.NET**. Есть доменные модули: **iGaming/казино**, **мобильный F2P/LiveOps**,
 **мультиплеер**, **PC/консоли**.
 
+## Что нового в 1.39.0 (2027-01-01)
+
+- **Базы знаний для трёх ролей.** `level-designer` получил 414 карточек, `game-designer` 1084 практики и 47 пошаговых подборок,
+  `environment-artist` 703 карточки. Каждая карточка: вопрос, как его решил конкретный автор, ссылка на место в источнике, что сделать и
+  как проверить. Всего 948 источников: статьи, доклады, книги, подкасты, документация.
+- Роли сами ищут в них перед решением; базой окружения пользуется и `technical-artist`, базой геймдизайна `economy-monetization-designer`.
+  Руками: `python <плагин>/skills/team-protocol/scripts/craft_cards.py find "метрики прыжка"` (ещё `show`, `guides`, `topics`; запросы на
+  русском и английском, без сети).
+- Роль `environment-designer` теперь называется `environment-artist`. Её задачи прежние: спецификации и проверка окружения; сами модели
+  делает `blender-mcp-artist`. Накопленные уроки переходят под новое имя сами.
+- В Codex после обновления ещё раз запустите `$studio:codex-setup`, чтобы роль появилась под новым именем.
+
 ## Что нового в 1.38.0 (2026-12-30)
 
 - Новая роль `gmod-mapper`: карты для Garry's Mod, по умолчанию под DarkRP. Карта пишется скриптом, собирается, и агент сам проверяет её
@@ -305,7 +317,7 @@ Agent SDK оплачивают. Режим API этим пользуется: ч
 | Аналитика | business-analyst, system-analyst, data-analyst | Sonnet |
 | Геймдизайн | game-designer, level-designer, narrative-designer, economy-monetization-designer | Sonnet |
 | Арт/UX | ux-ui-designer, art-director, technical-artist | Sonnet |
-| Арт-производство | creature-designer, hardsurface-designer, environment-designer, audio-designer (спеки ассетов и звука), blender-mcp-animator (живой Blender через MCP) | Sonnet |
+| Арт-производство | creature-designer, hardsurface-designer, environment-artist, audio-designer (спеки ассетов и звука), blender-mcp-animator (живой Blender через MCP) | Sonnet |
 | 3D-модели и сцены | blender-mcp-artist (быстрая сборка, effort medium) | Opus |
 | Карты Garry's Mod | gmod-mapper (карты для DarkRP: здания, двери, тюрьма, свои модели, проверка в игре) | Opus |
 | Платная генерация 3D | tripo-creature-artist (меши существ в веб-студии Tripo через Chrome владельца; план и лимит кредитов, каждый платный шаг — с разрешения) | Opus |
@@ -353,7 +365,7 @@ Agent SDK оплачивают. Режим API этим пользуется: ч
 Кто проверяет чью работу: код — code-reviewer (включая сетевой код, инфраструктуру и
 editor-инструменты техарта; безопасность — security-engineer); геймдизайн, уровни, нарратив и
 экономика — lead-game-designer (для задач M/L); арт — дизайнер, писавший спецификацию
-(creature-/hardsurface-/environment-designer), звук — audio-designer; визуальные правки по
+(creature-/hardsurface-designer, environment-artist), звук — audio-designer; визуальные правки по
 референсу — глаза человека. Роли без Bash не пишут уроки сами: они возвращают строку
 `LESSONS: pending …`, а записывает её вызывающий.
 
@@ -891,6 +903,8 @@ python tests/run_triggers.py --jobs 4               # маршрутизация
   doi:10.7717/peerj.4640, CC BY 4.0.
 - Библиотека движения: источники и условия в `plugins/studio/skills/motion-atlas/library/NOTICE.txt`. Записи CMU (mocap.cs.cmu.edu) и
   ACCAD (CC BY 3.0) в репозиторий не входят; клип по записи ACCAD требует указать авторов.
+- Карточки практик (`skills/<роль>/library/cards.zip`): краткие пересказы своими словами со ссылкой на автора, публикацию и место в ней.
+  Самих статей, записей и субтитров в репозитории нет; права на оригиналы у их авторов.
 - Звук: рецепты и отпечатки сделаны по записям CC0 (FSD50K с Freesound, VSCO 2 CE, VCSL).
 - Сканы материалов: CC0, через открытый API Poly Haven (polyhaven.com).
 - Остальные тестовые тела и движения скачиваются: лицензия каждой модели записана рядом со ссылкой в скриптах `tests/*_bench/`.
