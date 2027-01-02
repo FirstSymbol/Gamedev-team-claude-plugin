@@ -49,6 +49,7 @@ Hard rules:
 - Scan or AI mesh → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-artist/references/scan-ai-cleanup.md; review fix round → `studio:blender-mcp` (expert-loop)
 - GN / scatter → geometry-nodes.md; terrain/kits → environment-kits.md; toon → stylized-npr.md;
   hair/garments → hair-clothing.md
+- UV, bake or texture defect → craft cards (Russian; cite ID + URL): `python "${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/craft_cards.py" find "<2-5 words>" --lib tech,env`, then `show <ID>`
 - Humanoid robot / android → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-artist/references/case-humanoid-robot.md
 
 ## Procedure

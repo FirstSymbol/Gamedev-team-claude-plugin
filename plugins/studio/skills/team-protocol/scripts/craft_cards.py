@@ -7,7 +7,8 @@
   python craft_cards.py topics [--lib L]        topic codes with card counts
 
 Libraries: level (level design), game (game design), env (environment art), ux (UX/UI), narrative (story, quests, text),
-economy (economy, monetization, LiveOps). No --lib: the best of all, several times slower.
+economy (economy, monetization, LiveOps), tech (technical art: shaders, VFX, rigs, tools, pipeline, performance).
+No --lib: the best of all, several times slower.
 Card texts are Russian, queries work in English and Russian. Stdlib only, offline, read-only.
 Exit codes: 0 found, 1 nothing found or unknown ID, 2 wrong arguments or a broken library.
 """
@@ -23,7 +24,8 @@ from collections import Counter
 
 SKILLS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LIBS = {"level": "level-designer", "game": "game-designer", "env": "environment-artist",
-        "ux": "ux-ui-designer", "narrative": "narrative-designer", "economy": "economy-monetization-designer"}
+        "ux": "ux-ui-designer", "narrative": "narrative-designer", "economy": "economy-monetization-designer",
+        "tech": "technical-artist"}
 LABELS = (("answer", "Advice (library editor)"), ("do", "Do (library editor)"), ("example", "Made-up example (library editor)"),
           ("risk", "Risk (library editor)"), ("check", "Check (library editor)"))
 
@@ -114,6 +116,8 @@ class Library:
             s = self.sources[sid]
             fields += [(7, claim), (3, place), (6, f"{s['title']} {s['author']} {s.get('publisher', '')}"),
                        (7, s.get("about", "")), (2, f"{s['kind']} {s.get('year', '')} {s.get('role', '')}")]
+        for s in map(self.sources.get, c.get("extra", ())):
+            fields.append((6, f"{s['title']} {s['author']} {s.get('publisher', '')}"))
         doc = {}
         for weight, text in fields:
             stems = self.split(text)
@@ -182,6 +186,8 @@ def whole(lib, c):
         out += [f"Source says: {claim}", f"  {source_line(s)}", f"  where: {place} | read as: {s['basis']}",
                 f"  {c.get('jump') or s['url']}"]
         out += [f"  {k}: {s[k]}" for k in ("about", "alt", "note") if s.get(k)]
+    for s in map(lib.sources.get, c.get("extra", ())):
+        out.append(f"More on the subject: {source_line(s)} {s['url']}" + (f" | {s['alt']}" if s.get("alt") else ""))
     if c.get("rule"):
         out.append(f"Standard: {c['rule']}")
     for key, label in LABELS:

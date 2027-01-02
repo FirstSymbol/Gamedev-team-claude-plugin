@@ -2,7 +2,7 @@
 """Pack the owner datasets into skills/<role>/library/cards.zip, the form craft_cards.py searches.
 
 Usage: python -X utf8 tests/tools/pack_craft_cards.py --level <LevelDesign-KB> --game <game-design-library> --env <Environment-Artist-KB> <environment-artist>
-       ... --ux <UI-UX-Designer-KB> --narrative <Narrative-Designer-KB> --economy <Economy-LiveOps-...>
+       ... --ux <UI-UX-Designer-KB> --narrative <Narrative-Designer-KB> --economy <Economy-LiveOps-...> --tech <Technical-Artist-KB>
 Each argument is a folder with the unpacked dataset zip (--env takes both environment datasets, in this order). Name only the library that has a new edition: the others stay.
 The dataset code is imported from those folders (its search vocabulary), so run it on your own datasets only.
 Then: python -m pytest -q tests/test_craft_cards.py
@@ -234,6 +234,54 @@ def ux(d):
                                     "topics": topics, "context": context, "boost": []}
 
 
+def tech(d):
+    stop = vocab(d, "import takb as s;print(json.dumps(sorted(s.STOP)))")
+    topics = {t["id"]: t for t in jsonl(d, "data", "topics.jsonl")}
+    terms = jsonl(d, "data", "terms.jsonl")
+    sources = {}
+    for s in jsonl(d, "data", "sources.jsonl"):
+        known = s["roles"] or ""
+        artists = s.get("technical_artists", ())
+        named = [f"{p['name']}, {p['role']}" + (" (only mentioned there)" if p["scope"] == "mention" else "")
+                 for p in artists if p["scope"] == "mention" or p["role"].casefold() not in known.casefold()]
+        notes = [p["note"] for p in artists if p["note"]]
+        if s["access"] != "reachable":
+            notes.append("the page did not open to an automatic check")
+        sources[s["id"]] = clean({
+            "title": s["title"], "author": s["people"] or s["publisher"], "role": "; ".join([known, *named]).strip("; "),
+            "year": s["year"], "lang": s["lang"], "kind": s["kind"], "basis": s["basis"],
+            "publisher": s["publisher"] if s["people"] else None, "url": s["url"],
+            "alt": " ".join(x for x in (s.get("episode_url"), s.get("snapshot", {}).get("permalink")) if x),
+            "note": " ".join(dict.fromkeys(notes))})
+    rows = jsonl(d, "data", "cards.jsonl")
+    cards = [clean({"id": c["id"], "topic": [c["topic"]], "level": c["level"], "tags": list(dict.fromkeys(c["tools"] + c["tags"])),
+                    "q": c["question"], "answer": c["decision"], "do": c["steps"], "example": c["example"],
+                    "risk": c["pitfall"], "check": c["check"], "see": [[i, ""] for i in c["related"]],
+                    "said": [[c["finding"], c["locator"], c["source_ids"][0]]], "extra": c["source_ids"][1:]}) for c in rows]
+    guides = [{"id": "ta-" + g["id"].removeprefix("route-"), "title": g["name"], "about": g["goal"], "topic": "route",
+               "steps": [[i, ""] for i in g["card_ids"]], "more": ["Результат: " + g["result"]]}
+              for g in jsonl(d, "data", "routes.jsonl")]
+    guides += [{"id": "ta-" + g["id"], "title": g["title"], "about": g["situation"] + " " + g["prompt"], "topic": "case",
+                "steps": [[e["card_id"], f"{e['finding']} ({e['locator']}, {e['url']})"] for e in g["evidence"]],
+                "more": [*("Гипотеза: " + x for x in g["hypotheses"]), *("Опыт: " + x for x in g["experiments"]),
+                         *("Приёмка: " + x for x in g["acceptance"]), "Ошибка: " + g["pitfall"],
+                         "Дальше: " + g["follow_up"]]} for g in jsonl(d, "data", "cases.jsonl")]
+    guides += [{"id": "ta-" + g["id"], "title": g["title"], "about": g["prompt"], "topic": "calculation",
+                "steps": [[i, ""] for i in g["card_ids"]],
+                "more": [f"Расчёт: {g['formula']} {g['unit']}", "Пояснение: " + g["explanation"], "Граница: " + g["model"]]}
+               for g in jsonl(d, "data", "calculations.jsonl")]
+    # the two pictures of a visual exercise stay out: its rule, check and model are text
+    guides += [{"id": "ta-" + g["id"], "title": g["title"], "about": g["explanation"], "topic": "visual-check",
+                "steps": [[i, ""] for i in g["card_ids"]], "more": ["Проверка: " + g["check"], "Модель: " + g["model"]]}
+               for g in jsonl(d, "data", "labs.jsonl")]
+    guides += [{"id": "ta-" + t["id"], "title": f"{t['ru']} / {t['en']}", "about": t["definition"], "topic": "term",
+                "steps": [[i, ""] for i in t["card_ids"]], "words": " ".join(t["aliases"])} for t in terms]
+    return cards, sources, guides, {
+        "groups": [[t["ru"], t["en"], *t["aliases"]] for t in terms], "stop": stop, "filler": [],
+        "topics": {k: f"{t['name']} / {t['group']}" for k, t in topics.items()},
+        "context": {k: " ".join([*t["aliases"], t["goal"]]) for k, t in topics.items()}, "boost": []}
+
+
 def env_first(d):
     aliases, stop, topics, hints = vocab(
         d, "from tools import lexicon as s,corpus as t;from pathlib import Path;"
@@ -254,7 +302,7 @@ def env_first(d):
 def pack(role, data):
     cards, sources, guides, words = data
     ids = {c["id"] for c in cards}
-    if len(ids) != len(cards) or not {s for c in cards for _, _, s in c["said"]} <= set(sources):
+    if len(ids) != len(cards) or not {s for c in cards for s in [x[2] for x in c["said"]] + c.get("extra", [])} <= set(sources):
         sys.exit(f"{role}: repeated card ID or a card without its source")
     if not all(s[0] in ids for g in guides for s in g["steps"]):
         sys.exit(f"{role}: a guide names an unknown card")
@@ -275,7 +323,7 @@ def pack(role, data):
 
 MAKERS = {"level": ("level-designer", level), "game": ("game-designer", game), "env": ("environment-artist", env),
           "ux": ("ux-ui-designer", ux), "narrative": ("narrative-designer", narrative),
-          "economy": ("economy-monetization-designer", economy)}
+          "economy": ("economy-monetization-designer", economy), "tech": ("technical-artist", tech)}
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

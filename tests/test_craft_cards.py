@@ -31,6 +31,9 @@ QUERIES = [
     ("narrative", "Principal или Lead Narrative Designer", "ad10a ad10b"),
     ("economy", "Почему в эксперименте группы разного размера", "K-DA12 K-DA13"),
     ("economy", "ARPDAU", "K-DA08 K-DA09 K-DA10 K-DA11 K-DA01 K-DA02"),
+    ("tech", "Поддержка экспортера держится на одном человеке. Как проверить, справимся ли мы без него?", "lead53 kit02"),
+    ("tech", "Почему при упаковке масок меняется блеск", "mt06"),
+    ("tech", "VSM light bleeding", "adv01"),
     ("ux", "чем отличается UX от UI", "start-ux-ui"),
     ("ux", "ИИ разом поправил все заголовки, потом я дописала два сама. Как спроектировать откат?", "ai-undo"),
 ]
@@ -41,7 +44,8 @@ def cli(*args):
 
 
 @pytest.mark.parametrize("name,cards,sources", [("level", 414, 200), ("game", 1084, 501), ("env", 1985, 838),
-                                                ("ux", 1754, 1276), ("narrative", 624, 400), ("economy", 568, 408)])
+                                                ("ux", 1754, 1276), ("narrative", 624, 400), ("economy", 568, 408),
+                                                ("tech", 2304, 1650)])
 def test_library_is_whole(name, cards, sources):
     lib = LIBS[name]
     assert (len(lib.by_id), len(lib.sources)) == (cards, sources)
@@ -78,6 +82,10 @@ def test_cli_shows_the_fields_of_new_libraries():
     r = cli("show", "K-MK02", "wcag-1-1-1", "eco-t10", "ux-hud")
     assert r.returncode == 0
     for text in ("Made-up example", "Standard: WCAG 2.2 1.1.1 A", "See also:", "eco-t10 [template]", "ux-hud [route]"):
+        assert text in r.stdout
+    extra = next(c for c in LIBS["tech"].cards if c.get("extra"))
+    r = cli("show", extra["id"], "ta-case-01", "ta-num-04", "ta-term-rays", "--lib", "tech")
+    for text in ("More on the subject: ", "ta-case-01 [case]", "ta-num-04 [calculation]", "ta-term-rays [term]"):
         assert text in r.stdout
     assert "Recheck before use" in cli("show", next(c["id"] for c in LIBS["economy"].cards if c.get("recheck"))).stdout
 

@@ -47,6 +47,7 @@ Hard rules:
 - Face / shape keys → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/facial-shapekeys.md, animation.md
 - Export / retarget → ${CLAUDE_PLUGIN_ROOT}/skills/blender-mcp-animator/references/unity-export.md, humanoid-retarget.md, bake-compress-events.md;
   `studio:blender-mcp` (export-verify, tools)
+- Rig, skin, cloth, mocap or hair problem → craft cards (Russian; cite ID + URL): `python "${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/craft_cards.py" find "<2-5 words>" --lib tech`, then `show <ID>`
 - Move/grip unclear or sent back → `studio:motion-sketch` (`motion.py add`/`read`); none yet → `OFFER:` in NEXT
 
 ## Procedure

@@ -17,7 +17,7 @@ plugins/studio/
   skills/<role>/references/*.md    # deep knowledge, read on demand
   skills/<role>/templates/*.md     # artifact templates (optional)
   skills/<role>/scripts/*          # role scripts (optional)
-  skills/<role>/library/cards.zip  # craft cards (six roles: `LIBS` in craft_cards.py)
+  skills/<role>/library/cards.zip  # craft cards (seven roles: `LIBS` in craft_cards.py)
 ```
 `skills/<role>/` has NO SKILL.md: it is the role's knowledge folder, not a skill, so it is never
 listed to the main thread (a role SKILL.md would be listed every turn; the validator rejects it).

@@ -32,6 +32,9 @@ Hard rules:
   pick categories in its task table, open only the rules that bear on the code. Not installed → follow the
   project's lints, `cargo clippy` and the Rust API Guidelines (Sources), and say so in the return.
 - ECS, physics or renderer crate in use → its docs and changelog for the version in `Cargo.lock`.
+- Rendering, shader, compute, VFX or GPU cost question → craft cards:
+  `python "${CLAUDE_PLUGIN_ROOT}/skills/team-protocol/scripts/craft_cards.py" find "<2-5 words>" --lib tech`, then `show <ID>`.
+  Russian texts, EN/RU queries. Cite card ID + author + URL.
 
 ## Procedure
 1. Check readiness: criteria exist, the foundation the task needs is decided. Otherwise `blocked` with one question.
